@@ -98,6 +98,7 @@ enum
 enum
 {
     MENUITEM_NATURE_TINTS,
+    MENUITEM_SKIP_BATTLE_INTRO,
     MENUITEM_CANCEL_PAGE_4,
     MENUITEM_PAGE4_COUNT,
 };
@@ -148,6 +149,7 @@ extern const u8 gText_OptionsMenu_PokemonSelection[];
 extern const u8 gText_OptionsMenu_SignBox[];
 extern const u8 gText_OptionsMenu_TextColours[];
 extern const u8 gText_OptionsMenu_NatureTints[];
+extern const u8 gText_OptionsMenu_SkipBattleIntro[];
 
 static const u8 *const sOptionMenuItemsNames[MENUITEM_COUNT] =
 {
@@ -182,6 +184,7 @@ static const u8 *const sOptionMenuItemsNames_ThirdPage[MENUITEM_PAGE3_COUNT] =
 static const u8 *const sOptionMenuItemsNames_FourthPage[MENUITEM_PAGE4_COUNT] =
 {
     [MENUITEM_NATURE_TINTS] = gText_OptionsMenu_NatureTints,
+    [MENUITEM_SKIP_BATTLE_INTRO] = gText_OptionsMenu_SkipBattleIntro,
     [MENUITEM_CANCEL_PAGE_4] = gText_OptionMenuCancel,
 };
 
@@ -330,6 +333,11 @@ static const u8 *const sNatureTintsOptions[] =
     gText_OptionsMenu_Off,
     gText_OptionsMenu_On,
 };
+static const u8 *const sSkipBattleIntroOptions[] =
+{
+    gText_OptionsMenu_Off,
+    gText_OptionsMenu_On,
+};
 
 // The frame type row builds its text at runtime, so it has no table here
 static const u8 *const *const sOptionMenuItemChoices[MENUITEM_COUNT] =
@@ -365,6 +373,7 @@ static const u8 *const *const sOptionMenuItemChoices_ThirdPage[MENUITEM_PAGE3_CO
 static const u8 *const *const sOptionMenuItemChoices_FourthPage[MENUITEM_PAGE4_COUNT] =
 {
     [MENUITEM_NATURE_TINTS] = sNatureTintsOptions,
+    [MENUITEM_SKIP_BATTLE_INTRO] = sSkipBattleIntroOptions,
     [MENUITEM_CANCEL_PAGE_4] = NULL,
 };
 
@@ -372,7 +381,7 @@ static const u8 *const *const sOptionMenuItemChoices_FourthPage[MENUITEM_PAGE4_C
 static const u16 sOptionMenuItemCounts[MENUITEM_COUNT] = {3, 2, 2, 2, 3, 10, 0};
 static const u16 sOptionMenuItemCounts_SecondPage[MENUITEM_PAGE2_COUNT] = {4, 2, 2, 2, 2, 2, 0};
 static const u16 sOptionMenuItemCounts_ThirdPage[MENUITEM_PAGE3_COUNT] = {3, 3, OPTIONS_OVERWORLD_SPEED_COUNT, OPTIONS_BATTLE_SPEED_COUNT, 2, 2, 0};
-static const u16 sOptionMenuItemCounts_FourthPage[MENUITEM_PAGE4_COUNT] = {2, 0};
+static const u16 sOptionMenuItemCounts_FourthPage[MENUITEM_PAGE4_COUNT] = {2, 2, 0};
 
 static u16 *GetPageOptions(u8 page)
 {
@@ -477,6 +486,7 @@ void CB2_OptionsMenuFromStartMenu(void)
     sOptionMenuPtr->option_thirdPage[MENUITEM_SIGN_BOX] = FlagGet(FLAG_OPTIONS_PLAIN_SIGN_BOX) ? 1 : 0;
     sOptionMenuPtr->option_thirdPage[MENUITEM_TEXT_COLOURS] = FlagGet(FLAG_OPTIONS_BLACK_TEXT) ? 1 : 0;
     sOptionMenuPtr->option_fourthPage[MENUITEM_NATURE_TINTS] = FlagGet(FLAG_OPTIONS_NATURE_TINTS_OFF) ? 0 : 1;
+    sOptionMenuPtr->option_fourthPage[MENUITEM_SKIP_BATTLE_INTRO] = FlagGet(FLAG_OPTIONS_SKIP_BATTLE_INTRO_SLIDE) ? 1 : 0;
 
     VarSet(VAR_TEMP_2, VarGet(VAR_LEVEL_CAPS));
     FlagGet(FLAG_DIVERGENT_WILD_ENCOUNTERS) ? FlagSet(FLAG_TEMP_C) : FlagClear(FLAG_TEMP_C);
@@ -579,6 +589,7 @@ void CloseAndSaveOptionMenu(u8 taskId)
     sOptionMenuPtr->option_thirdPage[MENUITEM_SIGN_BOX] == 1 ? FlagSet(FLAG_OPTIONS_PLAIN_SIGN_BOX) : FlagClear(FLAG_OPTIONS_PLAIN_SIGN_BOX);
     sOptionMenuPtr->option_thirdPage[MENUITEM_TEXT_COLOURS] == 1 ? FlagSet(FLAG_OPTIONS_BLACK_TEXT) : FlagClear(FLAG_OPTIONS_BLACK_TEXT);
     sOptionMenuPtr->option_fourthPage[MENUITEM_NATURE_TINTS] == 1 ? FlagClear(FLAG_OPTIONS_NATURE_TINTS_OFF) : FlagSet(FLAG_OPTIONS_NATURE_TINTS_OFF);
+    sOptionMenuPtr->option_fourthPage[MENUITEM_SKIP_BATTLE_INTRO] == 1 ? FlagSet(FLAG_OPTIONS_SKIP_BATTLE_INTRO_SLIDE) : FlagClear(FLAG_OPTIONS_SKIP_BATTLE_INTRO_SLIDE);
     if (FlagGet(FLAG_DIVERGENT_WILD_ENCOUNTERS_OPTION_SHOWN))
         sOptionMenuPtr->option_secondPage[MENUITEM_WILD_ENCOUNTERS] == 1 ? FlagSet(FLAG_DIVERGENT_WILD_ENCOUNTERS) : FlagClear(FLAG_DIVERGENT_WILD_ENCOUNTERS);
 

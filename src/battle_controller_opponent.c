@@ -4,6 +4,7 @@
 #include "../include/event_data.h"
 #include "../include/pokeball.h"
 #include "../include/random.h"
+#include "../include/sound.h"
 #include "../include/constants/trainers.h"
 
 #include "../include/new/ai_util.h"
@@ -17,6 +18,7 @@
 #include "../include/new/move_menu.h"
 #include "../include/new/multi.h"
 #include "../include/new/switching.h"
+#include "../include/new/trainer_sliding.h"
 
 /*
 battle_controller_opponent.c
@@ -273,6 +275,12 @@ void OpponentHandleDrawTrainerPic(void)
 	gSprites[gBattlerSpriteIds[gActiveBattler]].oam.affineParam = trainerPicId;
 	gSprites[gBattlerSpriteIds[gActiveBattler]].callback = SpriteCB_TrainerSlideIn;
 
+	if (IsBattleIntroSlideSkipped())
+	{
+		gSprites[gBattlerSpriteIds[gActiveBattler]].pos2.x = 0;
+		gSprites[gBattlerSpriteIds[gActiveBattler]].callback = SpriteCB_WaitForBattleIntroReveal;
+	}
+
 	gBattlerControllerFuncs[gActiveBattler] = CompleteOnBattlerSpriteCallbackDummy;
 }
 
@@ -441,9 +449,28 @@ void SpriteCB_SlideInTrainer(struct Sprite* sprite)
 }
 
 #define sBattler data[0]
+void SpriteCB_WildMonShowHealthbox(struct Sprite *sprite);
+
+static void SpriteCB_WildMonWaitForIntroReveal(struct Sprite *sprite)
+{
+	if (IsBattleIntroRevealed())
+	{
+		PlayCry1(sprite->data[2], 25); // The slide-in callback this stands in for plays the cry on arrival
+		sprite->callback = SpriteCB_WildMonShowHealthbox;
+	}
+}
+
 void SpriteCB_WildMon(struct Sprite *sprite)
 {
 	u32 selectedPalettes = 0x10000 << sprite->oam.paletteNum;
+
+	if (IsBattleIntroSlideSkipped())
+	{
+		sprite->pos2.x = 0;
+		sprite->callback = SpriteCB_WildMonWaitForIntroReveal;
+		StartSpriteAnimIfDifferent(sprite, 0);
+		return;
+	}
 
     sprite->callback = (void*) (0x8011D94 | 1); //SpriteCB_MoveWildMonToRight
     StartSpriteAnimIfDifferent(sprite, 0);
@@ -461,6 +488,8 @@ void SpriteCB_WildMonShowHealthbox(struct Sprite *sprite)
         SetHealthboxSpriteVisible(gHealthboxSpriteIds[sprite->sBattler]);
         sprite->callback = SpriteCallbackDummy;
         StartSpriteAnimIfDifferent(sprite, 0);
+        if (IsBattleIntroSlideSkipped()) //Was never darkened
+            return;
         if (!BeginNormalPaletteFade(selectedPalettes, 0, 10, 0, RGB(8, 8, 8))) //If a fade is already in progress,
 			gPaletteFade_selectedPalettes |= selectedPalettes; //Then add second mon in wild doubles to the palettes to unfade
     }

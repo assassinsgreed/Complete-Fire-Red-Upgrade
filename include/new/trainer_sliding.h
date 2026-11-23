@@ -14,6 +14,9 @@ void atk53_trainerslidein(void);
 void atkFF1C_handletrainerslidemsg(void);
 void atkFF1D_trytrainerslidefirstdownmsg(void);
 void atkFF1E_trainerslideout(void);
+bool8 IsBattleIntroSlideSkipped(void);
+bool8 IsBattleIntroRevealed(void);
+void SpriteCB_WaitForBattleIntroReveal(struct Sprite* sprite);
 
 //Functions Hooked In
 void HandleIntroSlide(u8 terrain);

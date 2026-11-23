@@ -17,6 +17,7 @@
 #include "../include/new/follow_me.h"
 #include "../include/new/frontier.h"
 #include "../include/new/multi.h"
+#include "../include/new/trainer_sliding.h"
 #include "../include/new/util.h"
 
 /*
@@ -746,6 +747,12 @@ void PlayerHandleDrawTrainerPic(void)
 	gSprites[gBattlerSpriteIds[gActiveBattler]].pos2.x = 240;
 	gSprites[gBattlerSpriteIds[gActiveBattler]].data[0] = -3; //-2; //Speed scrolling in
 	gSprites[gBattlerSpriteIds[gActiveBattler]].callback = SpriteCB_TrainerSlideIn; //sub_805D7AC in Emerald
+
+	if (IsBattleIntroSlideSkipped())
+	{
+		gSprites[gBattlerSpriteIds[gActiveBattler]].pos2.x = 0;
+		gSprites[gBattlerSpriteIds[gActiveBattler]].callback = SpriteCB_WaitForBattleIntroReveal;
+	}
 
 	gBattlerControllerFuncs[gActiveBattler] = Player_CompleteOnBattlerSpriteCallbackDummy;
 }

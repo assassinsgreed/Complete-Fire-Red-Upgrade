@@ -218,6 +218,57 @@ void TrainerSlideOutScriptingBank(void)
 	MarkBufferBankForExecution(gActiveBattler);
 }
 
+bool8 IsBattleIntroSlideSkipped(void)
+{
+	// Don't skip in Link battles (games need to stay in sync) or tutorials (they're paced to dialog).
+	if (gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_LINK_ESTABLISHED | BATTLE_TYPE_OAK_TUTORIAL | BATTLE_TYPE_OLD_MAN | BATTLE_TYPE_POKE_DUDE))
+		return FALSE;
+
+	return FlagGet(FLAG_OPTIONS_SKIP_BATTLE_INTRO_SLIDE);
+}
+
+// Wait here when skipping intros so cries, healthboxes and intro text
+// still wait until the scene is visible, like they wait for the slide to finish
+bool8 IsBattleIntroRevealed(void)
+{
+	return !(gIntroSlideFlags & 1) && !gPaletteFade->active;
+}
+
+void SpriteCB_WaitForBattleIntroReveal(struct Sprite* sprite)
+{
+	if (IsBattleIntroRevealed())
+		sprite->callback = SpriteCallbackDummy;
+}
+
+#define BattleIntroDrawTrainersOrMonsSprites ((void*) (0x8013070 | 1)) // Creates every intro sprite in one call, then moves on
+
+#define tWaitFrames data[13]
+#define tSlideFuncLo data[14]
+#define tSlideFuncHi data[15]
+
+// The curtain stays shut until the sprites exist, so nothing pops in after the scene shows.
+// Can't run inside HandleIntroSlide either: the controller that calls it sets gIntroSlideFlags
+// afterwards, and the waiting sprites would then wait on that flag forever.
+static void Task_RevealBattleIntro(u8 taskId)
+{
+	u32 i;
+	TaskFunc slideFunc;
+	bool8 timedOut = ++gTasks[taskId].tWaitFrames >= 60;
+
+	CpuFill16(RGB_BLACK, gPlttBufferFaded, PLTT_SIZE);
+	if (!timedOut
+	&& ((void*) gBattleMainFunc == BattleIntroDrawTrainersOrMonsSprites
+	 || gPaletteFade->active)) // A fade can't be started over another one
+		return;
+
+	slideFunc = (TaskFunc) ((u16) gTasks[taskId].tSlideFuncLo | ((u32) (u16) gTasks[taskId].tSlideFuncHi << 16));
+	gTasks[taskId].func = slideFunc;
+	for (i = 0; i < 1000 && gTasks[taskId].isActive && gTasks[taskId].func == slideFunc; ++i)
+		slideFunc(taskId); // Leaves the background exactly as the full slide would have
+	if (!BeginNormalPaletteFade(0xFFFFFFFF, 1, 16, 0, RGB_BLACK))
+		CpuCopy16(gPlttBufferUnfaded, gPlttBufferFaded, PLTT_SIZE);
+}
+
 //The modifications made to this function don't affect
 //sliding in anyway. They allow expanded Battle Backgrounds.
 void HandleIntroSlide(u8 terrain)
@@ -262,7 +313,19 @@ void HandleIntroSlide(u8 terrain)
 	gTasks[taskId].data[4] = 0;
 	gTasks[taskId].data[5] = 0;
 	gTasks[taskId].data[6] = 0;
+
+	if (IsBattleIntroSlideSkipped())
+	{
+		gTasks[taskId].tSlideFuncLo = (u32) gTasks[taskId].func & 0xFFFF;
+		gTasks[taskId].tSlideFuncHi = (u32) gTasks[taskId].func >> 16;
+		gTasks[taskId].tWaitFrames = 0;
+		gTasks[taskId].func = Task_RevealBattleIntro;
+	}
 }
+
+#undef tWaitFrames
+#undef tSlideFuncLo
+#undef tSlideFuncHi
 
 static u8 GetEnemyMonCount(bool8 onlyAlive)
 {
