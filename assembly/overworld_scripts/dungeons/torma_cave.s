@@ -268,6 +268,9 @@ MCaseyEvent:
 MCaseyEventPostBattle:
     msgbox gText_TormaCave_MCaseyCommentsOnBeingLost MSG_NORMAL
     applymovement Casey m_Question
+    msgbox gText_TormaCave_MCaseyAboutToLeave MSG_NORMAL
+    msgbox gText_TormaCave_GenericCaseyGivesVsSeeker MSG_NORMAL
+    obtainitem ITEM_VS_SEEKER 0x1
     msgbox gText_TormaCave_MCaseyLeaves MSG_NORMAL
     goto CaseyLeaves
 
@@ -289,6 +292,9 @@ FCaseyEventPostBattle:
 	applymovement Casey m_Surprise
     msgbox gText_TormaCave_FCaseyRemembers MSG_NORMAL
     applymovement Casey m_Question
+    msgbox gText_TormaCave_FCaseyAboutToLeave MSG_NORMAL
+    msgbox gText_TormaCave_GenericCaseyGivesVsSeeker MSG_NORMAL
+    obtainitem ITEM_VS_SEEKER 0x1
     msgbox gText_TormaCave_FCaseyLeaves MSG_NORMAL
     goto CaseyLeaves
 

@@ -273,6 +273,9 @@ CB2_NewGame 812EB54
 FieldUseFunc_VsSeeker 887A054
 CB2_PartyMenuFromField 801D7FC
 CB2_ItemMenuFromField 801D800
+#else
+##VS Seeker (item 362) usable indoors and in dungeons, not just routes/towns/cities
+FieldUseFunc_VsSeeker 8731960
 #endif
 
 ##Enable Ability Capusle & form change items, pointing to location in our ROM

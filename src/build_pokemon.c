@@ -38,6 +38,7 @@
 #include "../include/new/pokemon_storage_system.h"
 #include "../include/new/species_tables.h"
 #include "../include/new/util.h"
+#include "../include/new/vs_seeker_rematch.h"
 
 #include "Tables/battle_tower_spreads.h"
 #include "Tables/raid_encounters.h"
@@ -215,6 +216,10 @@ static void PostProcessTeam(struct Pokemon* party, struct TeamBuilder* builder);
 static void TryShuffleMovesForCamomons(struct Pokemon* party, u8 tier, u16 trainerId);
 static u8 GetPartyIdFromPartyData(struct Pokemon* mon);
 static u8 GetHighestMonLevel(const struct Pokemon* const party);
+static u8 GetLowestMonLevel(const struct Pokemon* const party);
+static u8 GetTrainerPartyMonLevel(const struct Trainer* trainer, u8 index);
+static u16 GetTrainerPartyMonHeldItem(const struct Trainer* trainer, u8 index);
+static void ScaleVsSeekerRematchMon(u16* species, u8* level, u8 maxTrainerLevel, u8 lowestPlayerLevel, bool8 canEvolve);
 static void CheckShinyMon(struct Pokemon* mon);
 #ifdef UNBOUND
 extern u8 GetEVSpreadNumForUnboundRivalChallenge(struct Pokemon* mon, u32 aiFlags, u8 trainerClass);
@@ -975,6 +980,18 @@ static u8 CreateNPCTrainerParty(struct Pokemon* const party, const u16 trainerId
 		highestPlayerLevel = 0;
 		canEvolveMon = FALSE;
 		#endif
+
+		bool8 vsSeekerRematch = side == B_SIDE_OPPONENT && IsVsSeekerRematchBattle(trainerId);
+		u8 rematchMaxTrainerLevel = 0;
+		u8 rematchLowestPlayerLevel = 0;
+
+		if (vsSeekerRematch)
+		{
+			for (i = 0; i < monsCount; ++i)
+				rematchMaxTrainerLevel = MathMax(rematchMaxTrainerLevel, GetTrainerPartyMonLevel(trainer, i));
+
+			rematchLowestPlayerLevel = GetLowestMonLevel(gPlayerParty);
+		}
 
 		#ifdef FLAG_POKEMON_RANDOMIZER
 		setCustomMoves = FlagGet(FLAG_BATTLE_FACILITY) //Don't set custom moves when the species wouldn't be randomized normally
@@ -4275,6 +4292,65 @@ static u8 GetHighestMonLevel(const struct Pokemon* const party)
 	}
 
 	return (max == 0) ? 1 : max; //Guarantee a sane, non-zero level even for an all-Egg/empty party
+}
+
+static u8 GetLowestMonLevel(const struct Pokemon* const party)
+{
+	u8 min = MAX_LEVEL;
+
+	for (int i = 0; i < PARTY_SIZE; ++i)
+	{
+		u16 species = GetMonData(&party[i], MON_DATA_SPECIES2, NULL);
+
+		if (species == SPECIES_NONE || species == SPECIES_EGG)
+			continue;
+
+		u8 level = GetMonData(&party[i], MON_DATA_LEVEL, NULL);
+		if (level < min)
+			min = level;
+	}
+
+	return min;
+}
+
+static u8 GetTrainerPartyMonLevel(const struct Trainer* trainer, u8 index)
+{
+	switch (trainer->partyFlags) {
+		case PARTY_FLAG_CUSTOM_MOVES:
+			return trainer->party.NoItemCustomMoves[index].lvl;
+		case PARTY_FLAG_HAS_ITEM:
+			return trainer->party.ItemDefaultMoves[index].lvl;
+		case PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM:
+			return trainer->party.ItemCustomMoves[index].lvl;
+		default:
+			return trainer->party.NoItemDefaultMoves[index].lvl;
+	}
+}
+
+static u16 GetTrainerPartyMonHeldItem(const struct Trainer* trainer, u8 index)
+{
+	switch (trainer->partyFlags) {
+		case PARTY_FLAG_HAS_ITEM:
+			return trainer->party.ItemDefaultMoves[index].heldItem;
+		case PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM:
+			return trainer->party.ItemCustomMoves[index].heldItem;
+		default:
+			return ITEM_NONE;
+	}
+}
+
+// The rematcher's strongest mon matches the player's weakest and the rest keep their gap below it.
+// Levels only ever go up, so an under-levelled party still faces the original team.
+static void ScaleVsSeekerRematchMon(u16* species, u8* level, u8 maxTrainerLevel, u8 lowestPlayerLevel, bool8 canEvolve)
+{
+	u8 gapBelowStrongest = (maxTrainerLevel > *level) ? maxTrainerLevel - *level : 0;
+	u8 newLevel = (lowestPlayerLevel > gapBelowStrongest) ? lowestPlayerLevel - gapBelowStrongest : 1;
+
+	if (newLevel > *level)
+		*level = MathMin(newLevel, MAX_LEVEL);
+
+	if (canEvolve)
+		EvolveSpeciesByLevel(species, *level);
 }
 
 u8 GetMonPokeBall(struct PokemonSubstruct0* data)

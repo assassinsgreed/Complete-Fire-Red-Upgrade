@@ -3921,4 +3921,12 @@ void FieldUseFunc_VsSeeker(u8 taskId)
 		SetUpItemUseOnFieldCallback(taskId);
 	}
 }
+#else
+// Vanilla only allows routes, towns and cities. Rematches are gated per map and class in
+// vs_seeker_rematch.c, so the item itself works indoors and in dungeons.
+void FieldUseFunc_VsSeeker(u8 taskId)
+{
+	sItemUseOnFieldCB = (void*) (0x810C670 | 1); // Task_VsSeeker_0
+	SetUpItemUseOnFieldCallback(taskId);
+}
 #endif

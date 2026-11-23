@@ -335,7 +335,7 @@ GraphicsInfo_MCCycling 839FDB4
 GraphicsInfo_MCSurfing 839FDB8
 GraphicsInfo_MCFieldMove 839FDBC
 GraphicsInfo_MCFishing 839FDC0
-GraphicsInfo_MCFieldMove 839FDC4
+GraphicsInfo_MCVSSeeker 839FDC4
 GraphicsInfo_MCVSSeekerBike 839FDC8
 ## Replace Leaf Movement sprites (7-13)
 GraphicsInfo_FeMCStanding 839FDCC
@@ -343,7 +343,7 @@ GraphicsInfo_FeMCCycling 839FDD0
 GraphicsInfo_FeMCSurfing 839FDD4
 GraphicsInfo_FeMCFieldMove 839FDD8
 GraphicsInfo_FeMCFishing 839FDDC
-GraphicsInfo_FeMCFieldMove 839FDE0
+GraphicsInfo_FeMCVSSeeker 839FDE0
 GraphicsInfo_FeMCVSSeekerBike 839FDE4
 ## Replace Grumpy Old Man (33)
 GraphicsInfo_ProfessorSakura 839FE34

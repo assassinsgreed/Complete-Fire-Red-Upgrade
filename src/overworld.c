@@ -63,6 +63,7 @@
 #include "../include/new/trainer_card.h"
 #include "../include/new/wild_encounter.h"
 #include "../include/new/build_pokemon.h"
+#include "../include/new/vs_seeker_rematch.h"
 
 /*
 overworld.c
@@ -892,15 +893,12 @@ const u8* BattleSetup_ConfigureTrainerBattle(const u8* data)
 		case TRAINER_BATTLE_DOUBLE_SCALED:
 			TrainerBattleLoadArgs(sDoubleBattleParams, data);
 			SetMapVarsToTrainer();
-			return EventScript_TryDoDoubleTrainerBattle;
+			return TryGetVsSeekerRematchScript(EventScript_TryDoDoubleTrainerBattle);
 
 		case TRAINER_BATTLE_REMATCH:
 			//QuestLogRemtachBattleStore();
 			TrainerBattleLoadArgs(sOrdinaryBattleParams, data);
 			SetMapVarsToTrainer();
-			#ifndef UNBOUND
-			gTrainerBattleOpponent_A = GetRematchTrainerId(gTrainerBattleOpponent_A);
-			#endif
 			return EventScript_TryDoRematchBattle;
 
 		case TRAINER_BATTLE_CONTINUE_SCRIPT_DOUBLE:
@@ -913,9 +911,6 @@ const u8* BattleSetup_ConfigureTrainerBattle(const u8* data)
 			//QuestLogRemtachBattleStore();
 			TrainerBattleLoadArgs(sDoubleBattleParams, data);
 			SetMapVarsToTrainer();
-			#ifndef UNBOUND
-			gTrainerBattleOpponent_A = GetRematchTrainerId(gTrainerBattleOpponent_A);
-			#endif
 			return EventScript_TryDoDoubleRematchBattle;
 
 		case TRAINER_BATTLE_OAK_TUTORIAL:
@@ -953,15 +948,11 @@ const u8* BattleSetup_ConfigureTrainerBattle(const u8* data)
 			VarSet(VAR_SECOND_OPPONENT, gTrainerBattleOpponent_B);
 			FlagSet(FLAG_TWO_OPPONENTS);
 			gApproachingTrainerId = 0;
-			return EventScript_TryDoTwoOpponentBattle;
+			return TryGetVsSeekerRematchScript(EventScript_TryDoTwoOpponentBattle);
 
 		case TRAINER_BATTLE_REMATCH_TWO_OPPONENTS:
 			TrainerBattleLoadArgs(sTwoOpponentBattleParams, data);
 			SetMapVarsToTrainer();
-			#ifndef UNBOUND
-			gTrainerBattleOpponent_A = GetRematchTrainerId(gTrainerBattleOpponent_A);
-			gTrainerBattleOpponent_B = GetRematchTrainerId(gTrainerBattleOpponent_B);
-			#endif
 			VarSet(VAR_SECOND_OPPONENT, gTrainerBattleOpponent_B);
 			FlagSet(FLAG_TWO_OPPONENTS);
 			gApproachingTrainerId = 0;
@@ -982,6 +973,7 @@ const u8* BattleSetup_ConfigureTrainerBattle(const u8* data)
 			{
 				TrainerBattleLoadArgs(sOrdinaryBattleParams, data);
 				SetMapVarsToTrainer();
+				return TryGetVsSeekerRematchScript(EventScript_TryDoNormalTrainerBattle);
 			}
 			else
 			{
@@ -2186,6 +2178,12 @@ void PostReleaseAutomaticFixes(void)
 		FlagSet(FLAG_ROUTE13_CAMERUPTITE);
 		FlagSet(FLAG_ROUTE19_ALTARIANITE);
 		FlagSet(FLAG_ROUTE16_AUDINITE);
+	}
+
+	// v2.0 give Vs. Seeker if not already obtained
+	if (FlagGet(FLAG_BATTLED_CASEY_IN_TORMA_CAVE) && !CheckBagHasItem(ITEM_VS_SEEKER, 1))
+	{
+		AddBagItem(ITEM_VS_SEEKER, 1);
 	}
 }
 

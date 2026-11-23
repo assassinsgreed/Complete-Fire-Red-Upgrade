@@ -840,3 +840,9 @@ OverworldBasic_BuildOamBufferHook 805659A 0
 ##Nature-tinted Pokemon sprite palettes. Replaces DPE's hooks at the same addresses and calls through to them
 GetMonSpritePalFromSpeciesAndPersonality_NatureTint 80440F4 3
 GetMonSpritePalStructFromOtIdPersonality_NatureTint 8044180 3
+
+##VS Seeker rematches for ordinary trainers: replace the Kanto rematch-table lookups
+VsSeeker_GetNextAvailableRematchTrainer 810D164 3
+VsSeeker_IsTrainerReadyForRematch 810CED0 3
+VsSeeker_ClearRematchStateAfterBattle 810CB90 3
+VsSeeker_GetTrainerIdFromScript 810D074 3

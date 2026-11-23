@@ -110,6 +110,30 @@ extern const u8 GenesectTiles[];
 #define gEventObjectImageAnimTable_Fishing ((const union AnimCmd* const*) 0x83A3668)
 #define gEventObjectImageAnimTable_VsSeekerBike ((const union AnimCmd* const*) 0x83A3640)
 
+// Reuses the Pokeball raised animation
+static const union AnimCmd sAnim_VsSeeker[] =
+{
+	ANIMCMD_FRAME(0, 4),
+	ANIMCMD_FRAME(1, 4),
+	ANIMCMD_FRAME(2, 4),
+	ANIMCMD_FRAME(3, 4),
+	ANIMCMD_FRAME(4, 52),
+	ANIMCMD_FRAME(3, 4),
+	ANIMCMD_FRAME(2, 4),
+	ANIMCMD_FRAME(1, 4),
+	ANIMCMD_FRAME(0, 4),
+	ANIMCMD_END,
+};
+
+// Face-direction anim numbers 0-3 can be started on this sprite too, so every slot plays the hold-up
+static const union AnimCmd* const gEventObjectImageAnimTable_VsSeeker[] =
+{
+	sAnim_VsSeeker,
+	sAnim_VsSeeker,
+	sAnim_VsSeeker,
+	sAnim_VsSeeker,
+};
+
 // #region MC
 static const struct SpriteFrameImage Table_MCStanding[] =
 {
@@ -1250,6 +1274,26 @@ const struct EventObjectGraphicsInfo GraphicsInfo_MCFieldMove =
     .affineAnims = gDummySpriteAffineAnimTable,
 };
 
+const struct EventObjectGraphicsInfo GraphicsInfo_MCVSSeeker =
+{
+    .tileTag = 0xFFFF,
+    .paletteTag1 = 0x1207,
+    .paletteTag2 = EVENT_OBJ_PAL_TAG_NONE,
+    .size = (16 * 32) / 2,
+    .width = 16,
+    .height = 32,
+    .shadowSize = SHADOW_SIZE_M,
+    .inanimate = FALSE,
+    .disableReflectionPaletteLoad = FALSE,
+    .tracks = TRACKS_NONE,
+    .gender = MALE,
+    .oam = gEventObjectBaseOam_16x32,
+    .subspriteTables = gEventObjectSpriteOamTables_16x32,
+    .anims = gEventObjectImageAnimTable_VsSeeker,
+    .images = Table_MCFieldMove,
+    .affineAnims = gDummySpriteAffineAnimTable,
+};
+
 const struct EventObjectGraphicsInfo GraphicsInfo_MCFishing =
 {
     .tileTag = 0xFFFF,
@@ -1366,6 +1410,26 @@ const struct EventObjectGraphicsInfo GraphicsInfo_FeMCFieldMove =
     .oam = gEventObjectBaseOam_16x32,
     .subspriteTables = gEventObjectSpriteOamTables_16x32,
     .anims = gEventObjectImageAnimTable_FieldMove,
+    .images = Table_FeMCFieldMove,
+    .affineAnims = gDummySpriteAffineAnimTable,
+};
+
+const struct EventObjectGraphicsInfo GraphicsInfo_FeMCVSSeeker =
+{
+    .tileTag = 0xFFFF,
+    .paletteTag1 = 0x1208,
+    .paletteTag2 = EVENT_OBJ_PAL_TAG_NONE,
+    .size = (16 * 32) / 2,
+    .width = 16,
+    .height = 32,
+    .shadowSize = SHADOW_SIZE_M,
+    .inanimate = FALSE,
+    .disableReflectionPaletteLoad = FALSE,
+    .tracks = TRACKS_NONE,
+    .gender = FEMALE,
+    .oam = gEventObjectBaseOam_16x32,
+    .subspriteTables = gEventObjectSpriteOamTables_16x32,
+    .anims = gEventObjectImageAnimTable_VsSeeker,
     .images = Table_FeMCFieldMove,
     .affineAnims = gDummySpriteAffineAnimTable,
 };

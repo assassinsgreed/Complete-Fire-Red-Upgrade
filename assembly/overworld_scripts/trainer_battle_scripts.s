@@ -142,6 +142,31 @@ EventScript_TryDoTwoOpponentRematchBattle:
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
+@ The vanilla normal-battle scripts minus their trainer-flag check, which would send a lit-up
+@ trainer to its post-battle text. 0x81A4FC7 is the shared intro-speech-and-start tail.
+.global EventScript_VsSeekerRematchSingle
+EventScript_VsSeekerRematchSingle:
+	lock
+	faceplayer
+	call EventScript_RevealTrainer
+	special SetUpTrainerEncounterMusic
+	special SetUpTrainerMovement
+	goto 0x81A4FC7
+
+.global EventScript_VsSeekerRematchDouble
+EventScript_VsSeekerRematchDouble:
+	lock
+	faceplayer
+	call EventScript_RevealTrainer
+	special HasEnoughMonsForDoubleBattle
+	compare LASTRESULT 0
+	if notequal _goto EventScript_NotEnoughMonsForDoubleBattle
+	special SetUpTrainerEncounterMusic
+	special SetUpTrainerMovement
+	goto 0x81A4FC7
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+
 TrainerFaceFixScript:
 	call FollowerPositionFixScript
 	callasm TrainerFaceFix

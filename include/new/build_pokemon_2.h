@@ -30,6 +30,9 @@
 			ModifySpeciesAndLevelForGenericBattle(&speciesToCreate, &lvl, minPartyLevel, highestPlayerLevel, modifiedAveragePlayerLevel, trainer->partyFlags, trainer->partySize, canEvolveMon);	\
 	}																																						\
 																																							\
+	if (vsSeekerRematch)																																	\
+		ScaleVsSeekerRematchMon(&speciesToCreate, &lvl, rematchMaxTrainerLevel, rematchLowestPlayerLevel, GetTrainerPartyMonHeldItem(trainer, i) != ITEM_EVIOLITE);	\
+																																							\
 	CreateMon(&party[i], speciesToCreate, lvl, baseIV, TRUE, personalityValue, otIdType, otid);																\
 	TryFixMiniorForm(&party[i]);																															\
 	party[i].metLevel = structure[i].lvl;																													\

@@ -85,8 +85,11 @@ You're so strong! Much stronger than\nI expected.
 #org @gText_TormaCave_MCaseyCommentsOnBeingLost
 It just isn't my day, huh.\pI got lost on my way to Ferrox\nVillage, and instead I found myself\la strong trainer.
 
+#org @gText_TormaCave_MCaseyAboutToLeave
+Huh? It's actually back the way I\ncame? Well that's embarrassing.\pHey, thanks, uh[.]\p[PLAYER]?\pThanks, [PLAYER]. You're a good\nperson.
+
 #org @gText_TormaCave_MCaseyLeaves
-Huh? It's actually back the way I\ncame? Well that's embarrassing.\pHey, thanks, uh[.]\p[PLAYER]?\pThanks, [PLAYER]. You're a good\nperson.\pI hope we meet each other again on\nthe road some day.\pTill then, see you.
+[BLUE]I hope we meet each other again on\nthe road some day.\pTill then, see you.[BLACK]
 
 #org @gText_TormaCave_FCaseyFirstMessage
 Oooohhh, drat! I'm so lost!
@@ -115,5 +118,14 @@ That was a good battle!\p[.]So good I forgot what I was doing,\nhaha[.]
 #org @gText_TormaCave_FCaseyRemembers
 Oh yeah! I was trying to get to\nFerrox Village and got lost in this\lcave.
 
+#org @gText_TormaCave_FCaseyAboutToLeave
+[.]Huh? It's actually the way I came\nfrom?\pOh no[.] I must've gotten more lost\nthan I thought.\pThanks, uh[.]\p[PLAYER]?\pThanks, [PLAYER], I owe you one!\nWe're officially friends now.
+
 #org @gText_TormaCave_FCaseyLeaves
-[.]Huh? It's actually the way I came\nfrom?\pOh no[.] I must've gotten more lost\nthan I thought.\pThanks, uh[.]\p[PLAYER]?\pThanks, [PLAYER], I owe you one!\nWe're officially friends now.\pWell, I've gotta get going; there are\nmore badges to get.\pI'll see you around, okay?
+[RED]Well, I've gotta get going; there are\nmore badges to get.\pI'll see you around, okay?[BLACK]
+
+#org @gText_TormaCave_GenericCaseyGivesVsSeeker
+If you're a trainer, you must be\nwanting to get stronger, right?\pHere, take this!
+
+#org @gText_TormaCave_ObtainedTheVsSeeker
+Obtained the [GREEN]VS Seeker[BLACK]!
