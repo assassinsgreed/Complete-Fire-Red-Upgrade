@@ -102,6 +102,7 @@
 #define FLAG_OPTIONS_SHORT_NURSE_HEAL 0x949 // Option to shorten the Pokemon Center / route nurse healing sequence
 #define FLAG_OPTIONS_PLAIN_SIGN_BOX 0x94D // Accessibility option: signs use the standard message box instead of the beige signpost frame
 #define FLAG_OPTIONS_BLACK_TEXT 0x94E // Accessibility option: overworld message boxes print in black only, ignoring NPC gender colours and inline colour codes
+#define FLAG_OPTIONS_NATURE_TINTS_OFF 0x953 // Option to stop tinting Pokemon front and back sprites by nature. Nature tints are on by default
 #define VAR_OVERWORLD_SPEED 0x5158 // Option for how fast the player walks, runs, bikes and surfs. Followers and copycat NPCs match it
 #define VAR_BATTLE_SPEED 0x5159 // Option for how fast battle animations, text, and logic run at. This scales each frame pace according to the multiplier
 #define VAR_LAST_USED_BALL 0x5157 // Saved copy of gLastUsedBall (which lives in unsaved RAM) to restore after reloading the game

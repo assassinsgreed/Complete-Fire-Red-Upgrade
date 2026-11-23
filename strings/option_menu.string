@@ -1,11 +1,14 @@
 #org @gText_PickSwitchCancel_Page1
-[L_BUTTON][R_BUTTON]Page 1/3 [DPAD_UP_DOWN]Pick [DPAD_LEFT_RIGHT]Switch [A_BUTTON][B_BUTTON]Save & Close
+[L_BUTTON][R_BUTTON]Page 1/4 [DPAD_UP_DOWN]Pick [DPAD_LEFT_RIGHT]Switch [A_BUTTON][B_BUTTON]Save & Close
 
 #org @gText_PickSwitchCancel_Page2
-[L_BUTTON][R_BUTTON]Page 2/3 [DPAD_UP_DOWN]Pick [DPAD_LEFT_RIGHT]Switch [A_BUTTON][B_BUTTON]Save & Close
+[L_BUTTON][R_BUTTON]Page 2/4 [DPAD_UP_DOWN]Pick [DPAD_LEFT_RIGHT]Switch [A_BUTTON][B_BUTTON]Save & Close
 
 #org @gText_PickSwitchCancel_Page3
-[L_BUTTON][R_BUTTON]Page 3/3 [DPAD_UP_DOWN]Pick [DPAD_LEFT_RIGHT]Switch [A_BUTTON][B_BUTTON]Save & Close
+[L_BUTTON][R_BUTTON]Page 3/4 [DPAD_UP_DOWN]Pick [DPAD_LEFT_RIGHT]Switch [A_BUTTON][B_BUTTON]Save & Close
+
+#org @gText_PickSwitchCancel_Page4
+[L_BUTTON][R_BUTTON]Page 4/4 [DPAD_UP_DOWN]Pick [DPAD_LEFT_RIGHT]Switch [A_BUTTON][B_BUTTON]Save & Close
 
 #org @gText_OptionsMenu_On
 On
@@ -129,3 +132,6 @@ Default
 
 #org @gText_OptionsMenu_TextColours_BlackOnly
 Black Only
+
+#org @gText_OptionsMenu_NatureTints
+Pokemon Nature Tints

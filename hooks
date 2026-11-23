@@ -836,3 +836,7 @@ MPlayImmInitSafe 081DD314 1
 
 ##Sprites under fog-covered metatile overrides (bridge, tree crowns): split when building OAM (OverworldBasic's BuildOamBuffer call)
 OverworldBasic_BuildOamBufferHook 805659A 0
+
+##Nature-tinted Pokemon sprite palettes. Replaces DPE's hooks at the same addresses and calls through to them
+GetMonSpritePalFromSpeciesAndPersonality_NatureTint 80440F4 3
+GetMonSpritePalStructFromOtIdPersonality_NatureTint 8044180 3

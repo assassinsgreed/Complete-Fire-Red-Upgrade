@@ -170,6 +170,34 @@ def SyncRegionalDexTables():
         WriteLinkerSymbol(linkerSymbol, address)
 
 
+# BPRE.ld symbol -> the vanilla function the base ROM hooks into that DPE function
+DPE_HOOKED_FUNCTIONS = {
+    "DPE_GetFrontSpritePalFromSpeciesAndPersonality": 0x080440F4,
+    "DPE_GetMonSpritePalStructFromOtIdPersonality": 0x08044180,
+}
+DPE_HOOK_PREFIX = b'\x00\x4B\x18\x47'  # ldr r3, [pc, #0]; bx r3, followed by the target address
+
+
+def SyncDPEHookedFunctions():
+    """Point BPRE.ld at the DPE functions that src/nature_tint.c calls through to.
+
+    Its hooks overwrite DPE's at the same vanilla addresses in the output ROM, so the base ROM is the
+    only place left that records where DPE's functions are. Calling a stale address would jump into
+    the middle of whatever DPE moved there, so a hook that isn't where it should be stops the build."""
+    with open(ROM_NAME, 'rb') as rom:
+        romData = rom.read()
+
+    for linkerSymbol, hookAt in sorted(DPE_HOOKED_FUNCTIONS.items()):
+        offset = hookAt - 0x08000000
+
+        if romData[offset:offset + 4] != DPE_HOOK_PREFIX or ReadLinkerSymbol(linkerSymbol) is None:
+            print('Error: could not find DPE\'s hook at ' + hex(hookAt) + ' in "' + ROM_NAME + '",')
+            print('or ' + linkerSymbol + ' is missing from BPRE.ld.')
+            sys.exit(1)
+
+        WriteLinkerSymbol(linkerSymbol, int.from_bytes(romData[offset + 4:offset + 8], byteorder='little'))
+
+
 def BuildCode():
     if shutil.which('python3') is not None:
         result = os.system("python3 scripts/build.py")
@@ -254,6 +282,7 @@ def main():
             EditLinker(offset)
             EditInsert(offset)
             SyncRegionalDexTables()
+            SyncDPEHookedFunctions()
             BuildCode()
             InsertCode()
             ApplyCustomHacks()

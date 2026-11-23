@@ -521,6 +521,9 @@ CheckPartyHasHadPokerus = 0x8043AD8 | 1;
 TryIncrementMonLevel = 0x8043B90 | 1;
 GetMonSpritePalFromSpeciesAndPersonality = 0x80440F4 | 1;
 GetMonSpritePalStructFromOtIdPersonality = 0x8044180 | 1;
+/* DPE functions the base ROM hooks the two above into; scripts/make.py keeps these in sync */
+DPE_GetFrontSpritePalFromSpeciesAndPersonality = 0x9856579;
+DPE_GetMonSpritePalStructFromOtIdPersonality = 0x9856545;
 GetPokeFlavourRelation = 0x8044234 | 1;
 IsTradedMon = 0x804425C | 1;
 IsOtherTrainer = 0x8044288 | 1;

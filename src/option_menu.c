@@ -95,7 +95,14 @@ enum
     MENUITEM_PAGE3_COUNT,
 };
 
-#define OPTION_MENU_PAGE_COUNT 3
+enum
+{
+    MENUITEM_NATURE_TINTS,
+    MENUITEM_CANCEL_PAGE_4,
+    MENUITEM_PAGE4_COUNT,
+};
+
+#define OPTION_MENU_PAGE_COUNT 4
 
 // Window Ids
 enum
@@ -114,6 +121,7 @@ struct OptionMenu
     /*0x??*/ u8 page;
     /*0x??*/ u16 option_secondPage[MENUITEM_PAGE2_COUNT];
     /*0x??*/ u16 option_thirdPage[MENUITEM_PAGE3_COUNT];
+    /*0x??*/ u16 option_fourthPage[MENUITEM_PAGE4_COUNT];
 };
 
 extern struct OptionMenu *sOptionMenuPtr;
@@ -139,6 +147,7 @@ extern const u8 gText_OptionsMenu_NurseHealing[];
 extern const u8 gText_OptionsMenu_PokemonSelection[];
 extern const u8 gText_OptionsMenu_SignBox[];
 extern const u8 gText_OptionsMenu_TextColours[];
+extern const u8 gText_OptionsMenu_NatureTints[];
 
 static const u8 *const sOptionMenuItemsNames[MENUITEM_COUNT] =
 {
@@ -169,6 +178,11 @@ static const u8 *const sOptionMenuItemsNames_ThirdPage[MENUITEM_PAGE3_COUNT] =
     [MENUITEM_SIGN_BOX] = gText_OptionsMenu_SignBox,
     [MENUITEM_TEXT_COLOURS] = gText_OptionsMenu_TextColours,
     [MENUITEM_CANCEL_PAGE_3] = gText_OptionMenuCancel,
+};
+static const u8 *const sOptionMenuItemsNames_FourthPage[MENUITEM_PAGE4_COUNT] =
+{
+    [MENUITEM_NATURE_TINTS] = gText_OptionsMenu_NatureTints,
+    [MENUITEM_CANCEL_PAGE_4] = gText_OptionMenuCancel,
 };
 
 extern const u8 gText_TextSpeedSlow[];
@@ -311,6 +325,11 @@ static const u8 *const sWildEncountersOptions[] =
     gText_OptionsMenu_PokemonSelection_Standard,
     gText_OptionsMenu_PokemonSelection_Divergent,
 };
+static const u8 *const sNatureTintsOptions[] =
+{
+    gText_OptionsMenu_Off,
+    gText_OptionsMenu_On,
+};
 
 // The frame type row builds its text at runtime, so it has no table here
 static const u8 *const *const sOptionMenuItemChoices[MENUITEM_COUNT] =
@@ -343,11 +362,17 @@ static const u8 *const *const sOptionMenuItemChoices_ThirdPage[MENUITEM_PAGE3_CO
     [MENUITEM_TEXT_COLOURS] = sTextColoursOptions,
     [MENUITEM_CANCEL_PAGE_3] = NULL,
 };
+static const u8 *const *const sOptionMenuItemChoices_FourthPage[MENUITEM_PAGE4_COUNT] =
+{
+    [MENUITEM_NATURE_TINTS] = sNatureTintsOptions,
+    [MENUITEM_CANCEL_PAGE_4] = NULL,
+};
 
 // # of choices per option, not counting cancel
 static const u16 sOptionMenuItemCounts[MENUITEM_COUNT] = {3, 2, 2, 2, 3, 10, 0};
 static const u16 sOptionMenuItemCounts_SecondPage[MENUITEM_PAGE2_COUNT] = {4, 2, 2, 2, 2, 2, 0};
 static const u16 sOptionMenuItemCounts_ThirdPage[MENUITEM_PAGE3_COUNT] = {3, 3, OPTIONS_OVERWORLD_SPEED_COUNT, OPTIONS_BATTLE_SPEED_COUNT, 2, 2, 0};
+static const u16 sOptionMenuItemCounts_FourthPage[MENUITEM_PAGE4_COUNT] = {2, 0};
 
 static u16 *GetPageOptions(u8 page)
 {
@@ -355,6 +380,7 @@ static u16 *GetPageOptions(u8 page)
     {
         case 1:  return sOptionMenuPtr->option_secondPage;
         case 2:  return sOptionMenuPtr->option_thirdPage;
+        case 3:  return sOptionMenuPtr->option_fourthPage;
         default: return sOptionMenuPtr->option;
     }
 }
@@ -365,6 +391,7 @@ static const u8 *const *GetPageItemNames(u8 page)
     {
         case 1:  return sOptionMenuItemsNames_SecondPage;
         case 2:  return sOptionMenuItemsNames_ThirdPage;
+        case 3:  return sOptionMenuItemsNames_FourthPage;
         default: return sOptionMenuItemsNames;
     }
 }
@@ -375,6 +402,7 @@ static const u8 *const *const *GetPageItemChoices(u8 page)
     {
         case 1:  return sOptionMenuItemChoices_SecondPage;
         case 2:  return sOptionMenuItemChoices_ThirdPage;
+        case 3:  return sOptionMenuItemChoices_FourthPage;
         default: return sOptionMenuItemChoices;
     }
 }
@@ -385,6 +413,7 @@ static const u16 *GetPageItemCounts(u8 page)
     {
         case 1:  return sOptionMenuItemCounts_SecondPage;
         case 2:  return sOptionMenuItemCounts_ThirdPage;
+        case 3:  return sOptionMenuItemCounts_FourthPage;
         default: return sOptionMenuItemCounts;
     }
 }
@@ -395,6 +424,7 @@ static u8 GetPageItemCount(u8 page) // Rows on the page, including cancel
     {
         case 1:  return MENUITEM_PAGE2_COUNT;
         case 2:  return MENUITEM_PAGE3_COUNT;
+        case 3:  return MENUITEM_PAGE4_COUNT;
         default: return MENUITEM_COUNT;
     }
 }
@@ -446,6 +476,7 @@ void CB2_OptionsMenuFromStartMenu(void)
         sOptionMenuPtr->option_thirdPage[MENUITEM_BATTLE_SPEED] = OPTIONS_BATTLE_SPEED_NORMAL;
     sOptionMenuPtr->option_thirdPage[MENUITEM_SIGN_BOX] = FlagGet(FLAG_OPTIONS_PLAIN_SIGN_BOX) ? 1 : 0;
     sOptionMenuPtr->option_thirdPage[MENUITEM_TEXT_COLOURS] = FlagGet(FLAG_OPTIONS_BLACK_TEXT) ? 1 : 0;
+    sOptionMenuPtr->option_fourthPage[MENUITEM_NATURE_TINTS] = FlagGet(FLAG_OPTIONS_NATURE_TINTS_OFF) ? 0 : 1;
 
     VarSet(VAR_TEMP_2, VarGet(VAR_LEVEL_CAPS));
     FlagGet(FLAG_DIVERGENT_WILD_ENCOUNTERS) ? FlagSet(FLAG_TEMP_C) : FlagClear(FLAG_TEMP_C);
@@ -547,6 +578,7 @@ void CloseAndSaveOptionMenu(u8 taskId)
     sOptionMenuPtr->option_secondPage[MENUITEM_NURSE_HEALING] == 1 ? FlagSet(FLAG_OPTIONS_SHORT_NURSE_HEAL) : FlagClear(FLAG_OPTIONS_SHORT_NURSE_HEAL);
     sOptionMenuPtr->option_thirdPage[MENUITEM_SIGN_BOX] == 1 ? FlagSet(FLAG_OPTIONS_PLAIN_SIGN_BOX) : FlagClear(FLAG_OPTIONS_PLAIN_SIGN_BOX);
     sOptionMenuPtr->option_thirdPage[MENUITEM_TEXT_COLOURS] == 1 ? FlagSet(FLAG_OPTIONS_BLACK_TEXT) : FlagClear(FLAG_OPTIONS_BLACK_TEXT);
+    sOptionMenuPtr->option_fourthPage[MENUITEM_NATURE_TINTS] == 1 ? FlagClear(FLAG_OPTIONS_NATURE_TINTS_OFF) : FlagSet(FLAG_OPTIONS_NATURE_TINTS_OFF);
     if (FlagGet(FLAG_DIVERGENT_WILD_ENCOUNTERS_OPTION_SHOWN))
         sOptionMenuPtr->option_secondPage[MENUITEM_WILD_ENCOUNTERS] == 1 ? FlagSet(FLAG_DIVERGENT_WILD_ENCOUNTERS) : FlagClear(FLAG_DIVERGENT_WILD_ENCOUNTERS);
 
@@ -862,12 +894,14 @@ void LoadOptionMenuItemNames(void)
 extern const u8 gText_PickSwitchCancel_Page1[];
 extern const u8 gText_PickSwitchCancel_Page2[];
 extern const u8 gText_PickSwitchCancel_Page3[];
+extern const u8 gText_PickSwitchCancel_Page4[];
 
 static const u8 *const sPickSwitchCancelTexts[OPTION_MENU_PAGE_COUNT] =
 {
     gText_PickSwitchCancel_Page1,
     gText_PickSwitchCancel_Page2,
     gText_PickSwitchCancel_Page3,
+    gText_PickSwitchCancel_Page4,
 };
 
 void OptionMenu_PickSwitchCancel(void)
