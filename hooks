@@ -846,3 +846,7 @@ VsSeeker_GetNextAvailableRematchTrainer 810D164 3
 VsSeeker_IsTrainerReadyForRematch 810CED0 3
 VsSeeker_ClearRematchStateAfterBattle 810CB90 3
 VsSeeker_GetTrainerIdFromScript 810D074 3
+
+##BW-style low HP music: replace the low HP beep handlers so the track takes over the BGM player
+HandleLowHpMusicChange_BW 8035244 3
+BattleStopLowHpSound_BW 8035314 3

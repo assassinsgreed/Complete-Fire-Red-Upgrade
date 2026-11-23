@@ -1607,6 +1607,7 @@ InitWindowForSprite = 0x800F34C | 1;
 LoadBattleMenuWindowGfx = 0x800F380 | 1;
 DrawMainBattleBackground = 0x800F40C | 1;
 LoadBattleTextboxAndBackground = 0x800F420 | 1;
+GetHPBarLevel = 0x804A614 | 1;
 RemoveHealthbarWindow = 0x804A6D8 | 1;
 DrawHealthbar = 0x804A6E8 | 1;
 GetUserFrameGraphicsInfo = 0x8069788 | 1;

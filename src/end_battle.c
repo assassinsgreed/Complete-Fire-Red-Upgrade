@@ -21,6 +21,7 @@
 #include "../include/new/evolution.h"
 #include "../include/new/form_change.h"
 #include "../include/new/frontier.h"
+#include "../include/new/low_health_music.h"
 #include "../include/new/util.h"
 #include "../include/new/mega.h"
 #include "../include/new/multi.h"
@@ -922,6 +923,7 @@ static void EndBattleFlagClear(void)
 	VarSet(VAR_BATTLE_TRANSITION_LOGO, 0);
 	#endif
 	gFishingByte = FALSE;
+	FreeLowHpMusicState();
 	FREE_AND_SET_NULL(gNewBS);
 
 	//Handle DexNav Chain

@@ -1072,6 +1072,8 @@ struct NewBattleStruct
 	} ai;
 
 	struct Pokemon** foePartyBackup; //Pointer to dynamically allocated memory
+	const struct SongHeader* lowHpMusicReturnSong; //Set when a new BGM takes over at low HP
+	struct PausedBattleBGM* pausedBattleBGM; //Heap snapshot of the BGM player while the low HP music plays
 };
 
 extern struct NewBattleStruct* gNewBS; //0x203E038

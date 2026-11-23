@@ -3,6 +3,7 @@
 #include "../include/string_util.h"
 
 #include "../include/new/battle_util.h"
+#include "../include/new/low_health_music.h"
 #include "../include/new/mega.h"
 #include "../include/new/multi.h"
 #include "../include/new/trainer_sliding.h"
@@ -374,7 +375,7 @@ bool8 ShouldDoTrainerSlide(u8 bank, u16 trainerId, u8 caseId)
 							&& !(gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_FRONTIER | BATTLE_TYPE_TRAINER_TOWER))
 							&& (class == CLASS_LEADER || class == CLASS_ELITE_4 || class == CLASS_CHAMPION || class == CLASS_CHALLENGER))
 							{
-								PlayBGM(BGM_BATTLE_GYM_LEADER_LAST_POKEMON);
+								PlayBattleBGM(BGM_BATTLE_GYM_LEADER_LAST_POKEMON);
 							}
 
 						gNewBS->trainerSlideTextDoneThisTurn = TRUE; // Prevent more switch in text this turn

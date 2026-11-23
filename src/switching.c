@@ -16,6 +16,7 @@
 #include "../include/new/battle_util.h"
 #include "../include/new/cmd49_battle_scripts.h"
 #include "../include/new/end_battle.h"
+#include "../include/new/low_health_music.h"
 #include "../include/new/damage_calc.h"
 #include "../include/new/dynamax.h"
 #include "../include/new/form_change.h"
@@ -974,7 +975,7 @@ void atk52_switchineffects(void)
 			&& SIDE(gActiveBattler) == B_SIDE_OPPONENT //So player accepting offer to switching out doesn't trigger this yet
 			&& ViableMonCount(gEnemyParty) <= 1)
 			{
-				PlayBGM(BGM_BATTLE_GYM_LEADER_LAST_POKEMON);
+				PlayBattleBGM(BGM_BATTLE_GYM_LEADER_LAST_POKEMON);
 			}
 			#endif
 		__attribute__ ((fallthrough));
