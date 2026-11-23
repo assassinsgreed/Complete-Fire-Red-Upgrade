@@ -133,8 +133,8 @@ Default
 #org @gText_OptionsMenu_TextColours_BlackOnly
 Black Only
 
-#org @gText_OptionsMenu_NatureTints
-Pokemon Nature Tints
+#org @gText_OptionsMenu_SpriteTints
+Pokemon Sprite Tints
 
 #org @gText_OptionsMenu_SkipBattleIntro
 Short Battle Intros

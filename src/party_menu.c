@@ -2960,6 +2960,7 @@ static void Task_ChangeAbility(u8 taskId)
 	else //Regular Ability capsule
 	{
 		u32 personality = GetMonData(mon, MON_DATA_PERSONALITY, NULL);
+		u32 originalPersonality = personality;
 		u8 abilityNum = (personality & 1) ^ 1; //Flip ability bit
 
 		// Hidden -> Ability 1 override
@@ -2982,7 +2983,7 @@ static void Task_ChangeAbility(u8 taskId)
 		//Change the ability while keeping other personality values the same
 		do
 		{
-			personality = Random32();
+			personality = KeepPersonalityTint(Random32(), originalPersonality);
 
 			if (isShiny)
 			{
@@ -3069,6 +3070,7 @@ static void Task_ChangeShininess(u8 taskId)
 	u16 species = GetMonData(mon, MON_DATA_SPECIES, NULL);
 	u16 sid = HIHALF(otId);
 	u16 tid = LOHALF(otId);
+	u32 originalPersonality = personality;
 	bool8 makeShiny = !IsMonShiny(mon);
 
 	// Everything the personality decides that the stone must not disturb
@@ -3083,7 +3085,7 @@ static void Task_ChangeShininess(u8 taskId)
 
 	do
 	{
-		personality = Random32();
+		personality = KeepPersonalityTint(Random32(), originalPersonality);
 
 		if (makeShiny) // Force the halves to XOR into the shiny window instead of waiting on odds
 		{

@@ -3429,7 +3429,7 @@ static u32 CreatePersonalityRetainingVisualDataForOtId(u32 originalPersonality, 
 	//Randomize a personality until a match is found
 	do
 	{
-		personality = Random32();
+		personality = KeepPersonalityTint(Random32(), originalPersonality);
 
 		if (isShiny)
 		{

@@ -104,6 +104,14 @@
 
 #define SHINY_ODDS 16 // 1/4096. Must match the shiny window the ROM compares against, which the bytereplacement file widens to 16 at every inline copy of the check
 
+// Picks the sprite tint in src/sprite_tint.c. These bits sit clear of the ability bit, gender byte, Unown letter bits,
+// Indeedee's egg bit and the upper half, so a reroll that keeps the other traits can carry them over unchanged.
+// Every loop that rerolls an existing Pokemon's personality must pass its roll through KeepPersonalityTint, or the
+// Pokemon changes colour when its nature, ability or shininess is changed.
+#define PERSONALITY_TINT_SHIFT 10
+#define PERSONALITY_TINT_MASK (0xF << PERSONALITY_TINT_SHIFT)
+#define KeepPersonalityTint(rolled, original) (((rolled) & ~PERSONALITY_TINT_MASK) | ((original) & PERSONALITY_TINT_MASK))
+
 // Learning moves
 #define MON_ALREADY_KNOWS_MOVE 0xFFFE
 #define MON_HAS_MAX_MOVES      0xFFFF

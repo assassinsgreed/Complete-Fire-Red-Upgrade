@@ -97,7 +97,7 @@ enum
 
 enum
 {
-    MENUITEM_NATURE_TINTS,
+    MENUITEM_SPRITE_TINTS,
     MENUITEM_SKIP_BATTLE_INTRO,
     MENUITEM_LOW_HEALTH_MUSIC,
     MENUITEM_CANCEL_PAGE_4,
@@ -149,7 +149,7 @@ extern const u8 gText_OptionsMenu_NurseHealing[];
 extern const u8 gText_OptionsMenu_PokemonSelection[];
 extern const u8 gText_OptionsMenu_SignBox[];
 extern const u8 gText_OptionsMenu_TextColours[];
-extern const u8 gText_OptionsMenu_NatureTints[];
+extern const u8 gText_OptionsMenu_SpriteTints[];
 extern const u8 gText_OptionsMenu_SkipBattleIntro[];
 extern const u8 gText_OptionsMenu_LowHealthMusic[];
 
@@ -185,7 +185,7 @@ static const u8 *const sOptionMenuItemsNames_ThirdPage[MENUITEM_PAGE3_COUNT] =
 };
 static const u8 *const sOptionMenuItemsNames_FourthPage[MENUITEM_PAGE4_COUNT] =
 {
-    [MENUITEM_NATURE_TINTS] = gText_OptionsMenu_NatureTints,
+    [MENUITEM_SPRITE_TINTS] = gText_OptionsMenu_SpriteTints,
     [MENUITEM_SKIP_BATTLE_INTRO] = gText_OptionsMenu_SkipBattleIntro,
     [MENUITEM_LOW_HEALTH_MUSIC] = gText_OptionsMenu_LowHealthMusic,
     [MENUITEM_CANCEL_PAGE_4] = gText_OptionMenuCancel,
@@ -331,7 +331,7 @@ static const u8 *const sWildEncountersOptions[] =
     gText_OptionsMenu_PokemonSelection_Standard,
     gText_OptionsMenu_PokemonSelection_Divergent,
 };
-static const u8 *const sNatureTintsOptions[] =
+static const u8 *const sSpriteTintsOptions[] =
 {
     gText_OptionsMenu_Off,
     gText_OptionsMenu_On,
@@ -380,7 +380,7 @@ static const u8 *const *const sOptionMenuItemChoices_ThirdPage[MENUITEM_PAGE3_CO
 };
 static const u8 *const *const sOptionMenuItemChoices_FourthPage[MENUITEM_PAGE4_COUNT] =
 {
-    [MENUITEM_NATURE_TINTS] = sNatureTintsOptions,
+    [MENUITEM_SPRITE_TINTS] = sSpriteTintsOptions,
     [MENUITEM_SKIP_BATTLE_INTRO] = sSkipBattleIntroOptions,
     [MENUITEM_LOW_HEALTH_MUSIC] = sLowHealthMusicOptions,
     [MENUITEM_CANCEL_PAGE_4] = NULL,
@@ -494,7 +494,7 @@ void CB2_OptionsMenuFromStartMenu(void)
         sOptionMenuPtr->option_thirdPage[MENUITEM_BATTLE_SPEED] = OPTIONS_BATTLE_SPEED_NORMAL;
     sOptionMenuPtr->option_thirdPage[MENUITEM_SIGN_BOX] = FlagGet(FLAG_OPTIONS_PLAIN_SIGN_BOX) ? 1 : 0;
     sOptionMenuPtr->option_thirdPage[MENUITEM_TEXT_COLOURS] = FlagGet(FLAG_OPTIONS_BLACK_TEXT) ? 1 : 0;
-    sOptionMenuPtr->option_fourthPage[MENUITEM_NATURE_TINTS] = FlagGet(FLAG_OPTIONS_NATURE_TINTS_OFF) ? 0 : 1;
+    sOptionMenuPtr->option_fourthPage[MENUITEM_SPRITE_TINTS] = FlagGet(FLAG_OPTIONS_SPRITE_TINTS_OFF) ? 0 : 1;
     sOptionMenuPtr->option_fourthPage[MENUITEM_SKIP_BATTLE_INTRO] = FlagGet(FLAG_OPTIONS_SKIP_BATTLE_INTRO_SLIDE) ? 1 : 0;
     sOptionMenuPtr->option_fourthPage[MENUITEM_LOW_HEALTH_MUSIC] = FlagGet(FLAG_OPTIONS_LOW_HEALTH_MUSIC_OFF) ? 0 : 1;
 
@@ -598,7 +598,7 @@ void CloseAndSaveOptionMenu(u8 taskId)
     sOptionMenuPtr->option_secondPage[MENUITEM_NURSE_HEALING] == 1 ? FlagSet(FLAG_OPTIONS_SHORT_NURSE_HEAL) : FlagClear(FLAG_OPTIONS_SHORT_NURSE_HEAL);
     sOptionMenuPtr->option_thirdPage[MENUITEM_SIGN_BOX] == 1 ? FlagSet(FLAG_OPTIONS_PLAIN_SIGN_BOX) : FlagClear(FLAG_OPTIONS_PLAIN_SIGN_BOX);
     sOptionMenuPtr->option_thirdPage[MENUITEM_TEXT_COLOURS] == 1 ? FlagSet(FLAG_OPTIONS_BLACK_TEXT) : FlagClear(FLAG_OPTIONS_BLACK_TEXT);
-    sOptionMenuPtr->option_fourthPage[MENUITEM_NATURE_TINTS] == 1 ? FlagClear(FLAG_OPTIONS_NATURE_TINTS_OFF) : FlagSet(FLAG_OPTIONS_NATURE_TINTS_OFF);
+    sOptionMenuPtr->option_fourthPage[MENUITEM_SPRITE_TINTS] == 1 ? FlagClear(FLAG_OPTIONS_SPRITE_TINTS_OFF) : FlagSet(FLAG_OPTIONS_SPRITE_TINTS_OFF);
     sOptionMenuPtr->option_fourthPage[MENUITEM_SKIP_BATTLE_INTRO] == 1 ? FlagSet(FLAG_OPTIONS_SKIP_BATTLE_INTRO_SLIDE) : FlagClear(FLAG_OPTIONS_SKIP_BATTLE_INTRO_SLIDE);
     sOptionMenuPtr->option_fourthPage[MENUITEM_LOW_HEALTH_MUSIC] == 1 ? FlagClear(FLAG_OPTIONS_LOW_HEALTH_MUSIC_OFF) : FlagSet(FLAG_OPTIONS_LOW_HEALTH_MUSIC_OFF);
     if (FlagGet(FLAG_DIVERGENT_WILD_ENCOUNTERS_OPTION_SHOWN))

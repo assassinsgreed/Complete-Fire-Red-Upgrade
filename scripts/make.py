@@ -179,7 +179,7 @@ DPE_HOOK_PREFIX = b'\x00\x4B\x18\x47'  # ldr r3, [pc, #0]; bx r3, followed by th
 
 
 def SyncDPEHookedFunctions():
-    """Point BPRE.ld at the DPE functions that src/nature_tint.c calls through to.
+    """Point BPRE.ld at the DPE functions that src/sprite_tint.c calls through to.
 
     Its hooks overwrite DPE's at the same vanilla addresses in the output ROM, so the base ROM is the
     only place left that records where DPE's functions are. Calling a stale address would jump into

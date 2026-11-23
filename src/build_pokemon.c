@@ -2729,6 +2729,7 @@ void SetWildMonHeldItem(void)
 void GiveMonNatureAndAbility(struct Pokemon* mon, u8 nature, u8 abilityNum, bool8 forceShiny, bool8 keepGender, bool8 keepLetterCore)
 {
 	u32 personality = GetMonData(mon, MON_DATA_PERSONALITY, NULL);
+	u32 originalPersonality = personality;
 	u16 species  = GetMonData(mon, MON_DATA_SPECIES, NULL);
 	u32 otId = GetMonData(mon, MON_DATA_OT_ID, NULL);
 	u16 sid = HIHALF(otId);
@@ -2745,7 +2746,7 @@ void GiveMonNatureAndAbility(struct Pokemon* mon, u8 nature, u8 abilityNum, bool
 
 	do
 	{
-		personality = Random32();
+		personality = KeepPersonalityTint(Random32(), originalPersonality);
 		if (forceShiny)
 		{
 			u8 shinyRange = Random() % SHINY_ODDS;
@@ -2774,6 +2775,7 @@ void GiveMonNatureAndAbility(struct Pokemon* mon, u8 nature, u8 abilityNum, bool
 void SetMonAbilityNumKeepingTraits(struct Pokemon* mon, u8 abilityNum)
 {
 	u32 personality = GetMonData(mon, MON_DATA_PERSONALITY, NULL);
+	u32 originalPersonality = personality;
 
 	abilityNum = MathMin(1, abilityNum);
 	if ((personality & 1) == abilityNum)
@@ -2792,7 +2794,7 @@ void SetMonAbilityNumKeepingTraits(struct Pokemon* mon, u8 abilityNum)
 
 	do
 	{
-		personality = Random32();
+		personality = KeepPersonalityTint(Random32(), originalPersonality);
 
 		if (isShiny) //Force the halves to XOR back into the shiny window
 		{
@@ -4583,6 +4585,7 @@ void ForceMonShiny(struct Pokemon* mon)
 
 	u16 species = GetMonData(mon, MON_DATA_SPECIES, NULL);
 	u32 personality = GetMonData(mon, MON_DATA_PERSONALITY, NULL);
+	u32 originalPersonality = personality;
 	u8 ability = personality & 1;
 	u8 nature = GetNatureFromPersonality(personality);
 	bool8 abilityMatters = !mon->hiddenAbility;
@@ -4593,7 +4596,7 @@ void ForceMonShiny(struct Pokemon* mon)
 
 	do
 	{
-		personality = Random32();
+		personality = KeepPersonalityTint(Random32(), originalPersonality);
 
 		u8 shinyRange = Random() % SHINY_ODDS;
 		personality = (((shinyRange ^ (sid ^ tid)) ^ LOHALF(personality)) << 16) | LOHALF(personality);

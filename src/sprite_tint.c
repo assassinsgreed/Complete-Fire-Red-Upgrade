@@ -1,21 +1,24 @@
 #include "defines.h"
 #include "../include/event_data.h"
 #include "../include/pokemon.h"
+#include "../include/constants/pokemon.h"
 #include "../include/constants/species.h"
 
 /*
-nature_tint.c - Tints each Pokemon's front and back sprite palette by its nature.
+sprite_tint.c - Tints each Pokemon's front and back sprite palette by a few bits of its personality.
 
 Every personality-aware sprite palette lookup (battle, summary, PC, evolution, hatching, trade, Hall of Fame)
 goes through the same Vanilla function, which is hooked by BPRE.Id. Gendered-forms and shinies are also handled.
-The Pokedex and intro pass personality 0, which is Hardy, so they stay untinted.
+The Pokedex and intro pass personality 0, which is an untinted bucket.
 */
 
 // scripts/make.py reads these from the hooks the base ROM has at 0x80440F4 and 0x8044180
 const u32* __attribute__((long_call)) DPE_GetFrontSpritePalFromSpeciesAndPersonality(u16 species, u32 otId, u32 personality);
 const struct CompressedSpritePalette* __attribute__((long_call)) DPE_GetMonSpritePalStructFromOtIdPersonality(u16 species, u32 otId, u32 personality);
 
-#define TINT_STRENGTH 4 // Out of 16
+#define TINT_STRENGTH 10 // Out of 32
+#define TINT_DARKNESS -3 // Sixteenths added to the brightness the tint is matched to
+#define TINT_SATURATION_GAIN 16 // Sixteenths a colour's saturation may grow by, so a tint can't turn a muted colour neon
 #define PALETTE_COLOURS 16
 #define DECOMPRESSION_BUFFER_SIZE 0x4000
 
@@ -32,37 +35,30 @@ struct TintedPalette
 // last bytes are free until then. That window is also why one buffer is enough for every palette.
 #define sTintedPalette ((struct TintedPalette*) (gDecompressionBuffer + DECOMPRESSION_BUFFER_SIZE - sizeof(struct TintedPalette)))
 
-struct NatureTint
+struct SpriteTint
 {
-	u8 red, green, blue; // A zero colour marks a neutral nature
-	s8 brightness;       // Sixteenths added to the brightness the tint is matched to
+	u8 red, green, blue; // A zero colour leaves the sprite untinted
 };
 
-// The colour is 70% the raised stat's colour and 30% the lowered stat's. Attack is red, Defense yellow,
-// Speed pink, Sp. Atk green and Sp. Def blue, with yellow and green at 60% saturation so they don't look neon.
-// Lowering Attack or Sp. Atk lightens, lowering Defense or Sp. Def darkens, lowering Speed does neither.
-static const struct NatureTint sNatureTints[NUM_NATURES] =
+// One entry per value of the personality's tint bits.
+static const struct SpriteTint sSpriteTints[(PERSONALITY_TINT_MASK >> PERSONALITY_TINT_SHIFT) + 1] =
 {
-	[NATURE_LONELY]  = {30, 11,  6, -4}, // +Attack -Defense
-	[NATURE_BRAVE]   = {31,  6, 10,  0}, // +Attack -Speed
-	[NATURE_ADAMANT] = {25, 10,  6,  4}, // +Attack -Sp. Atk
-	[NATURE_NAUGHTY] = {23,  6, 12, -4}, // +Attack -Sp. Def
-	[NATURE_BOLD]    = {30, 19,  9,  4}, // +Defense -Attack
-	[NATURE_RELAXED] = {30, 22, 15,  0}, // +Defense -Speed
-	[NATURE_IMPISH]  = {24, 25, 11,  4}, // +Defense -Sp. Atk
-	[NATURE_LAX]     = {21, 22, 17, -4}, // +Defense -Sp. Def
-	[NATURE_TIMID]   = {31, 10, 18,  4}, // +Speed -Attack
-	[NATURE_HASTY]   = {30, 16, 20, -4}, // +Speed -Defense
-	[NATURE_JOLLY]   = {25, 16, 20,  4}, // +Speed -Sp. Atk
-	[NATURE_NAIVE]   = {23, 12, 26, -4}, // +Speed -Sp. Def
-	[NATURE_MODEST]  = {17, 18,  9,  4}, // +Sp. Atk -Attack
-	[NATURE_MILD]    = {16, 25, 11, -4}, // +Sp. Atk -Defense
-	[NATURE_QUIET]   = {17, 20, 15,  0}, // +Sp. Atk -Speed
-	[NATURE_RASH]    = { 9, 20, 17, -4}, // +Sp. Atk -Sp. Def
-	[NATURE_CALM]    = {12, 10, 23,  4}, // +Sp. Def -Attack
-	[NATURE_GENTLE]  = {12, 16, 25, -4}, // +Sp. Def -Defense
-	[NATURE_SASSY]   = {12, 12, 29,  0}, // +Sp. Def -Speed
-	[NATURE_CAREFUL] = { 6, 16, 25,  4}, // +Sp. Def -Sp. Atk
+	{ 0,  0,  0}, // Untinted
+	{ 0,  0,  0}, // Untinted
+	{ 0,  0,  0}, // Untinted
+	{ 0,  0,  0}, // Untinted
+	{31, 17, 21}, // Rose
+	{31, 17, 13}, // Coral
+	{30, 22, 11}, // Amber
+	{27, 25, 12}, // Gold
+	{21, 27, 12}, // Lime
+	{12, 26, 17}, // Jade
+	{11, 25, 25}, // Teal
+	{13, 21, 31}, // Sky
+	{13, 16, 31}, // Cobalt
+	{18, 15, 31}, // Indigo
+	{24, 15, 30}, // Violet
+	{30, 15, 27}, // Orchid
 };
 
 static s32 Luma(s32 red, s32 green, s32 blue)
@@ -70,16 +66,39 @@ static s32 Luma(s32 red, s32 green, s32 blue)
 	return (red * 77 + green * 150 + blue * 29) >> 8;
 }
 
-// Moves the channel TINT_STRENGTH/16 of the way toward the tint at the colour's own brightness, so outlines
+// Moves the channel TINT_STRENGTH/32 of the way toward the tint at the colour's own brightness, so outlines
 // stay dark and highlights stay light. The shift floors toward negative infinity on purpose.
-static s32 BlendChannel(s32 channel, s32 tintChannel, s32 luma, s32 tintLuma, s32 brightness)
+static s32 BlendChannel(s32 channel, s32 tintChannel, s32 luma, s32 tintLuma)
 {
-	s32 target = (tintChannel * luma * (16 + brightness)) / (tintLuma * 16);
+	s32 target = (tintChannel * luma * (16 + TINT_DARKNESS)) / (tintLuma * 16);
 
 	if (target > 31)
 		target = 31;
 
-	return channel + (((target - channel) * TINT_STRENGTH) >> 4);
+	return channel + (((target - channel) * TINT_STRENGTH) >> 5);
+}
+
+static s32 Saturation(s32 red, s32 green, s32 blue)
+{
+	s32 max = red, min = red;
+
+	if (green > max) max = green;
+	if (green < min) min = green;
+	if (blue > max) max = blue;
+	if (blue < min) min = blue;
+
+	return max - min;
+}
+
+static s32 PullTowardGrey(s32 channel, s32 grey, s32 limit, s32 saturation)
+{
+	channel = grey + ((channel - grey) * limit) / saturation;
+
+	if (channel < 0)
+		return 0;
+	if (channel > 31)
+		return 31;
+	return channel;
 }
 
 static const u8* StoreAsLiteralLZ77(const u16* palette)
@@ -112,15 +131,15 @@ static bool8 IsPlainLZ77Palette(const u8* lzPalette)
 static const u8* TryTintPalette(const u8* lzPalette, u16 species, u32 personality)
 {
 	u16 palette[PALETTE_COLOURS];
-	const struct NatureTint* tint;
+	const struct SpriteTint* tint;
 	s32 tintLuma;
 	u32 i;
 
-	// An egg's colour would give its nature away before it hatches
-	if (FlagGet(FLAG_OPTIONS_NATURE_TINTS_OFF) || species == SPECIES_NONE || species == SPECIES_EGG)
+	// An egg's colour would give away what it hatches into
+	if (FlagGet(FLAG_OPTIONS_SPRITE_TINTS_OFF) || species == SPECIES_NONE || species == SPECIES_EGG)
 		return lzPalette;
 
-	tint = &sNatureTints[GetNatureFromPersonality(personality)];
+	tint = &sSpriteTints[(personality & PERSONALITY_TINT_MASK) >> PERSONALITY_TINT_SHIFT];
 	if (tint->red == 0 && tint->green == 0 && tint->blue == 0)
 		return lzPalette;
 
@@ -140,10 +159,23 @@ static const u8* TryTintPalette(const u8* lzPalette, u16 species, u32 personalit
 		s32 green = (colour >> 5) & 0x1F;
 		s32 blue = (colour >> 10) & 0x1F;
 		s32 luma = Luma(red, green, blue);
+		s32 saturationLimit = Saturation(red, green, blue);
+		s32 saturation;
 
-		red = BlendChannel(red, tint->red, luma, tintLuma, tint->brightness);
-		green = BlendChannel(green, tint->green, luma, tintLuma, tint->brightness);
-		blue = BlendChannel(blue, tint->blue, luma, tintLuma, tint->brightness);
+		saturationLimit += (saturationLimit * TINT_SATURATION_GAIN) / 16;
+		red = BlendChannel(red, tint->red, luma, tintLuma);
+		green = BlendChannel(green, tint->green, luma, tintLuma);
+		blue = BlendChannel(blue, tint->blue, luma, tintLuma);
+
+		saturation = Saturation(red, green, blue);
+		if (saturation > saturationLimit)
+		{
+			s32 grey = Luma(red, green, blue);
+			red = PullTowardGrey(red, grey, saturationLimit, saturation);
+			green = PullTowardGrey(green, grey, saturationLimit, saturation);
+			blue = PullTowardGrey(blue, grey, saturationLimit, saturation);
+		}
+
 		palette[i] = (colour & 0x8000) | red | (green << 5) | (blue << 10);
 	}
 
@@ -151,7 +183,7 @@ static const u8* TryTintPalette(const u8* lzPalette, u16 species, u32 personalit
 }
 
 // Hooked over vanilla GetMonSpritePalFromSpeciesAndPersonality
-const u32* GetMonSpritePalFromSpeciesAndPersonality_NatureTint(u16 species, u32 otId, u32 personality)
+const u32* GetMonSpritePalFromSpeciesAndPersonality_SpriteTint(u16 species, u32 otId, u32 personality)
 {
 	const u32* lzPalette = DPE_GetFrontSpritePalFromSpeciesAndPersonality(species, otId, personality);
 
@@ -183,7 +215,7 @@ static bool8 IsPaletteTagFreeFor(u16 tag, const u16* colours)
 }
 
 // LoadCompressedSpritePalette does nothing when a palette with the same tag is already loaded, so the trade scene,
-// which loads both Pokemon at once, would show the second of a species with the first's nature. Callers build
+// which loads both Pokemon at once, would show the second of a species with the first's tint. Callers build
 // their sprite templates from the tag they're given, so moving the second palette to a spare tag is enough.
 static u16 GetTagFreeForPalette(u16 tag, const u8* lzPalette)
 {
@@ -207,7 +239,7 @@ static u16 GetTagFreeForPalette(u16 tag, const u8* lzPalette)
 }
 
 // Hooked over vanilla GetMonSpritePalStructFromOtIdPersonality
-const struct CompressedSpritePalette* GetMonSpritePalStructFromOtIdPersonality_NatureTint(u16 species, u32 otId, u32 personality)
+const struct CompressedSpritePalette* GetMonSpritePalStructFromOtIdPersonality_SpriteTint(u16 species, u32 otId, u32 personality)
 {
 	const struct CompressedSpritePalette* spritePal = DPE_GetMonSpritePalStructFromOtIdPersonality(species, otId, personality);
 	const u8* lzPalette = TryTintPalette(spritePal->data, species, personality);

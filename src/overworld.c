@@ -28,6 +28,7 @@
 #include "../include/overworld.h"
 #include "../include/party_menu.h"
 #include "../include/quest_log.h"
+#include "../include/wild_encounter.h"
 #include "../include/random.h"
 #include "../include/rtc.h"
 #include "../include/safari_zone.h"
@@ -51,6 +52,7 @@
 #include "../include/new/dynamic_ow_pals.h"
 #include "../include/new/item.h"
 #include "../include/new/follow_me.h"
+#include "../include/new/form_change.h"
 #include "../include/new/frontier.h"
 #include "../include/new/util.h"
 #include "../include/new/multi.h"
@@ -3773,22 +3775,26 @@ void SwitchMonNature()
 	u32 trainerId = GetMonData(mon, MON_DATA_OT_ID, NULL);
 	u16 sid = HIHALF(trainerId);
 	u16 tid = LOHALF(trainerId);
-	
-	// Look for a personality bit that matches the desired nature
+	u8 letter = GetUnownLetterFromPersonality(speciesPersonality);
+	bool8 isMinior = IsMinior(species);
+	u16 miniorCore = GetMiniorCoreFromPersonality(speciesPersonality);
+
+	// Look for a personality with the desired nature that keeps everything else the player can see
 	do
 	{
-		personality = Random32(); 
+		personality = KeepPersonalityTint(Random32(), speciesPersonality);
 		if (isShiny)
 		{
-			u8 shinyRange = 1;
+			u8 shinyRange = 1; // Stays inside the window when the ability bit is written below
 			personality = (((shinyRange ^ (sid ^ tid)) ^ LOHALF(personality)) << 16) | LOHALF(personality);
 		}
 		personality &= ~(1);
 		personality |= abilityBit;
-		if (VarGet(Var8006) == GetNatureFromPersonality(personality))
-			if(GetGenderFromSpeciesAndPersonality(species, personality) == gender)
-			break; // we found a personality with the same nature
-	} while (TRUE);
+	} while (GetNatureFromPersonality(personality) != VarGet(Var8006)
+	|| GetGenderFromSpeciesAndPersonality(species, personality) != gender
+	|| (!isShiny && IsShinyOtIdPersonality(trainerId, personality)) // No free shinies
+	|| (species == SPECIES_UNOWN && GetUnownLetterFromPersonality(personality) != letter)
+	|| (isMinior && GetMiniorCoreFromPersonality(personality) != miniorCore));
 
 	SetMonData(mon, MON_DATA_PERSONALITY, &personality);
 	CalculateMonStats(mon);
