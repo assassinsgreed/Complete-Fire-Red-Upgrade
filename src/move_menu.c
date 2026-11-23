@@ -2137,7 +2137,7 @@ void HandleInputChooseAction(void)
 #ifdef TEAM_PREVIEW_TRIGGER
 static void HandleInputTeamPreview(void)
 {
-	if (JOY_NEW(A_BUTTON | B_BUTTON | L_BUTTON | DPAD_ANY))
+	if (JOY_NEW(A_BUTTON | B_BUTTON | L_BUTTON | R_BUTTON | START_BUTTON | SELECT_BUTTON | DPAD_ANY))
 	{
 		PlaySE(SE_SELECT);
 		TryLoadTeamPreviewTrigger();;

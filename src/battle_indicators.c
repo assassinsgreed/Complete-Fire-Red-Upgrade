@@ -1763,14 +1763,11 @@ bool8 CantLoadTeamPreviewTrigger(void)
 	if (gBattleTypeFlags & BATTLE_TYPE_LINK)
 		return FALSE; //TODO: Not unless the player selects it beforehand
 
-	bool8 can = (gBattleTypeFlags & BATTLE_TYPE_FRONTIER) != 0 //Regular Frontier battle
-		//|| gBattleTypeFlags & BATTLE_TYPE_LINK
-		#ifdef FLAG_IN_BATTLE_TEAM_PREVIEW
-		|| FlagGet(FLAG_IN_BATTLE_TEAM_PREVIEW)
-		#endif
-		;
-
-	return !can;
+	#ifdef TEAM_PREVIEW_TRIGGER
+	return FALSE;
+	#else
+	return (gBattleTypeFlags & BATTLE_TYPE_FRONTIER) == 0;
+	#endif
 }
 
 void TryLoadTeamPreviewTrigger(void)
@@ -1858,6 +1855,32 @@ static bool8 EntireEnemyTeamRevealed(void)
 	return TRUE;
 }
 
+// Tags 3-5 past the icon base are the extra icon palettes battles never load, so FreeMonIconPalettes() already frees these copies
+#define FAINTED_MON_ICON_PAL_TAG(iconPalId) (POKE_ICON_BASE_PAL_TAG + 3 + (iconPalId))
+
+static u8 LoadFaintedMonIconPalette(u16 species)
+{
+	u32 i;
+	u16 darkPal[16];
+	u8 iconPalId = GetMonIconPaletteIndexFromSpecies(species);
+	u16 tag = FAINTED_MON_ICON_PAL_TAG(iconPalId);
+	u8 palSlot = IndexOfSpritePaletteTag(tag);
+
+	if (palSlot != 0xFF)
+		return palSlot;
+
+	const u16* srcPal = &gPlttBufferUnfaded2[IndexOfSpritePaletteTag(POKE_ICON_BASE_PAL_TAG + iconPalId) * 16];
+	struct SpritePalette darkSpritePal = {darkPal, tag};
+
+	for (i = 0; i < NELEMS(darkPal); ++i)
+	{
+		u16 colour = srcPal[i];
+		darkPal[i] = RGB((colour & 0x1F) / 2, ((colour >> 5) & 0x1F) / 2, ((colour >> 10) & 0x1F) / 2);
+	}
+
+	return LoadSpritePalette(&darkSpritePal);
+}
+
 static void Task_DisplayInBattleTeamPreview(u8 taskId)
 {
 	u32 i;
@@ -1877,22 +1900,13 @@ static void Task_DisplayInBattleTeamPreview(u8 taskId)
 	REG_DISPCNT |= DISPCNT_BG1_ON; //Can't use ShowBg because that resets the charbase
 
 	//Create Sprites
-	u16 faintedIconPal[16];
-	struct SpritePalette faintedIconSpritePalette = {faintedIconPal, GFX_TAG_FAINTED_TEAM_PREVIEW_ICON};
-
-	for (i = 0; i < NELEMS(faintedIconPal); ++i)
-		faintedIconPal[i] = RGB(31, 31, 31);
-
 	LoadSpriteSheet(&gHeldItemSpriteSheet);
 	LoadCompressedSpriteSheet(&sTeamPreviewFaintedMonIconSpriteSheet);
 	LoadCompressedSpriteSheet(&sTeamPreviewStatusIconsSpriteSheet);
 	LoadSpritePalette(&gHeldItemSpritePalette);
-	LoadSpritePalette(&faintedIconSpritePalette);
 
 	for (i = 0; i < 25; ++i) //Can't use LoadMonIconPalettes() because it loads 3 extra palettes into memory
 		LoadMonIconPalette(i); //Pretty much guaranteed to load all palettes
-
-	u8 faintedIconPalNum = IndexOfSpritePaletteTag(GFX_TAG_FAINTED_TEAM_PREVIEW_ICON);
 
 	for (i = 0; i < PARTY_SIZE; ++i)
 	{
@@ -1963,9 +1977,10 @@ static void Task_DisplayInBattleTeamPreview(u8 taskId)
 					}
 					else
 					{
-						sprite->oam.paletteNum = faintedIconPalNum; //Make palette all white
+						u8 darkPalSlot = LoadFaintedMonIconPalette(species);
+						if (darkPalSlot != 0xFF) // Out of palette slots - leave it undarkened
+							sprite->oam.paletteNum = darkPalSlot;
 
-						LoadMonIconPalette(species); //On the off chance the palette didn't get loaded above
 						/*u8 spriteId = CreateSprite(&sFaintedMonIconTemplate, x, y, 0);
 						if (spriteId < MAX_SPRITES)
 							gSprites[spriteId].oam.priority = 0; //Above everything*/
@@ -2012,7 +2027,9 @@ void HideInBattleTeamPreview(void)
 	u8 pal0 = IndexOfSpritePaletteTag(POKE_ICON_BASE_PAL_TAG + 0); 
 	u8 pal1 = IndexOfSpritePaletteTag(POKE_ICON_BASE_PAL_TAG + 1);
 	u8 pal2 = IndexOfSpritePaletteTag(POKE_ICON_BASE_PAL_TAG + 2);
-	u8 pal3 = IndexOfSpritePaletteTag(GFX_TAG_FAINTED_TEAM_PREVIEW_ICON); //Fainted palette
+	u8 pal3 = IndexOfSpritePaletteTag(FAINTED_MON_ICON_PAL_TAG(0));
+	u8 pal4 = IndexOfSpritePaletteTag(FAINTED_MON_ICON_PAL_TAG(1));
+	u8 pal5 = IndexOfSpritePaletteTag(FAINTED_MON_ICON_PAL_TAG(2));
 
 	//Hide BG
 	gBattle_BG0_Y = 160; //Show action selection
@@ -2030,7 +2047,9 @@ void HideInBattleTeamPreview(void)
 			else if (gSprites[i].oam.paletteNum == pal0
 			|| gSprites[i].oam.paletteNum == pal1
 			|| gSprites[i].oam.paletteNum == pal2
-			|| gSprites[i].oam.paletteNum == pal3)
+			|| gSprites[i].oam.paletteNum == pal3
+			|| gSprites[i].oam.paletteNum == pal4
+			|| gSprites[i].oam.paletteNum == pal5)
 				DestroyMonIcon(&gSprites[i]);
 		}
 	}
@@ -2040,7 +2059,6 @@ void HideInBattleTeamPreview(void)
 	FreeSpriteTilesByTag(GFX_TAG_FAINTED_TEAM_PREVIEW_ICON);
 	FreeSpriteTilesByTag(GFX_TAG_TEAM_PREVIEW_STATUS_ICON);
 	FreeSpritePaletteByTag(GFX_TAG_HELD_ITEM);
-	FreeSpritePaletteByTag(GFX_TAG_FAINTED_TEAM_PREVIEW_ICON);
 	FreeMonIconPalettes();
 
 	//Clear Textbox
