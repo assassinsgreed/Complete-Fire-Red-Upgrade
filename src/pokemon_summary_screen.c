@@ -81,49 +81,53 @@ static u8 GetStatColor(s8 natureMod)
         return 2;
 }
 
-static const u8 sIVTextColors[][3] =
+extern const u8 sIVRankings_FTiles[];
+extern const u8 sIVRankings_E_MinusTiles[];
+extern const u8 sIVRankings_ETiles[];
+extern const u8 sIVRankings_E_PlusTiles[];
+extern const u8 sIVRankings_D_MinusTiles[];
+extern const u8 sIVRankings_DTiles[];
+extern const u8 sIVRankings_D_PlusTiles[];
+extern const u8 sIVRankings_C_MinusTiles[];
+extern const u8 sIVRankings_CTiles[];
+extern const u8 sIVRankings_C_PlusTiles[];
+extern const u8 sIVRankings_B_MinusTiles[];
+extern const u8 sIVRankings_BTiles[];
+extern const u8 sIVRankings_B_PlusTiles[];
+extern const u8 sIVRankings_A_MinusTiles[];
+extern const u8 sIVRankings_ATiles[];
+extern const u8 sIVRankings_A_PlusTiles[];
+extern const u8 sIVRankings_STiles[];
+
+static const u8 *const sIVRankingImages[32] =
 {
-    {0, 1, 10}, // Red - F
-    {0, 2, 10}, // Orange - E/E+
-    {0, 3, 10}, // Orangish Yellow - D/D+ 
-    {0, 4, 10}, // Yellow - C/C+
-    {0, 5, 10}, // Green - B/B+
-    {0, 7, 10}, // Blue - A/A+
-    {0, 6, 10}, // Teal - S/S+
+    [0]         = sIVRankings_FTiles,
+    [1 ... 2]   = sIVRankings_E_MinusTiles,
+    [3 ... 4]   = sIVRankings_ETiles,
+    [5 ... 6]   = sIVRankings_E_PlusTiles,
+    [7 ... 8]   = sIVRankings_D_MinusTiles,
+    [9 ... 10]  = sIVRankings_DTiles,
+    [11 ... 12] = sIVRankings_D_PlusTiles,
+    [13 ... 14] = sIVRankings_C_MinusTiles,
+    [15 ... 16] = sIVRankings_CTiles,
+    [17 ... 18] = sIVRankings_C_PlusTiles,
+    [19 ... 20] = sIVRankings_B_MinusTiles,
+    [21 ... 22] = sIVRankings_BTiles,
+    [23 ... 24] = sIVRankings_B_PlusTiles,
+    [25 ... 26] = sIVRankings_A_MinusTiles,
+    [27 ... 28] = sIVRankings_ATiles,
+    [29 ... 30] = sIVRankings_A_PlusTiles,
+    [31]        = sIVRankings_STiles,
 };
 
-static u8 GetIVColor(s32 ivNum)
-{
-    if (ivNum <= 1) return 0;
-    if (ivNum <= 4) return 1;
-    if (ivNum <= 6) return 1;
-    if (ivNum <= 8) return 2;
-    if (ivNum <= 11) return 2;
-    if (ivNum <= 14) return 3;
-    if (ivNum <= 17) return 3;
-    if (ivNum <= 20) return 4;
-    if (ivNum <= 23) return 4;
-    if (ivNum <= 26) return 5;
-    if (ivNum <= 29) return 5;
-    if (ivNum == 30) return 6;
-    return 6;
-}
+#define IV_RANKING_X 40
+#define IV_RANKING_Y_OFFSET 2
 
-static u8 * GetIVAssessment(s32 ivNum)
+static void BlitIVRanking(u8 ivStat, u8 textY)
 {
-    if (ivNum <= 1) return gText_IVRating_F;
-    if (ivNum <= 4) return gText_IVRating_E;
-    if (ivNum <= 6) return gText_IVRating_EPlus;
-    if (ivNum <= 8) return gText_IVRating_D;
-    if (ivNum <= 11) return gText_IVRating_DPlus;
-    if (ivNum <= 14) return gText_IVRating_C;
-    if (ivNum <= 17) return gText_IVRating_CPlus;
-    if (ivNum <= 20) return gText_IVRating_B;
-    if (ivNum <= 23) return gText_IVRating_BPlus;
-    if (ivNum <= 26) return gText_IVRating_A;
-    if (ivNum <= 29) return gText_IVRating_APlus;
-    if (ivNum == 30) return gText_IVRating_S;
-    return gText_IVRating_SPlus;
+    BlitBitmapRectToWindow(sMonSummaryScreen->windowIds[POKESUM_WIN_RIGHT_PANE],
+                           sIVRankingImages[GetMonData(&sMonSummaryScreen->currentMon, ivStat, NULL)],
+                           0, 0, 16, 8, IV_RANKING_X, textY + IV_RANKING_Y_OFFSET, 16, 8);
 }
 
 static void Task_MonitorSummarySkillsPageForEvIv(u8 taskId)
@@ -171,19 +175,12 @@ void PrintSkillsPage(void)
     // Display Pokemon IVs
     if (FlagGet(FLAG_SHOW_IVS_IN_SUMMARY))
     {
-        s32 ivNum;
-        ivNum = GetMonData(&sMonSummaryScreen->currentMon, MON_DATA_HP_IV, 0);
-        AddTextPrinterParameterized3(sMonSummaryScreen->windowIds[POKESUM_WIN_RIGHT_PANE], FONT_SMALL, 44, 0, sIVTextColors[GetIVColor(ivNum)], TEXT_SKIP_DRAW, GetIVAssessment(ivNum));
-        ivNum = GetMonData(&sMonSummaryScreen->currentMon, MON_DATA_ATK_IV, 0);
-        AddTextPrinterParameterized3(sMonSummaryScreen->windowIds[POKESUM_WIN_RIGHT_PANE], FONT_SMALL, 44, 19, sIVTextColors[GetIVColor(ivNum)], TEXT_SKIP_DRAW, GetIVAssessment(ivNum));
-        ivNum = GetMonData(&sMonSummaryScreen->currentMon, MON_DATA_DEF_IV, 0);
-        AddTextPrinterParameterized3(sMonSummaryScreen->windowIds[POKESUM_WIN_RIGHT_PANE], FONT_SMALL, 44, 32, sIVTextColors[GetIVColor(ivNum)], TEXT_SKIP_DRAW, GetIVAssessment(ivNum));
-        ivNum = GetMonData(&sMonSummaryScreen->currentMon, MON_DATA_SPATK_IV, 0);
-        AddTextPrinterParameterized3(sMonSummaryScreen->windowIds[POKESUM_WIN_RIGHT_PANE], FONT_SMALL, 44, 44, sIVTextColors[GetIVColor(ivNum)], TEXT_SKIP_DRAW, GetIVAssessment(ivNum));
-        ivNum = GetMonData(&sMonSummaryScreen->currentMon, MON_DATA_SPDEF_IV, 0);
-        AddTextPrinterParameterized3(sMonSummaryScreen->windowIds[POKESUM_WIN_RIGHT_PANE], FONT_SMALL, 44, 56, sIVTextColors[GetIVColor(ivNum)], TEXT_SKIP_DRAW, GetIVAssessment(ivNum));
-        ivNum = GetMonData(&sMonSummaryScreen->currentMon, MON_DATA_SPEED_IV, 0);
-        AddTextPrinterParameterized3(sMonSummaryScreen->windowIds[POKESUM_WIN_RIGHT_PANE], FONT_SMALL, 44, 68, sIVTextColors[GetIVColor(ivNum)], TEXT_SKIP_DRAW, GetIVAssessment(ivNum));
+        BlitIVRanking(MON_DATA_HP_IV, 0);
+        BlitIVRanking(MON_DATA_ATK_IV, 19);
+        BlitIVRanking(MON_DATA_DEF_IV, 32);
+        BlitIVRanking(MON_DATA_SPATK_IV, 44);
+        BlitIVRanking(MON_DATA_SPDEF_IV, 56);
+        BlitIVRanking(MON_DATA_SPEED_IV, 68);
     }
 
     // SummaryDrawBottomBarPrompt substitutes the prompt text in the vanilla page build
