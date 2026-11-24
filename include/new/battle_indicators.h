@@ -26,6 +26,8 @@ bool8 CantLoadLastBallTrigger(void);
 void TryLoadTeamPreviewTrigger(void);
 bool8 CantLoadTeamPreviewTrigger(void);
 void DisplayInBattleTeamPreview(void);
+bool8 IsInBattleTeamPreviewReady(void);
+void MoveInBattleTeamPreviewCursor(void);
 void HideInBattleTeamPreview(void);
 void DestroyRaidShieldSprite(void);
 

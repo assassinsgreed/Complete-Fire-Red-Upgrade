@@ -2257,6 +2257,7 @@ void atk6A_removeitem(void)
 			AddBankToPickupStack(bank);
 		}
 
+		RevealItemToPlayerInTeamPreview(bank);
 		gBattleMons[bank].item = ITEM_NONE;
 		HandleUnburdenBoost(bank);
 	}
@@ -2278,6 +2279,8 @@ void atk6A_removeitem(void)
 		gBattleMons[bank].item = partnerItem;
 		gBattleMons[partner].item = 0;
 		HandleUnburdenBoost(bank); //Remove the Unburden boost it may have gained
+		RevealItemToPlayerInTeamPreview(bank);
+		RevealItemToPlayerInTeamPreview(partner);
 
 		gActiveBattler = bank;
 		EmitSetMonData(0, REQUEST_HELDITEM_BATTLE, 0, 2, &gBattleMons[gActiveBattler].item);
@@ -5024,6 +5027,8 @@ void atkD2_tryswapitems(void) //Trick
 			HandleUnburdenBoost(gBankTarget); //Give or take away Unburden boost
 			RecordItemEffectBattle(gBankAttacker, ItemId_GetHoldEffect(ITEM(gBankAttacker))); //Must use ItemId_GetHoldEffect explicitly in case item effect can't be used currently
 			RecordItemEffectBattle(gBankTarget, ItemId_GetHoldEffect(ITEM(gBankTarget)));
+			RevealItemToPlayerInTeamPreview(gBankAttacker);
+			RevealItemToPlayerInTeamPreview(gBankTarget);
 
 			gActiveBattler = gBankAttacker;
 			EmitSetMonData(0, REQUEST_HELDITEM_BATTLE, 0, 2, &gBattleMons[gBankAttacker].item);

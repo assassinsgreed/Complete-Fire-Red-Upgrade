@@ -452,11 +452,130 @@ void BufferStringBattle(u16 stringID)
 	FixTheCapitalizationInDisplayedString();
 }
 
+struct ItemRevealTracker
+{
+	u8 namedBanks;
+	u8 itemCount;
+	u16 items[3];
+};
+
+static u8 GetBankNamedByPlaceholder(u8 placeholder)
+{
+	switch (placeholder)
+	{
+		case B_TXT_ATK_NAME_WITH_PREFIX_MON1:
+			return GetBattlerAtPosition(SIDE(gBankAttacker));
+		case B_TXT_ATK_PARTNER_NAME:
+			return gBankAttacker ^ BIT_FLANK;
+		case B_TXT_ATK_NAME_WITH_PREFIX:
+			return gBankAttacker;
+		case B_TXT_DEF_NAME_WITH_PREFIX:
+		case B_TXT_DEF_NAME:
+			return gBankTarget;
+		case B_TXT_DEF_PARTNER_NAME:
+			return gBankTarget ^ BIT_FLANK;
+		case B_TXT_EFF_NAME_WITH_PREFIX:
+			return gEffectBank;
+		case B_TXT_ACTIVE_NAME_WITH_PREFIX:
+			return gActiveBattler;
+		case B_TXT_SCR_ACTIVE_NAME_WITH_PREFIX:
+		case B_TXT_26:
+			return gBattleScripting.bank;
+		case B_TXT_OPPONENT_MON1_NAME:
+			return GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT);
+		case B_TXT_OPPONENT_MON2_NAME:
+			return GetBattlerAtPosition(B_POSITION_OPPONENT_RIGHT);
+	}
+
+	return MAX_BATTLERS_COUNT;
+}
+
+static void TrackNamedBank(struct ItemRevealTracker* tracker, u8 bank)
+{
+	if (bank < gBattlersCount)
+		tracker->namedBanks |= gBitTable[bank];
+}
+
+static void TrackNamedItem(struct ItemRevealTracker* tracker, u16 item)
+{
+	if (item != ITEM_NONE && tracker->itemCount < NELEMS(tracker->items))
+		tracker->items[tracker->itemCount++] = item;
+}
+
+static void TrackBattleTextBuff(struct ItemRevealTracker* tracker, const u8* buff)
+{
+	if (buff[0] != B_BUFF_PLACEHOLDER_BEGIN)
+		return;
+
+	switch (buff[1])
+	{
+		case B_BUFF_ITEM:
+			TrackNamedItem(tracker, buff[2] | (buff[3] << 8));
+			break;
+		case B_BUFF_MON_NICK_WITH_PREFIX:
+		case B_BUFF_MON_NICK:
+			if (buff[2] < gBattlersCount && gBattlerPartyIndexes[buff[2]] == buff[3]) //Not a benched party member
+				TrackNamedBank(tracker, buff[2]);
+			break;
+	}
+}
+
+static void TrackPlaceholderForItemReveal(struct ItemRevealTracker* tracker, u8 placeholder)
+{
+	switch (placeholder)
+	{
+		case B_TXT_LAST_ITEM:
+			TrackNamedItem(tracker, gLastUsedItem);
+			break;
+		case B_TXT_BUFF1:
+			TrackBattleTextBuff(tracker, gBattleTextBuff1);
+			break;
+		case B_TXT_BUFF2:
+			TrackBattleTextBuff(tracker, gBattleTextBuff2);
+			break;
+		case B_TXT_BUFF3:
+			TrackBattleTextBuff(tracker, gBattleTextBuff3);
+			break;
+		default:
+			TrackNamedBank(tracker, GetBankNamedByPlaceholder(placeholder));
+	}
+}
+
+// Reveal opponent's held items to the player if they've been revealed by an in-game
+// message (ex. it activating, Frisk, Knock Off, etc). Doesn't expose items if they match
+// one of the player's items activating (ex. if both have a sitrus berry and the player's triggers).
+static void RevealNamedItemsToPlayer(const struct ItemRevealTracker* tracker)
+{
+	u32 i, bank;
+
+	if (!gMain.inBattle || gNewBS == NULL) //gNewBS isn't cleared after battle
+		return;
+
+	for (i = 0; i < tracker->itemCount; ++i)
+	{
+		u8 holder = MAX_BATTLERS_COUNT;
+		u8 holderCount = 0;
+
+		for (bank = 0; bank < gBattlersCount; ++bank)
+		{
+			if (tracker->namedBanks & gBitTable[bank] && ITEM(bank) == tracker->items[i])
+			{
+				holder = bank;
+				++holderCount;
+			}
+		}
+
+		if (holderCount == 1) //Eg. a foe Frisking the player's Leftovers while holding its own
+			RevealItemToPlayerInTeamPreview(holder);
+	}
+}
+
 u32 BattleStringExpandPlaceholders(const u8* src, u8* dst)
 {
 	int i;
 	u8 multiplayerId;
 	u8 text[30];
+	struct ItemRevealTracker itemRevealTracker = {0};
 
 	u32 dstID = 0; // if they used dstID, why not use srcID as well?
 	const u8* toCpy = NULL;
@@ -473,6 +592,7 @@ u32 BattleStringExpandPlaceholders(const u8* src, u8* dst)
 		if (*src == B_BUFF_PLACEHOLDER_BEGIN) //0xFD
 		{
 			src++;
+			TrackPlaceholderForItemReveal(&itemRevealTracker, *src);
 			switch (*src)
 			{
 			case B_TXT_BUFF1:
@@ -962,6 +1082,7 @@ u32 BattleStringExpandPlaceholders(const u8* src, u8* dst)
 	dst[dstID] = *src;
 	dstID++;
 
+	RevealNamedItemsToPlayer(&itemRevealTracker);
 	return dstID;
 }
 

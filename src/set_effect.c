@@ -748,6 +748,7 @@ void SetMoveEffect(bool8 primary, u8 certain)
 					gLastUsedItem = gBattleMons[gEffectBank].item;
 					gBattleMons[gEffectBank].item = 0;
 					HandleUnburdenBoost(gEffectBank); //Give target Unburden boost
+					RevealItemToPlayerInTeamPreview(gEffectBank);
 
 					gActiveBattler = gEffectBank;
 					EmitSetMonData(0, REQUEST_HELDITEM_BATTLE, 0, 2, &gBattleMons[gActiveBattler].item);
@@ -972,6 +973,8 @@ bool8 SetMoveEffect2(void)
 				gBattleMons[gBankAttacker].item = gLastUsedItem;
 				HandleUnburdenBoost(gEffectBank); //Give target Unburden boost
 				HandleUnburdenBoost(gBankAttacker); //Remove attacker's Unburden boost
+				RevealItemToPlayerInTeamPreview(gEffectBank);
+				RevealItemToPlayerInTeamPreview(gBankAttacker);
 
 				gActiveBattler = gBankAttacker;
 				EmitSetMonData(0, REQUEST_HELDITEM_BATTLE, 0, 2, &gLastUsedItem);
@@ -1011,6 +1014,7 @@ bool8 SetMoveEffect2(void)
 				gLastUsedItem = gBattleMons[gEffectBank].item;
 				gBattleMons[gEffectBank].item = 0;
 				HandleUnburdenBoost(gEffectBank); //Give target Unburden boost
+				RevealItemToPlayerInTeamPreview(gEffectBank);
 
 				gActiveBattler = gEffectBank;
 				EmitSetMonData(0, REQUEST_HELDITEM_BATTLE, 0, 2, &gBattleMons[gActiveBattler].item);

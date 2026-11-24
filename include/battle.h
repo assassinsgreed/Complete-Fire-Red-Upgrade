@@ -846,6 +846,7 @@ struct NewBattleStruct
 	u8 canBelch[NUM_BATTLE_SIDES];
 	u8 corrodedItems[NUM_BATTLE_SIDES];
 	u8 revealedEnemyMons;
+	u8 revealedEnemyItems; //Never cleared: the player watches every later change to the item
 
 	//Other Helpers
 	u8 switchOutAbilitiesState; //For tracking effects that happen on switch-out
@@ -1074,6 +1075,16 @@ struct NewBattleStruct
 	struct Pokemon** foePartyBackup; //Pointer to dynamically allocated memory
 	const struct SongHeader* lowHpMusicReturnSong; //Set when a new BGM takes over at low HP
 	struct PausedBattleBGM* pausedBattleBGM; //Heap snapshot of the BGM player while the low HP music plays
+
+	struct
+	{
+		u8 iconSpriteIds[PARTY_SIZE]; //MAX_SPRITES for slots without an icon
+		u8 statusSpriteId;
+		u8 itemSpriteId;
+		u8 typeWindowId;
+		u8 cursor;
+		bool8 ready; //Built by a task a frame after opening, so input must wait for it
+	} teamPreview;
 };
 
 extern struct NewBattleStruct* gNewBS; //0x203E038

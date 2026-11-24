@@ -487,6 +487,8 @@ void BestowItem(void)
 		gBattleMons[gBankAttacker].item = 0;
 		HandleUnburdenBoost(gBankAttacker); //Give attacker Unburden boost
 		HandleUnburdenBoost(gBankTarget); //Remove target Unburden boost
+		RevealItemToPlayerInTeamPreview(gBankAttacker);
+		RevealItemToPlayerInTeamPreview(gBankTarget);
 
 		gActiveBattler = gBankAttacker;
 		EmitSetMonData(0, REQUEST_HELDITEM_BATTLE, 0, 2, &gBattleMons[gActiveBattler].item);
@@ -2513,6 +2515,7 @@ void CorrodeItem(void)
 {
 	gNewBS->corrodedItems[SIDE(gBankTarget)] |= gBitTable[gBattlerPartyIndexes[gBankTarget]];
 	gLastUsedItem = ITEM(gBankTarget);
+	RevealItemToPlayerInTeamPreview(gBankTarget);
 	gBattleMons[gBankTarget].item = ITEM_NONE; //Inaccessible while on the field (but still on party menu)
 }
 

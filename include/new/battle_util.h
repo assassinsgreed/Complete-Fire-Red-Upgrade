@@ -24,6 +24,7 @@ item_effect_t GetMonItemEffect(const struct Pokemon* mon);
 item_effect_t GetRecordedItemEffect(u8 bank);
 void RecordItemEffectBattle(u8 bank, u8 itemEffect);
 void ClearBattlerItemEffectHistory(u8 bank);
+void RevealItemToPlayerInTeamPreview(u8 bank);
 void RecordLastUsedMoveByAttacker(u16 move);
 void ClearBattlerMoveHistory(u8 bank);
 struct Pokemon* GetBankPartyData(u8 bank);

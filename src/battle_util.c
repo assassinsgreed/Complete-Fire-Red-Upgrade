@@ -204,6 +204,12 @@ void ClearBattlerItemEffectHistory(u8 bank)
 	gNewBS->ai.itemEffects[bank] = 0;
 }
 
+void RevealItemToPlayerInTeamPreview(u8 bank)
+{
+	if (bank < gBattlersCount && SIDE(bank) == B_SIDE_OPPONENT)
+		gNewBS->revealedEnemyItems |= gBitTable[gBattlerPartyIndexes[bank]];
+}
+
 void RecordLastUsedMoveByAttacker(u16 move)
 {
 	u32 i;

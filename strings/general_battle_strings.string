@@ -229,17 +229,80 @@ You were overwhelmed by your\ndefeat![FC][09]
 #org @gText_CaptureRaidMon
 [FD][06] is weak!\nThrow a Ball now!
 
-#org @gText_TeamPreviewSingleDoubleText
-[FD][1C] [FD][1D]'s Team\p
+#org @gText_TeamPreviewLv
+Lv
 
-#org @gText_TeamPreviewSingleDoubleLinkText
-[FD][20]'s Team\p
+#org @gText_TeamPreviewHp
+HP
 
-#org @gText_TeamPreviewMultiText
-[FD][1C] [FD][1D]'s Team\n[FD][2E] [FD][2F]'s Team\p
+#org @gText_TeamPreviewUnknownMon
+???
 
-#org @gText_TeamPreviewMultiLinkText
-[FD][20]'s Team\n[FD][21]'s Team\p
+#org @gText_TeamPreviewStatUp
+[ARROW_UP]
+
+#org @gText_TeamPreviewStatDown
+[ARROW_DOWN]
+
+#org @gText_TeamPreviewStatAll
+All
+
+#org @gText_TeamPreviewStatAtk
+Atk
+
+#org @gText_TeamPreviewStatDef
+Def
+
+#org @gText_TeamPreviewStatSpA
+SpA
+
+#org @gText_TeamPreviewStatSpD
+SpD
+
+#org @gText_TeamPreviewStatSpe
+Spe
+
+#org @gText_TeamPreviewStatAcc
+Acc
+
+#org @gText_TeamPreviewStatEva
+Eva
+
+#org @gText_TeamPreviewDynamaxed
+Dynamax
+
+#org @gText_TeamPreviewSubstitute
+Sub
+
+#org @gText_TeamPreviewPerish
+Perish
+
+#org @gText_TeamPreviewConfused
+Confused
+
+#org @gText_TeamPreviewTaunted
+Taunted
+
+#org @gText_TeamPreviewEncored
+Encored
+
+#org @gText_TeamPreviewInLove
+In love
+
+#org @gText_TeamPreviewSeeded
+Seeded
+
+#org @gText_TeamPreviewCursed
+Cursed
+
+#org @gText_TeamPreviewDrowsy
+Drowsy
+
+#org @gText_TeamPreviewTrapped
+Trapped
+
+#org @gText_TeamPreviewNoItem
+No item
 
 //Exp String
 

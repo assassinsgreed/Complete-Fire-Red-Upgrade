@@ -4,12 +4,14 @@
 #include "../include/battle_anim.h"
 #include "../include/dma3.h"
 #include "../include/event_data.h"
+#include "../include/item.h"
 #include "../include/item_icon.h"
 #include "../include/m4a.h"
 #include "../include/menu.h"
 #include "../include/pokemon_icon.h"
 #include "../include/string_util.h"
 #include "../include/constants/items.h"
+#include "../include/constants/songs.h"
 
 #include "../include/new/battle_indicators.h"
 #include "../include/new/battle_util.h"
@@ -61,12 +63,38 @@ extern const u8 TeamPreviewInBattleBgTiles[];
 extern const u8 TeamPreviewInBattleBgMap[];
 extern const u8 TeamPreviewFaintedMonIconTiles[];
 extern const u8 TeamPreviewStatusIconsTiles[];
+extern const u8 SwSh_Type_IconsTiles[];
+extern const u8 StatusGfx_PartyMenu_CustomTiles[];
+extern const u8 RaidBattleCursorTiles[];
+extern const u8 RaidBattleCursorPal[];
+extern const struct MoveMenuInfoIcon gMoveMenuInfoIcons[];
 
 extern const u8 gText_EmptyString[];
-extern const u8 gText_TeamPreviewSingleDoubleText[];
-extern const u8 gText_TeamPreviewSingleDoubleLinkText[];
-extern const u8 gText_TeamPreviewMultiText[];
-extern const u8 gText_TeamPreviewMultiLinkText[];
+extern const u8 gText_TeamPreviewLv[];
+extern const u8 gText_TeamPreviewHp[];
+extern const u8 gText_TeamPreviewUnknownMon[];
+extern const u8 gText_TeamPreviewStatUp[];
+extern const u8 gText_TeamPreviewStatDown[];
+extern const u8 gText_TeamPreviewStatAll[];
+extern const u8 gText_TeamPreviewStatAtk[];
+extern const u8 gText_TeamPreviewStatDef[];
+extern const u8 gText_TeamPreviewStatSpA[];
+extern const u8 gText_TeamPreviewStatSpD[];
+extern const u8 gText_TeamPreviewStatSpe[];
+extern const u8 gText_TeamPreviewStatAcc[];
+extern const u8 gText_TeamPreviewStatEva[];
+extern const u8 gText_TeamPreviewDynamaxed[];
+extern const u8 gText_TeamPreviewSubstitute[];
+extern const u8 gText_TeamPreviewPerish[];
+extern const u8 gText_TeamPreviewConfused[];
+extern const u8 gText_TeamPreviewTaunted[];
+extern const u8 gText_TeamPreviewEncored[];
+extern const u8 gText_TeamPreviewInLove[];
+extern const u8 gText_TeamPreviewSeeded[];
+extern const u8 gText_TeamPreviewCursed[];
+extern const u8 gText_TeamPreviewDrowsy[];
+extern const u8 gText_TeamPreviewTrapped[];
+extern const u8 gText_TeamPreviewNoItem[];
 
 extern const struct SpriteTemplate gHeldItemTemplate;
 extern const struct SpriteSheet gHeldItemSpriteSheet;
@@ -111,6 +139,8 @@ enum MegaGraphicsTags
 	GFX_TAG_FAINTED_TEAM_PREVIEW_ICON,
 	GFX_TAG_TEAM_PREVIEW_STATUS_ICON,
 	GFX_TAG_SHINY_INDICATOR,
+	GFX_TAG_TEAM_PREVIEW_STATUS_BADGE,
+	GFX_TAG_TEAM_PREVIEW_CURSOR,
 };
 
 enum
@@ -193,6 +223,14 @@ static const struct CompressedSpriteSheet sTeamPreviewTriggerSpriteSheet = {Team
 static const struct CompressedSpriteSheet sTeamPreviewFaintedMonIconSpriteSheet = {TeamPreviewFaintedMonIconTiles, (32 * 32) / 2, GFX_TAG_FAINTED_TEAM_PREVIEW_ICON};
 
 static const struct CompressedSpriteSheet sTeamPreviewStatusIconsSpriteSheet = {TeamPreviewStatusIconsTiles, (8 * 8 * 6) / 2, GFX_TAG_TEAM_PREVIEW_STATUS_ICON};
+
+//The party menu's status symbols: eight 32x8 frames
+static const struct CompressedSpriteSheet sTeamPreviewStatusBadgeSpriteSheet = {StatusGfx_PartyMenu_CustomTiles, (32 * 8 * 8) / 2, GFX_TAG_TEAM_PREVIEW_STATUS_BADGE};
+//Only the tiles were replaced, so the vanilla party menu palette (gStatusPal_Icons, LZ-compressed) still matches them
+static const struct CompressedSpritePalette sTeamPreviewStatusBadgeSpritePalette = {(const u8*) 0x08E830A4, GFX_TAG_TEAM_PREVIEW_STATUS_BADGE};
+//The raid intro's right-pointing arrow
+static const struct CompressedSpriteSheet sTeamPreviewCursorSpriteSheet = {RaidBattleCursorTiles, (32 * 32) / 2, GFX_TAG_TEAM_PREVIEW_CURSOR};
+static const struct CompressedSpritePalette sTeamPreviewCursorSpritePalette = {RaidBattleCursorPal, GFX_TAG_TEAM_PREVIEW_CURSOR};
 
 static const struct SpritePalette sTypeIconPalTemplate = {CamomonsTypeIconsPal, TYPE_ICON_TAG};
 static const struct SpritePalette sTypeIconPalTemplate2 = {CamomonsTypeIcons2Pal, TYPE_ICON_TAG_2};
@@ -455,6 +493,51 @@ static const struct SpriteTemplate sStatusIconTemplate =
 	.images = NULL,
 	.affineAnims = gDummySpriteAffineAnimTable,
 	.callback = SpriteCallbackDummy,
+};
+
+static const struct OamData sTeamPreviewStatusBadgeOam =
+{
+	.affineMode = ST_OAM_AFFINE_OFF,
+	.objMode = ST_OAM_OBJ_NORMAL,
+	.shape = SPRITE_SHAPE(32x8),
+	.size = SPRITE_SIZE(32x8),
+	.priority = 0, //Above the textbox
+};
+
+static const struct SpriteTemplate sTeamPreviewStatusBadgeTemplate =
+{
+	.tileTag = GFX_TAG_TEAM_PREVIEW_STATUS_BADGE,
+	.paletteTag = GFX_TAG_TEAM_PREVIEW_STATUS_BADGE,
+	.oam = &sTeamPreviewStatusBadgeOam,
+	.anims = gDummySpriteAnimTable,
+	.images = NULL,
+	.affineAnims = gDummySpriteAffineAnimTable,
+	.callback = SpriteCallbackDummy,
+};
+
+static void SpriteCB_TeamPreviewCursor(struct Sprite* sprite);
+static const struct SpriteTemplate sTeamPreviewCursorTemplate =
+{
+	.tileTag = GFX_TAG_TEAM_PREVIEW_CURSOR,
+	.paletteTag = GFX_TAG_TEAM_PREVIEW_CURSOR,
+	.oam = &sTriggerOam, //32x32
+	.anims = gDummySpriteAnimTable,
+	.images = NULL,
+	.affineAnims = gDummySpriteAffineAnimTable,
+	.callback = SpriteCB_TeamPreviewCursor,
+};
+
+//Covers line 1 of the textbox past the name and level, over window 0: HP bar, the status symbol's sprite, then the type plates.
+//BG0 tiles 0x110-0x18F are unused while choosing an action
+static const struct WindowTemplate sTeamPreviewTypeWindowTemplate __attribute__((aligned(4))) =
+{
+	.bg = 0,
+	.tilemapLeft = 13, //A 10 letter name + "Lv100" still fits to its left
+	.tilemapTop = 15,
+	.width = 16,
+	.height = 2,
+	.paletteNum = 6, //Menu elements palette, as the move menu's type window uses
+	.baseBlock = 0x110,
 };
 
 static struct SpriteTemplate sTypeIconSpriteTemplate =
@@ -1881,11 +1964,659 @@ static u8 LoadFaintedMonIconPalette(u16 species)
 	return LoadSpritePalette(&darkSpritePal);
 }
 
+#define TEAM_PREVIEW_ICON_X(slot) ((64 + (32 / 2)) + (40 * ((slot) % 3))) //Icon centres
+#define TEAM_PREVIEW_ICON_Y(slot) ((20 + (32 / 2)) + (40 * ((slot) / 3)))
+#define TEAM_PREVIEW_CURSOR_TIP_X 25 //The arrow's point within its 32x32 frame
+#define TEAM_PREVIEW_FONT 2
+#define TEAM_PREVIEW_LINE_1_Y 2
+#define TEAM_PREVIEW_LINE_2_Y 18
+#define TEAM_PREVIEW_TEXTBOX_SCREEN_X 8 //Window 0's top-left corner on screen
+#define TEAM_PREVIEW_TEXTBOX_SCREEN_Y 120
+#define STATUS_BADGE_ART_X 11 //The symbol sits this far into its 32x8 frame
+#define TYPE_PLATE_WIDTH 32
+#define TYPE_PLATE_BG_COLOUR 14
+#define TEXTBOX_BG_COLOUR 15
+
+enum //Frame order of the party menu's status symbols
+{
+	STATUS_BADGE_PSN,
+	STATUS_BADGE_PAR,
+	STATUS_BADGE_SLP,
+	STATUS_BADGE_FRZ,
+	STATUS_BADGE_BRN,
+	STATUS_BADGE_PKRS,
+	STATUS_BADGE_FNT,
+	STATUS_BADGE_NONE,
+};
+
+static const u8 sTeamPreviewTextColours[] = {TEXTBOX_BG_COLOUR, 1, 6}; //Same as the battle message box
+
+#define TEAM_PREVIEW_SMALL_FONT 0
+#define TEAM_PREVIEW_DETAILS_X 2
+#define TEAM_PREVIEW_DETAILS_MAX_X (28 * 8 - 2) //Window 0's width
+#define TEAM_PREVIEW_ITEM_TEXT_X (TEAM_PREVIEW_DETAILS_X + 8 + 2) //Past the 8x8 held item icon
+
+//Colours from the type plates' palette (SwSh_Type_IconsPal), so the HP bar costs no extra palette
+#define HP_BAR_GREEN 5
+#define HP_BAR_YELLOW 4
+#define HP_BAR_RED 1
+#define HP_BAR_OUTLINE 10
+#define HP_LABEL_X 1 //Label and bar sit at a fixed spot in the type window so they don't shift as the type count changes
+#define HP_LABEL_Y 2
+#define HP_BAR_Y 5 //Centred on the plates
+//The status symbol sits between the HP bar and the plates. Two plates start at 64, three at 32.
+//The left edge can't move: the name and level need everything left of the type window
+#define STATUS_BADGE_ART_WIDTH 10
+#define STATUS_BADGE_X (64 - 6 - STATUS_BADGE_ART_WIDTH) //Where the symbol's art starts in the type window
+#define HP_BAR_END_X (STATUS_BADGE_X - 4) //One past the bar's outline
+#define STATUS_BADGE_X_THREE_TYPES (32 - 2 - STATUS_BADGE_ART_WIDTH) //Three plates leave no room to spare
+#define HP_BAR_END_X_THREE_TYPES (STATUS_BADGE_X_THREE_TYPES - 2) //And none for the label either
+#define HP_BAR_HEIGHT 7
+#define TEAM_PREVIEW_TYPE_WINDOW_WIDTH (16 * 8)
+
+static const u8 sTeamPreviewTypeWindowTextColours[] = {TYPE_PLATE_BG_COLOUR, 15, TYPE_PLATE_BG_COLOUR}; //White and unshadowed, like the plates' labels
+
+//Summary screen order, then the two it doesn't show
+static const u8 sTeamPreviewStatOrder[] = {STAT_ATK, STAT_DEF, STAT_SPATK, STAT_SPDEF, STAT_SPEED, STAT_ACC, STAT_EVASION};
+static const u8* const sTeamPreviewStatNames[] =
+{
+	gText_TeamPreviewStatAtk,
+	gText_TeamPreviewStatDef,
+	gText_TeamPreviewStatSpA,
+	gText_TeamPreviewStatSpD,
+	gText_TeamPreviewStatSpe,
+	gText_TeamPreviewStatAcc,
+	gText_TeamPreviewStatEva,
+};
+#define NUM_MAIN_STATS 5 //The ones "All" stands for: the first five above
+
+static u8 GetActiveEnemyBattlerForPartySlot(u8 slot)
+{
+	u8 bank = GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT);
+
+	if (gBattlerPartyIndexes[bank] == slot)
+		return bank;
+
+	if (IS_DOUBLE_BATTLE)
+	{
+		bank = GetBattlerAtPosition(B_POSITION_OPPONENT_RIGHT);
+		if (gBattlerPartyIndexes[bank] == slot)
+			return bank;
+	}
+
+	return MAX_BATTLERS_COUNT;
+}
+
+//The Pokemon whose species, name and types the player is shown for this slot
+static struct Pokemon* GetTeamPreviewDisplayMon(u8 slot)
+{
+	u8 bank;
+
+	if (GetMonAbility(&gEnemyParty[slot]) == ABILITY_ILLUSION
+	&& !EntireEnemyTeamRevealed() //A fully revealed team already gives the disguise away
+	&& (bank = GetActiveEnemyBattlerForPartySlot(slot)) < MAX_BATTLERS_COUNT)
+		return GetIllusionPartyData(bank);
+
+	return &gEnemyParty[slot];
+}
+
+static bool8 HasTypePlate(u8 type)
+{
+	//The ids in between are Roost/blank markers or unused, and type + 1 would land on the "-TYPE-"/"-POWER-" labels
+	return type <= TYPE_DARK || type == TYPE_FAIRY;
+}
+
+static u8 GetTeamPreviewTypes(u8 slot, struct Pokemon* displayMon, u8* types)
+{
+	u32 i, j;
+	u8 count = 0;
+	u8 rawTypes[3] = {TYPE_BLANK, TYPE_BLANK, TYPE_BLANK};
+	u8 bank = GetActiveEnemyBattlerForPartySlot(slot);
+
+	if (displayMon == &gEnemyParty[slot] && bank < MAX_BATTLERS_COUNT && BATTLER_ALIVE(bank))
+	{
+		rawTypes[0] = gBattleMons[bank].type1;
+		rawTypes[1] = gBattleMons[bank].type2;
+		rawTypes[2] = gBattleMons[bank].type3;
+	}
+	else //Benched, or disguised - Illusion shows the disguise's types, like the healthbar's type icons
+	{
+		rawTypes[0] = GetMonType(displayMon, 0);
+		rawTypes[1] = GetMonType(displayMon, 1);
+	}
+
+	for (i = 0; i < NELEMS(rawTypes); ++i)
+	{
+		if (!HasTypePlate(rawTypes[i]))
+			continue;
+
+		for (j = 0; j < count && types[j] != rawTypes[i]; ++j);
+
+		if (j == count)
+			types[count++] = rawTypes[i];
+	}
+
+	if (count == 0)
+		types[count++] = TYPE_MYSTERY;
+
+	return count;
+}
+
+static void GetTeamPreviewHPAndStatus(u8 slot, u16* hp, u16* maxHP, u32* status)
+{
+	u8 bank = GetActiveEnemyBattlerForPartySlot(slot);
+
+	if (bank < MAX_BATTLERS_COUNT && BATTLER_ALIVE(bank))
+	{
+		*hp = gBattleMons[bank].hp;
+		*maxHP = gBattleMons[bank].maxHP;
+		*status = gBattleMons[bank].status1;
+	}
+	else
+	{
+		*hp = GetMonData(&gEnemyParty[slot], MON_DATA_HP, NULL);
+		*maxHP = GetMonData(&gEnemyParty[slot], MON_DATA_MAX_HP, NULL);
+		*status = GetMonData(&gEnemyParty[slot], MON_DATA_STATUS, NULL);
+	}
+}
+
+static bool8 IsEnemyItemRevealed(u8 slot)
+{
+	return (gNewBS->revealedEnemyItems & gBitTable[slot]) != 0;
+}
+
+static u16 GetTeamPreviewHeldItem(u8 slot)
+{
+	u8 bank = GetActiveEnemyBattlerForPartySlot(slot);
+
+	if (bank < MAX_BATTLERS_COUNT && BATTLER_ALIVE(bank))
+		return ITEM(bank);
+
+	if (gNewBS->corrodedItems[B_SIDE_OPPONENT] & gBitTable[slot]) //Still in the party data, but gone for the rest of the battle
+		return ITEM_NONE;
+
+	return GetMonData(&gEnemyParty[slot], MON_DATA_HELD_ITEM, NULL);
+}
+
+//How far each row of the pill-shaped bar is pulled in from both ends, which rounds them off
+static const u8 sHPBarRowInsets[HP_BAR_HEIGHT] = {2, 1, 0, 0, 0, 1, 2};
+
+static void FillHPBarRow(u8 windowId, u8 colour, s32 left, s32 right, u8 y)
+{
+	if (right >= left)
+		FillWindowPixelRect(windowId, PIXEL_FILL(colour), left, y, right - left + 1, 1);
+}
+
+static void DrawTeamPreviewHPBar(u8 windowId, u16 hp, u16 maxHP, u8 barEndX, bool8 showLabel)
+{
+	u32 row;
+	s32 barLeft = HP_LABEL_X;
+	s32 barRight = barEndX - 1;
+	s32 fillRight = barLeft; //Nothing filled
+	u8 colour = HP_BAR_GREEN;
+
+	if (showLabel)
+	{
+		AddTextPrinterParameterized4(windowId, TEAM_PREVIEW_SMALL_FONT, HP_LABEL_X, HP_LABEL_Y, 0, 0, sTeamPreviewTypeWindowTextColours, 0, gText_TeamPreviewHp);
+		barLeft += GetStringWidth(TEAM_PREVIEW_SMALL_FONT, gText_TeamPreviewHp, 0) + 2;
+		fillRight = barLeft;
+	}
+
+	s32 innerWidth = barRight - barLeft - 1;
+
+	if (hp > 0 && maxHP > 0)
+	{
+		fillRight = barLeft + (hp * innerWidth + maxHP - 1) / maxHP; //Round up so a sliver of HP still shows
+
+		if (hp * 5 <= maxHP) //Same thresholds as the healthbar
+			colour = HP_BAR_RED;
+		else if (hp * 2 <= maxHP)
+			colour = HP_BAR_YELLOW;
+	}
+
+	for (row = 0; row < HP_BAR_HEIGHT; ++row)
+	{
+		u8 y = HP_BAR_Y + row;
+		s32 left = barLeft + sHPBarRowInsets[row];
+		s32 right = barRight - sHPBarRowInsets[row];
+
+		FillHPBarRow(windowId, HP_BAR_OUTLINE, left, right, y);
+
+		if (row == 0 || row == HP_BAR_HEIGHT - 1)
+			continue; //Outline only
+
+		//The fill's leading edge is rounded like the bar's ends. A straight edge leaves a gap only in the middle
+		//rows when the bar is nearly full, which reads as a bracket
+		FillHPBarRow(windowId, TYPE_PLATE_BG_COLOUR, left + 1, right - 1, y);
+		FillHPBarRow(windowId, colour, left + 1, min(right - 1, fillRight - sHPBarRowInsets[row]), y);
+	}
+}
+
+#define TEAM_PREVIEW_DETAIL_GAP 4 //Between entries on line 2, a little under a space
+#define TEAM_PREVIEW_WORD_GAP 2 //Between the words of one entry
+
+static void PrintTeamPreviewDetail(const u8* text, u8 x)
+{
+	AddTextPrinterParameterized4(0, TEAM_PREVIEW_SMALL_FONT, x, TEAM_PREVIEW_LINE_2_Y + 1, 0, 0, sTeamPreviewTextColours, 0, text);
+}
+
+//Prints one entry's words at *x and moves *x past it; returns FALSE once the line is full.
+//A font space is wider than the gap between entries, so words get a narrower gap of their own to keep each entry a unit
+static bool8 TryPrintTeamPreviewWords(const u8* const* words, u8 count, u8* x)
+{
+	u32 i;
+	u32 width = 0;
+
+	for (i = 0; i < count; ++i)
+		width += GetStringWidth(TEAM_PREVIEW_SMALL_FONT, words[i], 0) + (i > 0 ? TEAM_PREVIEW_WORD_GAP : 0);
+
+	if (*x + width > TEAM_PREVIEW_DETAILS_MAX_X)
+		return FALSE;
+
+	for (i = 0; i < count; ++i)
+	{
+		PrintTeamPreviewDetail(words[i], *x);
+		*x += GetStringWidth(TEAM_PREVIEW_SMALL_FONT, words[i], 0) + TEAM_PREVIEW_WORD_GAP;
+	}
+
+	*x += TEAM_PREVIEW_DETAIL_GAP - TEAM_PREVIEW_WORD_GAP;
+	return TRUE;
+}
+
+static bool8 TryPrintTeamPreviewDetail(const u8* text, u8* x)
+{
+	u32 i;
+	u8 buffer[40];
+	const u8* words[6];
+	u8 count = 1;
+	u32 length = StringLength(text);
+
+	if (length >= sizeof(buffer))
+		return TryPrintTeamPreviewWords(&text, 1, x);
+
+	StringCopy(buffer, text);
+	words[0] = buffer;
+
+	for (i = 0; i < length && count < NELEMS(words); ++i)
+	{
+		if (buffer[i] == 0x00) //Space
+		{
+			buffer[i] = EOS;
+			words[count++] = &buffer[i + 1];
+		}
+	}
+
+	return TryPrintTeamPreviewWords(words, count, x);
+}
+
+static s8 GetStatStageChange(u8 bank, u8 stat)
+{
+	return gBattleMons[bank].statStages[stat - 1] - 6;
+}
+
+static void BufferStatStageChange(u8* dst, s8 change)
+{
+	dst = StringCopy(dst, change > 0 ? gText_TeamPreviewStatUp : gText_TeamPreviewStatDown);
+	ConvertIntToDecimalStringN(dst, change > 0 ? change : -change, STR_CONV_MODE_LEFT_ALIGN, 1);
+}
+
+//Stats that changed by the same amount share one entry, eg. "↑2 Atk SpA Spe". Boosts come first, biggest first
+static bool8 TryPrintTeamPreviewStatChanges(u8 bank, u8* x)
+{
+	u32 i;
+	s32 change;
+	u8 amount[8];
+	const u8* words[1 + NELEMS(sTeamPreviewStatOrder)];
+	bool8 allMainSame = TRUE;
+	s8 mainChange = GetStatStageChange(bank, sTeamPreviewStatOrder[0]);
+
+	for (i = 1; i < NUM_MAIN_STATS; ++i)
+	{
+		if (GetStatStageChange(bank, sTeamPreviewStatOrder[i]) != mainChange)
+			allMainSame = FALSE;
+	}
+
+	for (change = 6; change >= -6; --change)
+	{
+		u8 wordCount = 1;
+
+		if (change == 0)
+			continue;
+
+		BufferStatStageChange(amount, change);
+		words[0] = amount;
+
+		for (i = 0; i < NELEMS(sTeamPreviewStatOrder); ++i)
+		{
+			if (GetStatStageChange(bank, sTeamPreviewStatOrder[i]) != change)
+				continue;
+
+			if (!allMainSame || i >= NUM_MAIN_STATS)
+				words[wordCount++] = sTeamPreviewStatNames[i];
+			else if (i == 0)
+				words[wordCount++] = gText_TeamPreviewStatAll;
+		}
+
+		if (wordCount > 1 && !TryPrintTeamPreviewWords(words, wordCount, x))
+			return FALSE;
+	}
+
+	return TRUE;
+}
+
+//Things the player has watched happen to a Pokemon: its item first, since it outlasts the rest, then for an active
+//Pokemon its stat changes and the effects on it
+static void PrintTeamPreviewDetailsLine(u8 slot)
+{
+	u8 entry[16];
+	u8* ptr;
+	u8 x = TEAM_PREVIEW_DETAILS_X;
+	u8 bank = GetActiveEnemyBattlerForPartySlot(slot);
+
+	if (IsEnemyItemRevealed(slot))
+	{
+		u8 itemName[32]; //CopyItemName copies unbounded; at least as roomy as the battle message expander's buffer
+		u16 item = GetTeamPreviewHeldItem(slot);
+
+		x = TEAM_PREVIEW_ITEM_TEXT_X;
+		if (item == ITEM_NONE)
+			TryPrintTeamPreviewDetail(gText_TeamPreviewNoItem, &x);
+		else
+		{
+			CopyItemName(item, itemName);
+			TryPrintTeamPreviewDetail(itemName, &x);
+		}
+	}
+
+	if (bank >= MAX_BATTLERS_COUNT || !BATTLER_ALIVE(bank)) //Switching out clears all of it
+		return;
+
+	if (!TryPrintTeamPreviewStatChanges(bank, &x))
+		return;
+
+	if (IsDynamaxed(bank) && !TryPrintTeamPreviewDetail(gText_TeamPreviewDynamaxed, &x))
+		return;
+	if (gBattleMons[bank].status2 & STATUS2_SUBSTITUTE && !TryPrintTeamPreviewDetail(gText_TeamPreviewSubstitute, &x))
+		return;
+	if (gStatuses3[bank] & STATUS3_PERISH_SONG)
+	{
+		ptr = StringCopy(entry, gText_TeamPreviewPerish);
+		*ptr++ = 0x00; //Space
+		ConvertIntToDecimalStringN(ptr, gDisableStructs[bank].perishSongTimer, STR_CONV_MODE_LEFT_ALIGN, 1);
+		if (!TryPrintTeamPreviewDetail(entry, &x))
+			return;
+	}
+	if (gBattleMons[bank].status2 & STATUS2_CONFUSION && !TryPrintTeamPreviewDetail(gText_TeamPreviewConfused, &x))
+		return;
+	if (gDisableStructs[bank].tauntTimer > 0 && !TryPrintTeamPreviewDetail(gText_TeamPreviewTaunted, &x))
+		return;
+	if (gDisableStructs[bank].encoreTimer > 0 && !TryPrintTeamPreviewDetail(gText_TeamPreviewEncored, &x))
+		return;
+	if (gBattleMons[bank].status2 & STATUS2_INFATUATION && !TryPrintTeamPreviewDetail(gText_TeamPreviewInLove, &x))
+		return;
+	if (gStatuses3[bank] & STATUS3_LEECHSEED && !TryPrintTeamPreviewDetail(gText_TeamPreviewSeeded, &x))
+		return;
+	if (gBattleMons[bank].status2 & STATUS2_CURSED && !TryPrintTeamPreviewDetail(gText_TeamPreviewCursed, &x))
+		return;
+	if (gStatuses3[bank] & STATUS3_YAWN && !TryPrintTeamPreviewDetail(gText_TeamPreviewDrowsy, &x))
+		return;
+	if (gBattleMons[bank].status2 & (STATUS2_WRAPPED | STATUS2_ESCAPE_PREVENTION))
+		TryPrintTeamPreviewDetail(gText_TeamPreviewTrapped, &x);
+}
+
+static u8 GetStatusBadgeFrame(u16 hp, u32 status)
+{
+	if (hp == 0)
+		return STATUS_BADGE_FNT;
+	if (status & STATUS1_SLEEP)
+		return STATUS_BADGE_SLP;
+	if (status & STATUS1_PSN_ANY) //No separate badly poisoned symbol
+		return STATUS_BADGE_PSN;
+	if (status & STATUS1_BURN)
+		return STATUS_BADGE_BRN;
+	if (status & STATUS1_FREEZE)
+		return STATUS_BADGE_FRZ;
+	if (status & STATUS1_PARALYSIS)
+		return STATUS_BADGE_PAR;
+
+	return STATUS_BADGE_NONE;
+}
+
+static void SetTeamPreviewIconAnimating(u8 slot, bool8 animate)
+{
+	u8 spriteId = gNewBS->teamPreview.iconSpriteIds[slot];
+
+	if (spriteId >= MAX_SPRITES)
+		return;
+
+	struct Sprite* sprite = &gSprites[spriteId];
+
+	if (animate && GetMonData(&gEnemyParty[slot], MON_DATA_HP, NULL) > 0) //Fainted ones stay still; the cursor marks them
+		sprite->callback = SpriteCB_PokeIcon;
+	else
+	{
+		sprite->callback = SpriteCallbackDummy;
+		sprite->animCmdIndex = 0;
+		sprite->animDelayCounter = 0;
+		UpdateMonIconFrame(sprite); //Settle back on the first frame rather than freezing mid-hop
+	}
+}
+
+static void PrintTeamPreviewText(const u8* text, u8 x, u8 y)
+{
+	AddTextPrinterParameterized4(0, TEAM_PREVIEW_FONT, x, y, 0, 0, sTeamPreviewTextColours, 0, text);
+}
+
+static void DrawTeamPreviewTypeWindow(const u8* types, u8 typeCount, bool8 showHPBar, u16 hp, u16 maxHP)
+{
+	u32 i;
+	u8 windowId = gNewBS->teamPreview.typeWindowId;
+
+	if (windowId == 0xFF)
+		return;
+
+	FillWindowPixelBuffer(windowId, PIXEL_FILL(TYPE_PLATE_BG_COLOUR));
+
+	for (i = 0; i < typeCount; ++i) //Right-aligned
+	{
+		const struct MoveMenuInfoIcon* icon = &gMoveMenuInfoIcons[types[i] + 1];
+		u8 x = TEAM_PREVIEW_TYPE_WINDOW_WIDTH - (typeCount - i) * TYPE_PLATE_WIDTH;
+
+		//Colour key 0: each plate's bottom row is transparent and would otherwise show the battle background through the textbox
+		BlitBitmapRectToWindowWithColorKey(windowId, SwSh_Type_IconsTiles + icon->offset * 32, 0, 0, 128, 128,
+		                                   x, TEAM_PREVIEW_LINE_1_Y, icon->width, icon->height, 0);
+	}
+
+	if (showHPBar)
+	{
+		if (typeCount >= 3)
+			DrawTeamPreviewHPBar(windowId, hp, maxHP, HP_BAR_END_X_THREE_TYPES, FALSE);
+		else
+			DrawTeamPreviewHPBar(windowId, hp, maxHP, HP_BAR_END_X, TRUE);
+	}
+
+	PutWindowTilemap(windowId); //After window 0's, which covers the same cells
+	CopyWindowToVram(windowId, COPYWIN_BOTH);
+}
+
+static void ShowTeamPreviewDetails(u8 slot)
+{
+	u8 text[32];
+	u8 types[3];
+	u8 typeCount = 0;
+	u8 badgeFrame = STATUS_BADGE_NONE;
+	u8* ptr;
+	u16 hp = 0, maxHP = 0;
+	u32 status;
+	bool8 revealed = CanShowEnemyMonIcon(slot);
+	bool8 showItemIcon = FALSE;
+	struct Pokemon* displayMon = GetTeamPreviewDisplayMon(slot);
+
+	FillWindowPixelBuffer(0, PIXEL_FILL(TEXTBOX_BG_COLOUR));
+
+	if (!revealed)
+		PrintTeamPreviewText(gText_TeamPreviewUnknownMon, 2, TEAM_PREVIEW_LINE_1_Y);
+	else
+	{
+		GetMonData(displayMon, MON_DATA_NICKNAME, text);
+		StringGetEnd10(text);
+		PrintTeamPreviewText(text, 2, TEAM_PREVIEW_LINE_1_Y);
+		u8 levelX = 2 + GetStringWidth(TEAM_PREVIEW_FONT, text, 0) + 6;
+
+		ptr = StringCopy(text, gText_TeamPreviewLv);
+		ConvertIntToDecimalStringN(ptr, GetMonData(&gEnemyParty[slot], MON_DATA_LEVEL, NULL), STR_CONV_MODE_LEFT_ALIGN, 3);
+		PrintTeamPreviewText(text, levelX, TEAM_PREVIEW_LINE_1_Y);
+
+		showItemIcon = IsEnemyItemRevealed(slot); //"No item" gets the icon too
+		GetTeamPreviewHPAndStatus(slot, &hp, &maxHP, &status);
+		PrintTeamPreviewDetailsLine(slot);
+
+		typeCount = GetTeamPreviewTypes(slot, displayMon, types);
+		badgeFrame = GetStatusBadgeFrame(hp, status);
+	}
+
+	PutWindowTilemap(0);
+	CopyWindowToVram(0, COPYWIN_GFX);
+	DrawTeamPreviewTypeWindow(types, typeCount, revealed, hp, maxHP);
+
+	u8 badgeSpriteId = gNewBS->teamPreview.statusSpriteId;
+	if (badgeSpriteId < MAX_SPRITES)
+	{
+		struct Sprite* badge = &gSprites[badgeSpriteId];
+
+		if (badgeFrame == STATUS_BADGE_NONE)
+			badge->invisible = TRUE;
+		else
+		{
+			badge->invisible = FALSE;
+			badge->oam.tileNum = badge->data[0] + badgeFrame * ((32 / 8) * (8 / 8)); //data[0] holds the first frame's tile
+			u8 artX = sTeamPreviewTypeWindowTemplate.tilemapLeft * 8 + (typeCount >= 3 ? STATUS_BADGE_X_THREE_TYPES : STATUS_BADGE_X);
+			badge->pos1.x = artX - STATUS_BADGE_ART_X + (32 / 2);
+			badge->pos1.y = sTeamPreviewTypeWindowTemplate.tilemapTop * 8 + HP_BAR_Y + HP_BAR_HEIGHT / 2; //Level with the HP bar
+		}
+	}
+
+	if (gNewBS->teamPreview.itemSpriteId < MAX_SPRITES)
+		gSprites[gNewBS->teamPreview.itemSpriteId].invisible = !showItemIcon;
+}
+
+static void SpriteCB_TeamPreviewCursor(struct Sprite* sprite)
+{
+	u8 slot = gNewBS->teamPreview.cursor;
+
+	//Point just inside the icon's left edge; the gap to the previous icon is only 8px
+	sprite->pos1.x = TEAM_PREVIEW_ICON_X(slot) - (32 / 2) + 4 - TEAM_PREVIEW_CURSOR_TIP_X + (32 / 2);
+	sprite->pos1.y = TEAM_PREVIEW_ICON_Y(slot);
+
+	//Bob back and forth like the raid intro's cursor
+	if (sprite->data[1])
+	{
+		if (--sprite->data[0] == 0)
+			sprite->data[1] = FALSE;
+	}
+	else if (++sprite->data[0] == 20)
+		sprite->data[1] = TRUE;
+
+	sprite->pos2.x = sprite->data[0] / 5 - 4;
+}
+
+static void SelectTeamPreviewSlot(u8 slot)
+{
+	SetTeamPreviewIconAnimating(gNewBS->teamPreview.cursor, FALSE);
+	gNewBS->teamPreview.cursor = slot;
+	SetTeamPreviewIconAnimating(slot, TRUE);
+	ShowTeamPreviewDetails(slot);
+}
+
+static bool8 IsTeamPreviewSlotSelectable(u8 slot)
+{
+	return gNewBS->teamPreview.iconSpriteIds[slot] < MAX_SPRITES;
+}
+
+static u8 GetInitialTeamPreviewSlot(void)
+{
+	u32 i;
+	u8 bank = GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT);
+
+	if (!BATTLER_ALIVE(bank) && IS_DOUBLE_BATTLE)
+		bank = GetBattlerAtPosition(B_POSITION_OPPONENT_RIGHT);
+
+	if (IsTeamPreviewSlotSelectable(gBattlerPartyIndexes[bank]))
+		return gBattlerPartyIndexes[bank];
+
+	for (i = 0; i < PARTY_SIZE; ++i)
+	{
+		if (IsTeamPreviewSlotSelectable(i))
+			return i;
+	}
+
+	return 0;
+}
+
+bool8 IsInBattleTeamPreviewReady(void)
+{
+	return gNewBS->teamPreview.ready;
+}
+
+void MoveInBattleTeamPreviewCursor(void)
+{
+	u32 i;
+	u8 cursor = gNewBS->teamPreview.cursor;
+	u8 row = cursor / 3;
+	u8 col = cursor % 3;
+	u8 newSlot = cursor;
+
+	if (JOY_NEW(DPAD_LEFT | DPAD_RIGHT))
+	{
+		u8 step = JOY_NEW(DPAD_LEFT) ? 2 : 1; //+2 is -1 mod 3
+
+		for (i = 1; i < 3; ++i) //Wrap within the row, skipping empty slots
+		{
+			u8 slot = row * 3 + (col + step * i) % 3;
+			if (IsTeamPreviewSlotSelectable(slot))
+			{
+				newSlot = slot;
+				break;
+			}
+		}
+	}
+	else if (JOY_NEW(DPAD_UP | DPAD_DOWN))
+	{
+		u8 otherRow = row ^ 1;
+
+		for (i = 0; i < 3 && newSlot == cursor; ++i) //Same column if possible, else the nearest filled one
+		{
+			if (col >= i && IsTeamPreviewSlotSelectable(otherRow * 3 + col - i))
+				newSlot = otherRow * 3 + col - i;
+			else if (col + i < 3 && IsTeamPreviewSlotSelectable(otherRow * 3 + col + i))
+				newSlot = otherRow * 3 + col + i;
+		}
+	}
+
+	if (newSlot != cursor)
+	{
+		PlaySE(SE_SELECT);
+		SelectTeamPreviewSlot(newSlot);
+	}
+}
+
+static void DestroyLingeringTypeIcons(void)
+{
+	u32 i;
+
+	//Backing out of the move menu leaves them sliding away for a few frames, holding two palette slots
+	for (i = 0; i < MAX_SPRITES; ++i)
+	{
+		if (gSprites[i].inUse
+		&& (gSprites[i].template->paletteTag == TYPE_ICON_TAG || gSprites[i].template->paletteTag == TYPE_ICON_TAG_2))
+			DestroyTypeIcon(&gSprites[i]);
+	}
+}
+
 static void Task_DisplayInBattleTeamPreview(u8 taskId)
 {
 	u32 i;
 	s16 x, y;
-	const u8* string;
 
 	//Update Background
 	gBattle_BG0_Y = 0; //Hide action selection - must go before creating icons! Causes sprite bugs otherwise
@@ -1905,44 +2636,61 @@ static void Task_DisplayInBattleTeamPreview(u8 taskId)
 	LoadCompressedSpriteSheet(&sTeamPreviewStatusIconsSpriteSheet);
 	LoadSpritePalette(&gHeldItemSpritePalette);
 
+	//Doubles can fill all 16 sprite palettes, so the badge and cursor claim theirs before the optional darkened icon palettes
+	DestroyLingeringTypeIcons();
+	LoadCompressedSpriteSheet(&sTeamPreviewStatusBadgeSpriteSheet);
+	LoadCompressedSpritePalette(&sTeamPreviewStatusBadgeSpritePalette);
+	LoadCompressedSpriteSheet(&sTeamPreviewCursorSpriteSheet);
+	LoadCompressedSpritePalette(&sTeamPreviewCursorSpritePalette);
+	gNewBS->teamPreview.statusSpriteId = CreateSprite(&sTeamPreviewStatusBadgeTemplate, 0, 0, 0);
+	if (gNewBS->teamPreview.statusSpriteId < MAX_SPRITES)
+	{
+		gSprites[gNewBS->teamPreview.statusSpriteId].invisible = TRUE;
+		gSprites[gNewBS->teamPreview.statusSpriteId].data[0] = gSprites[gNewBS->teamPreview.statusSpriteId].oam.tileNum;
+	}
+
+	gNewBS->teamPreview.itemSpriteId = CreateSprite(&gHeldItemTemplate,
+	                                                TEAM_PREVIEW_TEXTBOX_SCREEN_X + TEAM_PREVIEW_DETAILS_X + (8 / 2),
+	                                                TEAM_PREVIEW_TEXTBOX_SCREEN_Y + TEAM_PREVIEW_LINE_2_Y + 5 + (8 / 2), 0); //Centred on the small font's capitals
+	if (gNewBS->teamPreview.itemSpriteId < MAX_SPRITES)
+		gSprites[gNewBS->teamPreview.itemSpriteId].invisible = TRUE;
+
 	for (i = 0; i < 25; ++i) //Can't use LoadMonIconPalettes() because it loads 3 extra palettes into memory
 		LoadMonIconPalette(i); //Pretty much guaranteed to load all palettes
 
 	for (i = 0; i < PARTY_SIZE; ++i)
 	{
 		u16 species = GetMonData(&gEnemyParty[i], MON_DATA_SPECIES2, NULL);
+		gNewBS->teamPreview.iconSpriteIds[i] = MAX_SPRITES;
 
 		if (species != SPECIES_NONE && species != SPECIES_EGG)
 		{
 			if (!CanShowEnemyMonIcon(i))
 				species = SPECIES_NONE; //Replace unrevealed icon with question mark
-			else if (GetMonAbility(&gEnemyParty[i]) == ABILITY_ILLUSION && !EntireEnemyTeamRevealed())
+			else
 			{
-				u8 bank;
-				
-				if (i == gBattlerPartyIndexes[bank = GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT)])
-					species = GetMonData(GetIllusionPartyData(bank), MON_DATA_SPECIES, NULL);
-				else if (IS_DOUBLE_BATTLE && i == gBattlerPartyIndexes[bank = GetBattlerAtPosition(B_POSITION_OPPONENT_RIGHT)])
-					species = GetMonData(GetIllusionPartyData(bank), MON_DATA_SPECIES, NULL);
+				struct Pokemon* displayMon = GetTeamPreviewDisplayMon(i);
+				if (displayMon != &gEnemyParty[i])
+					species = GetMonData(displayMon, MON_DATA_SPECIES, NULL);
 			}
 
 			u16 hp = GetMonData(&gEnemyParty[i], MON_DATA_HP, NULL);
-			x = (64 + (32 / 2)) + (40 * (i % 3));
-			y = (20 + (32 / 2)) + (40 * (i / 3));
-			void* callback = hp == 0 ? SpriteCallbackDummy : SpriteCB_PokeIcon; //Don't animate when fainted
+			x = TEAM_PREVIEW_ICON_X(i);
+			y = TEAM_PREVIEW_ICON_Y(i);
 
 			LoadMonIconPalette(species); //On the off chance the palette didn't get loaded above
-			u8 spriteId = CreateMonIcon(species, callback, x, y, 1, GetMonData(&gEnemyParty[i], MON_DATA_PERSONALITY, NULL), FALSE);
+			u8 spriteId = CreateMonIcon(species, SpriteCallbackDummy, x, y, 1, GetMonData(&gEnemyParty[i], MON_DATA_PERSONALITY, NULL), FALSE); //Only the selected icon animates
 			if (spriteId < MAX_SPRITES)
 			{
 				struct Sprite* sprite = &gSprites[spriteId];
 				sprite->oam.priority = 0; //Above BG
+				gNewBS->teamPreview.iconSpriteIds[i] = spriteId;
 
 				if (species != SPECIES_NONE)
 				{
 					if (hp > 0)
 					{
-						if (GetMonData(&gEnemyParty[i], MON_DATA_HELD_ITEM, NULL) != ITEM_NONE)
+						if (IsEnemyItemRevealed(i) && GetTeamPreviewHeldItem(i) != ITEM_NONE)
 						{
 							x = (80 + (8 / 2)) + (40 * (i % 3)); //Based on the item icon positions on the summary screen
 							y = (44 + (8 / 2)) + (40 * (i / 3));
@@ -1990,34 +2738,27 @@ static void Task_DisplayInBattleTeamPreview(u8 taskId)
 		}
 	}
 
-	//Update Textbox
-	if (gBattleTypeFlags & BATTLE_TYPE_LINK)
-	{
-		if (gBattleTypeFlags & BATTLE_TYPE_MULTI)
-		{
-			if (IS_TOWER_LINK_MULTI_BATTLE)
-				string = gText_TeamPreviewMultiText;
-			else
-				string = gText_TeamPreviewMultiLinkText;
-		}
-		else
-			string = gText_TeamPreviewSingleDoubleLinkText;
-	}
-	else
-	{
-		if (IsTwoOpponentBattle())
-			string = gText_TeamPreviewMultiText;
-		else
-			string = gText_TeamPreviewSingleDoubleText;
-	}
+	//Type plates are drawn with the menu elements palette. Its plate background colour becomes the textbox's
+	//so the window blends in; the move menu reloads the palette whenever it opens
+	LoadMenuElementsPalette(6 * 0x10, 1);
+	LoadPalette(&gPlttBufferUnfaded[TEXTBOX_BG_COLOUR], 6 * 0x10 + TYPE_PLATE_BG_COLOUR, sizeof(u16));
+	gNewBS->teamPreview.typeWindowId = AddWindow(&sTeamPreviewTypeWindowTemplate);
 
-	BattleStringExpandPlaceholdersToDisplayedString(string);
-	BattlePutTextOnWindow(gDisplayedStringBattle, 0);
+	gNewBS->teamPreview.cursor = GetInitialTeamPreviewSlot();
+	SelectTeamPreviewSlot(gNewBS->teamPreview.cursor);
+	u8 cursorSpriteId = CreateSprite(&sTeamPreviewCursorTemplate, 0, 0, 0); //Positions itself from the cursor slot
+	if (cursorSpriteId < MAX_SPRITES)
+	{
+		gSprites[cursorSpriteId].oam.priority = 0; //Above the preview BG, like the icons
+		gSprites[cursorSpriteId].callback(&gSprites[cursorSpriteId]); //Place it before its first frame is drawn
+	}
+	gNewBS->teamPreview.ready = TRUE;
 	DestroyTask(taskId);
 }
 
 void DisplayInBattleTeamPreview(void)
 {
+	gNewBS->teamPreview.ready = FALSE;
 	CreateTask(Task_DisplayInBattleTeamPreview, 0); //Hide sprites and then load the BG
 }
 
@@ -2041,6 +2782,8 @@ void HideInBattleTeamPreview(void)
 		if (gSprites[i].inUse)
 		{
 			if (gSprites[i].template->tileTag == GFX_TAG_TEAM_PREVIEW_STATUS_ICON
+			|| gSprites[i].template->tileTag == GFX_TAG_TEAM_PREVIEW_STATUS_BADGE
+			|| gSprites[i].template->tileTag == GFX_TAG_TEAM_PREVIEW_CURSOR
 			|| gSprites[i].template->tileTag == GFX_TAG_FAINTED_TEAM_PREVIEW_ICON
 			|| gSprites[i].template->tileTag == GFX_TAG_HELD_ITEM)
 				DestroySprite(&gSprites[i]);
@@ -2058,9 +2801,27 @@ void HideInBattleTeamPreview(void)
 	FreeSpriteTilesByTag(GFX_TAG_HELD_ITEM);
 	FreeSpriteTilesByTag(GFX_TAG_FAINTED_TEAM_PREVIEW_ICON);
 	FreeSpriteTilesByTag(GFX_TAG_TEAM_PREVIEW_STATUS_ICON);
+	FreeSpriteTilesByTag(GFX_TAG_TEAM_PREVIEW_STATUS_BADGE);
+	FreeSpriteTilesByTag(GFX_TAG_TEAM_PREVIEW_CURSOR);
 	FreeSpritePaletteByTag(GFX_TAG_HELD_ITEM);
+	FreeSpritePaletteByTag(GFX_TAG_TEAM_PREVIEW_STATUS_BADGE);
+	FreeSpritePaletteByTag(GFX_TAG_TEAM_PREVIEW_CURSOR);
 	FreeMonIconPalettes();
+	gNewBS->teamPreview.statusSpriteId = MAX_SPRITES;
+	gNewBS->teamPreview.itemSpriteId = MAX_SPRITES;
+	for (i = 0; i < PARTY_SIZE; ++i)
+		gNewBS->teamPreview.iconSpriteIds[i] = MAX_SPRITES;
+
+	//Remove the type plates, then restore the palette they patched
+	if (gNewBS->teamPreview.typeWindowId != 0xFF)
+	{
+		RemoveWindow(gNewBS->teamPreview.typeWindowId);
+		gNewBS->teamPreview.typeWindowId = 0xFF;
+	}
+	LoadMenuElementsPalette(6 * 0x10, 1);
+	gNewBS->teamPreview.ready = FALSE;
 
 	//Clear Textbox
 	BattlePutTextOnWindow(gText_EmptyString, 0); //Wipes the old string
+	CopyWindowToVram(0, COPYWIN_MAP); //Its tilemap also covered the type plates' cells
 }
