@@ -793,3 +793,9 @@
 
 # Cut wasted frames from the Level up / found item jingle (80 -> 64 frames)
 083AC992 40 00
+
+# Slot machine luck tiers: playslotmachine's machine id (0-5) now sets the odds, 5 = luckiest.
+# Per row: 6 cumulative thresholds out of 16384 (loss, then the 2/6/8/15/100/300-coin tiers), then the
+# vanilla bonus-streak word, which nothing outside the roll reads. Loss rate 50/46/42/38/34/30%;
+# the jackpot share is split 2:1 in favour of the 100-coin Rocket line (vanilla favours the 300-coin 7s ~25:1).
+084648D2 00 20 DE 2E 4D 36 05 3A E0 3B A0 3E 49 00 71 1D 7F 2D 86 35 8A 39 8C 3B 84 3E 49 00 E1 1A 20 2C BF 34 10 39 37 3B 68 3E 49 00 52 18 C1 2A F9 33 95 38 E3 3A 4C 3E 50 00 C3 15 63 29 32 33 1B 38 8E 3A 2F 3E 50 00 33 13 03 28 6B 32 A0 37 3A 3A 13 3E 73 00

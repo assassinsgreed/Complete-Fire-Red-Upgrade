@@ -815,31 +815,31 @@ SignScript_DaimynCityGym_SlotMachine_Odds1:
 
 .global SignScript_DaimynCityGym_SlotMachine_Odds2
 SignScript_DaimynCityGym_SlotMachine_Odds2:
-    setvar 0x8004 0x3
+    setvar 0x8004 0x1
     goto SlotMachineCommon
     end
 
 .global SignScript_DaimynCityGym_SlotMachine_Odds3
 SignScript_DaimynCityGym_SlotMachine_Odds3:
-    setvar 0x8004 0x5
+    setvar 0x8004 0x2
     goto SlotMachineCommon
     end
 
 .global SignScript_DaimynCityGym_SlotMachine_Odds4
 SignScript_DaimynCityGym_SlotMachine_Odds4:
-    setvar 0x8004 0x8
+    setvar 0x8004 0x3
     goto SlotMachineCommon
     end
 
 .global SignScript_DaimynCityGym_SlotMachine_Odds5
 SignScript_DaimynCityGym_SlotMachine_Odds5:
-    setvar 0x8004 0xB
+    setvar 0x8004 0x4
     goto SlotMachineCommon
     end
 
 .global SignScript_DaimynCityGym_SlotMachine_Odds6
 SignScript_DaimynCityGym_SlotMachine_Odds6:
-    setvar 0x8004 0xE
+    setvar 0x8004 0x5
     goto SlotMachineCommon
     end
 
@@ -852,8 +852,7 @@ SlotMachineCommon:
     setanimation 0x2 0xE
     doanimation 0x40
     waitanimation 0x40
-    special2 LASTRESULT 0x11E
-    playslotmachine LASTRESULT
+    playslotmachine 0x8004
     end
 
 SlotMachineDeclined:
