@@ -494,7 +494,7 @@ void CB2_OptionsMenuFromStartMenu(void)
         sOptionMenuPtr->option_thirdPage[MENUITEM_BATTLE_SPEED] = OPTIONS_BATTLE_SPEED_NORMAL;
     sOptionMenuPtr->option_thirdPage[MENUITEM_SIGN_BOX] = FlagGet(FLAG_OPTIONS_PLAIN_SIGN_BOX) ? 1 : 0;
     sOptionMenuPtr->option_thirdPage[MENUITEM_TEXT_COLOURS] = FlagGet(FLAG_OPTIONS_BLACK_TEXT) ? 1 : 0;
-    sOptionMenuPtr->option_fourthPage[MENUITEM_SPRITE_TINTS] = FlagGet(FLAG_OPTIONS_SPRITE_TINTS_OFF) ? 0 : 1;
+    sOptionMenuPtr->option_fourthPage[MENUITEM_SPRITE_TINTS] = FlagGet(FLAG_OPTIONS_SPRITE_TINTS) ? 1 : 0;
     sOptionMenuPtr->option_fourthPage[MENUITEM_SKIP_BATTLE_INTRO] = FlagGet(FLAG_OPTIONS_SKIP_BATTLE_INTRO_SLIDE) ? 1 : 0;
     sOptionMenuPtr->option_fourthPage[MENUITEM_LOW_HEALTH_MUSIC] = FlagGet(FLAG_OPTIONS_LOW_HEALTH_MUSIC_OFF) ? 0 : 1;
 
@@ -598,7 +598,7 @@ void CloseAndSaveOptionMenu(u8 taskId)
     sOptionMenuPtr->option_secondPage[MENUITEM_NURSE_HEALING] == 1 ? FlagSet(FLAG_OPTIONS_SHORT_NURSE_HEAL) : FlagClear(FLAG_OPTIONS_SHORT_NURSE_HEAL);
     sOptionMenuPtr->option_thirdPage[MENUITEM_SIGN_BOX] == 1 ? FlagSet(FLAG_OPTIONS_PLAIN_SIGN_BOX) : FlagClear(FLAG_OPTIONS_PLAIN_SIGN_BOX);
     sOptionMenuPtr->option_thirdPage[MENUITEM_TEXT_COLOURS] == 1 ? FlagSet(FLAG_OPTIONS_BLACK_TEXT) : FlagClear(FLAG_OPTIONS_BLACK_TEXT);
-    sOptionMenuPtr->option_fourthPage[MENUITEM_SPRITE_TINTS] == 1 ? FlagClear(FLAG_OPTIONS_SPRITE_TINTS_OFF) : FlagSet(FLAG_OPTIONS_SPRITE_TINTS_OFF);
+    sOptionMenuPtr->option_fourthPage[MENUITEM_SPRITE_TINTS] == 1 ? FlagSet(FLAG_OPTIONS_SPRITE_TINTS) : FlagClear(FLAG_OPTIONS_SPRITE_TINTS);
     sOptionMenuPtr->option_fourthPage[MENUITEM_SKIP_BATTLE_INTRO] == 1 ? FlagSet(FLAG_OPTIONS_SKIP_BATTLE_INTRO_SLIDE) : FlagClear(FLAG_OPTIONS_SKIP_BATTLE_INTRO_SLIDE);
     sOptionMenuPtr->option_fourthPage[MENUITEM_LOW_HEALTH_MUSIC] == 1 ? FlagClear(FLAG_OPTIONS_LOW_HEALTH_MUSIC_OFF) : FlagSet(FLAG_OPTIONS_LOW_HEALTH_MUSIC_OFF);
     if (FlagGet(FLAG_DIVERGENT_WILD_ENCOUNTERS_OPTION_SHOWN))

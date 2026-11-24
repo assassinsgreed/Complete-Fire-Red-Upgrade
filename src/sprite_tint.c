@@ -229,7 +229,7 @@ static const u8* TryTintPalette(const u8* lzPalette, u16 species, u32 personalit
 	u32 i;
 
 	// Don't tint eggs, since the colour would give away what's inside
-	if (FlagGet(FLAG_OPTIONS_SPRITE_TINTS_OFF) || species == SPECIES_NONE || species == SPECIES_EGG)
+	if (!FlagGet(FLAG_OPTIONS_SPRITE_TINTS) || species == SPECIES_NONE || species == SPECIES_EGG)
 		return lzPalette;
 
 	if (tintBits < TINT_UNTINTED_COUNT)
