@@ -303,6 +303,10 @@ static void FadeOverworldBackground(u32 selectedPalettes, u8 coeff, u32 color, b
 				{
 					row = gSpecificTilesetFades[i].paletteNumToFade;
 
+					if (gSpecificTilesetFades[i].excludedMap != 0
+					&& gSpecificTilesetFades[i].excludedMap == ((gSaveBlock1->location.mapGroup << 8) | gSaveBlock1->location.mapNum))
+						continue;
+
 					if (row == 11 && FuncIsActiveTask(Task_BuyMenu))
 						continue; //Don't fade palette 11 in shop menu
 

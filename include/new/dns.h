@@ -51,6 +51,7 @@ struct SpecificTilesetFade
 	u32 tilesetPointer;
 	u8 paletteNumToFade;
 	struct IndexPalFade paletteIndicesToFade[16 + 1];
+	u16 excludedMap; //MAP_* constant, or 0 for none; for when another map shares the tileset and blocks
 };
 
 //Exported Constants

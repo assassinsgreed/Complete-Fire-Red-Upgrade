@@ -1,6 +1,7 @@
 #pragma once
 
 #include "../global.h"
+#include "../constants/maps.h"
 
 /**
  * \file dns_data.h
@@ -247,44 +248,274 @@ const struct DNSPalFade gDNSNightFadingByTime[24][6] =
 
 #define TILESET_PAL_FADE_END {0xFF, 0x0}
 
+#define WINDOW_PAL_7_FADE(tileset)		\
+{										\
+	.tilesetPointer = tileset,			\
+	.paletteNumToFade = 7,				\
+	.paletteIndicesToFade =				\
+	{									\
+		{10, RGB(31, 31, 20)},			\
+		{11, RGB(31, 31, 14)},			\
+		{12, RGB(31, 31, 10)},			\
+		{13, RGB(31, 30, 0)},			\
+		TILESET_PAL_FADE_END			\
+	},									\
+}
+
 #ifndef UNBOUND //Change This
 
 const struct SpecificTilesetFade gSpecificTilesetFades[] =
 {
-	//These Palette Town ones have been left in as examples. Feel free to remove.
-	// { //Palette Town - Player's Door
-	// 	.tilesetPointer = 0x82D4AAC, //Tileset 1
-	// 	.paletteNumToFade = 8,
-	// 	.paletteIndicesToFade =
-	// 	{
-	// 		{8,  RGB(31, 31, 20)},
-	// 		{9,  RGB(31, 31, 11)},
-	// 		{10, RGB(31, 31, 10)},
-	// 		TILESET_PAL_FADE_END
-	// 	},
-	// },
-	// { //Palette Town - Oak's Lab Windows
-	// 	.tilesetPointer = 0x82D4AAC, //Tileset 1
-	// 	.paletteNumToFade = 9,
-	// 	.paletteIndicesToFade =
-	// 	{
-	// 		{8,  RGB(31, 31, 20)},
-	// 		{9,  RGB(31, 31, 14)},
-	// 		{10, RGB(31, 30, 0)},
-	// 		TILESET_PAL_FADE_END
-	// 	},
-	// },
-	// { //Palette Town - Oak's Lab Door
-	// 	.tilesetPointer = 0x82D4AAC, //Tileset 1
-	// 	.paletteNumToFade = 10,
-	// 	.paletteIndicesToFade =
-	// 	{
-	// 		{8,  RGB(31, 31, 20)},
-	// 		{9,  RGB(31, 31, 14)},
-	// 		{10, RGB(31, 30, 0)},
-	// 		TILESET_PAL_FADE_END
-	// 	},
-	// },
+	{ //Anthra/Olenic - house door
+		.tilesetPointer = 0x82D4AAC,
+		.paletteNumToFade = 8,
+		.paletteIndicesToFade =
+		{
+			{8,  RGB(31, 31, 20)},
+			{9,  RGB(31, 31, 11)},
+			{10, RGB(31, 31, 10)},
+			TILESET_PAL_FADE_END
+		},
+	},
+	{ //Anthra - lab windows
+		.tilesetPointer = 0x82D4AAC,
+		.paletteNumToFade = 9,
+		.paletteIndicesToFade =
+		{
+			{8,  RGB(31, 31, 20)},
+			{9,  RGB(31, 31, 14)},
+			{10, RGB(31, 30, 0)},
+			TILESET_PAL_FADE_END
+		},
+	},
+	{ //Anthra - lab door
+		.tilesetPointer = 0x82D4AAC,
+		.paletteNumToFade = 10,
+		.paletteIndicesToFade =
+		{
+			{8,  RGB(31, 31, 20)},
+			{9,  RGB(31, 31, 14)},
+			{10, RGB(31, 30, 0)},
+			TILESET_PAL_FADE_END
+		},
+	},
+	{ //Ferrox - door
+		.tilesetPointer = 0x82D4ADC,
+		.paletteNumToFade = 8,
+		.paletteIndicesToFade =
+		{
+			{8,  RGB(31, 31, 20)},
+			{9,  RGB(31, 31, 14)},
+			{10, RGB(31, 30, 0)},
+			TILESET_PAL_FADE_END
+		},
+	},
+	{ //Ferrox - glass double door
+		.tilesetPointer = 0x82D4ADC,
+		.paletteNumToFade = 9,
+		.paletteIndicesToFade =
+		{
+			{8,  RGB(31, 31, 20)},
+			{9,  RGB(31, 31, 14)},
+			{10, RGB(31, 30, 0)},
+			TILESET_PAL_FADE_END
+		},
+	},
+	{ //Ferrox - library window panes (slot 7 is the frame grid and slot 2 the sill, so both stay dark)
+		.tilesetPointer = 0x82D4ADC,
+		.paletteNumToFade = 11,
+		.paletteIndicesToFade =
+		{
+			{5,  RGB(31, 31, 20)},
+			{6,  RGB(31, 31, 14)},
+			{12, RGB(31, 30, 0)},
+			TILESET_PAL_FADE_END
+		},
+	},
+	{ //Ferrox - library arch tops (base ROM points the arch tile at palette 12, an otherwise unused copy of palette 10)
+		.tilesetPointer = 0x82D4ADC,
+		.paletteNumToFade = 12,
+		.paletteIndicesToFade =
+		{
+			{7,  RGB(31, 31, 14)},
+			TILESET_PAL_FADE_END
+		},
+	},
+	{ //Daimyn - yellow building windows
+		.tilesetPointer = 0x82D4B9C,
+		.paletteNumToFade = 12,
+		.paletteIndicesToFade =
+		{
+			{13, RGB(31, 30, 0)},
+			{15, RGB(31, 31, 14)},
+			TILESET_PAL_FADE_END
+		},
+	},
+	{ //Laplaz - windows (base ROM gives the window glass tiles a copy of palette 9 in palette 11; 9's glass is also the roofs)
+		.tilesetPointer = 0x82D4B24,
+		.paletteNumToFade = 11,
+		.paletteIndicesToFade =
+		{
+			{14, RGB(31, 31, 20)},
+			{15, RGB(31, 31, 14)},
+			TILESET_PAL_FADE_END
+		},
+	},
+	{ //Uteya - window
+		.tilesetPointer = 0x82D4B54,
+		.paletteNumToFade = 8,
+		.paletteIndicesToFade =
+		{
+			{10, RGB(31, 30, 0)},
+			{11, RGB(31, 31, 14)},
+			{12, RGB(31, 31, 20)},
+			TILESET_PAL_FADE_END
+		},
+	},
+	{ //Battle Tower - windows
+		.tilesetPointer = 0x82D507C,
+		.paletteNumToFade = 9,
+		.paletteIndicesToFade =
+		{
+			{14, RGB(31, 31, 20)},
+			{15, RGB(31, 31, 14)},
+			TILESET_PAL_FADE_END
+		},
+	},
+	{ //Tsarvosa/Emraldin - building windows
+		.tilesetPointer = 0x82D504C,
+		.paletteNumToFade = 11,
+		.paletteIndicesToFade =
+		{
+			{8,  RGB(31, 30, 0)},
+			{9,  RGB(31, 31, 14)},
+			TILESET_PAL_FADE_END
+		},
+	},
+	{ //Battle Factory - glass front
+		.tilesetPointer = 0x82D4B0C,
+		.paletteNumToFade = 11,
+		.paletteIndicesToFade =
+		{
+			{13, RGB(31, 31, 20)},
+			{14, RGB(31, 31, 14)},
+			{15, RGB(31, 30, 0)},
+			TILESET_PAL_FADE_END
+		},
+		.excludedMap = MAP_DAIMYN_CITY_FACTORY, //Same glass-front blocks, but the factory stays dark
+	},
+	{ //Bruccie - house windows (glass repainted onto its own slot in the base ROM; slot 10 is also the icicles)
+		.tilesetPointer = 0x82D4DAC,
+		.paletteNumToFade = 12,
+		.paletteIndicesToFade =
+		{
+			{14, RGB(31, 31, 14)},
+			TILESET_PAL_FADE_END
+		},
+	},
+	{ //Uteya - trainer house windows (glass repainted onto its own slot in the base ROM; slot 1 is the outline colour)
+		.tilesetPointer = 0x82D4B54,
+		.paletteNumToFade = 10,
+		.paletteIndicesToFade =
+		{
+			{4,  RGB(31, 31, 14)},
+			TILESET_PAL_FADE_END
+		},
+	},
+	{ //Battle Frontier observatory - windows (glass is a solid palette 7 tile showing through the top layer in the base ROM)
+		.tilesetPointer = 0x82D4B0C,
+		.paletteNumToFade = 7,
+		.paletteIndicesToFade =
+		{
+			{14, RGB(31, 31, 14)},
+			TILESET_PAL_FADE_END
+		},
+	},
+	{ //Battle Frontier observatory - side-face glass (solid palette 11 tile under a transparent top layer in the base ROM)
+		.tilesetPointer = 0x82D4B0C,
+		.paletteNumToFade = 11,
+		.paletteIndicesToFade =
+		{
+			{2,  RGB(31, 31, 14)},
+			TILESET_PAL_FADE_END
+		},
+	},
+	{ //Route 13 rest house - windows (glass repainted onto its own slot in the base ROM; slot 7 is the outline colour)
+		.tilesetPointer = 0x82D4B0C,
+		.paletteNumToFade = 12,
+		.paletteIndicesToFade =
+		{
+			{6,  RGB(31, 31, 14)},
+			TILESET_PAL_FADE_END
+		},
+	},
+	{ //Rhodanzi trainer house - windows
+		.tilesetPointer = 0x82D4AC4,
+		.paletteNumToFade = 12,
+		.paletteIndicesToFade =
+		{
+			{12, RGB(31, 31, 20)},
+			{13, RGB(31, 31, 14)},
+			{14, RGB(31, 30, 0)},
+			TILESET_PAL_FADE_END
+		},
+	},
+	{ //Heleo - trainer house windows (glass repainted onto its own slot in the base ROM; 5-7 are also the fountain)
+		.tilesetPointer = 0x82D4B3C,
+		.paletteNumToFade = 8,
+		.paletteIndicesToFade =
+		{
+			{13, RGB(31, 31, 14)},
+			TILESET_PAL_FADE_END
+		},
+	},
+	{ //Pokemon Center - window top band (only the PC window blocks use this slot)
+		.tilesetPointer = 0x82D4A94,
+		.paletteNumToFade = 2,
+		.paletteIndicesToFade =
+		{
+			{15, RGB(31, 30, 0)},
+			TILESET_PAL_FADE_END
+		},
+	},
+	{ //Bruccie - snowy building windows
+		.tilesetPointer = 0x82D4DAC,
+		.paletteNumToFade = 11,
+		.paletteIndicesToFade =
+		{
+			{10, RGB(31, 30, 0)},
+			{12, RGB(31, 31, 14)},
+			TILESET_PAL_FADE_END
+		},
+	},
+	{ //Route 5 - house windows
+		.tilesetPointer = 0x82D5064,
+		.paletteNumToFade = 9,
+		.paletteIndicesToFade =
+		{
+			{14, RGB(31, 31, 14)},
+			{15, RGB(31, 30, 0)},
+			TILESET_PAL_FADE_END
+		},
+	},
+
+	//Window glass shares tileset 0's palette 3 with Mart roofs, blue roofs and ponds, so the base ROM gives
+	//windows their own copy of that palette in each secondary tileset's palette 7. Never add 0x82D4DAC,
+	//0x82D4FEC or 0x82D501C here: their palette 7 is real art, not the copy.
+	WINDOW_PAL_7_FADE(0x82D4AAC), //Anthra, Olenic, Routes 1/2/17
+	WINDOW_PAL_7_FADE(0x82D4AC4), //Rhodanzi, Route 3
+	WINDOW_PAL_7_FADE(0x82D4ADC), //Ferrox, Route 11 South
+	WINDOW_PAL_7_FADE(0x82D4AF4), //Ultra Space town, Route 12 East
+	WINDOW_PAL_7_FADE(0x82D4B0C), //Battle Frontier NE/SE, Lavender-style routes
+	WINDOW_PAL_7_FADE(0x82D4B24), //Laplaz
+	WINDOW_PAL_7_FADE(0x82D4B3C), //Heleo
+	WINDOW_PAL_7_FADE(0x82D4B54), //Uteya, Route 15 North
+	WINDOW_PAL_7_FADE(0x82D4B9C), //Daimyn, Route 9
+	WINDOW_PAL_7_FADE(0x82D4DC4), //Varisi Forest
+	WINDOW_PAL_7_FADE(0x82D5004), //Peradon Forest
+	WINDOW_PAL_7_FADE(0x82D504C), //Tsarvosa, Emraldin, Battle Frontier SW
+	WINDOW_PAL_7_FADE(0x82D5064), //Route 5
+	WINDOW_PAL_7_FADE(0x82D507C), //Battle Frontier NW
 };
 
 #else //For Pokemon Unbound - Feel free to remove
