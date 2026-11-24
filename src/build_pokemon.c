@@ -2597,13 +2597,14 @@ void CreateFrontierMon(struct Pokemon* mon, const u8 level, const struct BattleT
 	else
 		otId = Random32();
 
+	// Give a random personality first, so frontier pokemon get tinted before their custom sets are applied
 	if (forPlayer)
 	{
-		CreateMon(mon, species, level, 0, TRUE, 0, OT_ID_PLAYER_ID, 0);
+		CreateMon(mon, species, level, 0, TRUE, Random32(), OT_ID_PLAYER_ID, 0);
 	}
 	else
 	{
-		CreateMon(mon, species, level, 0, TRUE, 0, OT_ID_PRESET, otId);
+		CreateMon(mon, species, level, 0, TRUE, Random32(), OT_ID_PRESET, otId);
 
 		CopyFrontierTrainerName(gStringVar1, trainerId, trainerNum);
 		SetMonData(mon, MON_DATA_OT_NAME, gStringVar1);

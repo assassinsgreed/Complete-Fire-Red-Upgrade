@@ -5,24 +5,32 @@
 #include "../include/constants/species.h"
 
 /*
-sprite_tint.c - Tints each Pokemon's front and back sprite palette by a few bits of its personality.
+sprite_tint.c - Gives each Pokemon a small colour variation based on its personality.
 
-Every personality-aware sprite palette lookup (battle, summary, PC, evolution, hatching, trade, Hall of Fame)
-goes through the same Vanilla function, which is hooked by BPRE.Id. Gendered-forms and shinies are also handled.
-The Pokedex and intro pass personality 0, which is an untinted bucket.
+The two hooks at the bottom of this file are used anywhere a Pokemon's sprite palette is loaded, such as battles,
+the summary screen and the PC. DPE's palette functions are still called first, so gender differences and shinies
+still work. The Pokedex and intro pass personality 0, which is untinted.
 */
 
-// scripts/make.py reads these from the hooks the base ROM has at 0x80440F4 and 0x8044180
+// make.py fills these in from the hooks the base ROM already has at 0x80440F4 and 0x8044180
 const u32* __attribute__((long_call)) DPE_GetFrontSpritePalFromSpeciesAndPersonality(u16 species, u32 otId, u32 personality);
 const struct CompressedSpritePalette* __attribute__((long_call)) DPE_GetMonSpritePalStructFromOtIdPersonality(u16 species, u32 otId, u32 personality);
 
-#define TINT_STRENGTH 10 // Out of 32
-#define TINT_DARKNESS -3 // Sixteenths added to the brightness the tint is matched to
-#define TINT_SATURATION_GAIN 16 // Sixteenths a colour's saturation may grow by, so a tint can't turn a muted colour neon
+#define TINT_UNTINTED_COUNT 4 // 1 in 4 Pokemon are untinted
+#define TINT_NEUTRAL_CHROMA 10 // Only colours this close to grey get the tint's cast
+
+// Keep white Pokemon from looking dirty when a tint darkens them, without stopping bright colours like yellow from changing
+#define TINT_HIGHLIGHT_FADE 12
+#define TINT_HIGHLIGHT_FADE_CHROMA 12
+
+// Whites need a stronger cast than greys, since they can only be tinted by lowering a channel
+#define TINT_WHITE_CAST_WEIGHT 100
+#define TINT_WHITE_CAST_START 16
+
 #define PALETTE_COLOURS 16
 #define DECOMPRESSION_BUFFER_SIZE 0x4000
 
-// An LZ77 stream of nothing but literals: a 4-byte header, then a zero flag byte before each 8 bytes of data
+// Size of an uncompressed palette wrapped as LZ77 data
 #define LITERAL_LZ77_SIZE(dataSize) (4 + (dataSize) + (dataSize) / 8)
 
 struct TintedPalette
@@ -31,51 +39,98 @@ struct TintedPalette
 	u8 lz[LITERAL_LZ77_SIZE(PALETTE_COLOURS * sizeof(u16))];
 };
 
-// Callers decompress the palette they are handed into the start of gDecompressionBuffer straight away, so its
-// last bytes are free until then. That window is also why one buffer is enough for every palette.
+// Kept at the end of gDecompressionBuffer, which is safe because callers decompress the palette to the start of the buffer right away
 #define sTintedPalette ((struct TintedPalette*) (gDecompressionBuffer + DECOMPRESSION_BUFFER_SIZE - sizeof(struct TintedPalette)))
 
+// Tints shift a Pokemon's existing colours rather than painting one colour over the whole sprite, so grey Pokemon don't all turn the same colour.
+// Colours are adjusted in YIQ (brightness plus two colour values), with all values out of 256.
+// Hue angles used below: 0 orange-red, 62 magenta, 136 blue, 200 cyan, 242 green, -45 yellow
 struct SpriteTint
 {
-	u8 red, green, blue; // A zero colour leaves the sprite untinted
+	s16 targetI, targetQ; // Hue that colours are pulled towards
+	s16 pull; // Maximum pull, in radians
+	s16 saturation;
+	s16 brightness;
+	s16 castI, castQ; // Added to greys and blacks, since they have no hue to pull
+	s16 whiteCastI, whiteCastQ; // Separate cast for whites, since warm casts look yellow on white
+	bool8 lightCastOnly; // Skip the cast on dark colours so dark Pokemon don't look washed out
 };
 
-// One entry per value of the personality's tint bits.
-static const struct SpriteTint sSpriteTints[(PERSONALITY_TINT_MASK >> PERSONALITY_TINT_SHIFT) + 1] =
+// Generated from the values in each comment
+static const struct SpriteTint sSpriteTints[] =
 {
-	{ 0,  0,  0}, // Untinted
-	{ 0,  0,  0}, // Untinted
-	{ 0,  0,  0}, // Untinted
-	{ 0,  0,  0}, // Untinted
-	{31, 17, 21}, // Rose
-	{31, 17, 13}, // Coral
-	{30, 22, 11}, // Amber
-	{27, 25, 12}, // Gold
-	{21, 27, 12}, // Lime
-	{12, 26, 17}, // Jade
-	{11, 25, 25}, // Teal
-	{13, 21, 31}, // Sky
-	{13, 16, 31}, // Cobalt
-	{18, 15, 31}, // Indigo
-	{24, 15, 30}, // Violet
-	{30, 15, 27}, // Orchid
+	{ 210,  147, 107, 256, 256,  348,  162,  348,  162, FALSE}, // Rosy: hue toward 35 by up to 24, cast 25 x1.5
+	{-255,  -22, 107, 256, 256, -378,  -67, -378,  -67, FALSE}, // Cool: hue toward 185 by up to 24, cast 190 x1.5
+	{ 256,    0,   0, 166, 256,  315, -220,    0,    0, FALSE}, // Faded: saturation x0.65, cast -35 x1.5, whites untouched
+	{ 256,    0,   0, 302, 218,  192,  333,  192,  333, FALSE}, // Deep: saturation x1.18, brightness x0.85, cast 60 x1.5
+	{ 252,   44,  45, 205, 230,  378,  -67,  176,  148, FALSE}, // Dusky: hue toward 10 by up to 10, saturation x0.8, brightness x0.9, cast -10 x1.5, white cast 40 x0.9
+	{ 210, -147,  45, 271, 269,  294, -247,    0,    0, TRUE},  // Bright: hue toward -35 by up to 10, saturation x1.06, brightness x1.05, cast -40 x1.5, whites untouched
 };
 
-static s32 Luma(s32 red, s32 green, s32 blue)
+static s32 SquareRoot(s32 value)
 {
-	return (red * 77 + green * 150 + blue * 29) >> 8;
+	u32 root = 0, bit = 1 << 30, remainder = value;
+
+	while (bit > remainder)
+		bit >>= 2;
+
+	while (bit != 0)
+	{
+		if (remainder >= root + bit)
+		{
+			remainder -= root + bit;
+			root = (root >> 1) + bit;
+		}
+		else
+		{
+			root >>= 1;
+		}
+		bit >>= 2;
+	}
+
+	return root;
 }
 
-// Moves the channel TINT_STRENGTH/32 of the way toward the tint at the colour's own brightness, so outlines
-// stay dark and highlights stay light. The shift floors toward negative infinity on purpose.
-static s32 BlendChannel(s32 channel, s32 tintChannel, s32 luma, s32 tintLuma)
+// Colours near the target hue or on the opposite side move the least, so blues don't get pulled round to green.
+// The 333 makes the strongest pull match the tint's pull value
+static void PullHue(s32* i, s32* q, const struct SpriteTint* tint)
 {
-	s32 target = (tintChannel * luma * (16 + TINT_DARKNESS)) / (tintLuma * 16);
+	s32 magnitudeSquared = *i * *i + *q * *q;
+	s32 magnitude, sine, cosine, angle, angleCosine, newI;
 
-	if (target > 31)
-		target = 31;
+	if (magnitudeSquared == 0)
+		return;
 
-	return channel + (((target - channel) * TINT_STRENGTH) >> 5);
+	magnitude = SquareRoot(magnitudeSquared);
+	sine = (*i * tint->targetQ - *q * tint->targetI) / magnitude;
+	cosine = (*i * tint->targetI + *q * tint->targetQ) / magnitude;
+	angle = (tint->pull * ((sine * (256 + cosine)) / 333)) / 256;
+	angleCosine = 256 - (angle * angle) / 512;
+
+	newI = (*i * angleCosine - *q * angle) / 256;
+	*q = (*q * angleCosine + *i * angle) / 256;
+	*i = newI;
+}
+
+// Out of 64, dropping to 0 at black so outlines aren't tinted
+static s32 CastLumaWeight(s32 luma, const struct SpriteTint* tint)
+{
+	if (tint->lightCastOnly && luma <= 24)
+		return 0;
+	if (luma < 8)
+		return luma * (16 - luma);
+	if (luma <= 20)
+		return 64;
+	return 64 + ((TINT_WHITE_CAST_WEIGHT - 64) * (luma - 20)) / 11;
+}
+
+static s32 ClampChannel(s32 channel)
+{
+	if (channel < 0)
+		return 0;
+	if (channel > 31)
+		return 31;
+	return channel;
 }
 
 static s32 Saturation(s32 red, s32 green, s32 blue)
@@ -90,31 +145,69 @@ static s32 Saturation(s32 red, s32 green, s32 blue)
 	return max - min;
 }
 
-static s32 PullTowardGrey(s32 channel, s32 grey, s32 limit, s32 saturation)
+// Relies on >> rounding negative numbers down, which GCC does
+static u16 TintColour(u16 colour, const struct SpriteTint* tint)
 {
-	channel = grey + ((channel - grey) * limit) / saturation;
+	s32 red = colour & 0x1F;
+	s32 green = (colour >> 5) & 0x1F;
+	s32 blue = (colour >> 10) & 0x1F;
+	s32 y = 77 * red + 150 * green + 29 * blue;
+	s32 i = 153 * red - 70 * green - 82 * blue;
+	s32 q = 54 * red - 134 * green + 80 * blue;
+	s32 luma = y >> 8;
+	s32 chroma = Saturation(red, green, blue);
+	s32 neutrality = TINT_NEUTRAL_CHROMA - chroma;
+	s32 highlightFade = (31 * 256 - y) / TINT_HIGHLIGHT_FADE;
 
-	if (channel < 0)
-		return 0;
-	if (channel > 31)
-		return 31;
-	return channel;
+	if (tint->pull != 0)
+		PullHue(&i, &q, tint);
+
+	i = (i * tint->saturation) / 256;
+	q = (q * tint->saturation) / 256;
+
+	if (highlightFade > 256)
+		highlightFade = 256;
+	else if (highlightFade < 0)
+		highlightFade = 0;
+	highlightFade += ((256 - highlightFade) * (chroma < TINT_HIGHLIGHT_FADE_CHROMA ? chroma : TINT_HIGHLIGHT_FADE_CHROMA)) / TINT_HIGHLIGHT_FADE_CHROMA;
+	y += (((y * (tint->brightness - 256)) / 256) * highlightFade) / 256;
+
+	if (neutrality > 0)
+	{
+		s32 castWeight = neutrality * CastLumaWeight(luma, tint);
+		s32 towardWhite = luma - TINT_WHITE_CAST_START;
+		s32 castI, castQ;
+
+		if (towardWhite < 0)
+			towardWhite = 0;
+		castI = tint->castI + ((tint->whiteCastI - tint->castI) * towardWhite) / (31 - TINT_WHITE_CAST_START);
+		castQ = tint->castQ + ((tint->whiteCastQ - tint->castQ) * towardWhite) / (31 - TINT_WHITE_CAST_START);
+		i += (castI * castWeight) / (TINT_NEUTRAL_CHROMA * 64);
+		q += (castQ * castWeight) / (TINT_NEUTRAL_CHROMA * 64);
+	}
+
+	red = ClampChannel((y + ((245 * i + 159 * q) >> 8) + 128) >> 8);
+	green = ClampChannel((y - ((70 * i + 166 * q) >> 8) + 128) >> 8);
+	blue = ClampChannel((y - ((283 * i - 436 * q) >> 8) + 128) >> 8);
+
+	return (colour & 0x8000) | red | (green << 5) | (blue << 10);
 }
 
+// Callers expect compressed data, so wrap the palette as LZ77 without actually compressing it
 static const u8* StoreAsLiteralLZ77(const u16* palette)
 {
 	const u8* src = (const u8*) palette;
 	u8* dst = sTintedPalette->lz;
 	u32 i, j;
 
-	*dst++ = 0x10; // LZ77
-	*dst++ = PALETTE_COLOURS * sizeof(u16); // 24-bit decompressed size
+	*dst++ = 0x10;
+	*dst++ = PALETTE_COLOURS * sizeof(u16);
 	*dst++ = 0;
 	*dst++ = 0;
 
 	for (i = 0; i < PALETTE_COLOURS * sizeof(u16) / 8; ++i)
 	{
-		*dst++ = 0; // The next 8 blocks are all literal bytes
+		*dst++ = 0; // Flag byte: the next 8 bytes are uncompressed
 		for (j = 0; j < 8; ++j)
 			*dst++ = *src++;
 	}
@@ -122,7 +215,7 @@ static const u8* StoreAsLiteralLZ77(const u16* palette)
 	return sTintedPalette->lz;
 }
 
-// Decompressing anything bigger than one 16-colour palette would overrun the stack buffers below
+// Only accept a single 16-colour palette, so the buffers below can't overflow
 static bool8 IsPlainLZ77Palette(const u8* lzPalette)
 {
 	return lzPalette[0] == 0x10 && (lzPalette[1] | (lzPalette[2] << 8) | (lzPalette[3] << 16)) == PALETTE_COLOURS * sizeof(u16);
@@ -132,52 +225,24 @@ static const u8* TryTintPalette(const u8* lzPalette, u16 species, u32 personalit
 {
 	u16 palette[PALETTE_COLOURS];
 	const struct SpriteTint* tint;
-	s32 tintLuma;
+	u32 tintBits = (personality & PERSONALITY_TINT_MASK) >> PERSONALITY_TINT_SHIFT;
 	u32 i;
 
-	// An egg's colour would give away what it hatches into
+	// Don't tint eggs, since the colour would give away what's inside
 	if (FlagGet(FLAG_OPTIONS_SPRITE_TINTS_OFF) || species == SPECIES_NONE || species == SPECIES_EGG)
 		return lzPalette;
 
-	tint = &sSpriteTints[(personality & PERSONALITY_TINT_MASK) >> PERSONALITY_TINT_SHIFT];
-	if (tint->red == 0 && tint->green == 0 && tint->blue == 0)
+	if (tintBits < TINT_UNTINTED_COUNT)
 		return lzPalette;
 
 	if (!IsPlainLZ77Palette(lzPalette))
 		return lzPalette;
 
+	tint = &sSpriteTints[(tintBits - TINT_UNTINTED_COUNT) / 2];
 	LZ77UnCompWram(lzPalette, palette);
 
-	tintLuma = Luma(tint->red, tint->green, tint->blue);
-	if (tintLuma == 0)
-		tintLuma = 1;
-
 	for (i = 1; i < PALETTE_COLOURS; ++i) // Colour 0 is transparent
-	{
-		u16 colour = palette[i];
-		s32 red = colour & 0x1F;
-		s32 green = (colour >> 5) & 0x1F;
-		s32 blue = (colour >> 10) & 0x1F;
-		s32 luma = Luma(red, green, blue);
-		s32 saturationLimit = Saturation(red, green, blue);
-		s32 saturation;
-
-		saturationLimit += (saturationLimit * TINT_SATURATION_GAIN) / 16;
-		red = BlendChannel(red, tint->red, luma, tintLuma);
-		green = BlendChannel(green, tint->green, luma, tintLuma);
-		blue = BlendChannel(blue, tint->blue, luma, tintLuma);
-
-		saturation = Saturation(red, green, blue);
-		if (saturation > saturationLimit)
-		{
-			s32 grey = Luma(red, green, blue);
-			red = PullTowardGrey(red, grey, saturationLimit, saturation);
-			green = PullTowardGrey(green, grey, saturationLimit, saturation);
-			blue = PullTowardGrey(blue, grey, saturationLimit, saturation);
-		}
-
-		palette[i] = (colour & 0x8000) | red | (green << 5) | (blue << 10);
-	}
+		palette[i] = TintColour(palette[i], tint);
 
 	return StoreAsLiteralLZ77(palette);
 }
@@ -190,8 +255,7 @@ const u32* GetMonSpritePalFromSpeciesAndPersonality_SpriteTint(u16 species, u32 
 	return (const u32*) TryTintPalette((const u8*) lzPalette, species, personality);
 }
 
-// Species palette tags are the species, or the species + NUM_SPECIES when shiny. These offsets move a tag into
-// windows that no sprite palette in the ROM or in CFRU uses.
+// Species palette tags are the species number, plus NUM_SPECIES for shinies. Nothing else uses tags at these offsets
 #define SPECIES_PALETTE_TAG_COUNT (NUM_SPECIES * 2)
 static const u16 sSpareTagOffsets[] = {0x7000, 0xA000};
 
@@ -205,7 +269,7 @@ static bool8 IsPaletteTagFreeFor(u16 tag, const u16* colours)
 		return TRUE;
 
 	loaded = &gPlttBufferUnfaded[(16 + slot) * PALETTE_COLOURS];
-	for (i = 1; i < PALETTE_COLOURS; ++i) // Colour 0 is transparent
+	for (i = 1; i < PALETTE_COLOURS; ++i)
 	{
 		if (loaded[i] != colours[i])
 			return FALSE;
@@ -214,9 +278,8 @@ static bool8 IsPaletteTagFreeFor(u16 tag, const u16* colours)
 	return TRUE;
 }
 
-// LoadCompressedSpritePalette does nothing when a palette with the same tag is already loaded, so the trade scene,
-// which loads both Pokemon at once, would show the second of a species with the first's tint. Callers build
-// their sprite templates from the tag they're given, so moving the second palette to a spare tag is enough.
+// A palette won't load if one with the same tag is already loaded, so two of the same species in the trade screen
+// would share one tint. Move the second palette to a spare tag so each keeps its own
 static u16 GetTagFreeForPalette(u16 tag, const u8* lzPalette)
 {
 	u16 colours[PALETTE_COLOURS];
