@@ -15,6 +15,7 @@
 
 #include "../include/new/character_customization.h"
 #include "../include/new/follow_me.h"
+#include "../include/new/follower_mon.h"
 #include "../include/new/frontier.h"
 #include "../include/new/multi.h"
 #include "../include/new/trainer_sliding.h"
@@ -445,6 +446,9 @@ NPCPtr GetEventObjectGraphicsInfo(u16 graphicsId)
 	u16 newId;
 	u8 tableId = (graphicsId >> 8) & 0xFF;	// upper byte
 	u8 spriteId = graphicsId & 0xFF;		// lower byte
+
+	if (graphicsId == FOLLOWER_MON_GFX_ID)
+		return GetFollowerMonGraphicsInfo();
 
 	//Check runtime changeable OWs
 	if (tableId == 0xFF && spriteId <= 0xF)

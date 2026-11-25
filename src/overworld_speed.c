@@ -8,6 +8,7 @@
 
 #include "../include/new/dexnav.h"
 #include "../include/new/follow_me.h"
+#include "../include/new/follower_mon.h"
 #include "../include/new/overworld_speed.h"
 
 /*
@@ -276,6 +277,19 @@ void NewStartRunningAnim(struct EventObject* eventObject, struct Sprite* sprite,
 	SetStepAnimHandleAlternation(eventObject, sprite, GetRunningDirectionAnimNum(eventObject->facingDirection));
 }
 
+//The follower sprites only move their limbs, so make them bob a bit during movement to look like they're taking steps
+static void DriveFollowerMonStepBob(struct EventObject* eventObject, struct Sprite* sprite)
+{
+	u16 stepFrames, frame;
+
+	if (!IsMonFollowerActive() || eventObject != &gEventObjects[gFollowerState.objId])
+		return;
+
+	stepFrames = gOverworldStepSeqLengths[sprite->data[4]];
+	frame = sprite->data[5]; //The frame NpcTakeStep is about to run
+	sprite->pos2.y = (frame >= stepFrames / 4 && frame < (stepFrames * 3) / 4) ? -1 : 0;
+}
+
 //Replaces the vanilla UpdateMovementNormal (0x8064788), the per frame step update every walk, slide and run movement action shares
 bool8 NewUpdateMovementNormal(struct EventObject* eventObject, struct Sprite* sprite)
 {
@@ -285,8 +299,13 @@ bool8 NewUpdateMovementNormal(struct EventObject* eventObject, struct Sprite* sp
 		DriveBoostedSurfBob(eventObject);
 	}
 
+	DriveFollowerMonStepBob(eventObject, sprite);
+
 	if (!NpcTakeStep(sprite))
 		return FALSE;
+
+	if (IsMonFollowerActive() && eventObject == &gEventObjects[gFollowerState.objId])
+		sprite->pos2.y = 0; //Land on the tile
 
 	ShiftStillEventObjectCoords(eventObject);
 	eventObject->triggerGroundEffectsOnStop = TRUE;

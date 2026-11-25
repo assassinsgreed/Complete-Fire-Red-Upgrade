@@ -19,6 +19,7 @@
 #include "../include/new/character_customization.h"
 #include "../include/new/item.h"
 #include "../include/new/follow_me.h"
+#include "../include/new/follower_mon.h"
 #include "../include/new/frontier.h"
 #include "../include/new/util.h"
 #include "../include/new/overworld.h"
@@ -205,6 +206,9 @@ static u16 GetFollowerSprite(void)
 
 static void TryUpdateFollowerSpriteUnderwater(void)
 {
+	if (IsMonFollowerActive())
+		return; // Stays in its ball underwater
+
 	if (gMapHeader.mapType == MAP_TYPE_UNDERWATER && gFollowerState.inProgress)
 	{
 		struct EventObject* follower = &gEventObjects[GetFollowerMapObjId()];
@@ -223,11 +227,16 @@ void FollowMe(struct EventObject* npc, u8 state, bool8 ignoreScriptActive)
 	if (player != npc) //Only when the player moves
 		return;
 
+	if (ScriptContext2_IsEnabled() && !ignoreScriptActive)
+		return; // Don't follow during a script
+
+	MonFollower_Update();
+
 	if (!gFollowerState.inProgress)
 		return;
 
-	if (ScriptContext2_IsEnabled() && !ignoreScriptActive)
-		return; //Don't follow during a script
+	if (IsMonFollowerActive() && MonFollower_HandleStowed())
+		return;
 
 	struct EventObject* follower = &gEventObjects[GetFollowerMapObjId()];
 
@@ -757,6 +766,12 @@ void FollowMe_FollowerToWater(void)
 	if (!gFollowerState.inProgress)
 		return;
 
+	if (IsMonFollowerActive())
+	{
+		MonFollower_Stow();
+		return;
+	}
+
 	//Prepare for making the follower do the jump and spawn the surf head
 	//right in front of the follower's location.
 	FollowMe(&gEventObjects[gPlayerAvatar->eventObjectId], MOVEMENT_ACTION_JUMP_DOWN, TRUE);
@@ -848,8 +863,8 @@ static void SetUpSurfBlobFieldEffect(struct EventObject* npc)
 
 void PrepareFollowerDismountSurf(void)
 {
-	if (!gFollowerState.inProgress)
-		return;
+	if (!gFollowerState.inProgress || IsMonFollowerActive())
+		return; // Pokemon follower reappears on the next step
 
 	FollowMe(&gEventObjects[gPlayerAvatar->eventObjectId], MOVEMENT_ACTION_WALK_NORMAL_DOWN, TRUE);
 	gFollowerState.createSurfBlob = SURF_BLOB_STATE_GET_OFF;
@@ -1328,6 +1343,13 @@ static void CalculateFollowerEscalatorTrajectoryUp(struct Task *task)
 
 void FollowMe_HandleBike(void)
 {
+	if (IsMonFollowerActive())
+	{
+		if (gPlayerAvatar->flags & PLAYER_AVATAR_FLAG_BIKE)
+			MonFollower_Stow();
+		return;
+	}
+
 	if (gFollowerState.currentSprite == FOLLOWER_SPRITE_INDEX_SURF) //Follower is surfing
 		return; //Sprite will automatically be adjusted when they finish surfing
 
@@ -1341,6 +1363,9 @@ void FollowMe_HandleBike(void)
 
 void FollowMe_HandleSprite(void)
 {
+	if (IsMonFollowerActive())
+		return; // Following Pokemon hide while on the bike
+
 	if (gPlayerAvatar->flags & PLAYER_AVATAR_FLAG_BIKE
 	&& gFollowerState.flags & FOLLOWER_FLAG_CAN_BIKE)
 		SetFollowerSprite(FOLLOWER_SPRITE_INDEX_BIKE);
@@ -1357,6 +1382,12 @@ static void SetFollowerSprite(u8 spriteIndex)
 
 	if (gFollowerState.currentSprite == spriteIndex)
 		return;
+
+	if (IsMonFollowerActive())
+	{
+		gFollowerState.currentSprite = spriteIndex; // No map template to respawn from, and no alternate sprites anyway
+		return;
+	}
 
 	//Save sprite
 	struct EventObject* follower = &gEventObjects[GetFollowerMapObjId()];
@@ -1423,8 +1454,11 @@ void CreateFollowerAvatar(void)
 	struct EventObject* player;
 	struct EventObjectTemplate clone;
 
-	if (!gFollowerState.inProgress)
+	if (!gFollowerState.inProgress || IsMonFollowerActive())
+	{
+		MonFollower_SpawnAvatar();
 		return;
+	}
 
 	player = &gEventObjects[gPlayerAvatar->eventObjectId];
 	clone = *GetEventObjectTemplateByLocalIdAndMap(gFollowerState.map.id, gFollowerState.map.number, gFollowerState.map.group);
@@ -1491,6 +1525,8 @@ static void TurnNPCIntoFollower(u8 localId, u8 followerFlags)
 			gFollowerState.flags = followerFlags;
 			gFollowerState.createSurfBlob = SURF_BLOB_STATE_NONE;
 			gFollowerState.comeOutDoorStairs = FALSE;
+			gFollowerState.warpEnd = FALSE; // A following Pokemon that was just put away can leave these set,
+			gFollowerState.delayedState = 0; // which would snap the NPC onto the player or make it jump a ledge
 
 			if (!(gFollowerState.flags & FOLLOWER_FLAG_CAN_BIKE) //Follower can't bike
 			&&  TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_BIKE)) //Player on bike
@@ -1504,13 +1540,14 @@ static void TurnNPCIntoFollower(u8 localId, u8 followerFlags)
 //			Var8001 - Follower flags.
 void sp0D1_SetUpFollowerSprite(void)
 {
+	MonFollower_Remove(); // Scripted followers take the slot from a following Pokemon
 	TurnNPCIntoFollower(VarGet(Var8000), Var8001);
 }
 
 //@Details: Ends the follow me feature.
 void sp0D2_DestroyFollowerSprite(void)
 {
-	if (gFollowerState.inProgress)
+	if (IsNPCFollowerActive())
 	{
 		RemoveEventObject(&gEventObjects[gFollowerState.objId]);
 		FlagSet(gFollowerState.flag);
@@ -1560,11 +1597,16 @@ void sp0D3_FaceFollowerSprite(void)
 //@Returns: LastResult: 0 if the Player isn't being followed. 1 otherwise.
 void sp0E1_DoesPlayerHaveFollower(void)
 {
-	gSpecialVar_LastResult = gFollowerState.inProgress;
+	gSpecialVar_LastResult = IsNPCFollowerActive(); // Scripts ask this about partners, not Pokemon
 }
 
 bool8 ShouldFollowerIgnoreActiveScript(void)
 {
+	// The flag is for scripted partners. A Pokemon put away for Fly or Rock Climb would otherwise come back out
+	// on the player's tile from the field effect's own movements (and the Empty World never clears the flag)
+	if (IsMonFollowerActive())
+		return FALSE;
+
 	#ifdef FLAG_FOLLOWER_IGNORE_ACTIVE_SCRIPT
 	return FlagGet(FLAG_FOLLOWER_IGNORE_ACTIVE_SCRIPT);
 	#else

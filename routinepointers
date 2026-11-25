@@ -128,7 +128,7 @@ sp0A2_GetTimeDifference 0815FFE8
 sp0AC_LoadTrainerBDefeatText 08160010
 sp0AD_GetTimeOfDay 08160014
 sp0AE_ClearFlag 08160018
-sp0AF_DismountBicyle 0816001C
+sp0AF_DismountBicycleAndRecallFollower 0816001C
 sp0B0_LoadPartyPokemonTypes 08160020
 sp0B1_ChooseItemFromBag 08160024
 sp0B2_PokemonTypeInParty 08160028
@@ -198,6 +198,9 @@ LoadTextBuffer0D 08231EA4
 ## Character Customization
 NpcSpawnWithTemplate 0805e5f4
 LinkNpcFix 0805efe4
+
+## Following Pokemon - goes back in its ball when fly triggers
+FldEff_UseFlyAndStowFollower 081D98B9
 
 ## Copy Player Movement Types (0x35 - 0x38) - fix double step when the player bumps into a wall
 MovementType_CopyPlayer_Step1_Fixed 083A6388

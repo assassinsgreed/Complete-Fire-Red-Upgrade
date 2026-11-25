@@ -100,6 +100,7 @@ enum
     MENUITEM_SPRITE_TINTS,
     MENUITEM_SKIP_BATTLE_INTRO,
     MENUITEM_LOW_HEALTH_MUSIC,
+    MENUITEM_FOLLOWER_POKEMON,
     MENUITEM_CANCEL_PAGE_4,
     MENUITEM_PAGE4_COUNT,
 };
@@ -152,6 +153,7 @@ extern const u8 gText_OptionsMenu_TextColours[];
 extern const u8 gText_OptionsMenu_SpriteTints[];
 extern const u8 gText_OptionsMenu_SkipBattleIntro[];
 extern const u8 gText_OptionsMenu_LowHealthMusic[];
+extern const u8 gText_OptionsMenu_FollowerPokemon[];
 
 static const u8 *const sOptionMenuItemsNames[MENUITEM_COUNT] =
 {
@@ -188,6 +190,7 @@ static const u8 *const sOptionMenuItemsNames_FourthPage[MENUITEM_PAGE4_COUNT] =
     [MENUITEM_SPRITE_TINTS] = gText_OptionsMenu_SpriteTints,
     [MENUITEM_SKIP_BATTLE_INTRO] = gText_OptionsMenu_SkipBattleIntro,
     [MENUITEM_LOW_HEALTH_MUSIC] = gText_OptionsMenu_LowHealthMusic,
+    [MENUITEM_FOLLOWER_POKEMON] = gText_OptionsMenu_FollowerPokemon,
     [MENUITEM_CANCEL_PAGE_4] = gText_OptionMenuCancel,
 };
 
@@ -346,6 +349,11 @@ static const u8 *const sLowHealthMusicOptions[] =
     gText_OptionsMenu_Off,
     gText_OptionsMenu_On,
 };
+static const u8 *const sFollowerPokemonOptions[] =
+{
+    gText_OptionsMenu_Off,
+    gText_OptionsMenu_On,
+};
 
 // The frame type row builds its text at runtime, so it has no table here
 static const u8 *const *const sOptionMenuItemChoices[MENUITEM_COUNT] =
@@ -383,6 +391,7 @@ static const u8 *const *const sOptionMenuItemChoices_FourthPage[MENUITEM_PAGE4_C
     [MENUITEM_SPRITE_TINTS] = sSpriteTintsOptions,
     [MENUITEM_SKIP_BATTLE_INTRO] = sSkipBattleIntroOptions,
     [MENUITEM_LOW_HEALTH_MUSIC] = sLowHealthMusicOptions,
+    [MENUITEM_FOLLOWER_POKEMON] = sFollowerPokemonOptions,
     [MENUITEM_CANCEL_PAGE_4] = NULL,
 };
 
@@ -390,7 +399,7 @@ static const u8 *const *const sOptionMenuItemChoices_FourthPage[MENUITEM_PAGE4_C
 static const u16 sOptionMenuItemCounts[MENUITEM_COUNT] = {3, 2, 2, 2, 3, 10, 0};
 static const u16 sOptionMenuItemCounts_SecondPage[MENUITEM_PAGE2_COUNT] = {4, 2, 2, 2, 2, 2, 0};
 static const u16 sOptionMenuItemCounts_ThirdPage[MENUITEM_PAGE3_COUNT] = {3, 3, OPTIONS_OVERWORLD_SPEED_COUNT, OPTIONS_BATTLE_SPEED_COUNT, 2, 2, 0};
-static const u16 sOptionMenuItemCounts_FourthPage[MENUITEM_PAGE4_COUNT] = {2, 2, 2, 0};
+static const u16 sOptionMenuItemCounts_FourthPage[MENUITEM_PAGE4_COUNT] = {2, 2, 2, 2, 0};
 
 static u16 *GetPageOptions(u8 page)
 {
@@ -497,6 +506,7 @@ void CB2_OptionsMenuFromStartMenu(void)
     sOptionMenuPtr->option_fourthPage[MENUITEM_SPRITE_TINTS] = FlagGet(FLAG_OPTIONS_SPRITE_TINTS) ? 1 : 0;
     sOptionMenuPtr->option_fourthPage[MENUITEM_SKIP_BATTLE_INTRO] = FlagGet(FLAG_OPTIONS_SKIP_BATTLE_INTRO_SLIDE) ? 1 : 0;
     sOptionMenuPtr->option_fourthPage[MENUITEM_LOW_HEALTH_MUSIC] = FlagGet(FLAG_OPTIONS_LOW_HEALTH_MUSIC_OFF) ? 0 : 1;
+    sOptionMenuPtr->option_fourthPage[MENUITEM_FOLLOWER_POKEMON] = FlagGet(FLAG_OPTIONS_FOLLOWER_POKEMON_OFF) ? 0 : 1;
 
     VarSet(VAR_TEMP_2, VarGet(VAR_LEVEL_CAPS));
     FlagGet(FLAG_DIVERGENT_WILD_ENCOUNTERS) ? FlagSet(FLAG_TEMP_C) : FlagClear(FLAG_TEMP_C);
@@ -601,6 +611,7 @@ void CloseAndSaveOptionMenu(u8 taskId)
     sOptionMenuPtr->option_fourthPage[MENUITEM_SPRITE_TINTS] == 1 ? FlagSet(FLAG_OPTIONS_SPRITE_TINTS) : FlagClear(FLAG_OPTIONS_SPRITE_TINTS);
     sOptionMenuPtr->option_fourthPage[MENUITEM_SKIP_BATTLE_INTRO] == 1 ? FlagSet(FLAG_OPTIONS_SKIP_BATTLE_INTRO_SLIDE) : FlagClear(FLAG_OPTIONS_SKIP_BATTLE_INTRO_SLIDE);
     sOptionMenuPtr->option_fourthPage[MENUITEM_LOW_HEALTH_MUSIC] == 1 ? FlagClear(FLAG_OPTIONS_LOW_HEALTH_MUSIC_OFF) : FlagSet(FLAG_OPTIONS_LOW_HEALTH_MUSIC_OFF);
+    sOptionMenuPtr->option_fourthPage[MENUITEM_FOLLOWER_POKEMON] == 1 ? FlagClear(FLAG_OPTIONS_FOLLOWER_POKEMON_OFF) : FlagSet(FLAG_OPTIONS_FOLLOWER_POKEMON_OFF);
     if (FlagGet(FLAG_DIVERGENT_WILD_ENCOUNTERS_OPTION_SHOWN))
         sOptionMenuPtr->option_secondPage[MENUITEM_WILD_ENCOUNTERS] == 1 ? FlagSet(FLAG_DIVERGENT_WILD_ENCOUNTERS) : FlagClear(FLAG_DIVERGENT_WILD_ENCOUNTERS);
 

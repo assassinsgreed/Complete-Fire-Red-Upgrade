@@ -629,6 +629,7 @@ BattleAlistair:
 	clearflag 0x911 @ Enable wild encounters
     clearflag 0x91D @ Show Save in the menu
     clearflag 0x271 @ No longer in the empty world
+    clearflag 0x926 @ Follower will not move during active script (set on entering the empty world's Carnelidge Volcano)
     setflag 0x56 @ Hide Ena on Route 11 South and Alistair here
     setflag 0x273 @ Has completed the Carnelidge Volcano events
     addvar VarStorySequence 0x5 @ Conclude the story event. This is incremented dramatically to ensure Flying/Teleporting/etc will be usable again

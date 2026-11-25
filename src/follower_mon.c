@@ -1,0 +1,646 @@
+#include "defines.h"
+#include "defines_battle.h"
+#include "../include/event_object_movement.h"
+#include "../include/field_player_avatar.h"
+#include "../include/fieldmap.h"
+#include "../include/script.h"
+#include "../include/sound.h"
+#include "../include/constants/event_object_movement_constants.h"
+#include "../include/constants/event_objects.h"
+#include "../include/constants/pokemon.h"
+
+#include "../include/new/battle_util.h"
+#include "../include/new/dynamic_ow_pals.h"
+#include "../include/new/follow_me.h"
+#include "../include/new/follower_mon.h"
+#include "../include/new/sprite_tint.h"
+
+/*
+follower_mon.c
+	The party's lead Pokemon walks behind the player. Movement, warps, doors and stairs are all handled by
+	the Follow Me engine (follow_me.c); this file supplies the sprite and decides when the Pokemon is out.
+
+	The sprite is a sheet of 6 frames (down x2, up x2, left x2) LZ77 compressed in ROM. There's no EWRAM to
+	spare for decompressed frames, so the whole sheet is decompressed into OBJ VRAM under one tile tag and
+	the event object addresses it as a sprite sheet. Every spawn path builds its sprite from
+	GetEventObjectGraphicsInfo, so that's where a missing sheet gets loaded. Sprite resets (map loads,
+	returning from menus) drop the tag, so a reload always shows the current lead.
+*/
+
+extern void sp0AF_DismountBicyle(void);
+#define FldEff_UseFly ((bool8 (*)(void)) (0x8086E10 | 1))
+
+// No EWRAM is free for this, so a Pokemon follower keeps its state in Follow Me fields that only an NPC
+// follower uses (the NPC's flag and map template)
+#define sShownSpecies (gFollowerState.flag)
+#define sShownKey (gFollowerState.map.number)
+#define KEY_IS_64 0x80
+#define KEY_SHINY 0x40
+#define KEY_TINT (PERSONALITY_TINT_MASK >> PERSONALITY_TINT_SHIFT)
+
+#define SHEET_FRAMES 6
+#define TILES_32 (32 * 32 / 64)
+#define TILES_64 (64 * 64 / 64)
+#define SHEET_SIZE_64 (TILES_64 * TILE_SIZE_4BPP * SHEET_FRAMES)
+
+#define MAP_OFFSET 7
+#define RECALL_BALL_LOCAL_ID 0xFD
+#define RECALL_FRAMES 20
+#define BATTLE_SLIDE_SPEED 4
+
+#define MON_FOLLOWER_FLAGS (FOLLOWER_FLAG_CAN_BIKE | FOLLOWER_FLAG_CAN_LEAVE_ROUTE | FOLLOWER_FLAG_CAN_SURF \
+                          | FOLLOWER_FLAG_CAN_WATERFALL | FOLLOWER_FLAG_CAN_DIVE | FOLLOWER_FLAG_CAN_ROCK_CLIMB)
+
+#define gEventObjectBaseOam_32x32 ((const struct OamData*) 0x83A3718)
+#define gEventObjectBaseOam_64x64 ((const struct OamData*) 0x83A3720)
+#define gEventObjectSpriteOamTables_32x32 ((const struct SubspriteTable*) 0x83A37F0)
+#define gEventObjectSpriteOamTables_64x64 ((const struct SubspriteTable*) 0x83A38D0)
+
+//This file's functions:
+static struct Pokemon* GetFollowerMon(void);
+static const struct FollowerMonSpeciesInfo* GetFollowerMonSpeciesInfo(struct Pokemon* mon);
+static bool8 IsSheet64(u16 sheet);
+static u8 GetFollowerMonKey(struct Pokemon* mon, const struct FollowerMonSpeciesInfo* info);
+static bool8 ShouldHaveMonFollower(void);
+static void LoadFollowerMonSheet(void);
+static void InitMonFollowerState(void);
+static u8 SpawnFollowerMonObject(s16 x, s16 y, u8 elevation, u8 direction);
+static void RefreshMonFollowerGraphics(void);
+static void ShowRecallBall(struct EventObject* follower);
+static void Task_RemoveRecallBall(u8 taskId);
+void SpriteCB_FollowerMonWaitForGfx(struct Sprite* sprite);
+void SpriteCB_FollowerMonSlideIn(struct Sprite* sprite);
+
+// Frame values are tile offsets into the sheet: frames 0-1 face down, 2-3 up, 4-5 left (flipped for right)
+#define FOLLOWER_ANIMS(size, tiles) \
+static const union AnimCmd sAnim_FaceSouth##size[] = {ANIMCMD_FRAME(0 * tiles, 16), ANIMCMD_JUMP(0)}; \
+static const union AnimCmd sAnim_FaceNorth##size[] = {ANIMCMD_FRAME(2 * tiles, 16), ANIMCMD_JUMP(0)}; \
+static const union AnimCmd sAnim_FaceWest##size[] = {ANIMCMD_FRAME(4 * tiles, 16), ANIMCMD_JUMP(0)}; \
+static const union AnimCmd sAnim_FaceEast##size[] = {ANIMCMD_FRAME(4 * tiles, 16, .hFlip = TRUE), ANIMCMD_JUMP(0)}; \
+static const union AnimCmd sAnim_GoSouth##size[] = {ANIMCMD_FRAME(0 * tiles, 8), ANIMCMD_FRAME(1 * tiles, 8), ANIMCMD_JUMP(0)}; \
+static const union AnimCmd sAnim_GoNorth##size[] = {ANIMCMD_FRAME(2 * tiles, 8), ANIMCMD_FRAME(3 * tiles, 8), ANIMCMD_JUMP(0)}; \
+static const union AnimCmd sAnim_GoWest##size[] = {ANIMCMD_FRAME(4 * tiles, 8), ANIMCMD_FRAME(5 * tiles, 8), ANIMCMD_JUMP(0)}; \
+static const union AnimCmd sAnim_GoEast##size[] = {ANIMCMD_FRAME(4 * tiles, 8, .hFlip = TRUE), ANIMCMD_FRAME(5 * tiles, 8, .hFlip = TRUE), ANIMCMD_JUMP(0)}; \
+static const union AnimCmd sAnim_GoFastSouth##size[] = {ANIMCMD_FRAME(0 * tiles, 4), ANIMCMD_FRAME(1 * tiles, 4), ANIMCMD_JUMP(0)}; \
+static const union AnimCmd sAnim_GoFastNorth##size[] = {ANIMCMD_FRAME(2 * tiles, 4), ANIMCMD_FRAME(3 * tiles, 4), ANIMCMD_JUMP(0)}; \
+static const union AnimCmd sAnim_GoFastWest##size[] = {ANIMCMD_FRAME(4 * tiles, 4), ANIMCMD_FRAME(5 * tiles, 4), ANIMCMD_JUMP(0)}; \
+static const union AnimCmd sAnim_GoFastEast##size[] = {ANIMCMD_FRAME(4 * tiles, 4, .hFlip = TRUE), ANIMCMD_FRAME(5 * tiles, 4, .hFlip = TRUE), ANIMCMD_JUMP(0)}; \
+static const union AnimCmd sAnim_GoFasterSouth##size[] = {ANIMCMD_FRAME(0 * tiles, 2), ANIMCMD_FRAME(1 * tiles, 2), ANIMCMD_JUMP(0)}; \
+static const union AnimCmd sAnim_GoFasterNorth##size[] = {ANIMCMD_FRAME(2 * tiles, 2), ANIMCMD_FRAME(3 * tiles, 2), ANIMCMD_JUMP(0)}; \
+static const union AnimCmd sAnim_GoFasterWest##size[] = {ANIMCMD_FRAME(4 * tiles, 2), ANIMCMD_FRAME(5 * tiles, 2), ANIMCMD_JUMP(0)}; \
+static const union AnimCmd sAnim_GoFasterEast##size[] = {ANIMCMD_FRAME(4 * tiles, 2, .hFlip = TRUE), ANIMCMD_FRAME(5 * tiles, 2, .hFlip = TRUE), ANIMCMD_JUMP(0)}; \
+static const union AnimCmd sAnim_GoFastestSouth##size[] = {ANIMCMD_FRAME(0 * tiles, 1), ANIMCMD_FRAME(1 * tiles, 1), ANIMCMD_JUMP(0)}; \
+static const union AnimCmd sAnim_GoFastestNorth##size[] = {ANIMCMD_FRAME(2 * tiles, 1), ANIMCMD_FRAME(3 * tiles, 1), ANIMCMD_JUMP(0)}; \
+static const union AnimCmd sAnim_GoFastestWest##size[] = {ANIMCMD_FRAME(4 * tiles, 1), ANIMCMD_FRAME(5 * tiles, 1), ANIMCMD_JUMP(0)}; \
+static const union AnimCmd sAnim_GoFastestEast##size[] = {ANIMCMD_FRAME(4 * tiles, 1, .hFlip = TRUE), ANIMCMD_FRAME(5 * tiles, 1, .hFlip = TRUE), ANIMCMD_JUMP(0)}; \
+static const union AnimCmd* const sAnimTable##size[] = \
+{ \
+	sAnim_FaceSouth##size, sAnim_FaceNorth##size, sAnim_FaceWest##size, sAnim_FaceEast##size, \
+	sAnim_GoSouth##size, sAnim_GoNorth##size, sAnim_GoWest##size, sAnim_GoEast##size, \
+	sAnim_GoFastSouth##size, sAnim_GoFastNorth##size, sAnim_GoFastWest##size, sAnim_GoFastEast##size, \
+	sAnim_GoFasterSouth##size, sAnim_GoFasterNorth##size, sAnim_GoFasterWest##size, sAnim_GoFasterEast##size, \
+	sAnim_GoFastestSouth##size, sAnim_GoFastestNorth##size, sAnim_GoFastestWest##size, sAnim_GoFastestEast##size, \
+	/* The player's running slots, in case anything asks for them */ \
+	sAnim_GoFastSouth##size, sAnim_GoFastNorth##size, sAnim_GoFastWest##size, sAnim_GoFastEast##size, \
+};
+
+FOLLOWER_ANIMS(32, TILES_32)
+FOLLOWER_ANIMS(64, TILES_64)
+
+#define FOLLOWER_GFX_INFO(px, oamPtr, subspritePtr) \
+{ \
+	.tileTag = FOLLOWER_MON_TILE_TAG, \
+	.paletteTag1 = FOLLOWER_MON_PAL_TAG, \
+	.paletteTag2 = 0x1102, \
+	.size = px * px / 2, \
+	.width = px, \
+	.height = px, \
+	.paletteSlot = 0, \
+	.shadowSize = 1, \
+	.inanimate = FALSE, \
+	.disableReflectionPaletteLoad = FALSE, \
+	.tracks = 1, \
+	.gender = 0, \
+	.oam = oamPtr, \
+	.subspriteTables = subspritePtr, \
+	.anims = sAnimTable##px, \
+	.images = NULL, \
+	.affineAnims = gDummySpriteAffineAnimTable, \
+}
+
+static const struct EventObjectGraphicsInfo sFollowerMonGfxInfo32 = FOLLOWER_GFX_INFO(32, gEventObjectBaseOam_32x32, gEventObjectSpriteOamTables_32x32);
+static const struct EventObjectGraphicsInfo sFollowerMonGfxInfo64 = FOLLOWER_GFX_INFO(64, gEventObjectBaseOam_64x64, gEventObjectSpriteOamTables_64x64);
+
+bool8 IsMonFollowerActive(void)
+{
+	return gFollowerState.inProgress && gFollowerState.gfxId == FOLLOWER_MON_GFX_ID;
+}
+
+bool8 IsNPCFollowerActive(void)
+{
+	return gFollowerState.inProgress && gFollowerState.gfxId != FOLLOWER_MON_GFX_ID;
+}
+
+// Same rule the battle uses to pick the first Pokemon sent out, so the follower is the one that slides in
+static struct Pokemon* GetFollowerMon(void)
+{
+	for (u32 i = 0; i < PARTY_SIZE; ++i)
+	{
+		struct Pokemon* mon = &gPlayerParty[i];
+
+		if (GetMonData(mon, MON_DATA_SPECIES, NULL) != SPECIES_NONE
+		&& !GetMonData(mon, MON_DATA_IS_EGG, NULL)
+		&& GetMonData(mon, MON_DATA_HP, NULL) != 0)
+			return mon;
+	}
+
+	return NULL;
+}
+
+static const struct FollowerMonSpeciesInfo* GetFollowerMonSpeciesInfo(struct Pokemon* mon)
+{
+	u16 species;
+
+	if (mon == NULL)
+		return NULL;
+
+	species = GetMonData(mon, MON_DATA_SPECIES, NULL);
+	if (species >= NUM_SPECIES || gFollowerMonSpeciesInfo[species].sheet == 0)
+		return NULL;
+
+	return &gFollowerMonSpeciesInfo[species];
+}
+
+static const u8* GetSheetData(u16 sheet)
+{
+	return &gFollowerMonSheetData[gFollowerMonSheetOffsets[sheet - 1]];
+}
+
+static u32 GetSheetSize(u16 sheet)
+{
+	const u8* data = GetSheetData(sheet);
+	return data[1] | (data[2] << 8) | (data[3] << 16); //From the LZ77 header
+}
+
+static bool8 IsSheet64(u16 sheet)
+{
+	return GetSheetSize(sheet) == SHEET_SIZE_64;
+}
+
+static u8 GetFollowerMonKey(struct Pokemon* mon, const struct FollowerMonSpeciesInfo* info)
+{
+	u8 key = (GetMonData(mon, MON_DATA_PERSONALITY, NULL) & PERSONALITY_TINT_MASK) >> PERSONALITY_TINT_SHIFT;
+
+	if (IsMonShiny(mon))
+		key |= KEY_SHINY;
+	if (IsSheet64(info->sheet))
+		key |= KEY_IS_64;
+
+	return key;
+}
+
+static bool8 ShouldHaveMonFollower(void)
+{
+	if (FlagGet(FLAG_OPTIONS_FOLLOWER_POKEMON_OFF) || IsNPCFollowerActive())
+		return FALSE;
+
+	return GetFollowerMonSpeciesInfo(GetFollowerMon()) != NULL;
+}
+
+const struct EventObjectGraphicsInfo* GetFollowerMonGraphicsInfo(void)
+{
+	if (IndexOfSpriteTileTag(FOLLOWER_MON_TILE_TAG) == 0xFF)
+		LoadFollowerMonSheet();
+
+	return (sShownKey & KEY_IS_64) ? &sFollowerMonGfxInfo64 : &sFollowerMonGfxInfo32;
+}
+
+static const struct FollowerMonSpeciesInfo* GetShownSpeciesInfo(void)
+{
+	if (sShownSpecies >= NUM_SPECIES || gFollowerMonSpeciesInfo[sShownSpecies].sheet == 0)
+		return NULL;
+
+	return &gFollowerMonSpeciesInfo[sShownSpecies];
+}
+
+static void LoadFollowerMonSheet(void)
+{
+	struct CompressedSpriteSheet sheet;
+	struct Pokemon* mon = GetFollowerMon();
+	const struct FollowerMonSpeciesInfo* info = GetFollowerMonSpeciesInfo(mon);
+
+	if (info != NULL)
+	{
+		sShownSpecies = GetMonData(mon, MON_DATA_SPECIES, NULL);
+		sShownKey = GetFollowerMonKey(mon, info);
+	}
+	else
+	{
+		//No lead to show (eg. a lost no-whiteout battle, before the script heals). The sheet must still load or
+		//the respawned object keeps a stale spriteId, so keep the last Pokemon until MonFollower_Update decides
+		info = GetShownSpeciesInfo();
+		if (info == NULL)
+			return;
+	}
+
+	sheet.data = GetSheetData(info->sheet);
+	sheet.size = GetSheetSize(info->sheet);
+	sheet.tag = FOLLOWER_MON_TILE_TAG;
+	LoadCompressedSpriteSheet(&sheet);
+}
+
+//Called from PatchObjectPalette, so the dynamic palette system handles slots, reflections, weather and the DNS.
+//Built from the shown species and key rather than the party, so it always matches the loaded sheet
+void LoadFollowerMonPalette(u8 paletteSlot)
+{
+	u16 palette[16];
+	const struct FollowerMonSpeciesInfo* info = GetShownSpeciesInfo();
+
+	if (info == NULL)
+		return;
+
+	if (sShownKey & KEY_SHINY)
+		CpuCopy16(gFollowerMonShinyPalettes[info->palette - 1], palette, sizeof(palette));
+	else
+		CpuCopy16(gFollowerMonPalettes[info->palette - 1], palette, sizeof(palette));
+
+	TintPaletteByPersonality(palette, sShownSpecies, (sShownKey & KEY_TINT) << PERSONALITY_TINT_SHIFT); //Only the tint bits are read
+	LoadPalette(palette, 0x100 + paletteSlot * 16, sizeof(palette));
+	ApplyGlobalFieldPaletteTint(paletteSlot);
+}
+
+static void InitMonFollowerState(void)
+{
+	gFollowerState.inProgress = TRUE;
+	gFollowerState.gfxId = FOLLOWER_MON_GFX_ID;
+	gFollowerState.flags = MON_FOLLOWER_FLAGS;
+	gFollowerState.script = EventScript_FollowerMon;
+	gFollowerState.map.id = DEFAULT_FOLLOWER_LOCAL_ID;
+	gFollowerState.currentSprite = 0;
+	gFollowerState.delayedState = 0;
+	gFollowerState.locked = FALSE;
+	gFollowerState.createSurfBlob = 0;
+	gFollowerState.comeOutDoorStairs = FALSE;
+}
+
+static u8 SpawnFollowerMonObject(s16 x, s16 y, u8 elevation, u8 direction)
+{
+	u8 objId;
+	struct EventObjectTemplate template = {0};
+
+	template.localId = DEFAULT_FOLLOWER_LOCAL_ID;
+	template.graphicsIdLowerByte = FOLLOWER_MON_GFX_ID & 0xFF;
+	template.graphicsIdUpperByte = FOLLOWER_MON_GFX_ID >> 8;
+	template.x = x - MAP_OFFSET;
+	template.y = y - MAP_OFFSET;
+	template.elevation = elevation;
+	template.movementType = MOVEMENT_TYPE_NONE;
+
+	objId = SpawnSpecialEventObject(&template);
+	if (objId < EVENT_OBJECTS_COUNT)
+		EventObjectTurn(&gEventObjects[objId], direction);
+
+	return objId;
+}
+
+//Places the follower hidden on the player's tile; Follow Me reveals it the next time the player moves
+static void SpawnHiddenOnPlayer(void)
+{
+	struct EventObject* player = &gEventObjects[gPlayerAvatar->eventObjectId];
+	u8 objId = SpawnFollowerMonObject(player->currentCoords.x, player->currentCoords.y, player->currentElevation, player->facingDirection);
+
+	if (objId >= EVENT_OBJECTS_COUNT)
+	{
+		gFollowerState.inProgress = FALSE; //Every object slot is taken
+		return;
+	}
+
+	gFollowerState.objId = objId;
+	gEventObjects[objId].invisible = TRUE;
+	gFollowerState.warpEnd = TRUE;
+	gFollowerState.log.x = player->currentCoords.x;
+	gFollowerState.log.y = player->currentCoords.y;
+}
+
+//Called from CreateFollowerAvatar whenever a map loads with no NPC follower
+void MonFollower_SpawnAvatar(void)
+{
+	if (!ShouldHaveMonFollower())
+	{
+		if (IsMonFollowerActive())
+			gFollowerState.inProgress = FALSE;
+		return;
+	}
+
+	if (!IsMonFollowerActive())
+		InitMonFollowerState();
+
+	SpawnHiddenOnPlayer();
+}
+
+//Called each time the player starts a movement outside of scripts, to pick up party and option changes
+void MonFollower_Update(void)
+{
+	if (IsMonFollowerActive())
+	{
+		struct Pokemon* mon;
+		const struct FollowerMonSpeciesInfo* info;
+
+		if (!ShouldHaveMonFollower())
+		{
+			MonFollower_Remove();
+			return;
+		}
+
+		mon = GetFollowerMon();
+		info = GetFollowerMonSpeciesInfo(mon);
+		if (GetMonData(mon, MON_DATA_SPECIES, NULL) != sShownSpecies || GetFollowerMonKey(mon, info) != sShownKey)
+			RefreshMonFollowerGraphics();
+	}
+	else if (!gFollowerState.inProgress && ShouldHaveMonFollower())
+	{
+		InitMonFollowerState();
+		SpawnHiddenOnPlayer();
+	}
+}
+
+static void RefreshMonFollowerGraphics(void)
+{
+	struct EventObject* follower = &gEventObjects[gFollowerState.objId];
+	s16 x = follower->currentCoords.x;
+	s16 y = follower->currentCoords.y;
+	u8 elevation = follower->currentElevation;
+	u8 direction = follower->facingDirection;
+	bool8 invisible = follower->invisible;
+	u8 objId;
+
+	RemoveEventObject(follower);
+	FreeSpriteTilesByTag(FOLLOWER_MON_TILE_TAG);
+
+	objId = SpawnFollowerMonObject(x, y, elevation, direction);
+	if (objId >= EVENT_OBJECTS_COUNT)
+	{
+		gFollowerState.inProgress = FALSE;
+		return;
+	}
+
+	gFollowerState.objId = objId;
+	gEventObjects[objId].invisible = invisible;
+
+	//Another sprite could still hold the old palette's slot, so reload it in place
+	u8 palSlot = FindPalRef(PalTypeNPC, FOLLOWER_MON_PAL_TAG);
+	if (palSlot != 0xFF)
+		LoadFollowerMonPalette(palSlot);
+}
+
+void MonFollower_Remove(void)
+{
+	if (!IsMonFollowerActive())
+		return;
+
+	RemoveEventObject(&gEventObjects[gFollowerState.objId]);
+	FreeSpriteTilesByTag(FOLLOWER_MON_TILE_TAG);
+	gFollowerState.inProgress = FALSE;
+	gFollowerState.gfxId = 0;
+}
+
+//Back in its Poke Ball until the player next moves on foot. A follower that was out leaves a Poke Ball on its
+//tile for a moment, so it's seen going back rather than vanishing
+void MonFollower_Stow(void)
+{
+	struct EventObject* player = &gEventObjects[gPlayerAvatar->eventObjectId];
+	struct EventObject* follower;
+
+	if (!IsMonFollowerActive())
+		return;
+
+	follower = &gEventObjects[gFollowerState.objId];
+	if (!follower->invisible)
+		ShowRecallBall(follower);
+
+	follower->invisible = TRUE;
+	gSprites[follower->spriteId].pos2.y = 0; //A step cut short can leave it mid-bob
+	EventObjectClearHeldMovementIfActive(follower);
+	MoveEventObjectToMapCoords(follower, player->currentCoords.x, player->currentCoords.y);
+	gFollowerState.warpEnd = TRUE;
+	gFollowerState.delayedState = 0;
+	gFollowerState.comeOutDoorStairs = FALSE; //Else the next reveal replays a door exit wherever the player is
+}
+
+//The Pokemon doesn't ride along on the bike, Surf or Dive
+bool8 MonFollower_HandleStowed(void)
+{
+	if (!TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_BIKE | PLAYER_AVATAR_FLAG_SURFING | PLAYER_AVATAR_FLAG_UNDERWATER)
+	&& gMapHeader.mapType != MAP_TYPE_UNDERWATER)
+		return FALSE;
+
+	MonFollower_Stow();
+	return TRUE;
+}
+
+static void ShowRecallBall(struct EventObject* follower)
+{
+	struct EventObjectTemplate template = {0};
+	u8 objId;
+
+	template.localId = RECALL_BALL_LOCAL_ID;
+	template.graphicsIdLowerByte = EVENT_OBJ_GFX_ITEM;
+	template.x = follower->currentCoords.x - MAP_OFFSET;
+	template.y = follower->currentCoords.y - MAP_OFFSET;
+	template.elevation = follower->currentElevation;
+	template.movementType = MOVEMENT_TYPE_NONE;
+	objId = SpawnSpecialEventObject(&template);
+	if (objId < EVENT_OBJECTS_COUNT)
+	{
+		u8 taskId = CreateTask(Task_RemoveRecallBall, 0x50);
+		gTasks[taskId].data[0] = objId;
+		gTasks[taskId].data[1] = 0;
+		gTasks[taskId].data[2] = gSaveBlock1->location.mapNum;
+		gTasks[taskId].data[3] = gSaveBlock1->location.mapGroup;
+	}
+}
+
+static void Task_RemoveRecallBall(u8 taskId)
+{
+	s16* data = gTasks[taskId].data;
+	struct EventObject* ball;
+
+	if (++data[1] < RECALL_FRAMES)
+		return;
+
+	//The script may have warped away in the meantime, so make sure the slot still holds the ball
+	ball = &gEventObjects[data[0]];
+	if (ball->active && ball->localId == RECALL_BALL_LOCAL_ID
+	&& ball->mapNum == data[2] && ball->mapGroup == data[3])
+		RemoveEventObject(ball);
+
+	DestroyTask(taskId);
+}
+
+//@Details: Dismounts the player from the bicycle and puts a following Pokemon back in its ball.
+void sp0AF_DismountBicycleAndRecallFollower(void)
+{
+	sp0AF_DismountBicyle();
+	MonFollower_Stow();
+}
+
+//Replaces FldEff_UseFly's pointer in the Fly field effect script, which runs once the screen is back from the map
+bool8 FldEff_UseFlyAndStowFollower(void)
+{
+	MonFollower_Stow();
+	return FldEff_UseFly();
+}
+
+//Holds the player's [BUFFER1] while the follower's message borrows it. gStringVar1 is 32 bytes, exactly the
+//size of a task's data, and there's no spare EWRAM to keep it in otherwise
+static void Task_HoldStringVar1(unusedArg u8 taskId)
+{
+}
+
+static void SaveStringVar1(void)
+{
+	u8 taskId = CreateTask(Task_HoldStringVar1, 0xFF);
+
+	if (taskId != 0xFF)
+		memcpy(gTasks[taskId].data, gStringVar1, sizeof(gTasks[taskId].data));
+}
+
+void FollowerMon_RestoreStringVar1(void)
+{
+	u8 taskId = FindTaskIdByFunc(Task_HoldStringVar1);
+
+	if (taskId == 0xFF)
+		return;
+
+	memcpy(gStringVar1, gTasks[taskId].data, sizeof(gTasks[taskId].data));
+	DestroyTask(taskId);
+}
+
+void FollowerMon_PlayCry(void)
+{
+	struct Pokemon* mon = GetFollowerMon();
+
+	if (mon == NULL)
+		return;
+
+	SaveStringVar1();
+	GetMonData(mon, MON_DATA_NICKNAME, gStringVar1);
+	StringGetEnd10(gStringVar1);
+	PlayCry1(GetMonData(mon, MON_DATA_SPECIES, NULL), 0);
+}
+
+bool8 ShouldFollowerMonSlideIntoBattle(u8 battler)
+{
+	struct Pokemon* mon;
+
+	if (gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_SAFARI | BATTLE_TYPE_OLD_MAN | BATTLE_TYPE_POKE_DUDE))
+		return FALSE;
+
+	if (GetBattlerPosition(battler) != B_POSITION_PLAYER_LEFT)
+		return FALSE;
+
+	if (!IsMonFollowerActive() || gEventObjects[gFollowerState.objId].invisible)
+		return FALSE; //Not out of its ball, so it comes out of one
+
+	//Rental and partner teams replace the party, so make sure this is the Pokemon that was following
+	mon = &gPlayerParty[gBattlerPartyIndexes[battler]];
+	return mon == GetFollowerMon() && GetMonData(mon, MON_DATA_SPECIES, NULL) == sShownSpecies;
+}
+
+//DoPokeballSendOutAnimation (0x804A938) doesn't create the ball sprite. It queues this task, which creates
+//and throws the ball a frame later, and it returns 0 rather than a sprite id
+#define Task_DoPokeballSendOutAnim ((TaskFunc) (0x0804A9A0 | 1))
+#define tSendOutBattler data[3]
+
+static void CancelPokeballSendOut(u8 battler)
+{
+	for (u32 i = 0; i < NUM_TASKS; ++i)
+	{
+		if (gTasks[i].isActive && gTasks[i].func == Task_DoPokeballSendOutAnim && gTasks[i].tSendOutBattler == battler)
+		{
+			DestroyTask(i);
+			return;
+		}
+	}
+}
+
+//The intro's player trainer sprite carries this in data[6]/[7] as its slide-out follow-up. That follow-up is
+//what loads the Pokemon's graphics (0x80335F8 frees the trainer, then calls BattleLoadPlayerMonSpriteGfx), and
+//the send out starts ~19 frames before it runs; a ball covers that gap, a slide can't
+#define SpriteCB_FreePlayerSpriteLoadMonSprite (0x080335F8 | 1)
+#define sTrainerBattler data[5]
+#define sTrainerSlideFramesLeft data[0] //AnimTranslateLinear's countdown; the follow-up runs once it hits 0
+
+static struct Sprite* FindPlayerTrainerSlidingOut(u8 battler)
+{
+	for (u32 i = 0; i < MAX_SPRITES; ++i)
+	{
+		struct Sprite* sprite = &gSprites[i];
+
+		if (sprite->inUse && sprite->sTrainerBattler == battler
+		&& (u16) sprite->data[6] == (SpriteCB_FreePlayerSpriteLoadMonSprite & 0xFFFF)
+		&& (u16) sprite->data[7] == (SpriteCB_FreePlayerSpriteLoadMonSprite >> 16))
+			return sprite;
+	}
+
+	return NULL;
+}
+
+//The trainer's frames come out of the same decompression buffer as the Pokemon's, copied each time its throw
+//animation advances, so the Pokemon's graphics can only go in early once the trainer will be destroyed before
+//its next frame. That's ~18 frames into its 50 frame slide for every back pic (last change before 50 is at 32/33)
+static bool8 TryLoadFollowerMonGfxEarly(u8 battler)
+{
+	struct Sprite* trainer = FindPlayerTrainerSlidingOut(battler);
+
+	if (trainer == NULL)
+		return TRUE; //Its follow-up has already loaded them
+
+	if (!trainer->animEnded && !trainer->animPaused && trainer->sTrainerSlideFramesLeft >= trainer->animDelayCounter)
+		return FALSE;
+
+	BattleLoadPlayerMonSpriteGfx(GetBankPartyData(battler), battler);
+	StartSpriteAnim(&gSprites[gBattlerSpriteIds[battler]], 0); //Copies the new frame in, as the follow-up does
+	return TRUE;
+}
+
+//Takes over from the vanilla send out once it has created the Pokemon's sprite and queued the Poke Ball.
+//The throw is cancelled and the Pokemon runs in from the left; ballAnimActive stays set until it arrives so
+//the healthbox and shiny sparkles wait for it the same way they wait for the ball
+void StartFollowerMonBattleSlideIn(u8 battler)
+{
+	struct Sprite* control = &gSprites[gBattleControllerData[battler]];
+	struct Sprite* mon = &gSprites[gBattlerSpriteIds[battler]];
+
+	CancelPokeballSendOut(battler);
+	control->callback = SpriteCallbackDummy; //Otherwise it takes over the Pokemon's callback once it's visible
+
+	mon->pos2.x = -(mon->pos1.x + 32); //Fully off the left edge
+	mon->callback = SpriteCB_FollowerMonWaitForGfx; //Stays invisible until its graphics are loaded
+}
+
+//These two callbacks must not be static. GCC 7.1's -fipa-pta drops every store through the sprite pointer of a
+//static callback whose address is only ever written into gSprites, which once left the slide running forever
+void SpriteCB_FollowerMonWaitForGfx(struct Sprite* sprite)
+{
+	if (!TryLoadFollowerMonGfxEarly(sprite->data[0]))
+		return;
+
+	sprite->invisible = FALSE;
+	sprite->callback = SpriteCB_FollowerMonSlideIn;
+}
+
+void SpriteCB_FollowerMonSlideIn(struct Sprite* sprite)
+{
+	u8 battler = sprite->data[0];
+
+	sprite->pos2.x += BATTLE_SLIDE_SPEED;
+	if (sprite->pos2.x < 0)
+		return;
+
+	sprite->pos2.x = 0;
+	PlayCry1(sprite->data[2], -25);
+	gBattleSpritesDataPtr->healthBoxesData[battler].ballAnimActive = FALSE;
+	gDoingBattleAnim = FALSE;
+	sprite->callback = SpriteCallbackDummy;
+}

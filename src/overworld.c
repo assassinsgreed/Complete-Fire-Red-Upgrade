@@ -52,6 +52,7 @@
 #include "../include/new/dynamic_ow_pals.h"
 #include "../include/new/item.h"
 #include "../include/new/follow_me.h"
+#include "../include/new/follower_mon.h"
 #include "../include/new/form_change.h"
 #include "../include/new/frontier.h"
 #include "../include/new/util.h"
@@ -1497,8 +1498,16 @@ void FollowerTrainerSightingPositionFix(void)
 	FollowerPositionFix(1);
 }
 
+// Field move scripts (Rock Climb, ladders, Waterfall, Dive) walk the follower into the player before hiding it
 void FollowerIntoPlayer(void)
 {
+	if (IsMonFollowerActive())
+	{
+		MonFollower_Stow(); // Goes back in its ball where it stands instead, which also moves it onto the player
+		gSpecialVar_LastResult = 0xFFFF; // Nothing to walk
+		return;
+	}
+
 	FollowerPositionFix(0);
 }
 
@@ -2418,7 +2427,7 @@ static bool8 PlayerIsMovingOnSidewaysStairs(u8 direction)
 
 static bool8 MovingFastOnWater(void)
 {
-	if (gFollowerState.inProgress) //Probably would cause a whole host of issues otherwise
+	if (IsNPCFollowerActive()) //Probably would cause a whole host of issues otherwise
 		return FALSE;
 
 	#ifdef FLAG_SURF_TURBO_BOOST
@@ -2469,7 +2478,7 @@ void MoveOnBike(u8 direction)
 	else if (PlayerIsMovingOnSidewaysStairs(direction))
 		PlayerRideWaterCurrent(direction);
 	#ifdef FLAG_BIKE_TURBO_BOOST
-	else if (!gFollowerState.inProgress //Probably would cause a whole host of issues otherwise
+	else if (!IsNPCFollowerActive() //Probably would cause a whole host of issues otherwise
 			&& ((!FlagGet(FLAG_BIKE_TURBO_BOOST) && JOY_HELD(B_BUTTON))
 			  || (FlagGet(FLAG_BIKE_TURBO_BOOST) && !JOY_HELD(B_BUTTON))))
 	{

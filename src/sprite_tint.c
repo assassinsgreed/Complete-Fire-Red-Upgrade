@@ -3,6 +3,7 @@
 #include "../include/pokemon.h"
 #include "../include/constants/pokemon.h"
 #include "../include/constants/species.h"
+#include "../include/new/sprite_tint.h"
 
 /*
 sprite_tint.c - Gives each Pokemon a small colour variation based on its personality.
@@ -221,29 +222,45 @@ static bool8 IsPlainLZ77Palette(const u8* lzPalette)
 	return lzPalette[0] == 0x10 && (lzPalette[1] | (lzPalette[2] << 8) | (lzPalette[3] << 16)) == PALETTE_COLOURS * sizeof(u16);
 }
 
-static const u8* TryTintPalette(const u8* lzPalette, u16 species, u32 personality)
+static const struct SpriteTint* GetSpriteTint(u16 species, u32 personality)
 {
-	u16 palette[PALETTE_COLOURS];
-	const struct SpriteTint* tint;
 	u32 tintBits = (personality & PERSONALITY_TINT_MASK) >> PERSONALITY_TINT_SHIFT;
-	u32 i;
 
 	// Don't tint eggs, since the colour would give away what's inside
 	if (!FlagGet(FLAG_OPTIONS_SPRITE_TINTS) || species == SPECIES_NONE || species == SPECIES_EGG)
-		return lzPalette;
+		return NULL;
 
 	if (tintBits < TINT_UNTINTED_COUNT)
-		return lzPalette;
+		return NULL;
 
-	if (!IsPlainLZ77Palette(lzPalette))
-		return lzPalette;
+	return &sSpriteTints[(tintBits - TINT_UNTINTED_COUNT) / 2];
+}
 
-	tint = &sSpriteTints[(tintBits - TINT_UNTINTED_COUNT) / 2];
-	LZ77UnCompWram(lzPalette, palette);
-
-	for (i = 1; i < PALETTE_COLOURS; ++i) // Colour 0 is transparent
+static void ApplySpriteTint(u16* palette, const struct SpriteTint* tint)
+{
+	for (u32 i = 1; i < PALETTE_COLOURS; ++i) // Colour 0 is transparent
 		palette[i] = TintColour(palette[i], tint);
+}
 
+// For uncompressed palettes, such as the following Pokemon's overworld palette
+void TintPaletteByPersonality(u16* palette, u16 species, u32 personality)
+{
+	const struct SpriteTint* tint = GetSpriteTint(species, personality);
+
+	if (tint != NULL)
+		ApplySpriteTint(palette, tint);
+}
+
+static const u8* TryTintPalette(const u8* lzPalette, u16 species, u32 personality)
+{
+	u16 palette[PALETTE_COLOURS];
+	const struct SpriteTint* tint = GetSpriteTint(species, personality);
+
+	if (tint == NULL || !IsPlainLZ77Palette(lzPalette))
+		return lzPalette;
+
+	LZ77UnCompWram(lzPalette, palette);
+	ApplySpriteTint(palette, tint);
 	return StoreAsLiteralLZ77(palette);
 }
 

@@ -15,6 +15,7 @@
 #include "../include/new/battle_util.h"
 #include "../include/new/build_pokemon.h"
 #include "../include/new/dynamax.h"
+#include "../include/new/follower_mon.h"
 #include "../include/new/frontier.h"
 #include "../include/new/mega.h"
 #include "../include/new/move_menu.h"
@@ -482,11 +483,15 @@ void Task_PlayerStartSendOutAnim(u8 taskId)
 			{
 				gBattleBufferA[gActiveBattler][1] = gBattlerPartyIndexes[gActiveBattler];
 				PlayerStartSendOutAnim(gActiveBattler, FALSE);
+				if (ShouldFollowerMonSlideIntoBattle(gActiveBattler))
+					StartFollowerMonBattleSlideIn(gActiveBattler);
 			}
 			else
 			{
 				gBattleBufferA[gActiveBattler][1] = gBattlerPartyIndexes[gActiveBattler];
 				PlayerStartSendOutAnim(gActiveBattler, FALSE);
+				if (ShouldFollowerMonSlideIntoBattle(gActiveBattler))
+					StartFollowerMonBattleSlideIn(gActiveBattler);
 				gActiveBattler ^= BIT_FLANK;
 				gBattleBufferA[gActiveBattler][1] = gBattlerPartyIndexes[gActiveBattler];
 				BattleLoadPlayerMonSpriteGfx(GetBankPartyData(gActiveBattler), gActiveBattler);

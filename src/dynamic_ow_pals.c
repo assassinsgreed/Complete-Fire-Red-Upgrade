@@ -5,6 +5,7 @@
 
 #include "../include/new/character_customization.h"
 #include "../include/new/dynamic_ow_pals.h"
+#include "../include/new/follower_mon.h"
 #include "../include/new/util.h"
 #include "../include/new/character_customization.h"
 
@@ -349,6 +350,12 @@ void LoadObjectEventPalette(u16 paletteTag) {
     }
 }
 void PatchObjectPalette(u16 paletteTag, u8 paletteSlot) {
+	if (paletteTag == FOLLOWER_MON_PAL_TAG)
+	{
+		LoadFollowerMonPalette(paletteSlot); //Built from the lead Pokemon rather than a palette table
+		return;
+	}
+
 	u8 paletteIndex = FindObjectEventPaletteIndexByTag(paletteTag);
 	const struct SpritePalette* palettes = gObjectEventSpritePalettesSwitcher[GetObjectEventPalettesTableByTag(paletteTag)];
     LoadPalette(palettes[paletteIndex].data, 16 * paletteSlot + 0x100, 0x20);
