@@ -166,25 +166,13 @@ EventScript_Route22_ScientistLarry:
 
 .global EventScript_Route22_SrAndJr_Alma
 EventScript_Route22_SrAndJr_Alma:
-    checktrainerflag 387
-    if SET _goto AlmaDefeated
     trainerbattle0 0x0 387 0x0 gText_Route22_SrAndJr_Alma_Intro gText_Route22_SrAndJr_Alma_Defeat
-    goto AlmaDefeated
-    end
-
-AlmaDefeated:
     npcchatwithmovement gText_Route22_SrAndJr_Alma_Chat m_LookDown
     end
 
 .global EventScript_Route22_SrAndJr_Mai
 EventScript_Route22_SrAndJr_Mai:
-    checktrainerflag 387
-    if SET _goto MaiDefeated
     trainerbattle0 0x0 387 0x0 gText_Route22_SrAndJr_Mai_Intro gText_Route22_SrAndJr_Mai_Defeat
-    goto MaiDefeated
-    end
-
-MaiDefeated:
     npcchatwithmovement gText_Route22_SrAndJr_Mai_Chat m_LookDown
     end
 

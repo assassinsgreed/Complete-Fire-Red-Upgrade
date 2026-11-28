@@ -77,7 +77,7 @@ SetHoopaSprite:
 EventScript_RubarrDesert_NurseJaina:
     lock
     faceplayer
-    checktrainerflag 0x517
+    checktrainerflag 0x17
     if SET _goto NurseJainaHeal
     trainerbattle2 0x0 0x17 0x0 gText_RubarrDesert_NurseJaina_Intro gText_RubarrDesert_NurseJaina_Defeat NurseJainaHeal
     call NurseJainaHeal

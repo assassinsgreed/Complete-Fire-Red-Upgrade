@@ -196,7 +196,7 @@ EventScript_ForgottenManseExterior_BurglarChad:
 EventScript_ForgottenManseExterior_NurseLucy:
     lock
     faceplayer
-    checktrainerflag 0x57B
+    checktrainerflag 0x7B
     if SET _goto NurseLucyHeal
     trainerbattle2 0x0 0x7B 0x0 gText_ForgottenManseExterior_NurseLucy_Intro gText_ForgottenManseExterior_NurseLucy_Defeat NurseLucyHeal
     goto NurseLucyHeal

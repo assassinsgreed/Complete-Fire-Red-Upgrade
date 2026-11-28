@@ -58,7 +58,7 @@ EventScript_HessonPass_CoolTrainerColt:
 EventScript_HessonPass_NurseMina:
     lock
     faceplayer
-    checktrainerflag 0x5D7
+    checktrainerflag 0xD7
     if SET _goto NurseMinaHeal
     trainerbattle2 0x0 0xD7 0x0 gText_HessonPass_NurseMina_Intro gText_HessonPass_NurseMina_Defeat NurseMinaHeal
     call NurseMinaHeal
