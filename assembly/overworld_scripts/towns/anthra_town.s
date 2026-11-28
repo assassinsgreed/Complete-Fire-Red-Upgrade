@@ -118,6 +118,12 @@ EventScript_AnthraTown_TechnologyMan:
 
 .global EventScript_AnthraTown_OldMan
 EventScript_AnthraTown_OldMan:
+	checkflag 0x258 @ First rival battle completed
+	if SET _goto OldManAfterStarter
+	npcchatwithmovement gText_AnthraTown_OldMan_BeforeStarter m_LookRight
+	end
+
+OldManAfterStarter:
     npcchatwithmovement gText_AnthraTown_OldMan m_LookRight
     end
 
