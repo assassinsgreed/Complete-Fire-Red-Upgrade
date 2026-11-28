@@ -16,13 +16,13 @@
 [BUFFER1] is watching the horizon\ncarefully.
 
 #org @gText_FollowerMon_Generic_Cautious_3
-[BUFFER1] was about to go ahead, then\ncame back.
+[BUFFER1] was about to go ahead,\nthen came back.
 
 #org @gText_FollowerMon_Generic_Sweet_1
-[BUFFER1] looks up at you and smiles!
+[BUFFER1] looks up at you and\nsmiles!
 
 #org @gText_FollowerMon_Generic_Sweet_2
-[BUFFER1] is happily singing to itself.
+[BUFFER1] is happily singing to\nitself.
 
 #org @gText_FollowerMon_Generic_Sweet_3
 [BUFFER1] is trying to get your\nattention.
@@ -34,30 +34,30 @@
 [BUFFER1] is dancing in place.
 
 #org @gText_FollowerMon_Generic_Playful_3
-[BUFFER1] is stacking rocks in a tower.
+[BUFFER1] is stacking rocks in a\ntower.
 
 #org @gText_FollowerMon_Generic_Calm_1
 [BUFFER1] is enjoying traveling with\nyou.
 
 #org @gText_FollowerMon_Generic_Calm_2
-[BUFFER1] is watching you earnestly.
+[BUFFER1] is watching you\nearnestly.
 
 #org @gText_FollowerMon_Generic_Calm_3
-[BUFFER1] is happy to be standing next\nto you!
+[BUFFER1] is happy to be standing\nnext to you!
 
 #org @gText_FollowerMon_Generic_Mischievous_1
-[BUFFER1] is trying to open your bag!
+[BUFFER1] is trying to open your\nbag!
 
 #org @gText_FollowerMon_Generic_Mischievous_2
 [BUFFER1] lined up sticks in a row.
 
 #org @gText_FollowerMon_Generic_Mischievous_3
-[BUFFER1] laughed quietly to itself.
+[BUFFER1] laughed quietly to\nitself.
 
 //Anthra Town
 
 #org @gText_FollowerMon_AnthraTown_Brave_1
-[BUFFER1] looks eager to prove itself!
+[BUFFER1] looks eager to prove\nitself!
 
 #org @gText_FollowerMon_AnthraTown_Brave_2
 [BUFFER1] is looking toward Route 2\nwith excitement.
@@ -78,19 +78,19 @@
 [BUFFER1] shows you some flowers it\npicked.
 
 #org @gText_FollowerMon_AnthraTown_Sweet_2
-[BUFFER1] waved to someone passing by.
+[BUFFER1] waved to someone passing\nby.
 
 #org @gText_FollowerMon_AnthraTown_Sweet_3
-[BUFFER1] made eye contact with you\nand nodded while smiling.
+[BUFFER1] made eye contact with\nyou and nodded while smiling.
 
 #org @gText_FollowerMon_AnthraTown_Playful_1
 [BUFFER1] is hopping down the road\nalongside you.
 
 #org @gText_FollowerMon_AnthraTown_Playful_2
-[BUFFER1] showed you a shiny rock it\nfound.
+[BUFFER1] showed you a shiny rock\nit found.
 
 #org @gText_FollowerMon_AnthraTown_Playful_3
-[BUFFER1] pointed at a cloud floating\noverhead.
+[BUFFER1] pointed at a cloud\nfloating overhead.
 
 #org @gText_FollowerMon_AnthraTown_Calm_1
 [BUFFER1] is enjoying the breeze\nblowing through Anthra Town.
@@ -99,10 +99,10 @@
 [BUFFER1] looks happy to walk\nalongside you.
 
 #org @gText_FollowerMon_AnthraTown_Calm_3
-[BUFFER1] is wondering what it'll eat\nfor its next meal.
+[BUFFER1] is wondering what it'll\neat for its next meal.
 
 #org @gText_FollowerMon_AnthraTown_Mischievous_1
-[BUFFER1] built a small house out of\nsticks, then knocked it over.
+[BUFFER1] built a small house out\nof sticks, then knocked it over.
 
 #org @gText_FollowerMon_AnthraTown_Mischievous_2
 [BUFFER1] peeked out at you from a\nnearby bush it was hiding in!
@@ -125,16 +125,16 @@
 [BUFFER1] seems comforted by the\nprofessor's lab.
 
 #org @gText_FollowerMon_OlenicTown_Cautious_2
-[BUFFER1] wants to spend time with the\nprofessor's aides.
+[BUFFER1] wants to spend time with\nthe professor's aides.
 
 #org @gText_FollowerMon_OlenicTown_Cautious_3
-[BUFFER1] watched a truck delivering\ngoods to the Pok\eMart.
+[BUFFER1] watched a truck\ndelivering goods to the Pok\eMart.
 
 #org @gText_FollowerMon_OlenicTown_Sweet_1
-[BUFFER1] shows the professor's aides\nsomething it found while exploring!
+[BUFFER1] shows the professor's\naides something it found while\lexploring!
 
 #org @gText_FollowerMon_OlenicTown_Sweet_2
-[BUFFER1] ate a berry it found nearby.
+[BUFFER1] ate a berry it found\nnearby.
 
 #org @gText_FollowerMon_OlenicTown_Sweet_3
 [BUFFER1] spun in a circle.
@@ -152,7 +152,7 @@
 [BUFFER1] is daydreaming about\nexploring the region.
 
 #org @gText_FollowerMon_OlenicTown_Calm_2
-[BUFFER1] looks like it's thinking about\nheld items.
+[BUFFER1] looks like it's thinking\nabout held items.
 
 #org @gText_FollowerMon_OlenicTown_Calm_3
 [BUFFER1] is watching the leaves\nrustle in the breeze.
@@ -169,19 +169,19 @@
 //Rhodanzi City
 
 #org @gText_FollowerMon_RhodanziCity_Brave_1
-[BUFFER1] is studying for the Pok\emon\nSchool course.
+[BUFFER1] is studying for the\nPok\emon School course.
 
 #org @gText_FollowerMon_RhodanziCity_Brave_2
 [BUFFER1] wants to battle strong\ntrainers.
 
 #org @gText_FollowerMon_RhodanziCity_Brave_3
-[BUFFER1] is thinking about fishing for\nnew Pok\emon.
+[BUFFER1] is thinking about fishing\nfor new Pok\emon.
 
 #org @gText_FollowerMon_RhodanziCity_Cautious_1
 [BUFFER1] is observing the Pok\emon\nSchool with curiosity.
 
 #org @gText_FollowerMon_RhodanziCity_Cautious_2
-[BUFFER1] is thinking about stocking up\nat the Pok\eMart.
+[BUFFER1] is thinking about stocking\nup at the Pok\eMart.
 
 #org @gText_FollowerMon_RhodanziCity_Cautious_3
 [BUFFER1] wonders which kinds of\nPok\emon can be found in the pond.
@@ -193,13 +193,13 @@
 [BUFFER1] got excited when someone\nlooked at it and smiled!
 
 #org @gText_FollowerMon_RhodanziCity_Sweet_3
-[BUFFER1] pulled at your leg like it\nwanted to reassure you.
+[BUFFER1] pulled at your leg like\nit wanted to reassure you.
 
 #org @gText_FollowerMon_RhodanziCity_Playful_1
-[BUFFER1] found a pencil someone had\nlost. It looks well used!
+[BUFFER1] found a pencil someone\nhad lost. It looks well used!
 
 #org @gText_FollowerMon_RhodanziCity_Playful_2
-[BUFFER1] is smiling at the bright blue\nsky.
+[BUFFER1] is smiling at the bright\nblue sky.
 
 #org @gText_FollowerMon_RhodanziCity_Playful_3
 [BUFFER1] is hopping on one foot.
@@ -208,13 +208,13 @@
 [BUFFER1] is enjoying the bustling\ncity atmosphere.
 
 #org @gText_FollowerMon_RhodanziCity_Calm_2
-[BUFFER1] nibbles on a berry someone\noffered it.
+[BUFFER1] nibbles on a berry\nsomeone offered it.
 
 #org @gText_FollowerMon_RhodanziCity_Calm_3
 [BUFFER1] is daydreaming about\nsomething with a grin on its face.
 
 #org @gText_FollowerMon_RhodanziCity_Mischievous_1
-[BUFFER1] is showing off its moves to\nnearby trainers.
+[BUFFER1] is showing off its moves\nto nearby trainers.
 
 #org @gText_FollowerMon_RhodanziCity_Mischievous_2
 [BUFFER1] seems to be scheming\nsomething[.]
@@ -234,34 +234,34 @@
 [BUFFER1] wants to try crushing\nberries!
 
 #org @gText_FollowerMon_FerroxVillage_Cautious_1
-[BUFFER1] is thinking about Team Pluto.
+[BUFFER1] is thinking about Team\nPluto.
 
 #org @gText_FollowerMon_FerroxVillage_Cautious_2
-[BUFFER1] is watching people intently.
+[BUFFER1] is watching people\nintently.
 
 #org @gText_FollowerMon_FerroxVillage_Cautious_3
 [BUFFER1] is trying different moves.\nMight be time to learn a new one?
 
 #org @gText_FollowerMon_FerroxVillage_Sweet_1
-[BUFFER1] is enjoying a fresh berry.
+[BUFFER1] is enjoying a fresh\nberry.
 
 #org @gText_FollowerMon_FerroxVillage_Sweet_2
 [BUFFER1] remembered something and\nseems happy.
 
 #org @gText_FollowerMon_FerroxVillage_Sweet_3
-[BUFFER1] wants to show you something\nit saw nearby.
+[BUFFER1] wants to show you\nsomething it saw nearby.
 
 #org @gText_FollowerMon_FerroxVillage_Playful_1
-[BUFFER1] is playing with some stones\nit found nearby.
+[BUFFER1] is playing with some\nstones it found nearby.
 
 #org @gText_FollowerMon_FerroxVillage_Playful_2
-[BUFFER1] is hopping off of ledges and\nlaughing.
+[BUFFER1] is hopping off of ledges\nand laughing.
 
 #org @gText_FollowerMon_FerroxVillage_Playful_3
-[BUFFER1] is looking at the mountains\nlongingly.
+[BUFFER1] is looking at the\nmountains longingly.
 
 #org @gText_FollowerMon_FerroxVillage_Calm_1
-[BUFFER1] seems to enjoy the library!
+[BUFFER1] seems to enjoy the\nlibrary!
 
 #org @gText_FollowerMon_FerroxVillage_Calm_2
 [BUFFER1] is looking at the mountain\npeaks.
@@ -270,7 +270,7 @@
 [BUFFER1] is wondering what you're\nthinking about.
 
 #org @gText_FollowerMon_FerroxVillage_Mischievous_1
-[BUFFER1] is collecting pebbles. When\nyou looked, it giggled quietly.
+[BUFFER1] is collecting pebbles.\nWhen you looked, it giggled quietly.
 
 #org @gText_FollowerMon_FerroxVillage_Mischievous_2
 [BUFFER1] poked your back, then\npretended it didn't do it.
@@ -293,13 +293,13 @@
 [BUFFER1] seems nervous around the\ntaller buildings.
 
 #org @gText_FollowerMon_HeleoCity_Cautious_2
-[BUFFER1] wants to see the fountain.
+[BUFFER1] wants to see the\nfountain.
 
 #org @gText_FollowerMon_HeleoCity_Cautious_3
 [BUFFER1] wants to help you catch\nmore Pok\emon.
 
 #org @gText_FollowerMon_HeleoCity_Sweet_1
-[BUFFER1] seems to like the gym here!
+[BUFFER1] seems to like the gym\nhere!
 
 #org @gText_FollowerMon_HeleoCity_Sweet_2
 [BUFFER1] saw Pok\emon with haircuts\nand wants to get one, too.
@@ -314,13 +314,13 @@
 [BUFFER1] is trying to get busy\nsalarymen to play with it.
 
 #org @gText_FollowerMon_HeleoCity_Playful_3
-[BUFFER1] is weaving between people as\nyou walk.
+[BUFFER1] is weaving between people\nas you walk.
 
 #org @gText_FollowerMon_HeleoCity_Calm_1
-[BUFFER1] is wondering about the kinds\nof Pok\emon that are swarming today.
+[BUFFER1] is wondering about the\nkinds of Pok\emon that are swarming\ltoday.
 
 #org @gText_FollowerMon_HeleoCity_Calm_2
-[BUFFER1] wants to stock up on special\nPok\e Balls at the Pok\eMart.
+[BUFFER1] wants to stock up on\nspecial Pok\e Balls at the Pok\eMart.
 
 #org @gText_FollowerMon_HeleoCity_Calm_3
 [BUFFER1] is watching Pok\emon help\npeople work.
@@ -340,7 +340,7 @@
 [BUFFER1] seems eager to challenge\nthe Elite Four.
 
 #org @gText_FollowerMon_DaimynCity_Brave_2
-[BUFFER1] wants to learn a new move.
+[BUFFER1] wants to learn a new\nmove.
 
 #org @gText_FollowerMon_DaimynCity_Brave_3
 [BUFFER1] gets excited when it sees\nthe Interdimensional Research Lab.
@@ -349,10 +349,10 @@
 [BUFFER1] seems lost.
 
 #org @gText_FollowerMon_DaimynCity_Cautious_2
-[BUFFER1] is overwhelmed by the size\nof the mall.
+[BUFFER1] is overwhelmed by the\nsize of the mall.
 
 #org @gText_FollowerMon_DaimynCity_Cautious_3
-[BUFFER1] sticks close to you when you\napproach large crowds.
+[BUFFER1] sticks close to you when\nyou approach large crowds.
 
 #org @gText_FollowerMon_DaimynCity_Sweet_1
 [BUFFER1] smells something sweet in\nthe air. Must be the restaurant!
@@ -367,16 +367,16 @@
 [BUFFER1] seems to be interested in\nthe gym's slot machines.
 
 #org @gText_FollowerMon_DaimynCity_Playful_2
-[BUFFER1] wants to play hide and seek\nin the city.
+[BUFFER1] wants to play hide and\nseek in the city.
 
 #org @gText_FollowerMon_DaimynCity_Playful_3
 [BUFFER1] has a spring in its step!
 
 #org @gText_FollowerMon_DaimynCity_Calm_1
-[BUFFER1]'s stomach gurgles. It might\nwant a meal from the restaurant!
+[BUFFER1]'s stomach gurgles. It\nmight want a meal from the\lrestaurant!
 
 #org @gText_FollowerMon_DaimynCity_Calm_2
-[BUFFER1] is watching people come and\ngo.
+[BUFFER1] is watching people come\nand go.
 
 #org @gText_FollowerMon_DaimynCity_Calm_3
 [BUFFER1] wants to relax at the\nDaimyn City garden.
@@ -385,10 +385,10 @@
 [BUFFER1] hid somewhere until you\nnoticed, then ran up laughing.
 
 #org @gText_FollowerMon_DaimynCity_Mischievous_2
-[BUFFER1] is following random people\nas they pass by.
+[BUFFER1] is following random\npeople as they pass by.
 
 #org @gText_FollowerMon_DaimynCity_Mischievous_3
-[BUFFER1] climbed onto a bike someone\nhad locked to a fence.
+[BUFFER1] climbed onto a bike\nsomeone had locked to a fence.
 
 //Laplaz Town
 
@@ -399,13 +399,13 @@
 [BUFFER1] seems bored of the town's\nslower pace.
 
 #org @gText_FollowerMon_LaplazTown_Brave_3
-[BUFFER1] wants to climb as high as it\ncan to survey the surrounding land.
+[BUFFER1] wants to climb as high as\nit can to survey the surrounding\lland.
 
 #org @gText_FollowerMon_LaplazTown_Cautious_1
 [BUFFER1] senses a psychic presence\nnearby.
 
 #org @gText_FollowerMon_LaplazTown_Cautious_2
-[BUFFER1] is concerned you might get\nsick like Monty.
+[BUFFER1] is concerned you might\nget sick like Monty.
 
 #org @gText_FollowerMon_LaplazTown_Cautious_3
 [BUFFER1] is watching the leaves\nrustle in the trees.
@@ -423,7 +423,7 @@
 [BUFFER1] found an opening in the\nfield and danced in it!
 
 #org @gText_FollowerMon_LaplazTown_Playful_2
-[BUFFER1] wants to play with the gym\npuzzles.
+[BUFFER1] wants to play with the\ngym puzzles.
 
 #org @gText_FollowerMon_LaplazTown_Playful_3
 [BUFFER1] is looking out at the\nhorizon, toward Route 11.
@@ -438,13 +438,13 @@
 [BUFFER1] is looking at the truck\noutside the Pok\eMart.
 
 #org @gText_FollowerMon_LaplazTown_Mischievous_1
-[BUFFER1] played a prank on a village\nelder and was scolded.
+[BUFFER1] played a prank on a\nvillage elder and was scolded.
 
 #org @gText_FollowerMon_LaplazTown_Mischievous_2
-[BUFFER1] pulled a half-eaten Apricorn\nout of the garbage.
+[BUFFER1] pulled a half-eaten\nApricorn out of the garbage.
 
 #org @gText_FollowerMon_LaplazTown_Mischievous_3
-[BUFFER1] is watching clouds drift by\nin the sky.
+[BUFFER1] is watching clouds drift\nby in the sky.
 
 //Bruccie Village
 
@@ -452,7 +452,7 @@
 [BUFFER1] hears Wingulls in the\ndistance.
 
 #org @gText_FollowerMon_BruccieVillage_Brave_2
-[BUFFER1] is looking over the cliffside\nat the sea below.
+[BUFFER1] is looking over the\ncliffside at the sea below.
 
 #org @gText_FollowerMon_BruccieVillage_Brave_3
 [BUFFER1] wants to see the gym.
@@ -461,16 +461,16 @@
 [BUFFER1] wants to go inside.
 
 #org @gText_FollowerMon_BruccieVillage_Cautious_2
-[BUFFER1] almost slipped in the snow!
+[BUFFER1] almost slipped in the\nsnow!
 
 #org @gText_FollowerMon_BruccieVillage_Cautious_3
-[BUFFER1] seems to feel relaxed here.
+[BUFFER1] seems to feel relaxed\nhere.
 
 #org @gText_FollowerMon_BruccieVillage_Sweet_1
-[BUFFER1] got closer to you to keep\nwarm.
+[BUFFER1] got closer to you to\nkeep warm.
 
 #org @gText_FollowerMon_BruccieVillage_Sweet_2
-[BUFFER1] is looking at the reflections\nin the ice.
+[BUFFER1] is looking at the\nreflections in the ice.
 
 #org @gText_FollowerMon_BruccieVillage_Sweet_3
 [BUFFER1] is shivering.
@@ -485,39 +485,39 @@
 [BUFFER1] is poking at the snow to\nmake imprints in it.
 
 #org @gText_FollowerMon_BruccieVillage_Calm_1
-[BUFFER1] is watching kids play in the\nsnow.
+[BUFFER1] is watching kids play in\nthe snow.
 
 #org @gText_FollowerMon_BruccieVillage_Calm_2
-[BUFFER1] likes it when the snow falls\nhere.
+[BUFFER1] likes it when the snow\nfalls here.
 
 #org @gText_FollowerMon_BruccieVillage_Calm_3
-[BUFFER1] is watching puffs of smoke\nrise from the chimneys.
+[BUFFER1] is watching puffs of\nsmoke rise from the chimneys.
 
 #org @gText_FollowerMon_BruccieVillage_Mischievous_1
 [BUFFER1] is piling up snow by the\nside of the road.
 
 #org @gText_FollowerMon_BruccieVillage_Mischievous_2
-[BUFFER1] tossed itself into the snow\nnearby.
+[BUFFER1] tossed itself into the\nsnow nearby.
 
 #org @gText_FollowerMon_BruccieVillage_Mischievous_3
-[BUFFER1] is making shapes in the snow.
+[BUFFER1] is making shapes in the\nsnow.
 
 //Emraldin Quay
 
 #org @gText_FollowerMon_EmraldinQuay_Brave_1
-[BUFFER1] is thinking of taking a break\nfrom its training.
+[BUFFER1] is thinking of taking a\nbreak from its training.
 
 #org @gText_FollowerMon_EmraldinQuay_Brave_2
-[BUFFER1] is thinking about how it can\nknock down coconuts.
+[BUFFER1] is thinking about how it\ncan knock down coconuts.
 
 #org @gText_FollowerMon_EmraldinQuay_Brave_3
 [BUFFER1] is practicing its moves.
 
 #org @gText_FollowerMon_EmraldinQuay_Cautious_1
-[BUFFER1] got nervous when a coconut\nfell nearby.
+[BUFFER1] got nervous when a\ncoconut fell nearby.
 
 #org @gText_FollowerMon_EmraldinQuay_Cautious_2
-[BUFFER1] is silently listening to the\nlapping waves.
+[BUFFER1] is silently listening to\nthe lapping waves.
 
 #org @gText_FollowerMon_EmraldinQuay_Cautious_3
 [BUFFER1] is watching birds fly\noverhead.
@@ -535,16 +535,16 @@
 [BUFFER1] wants to go dancing!
 
 #org @gText_FollowerMon_EmraldinQuay_Playful_2
-[BUFFER1] sees someone drinking from a\ncoconut and wants to try it, too.
+[BUFFER1] sees someone drinking from\na coconut and wants to try it, too.
 
 #org @gText_FollowerMon_EmraldinQuay_Playful_3
-[BUFFER1] is trying to open a coconut\nit found.
+[BUFFER1] is trying to open a\ncoconut it found.
 
 #org @gText_FollowerMon_EmraldinQuay_Calm_1
 [BUFFER1] likes the warm breeze!
 
 #org @gText_FollowerMon_EmraldinQuay_Calm_2
-[BUFFER1] is smelling the fruity air.
+[BUFFER1] is smelling the fruity\nair.
 
 #org @gText_FollowerMon_EmraldinQuay_Calm_3
 [BUFFER1] is following alongside you\nwith a smile.
@@ -553,10 +553,10 @@
 [BUFFER1] ate some watermelon and\nspat some seeds out.
 
 #org @gText_FollowerMon_EmraldinQuay_Mischievous_2
-[BUFFER1] is amused by the palm trees\nswinging in the breeze.
+[BUFFER1] is amused by the palm\ntrees swinging in the breeze.
 
 #org @gText_FollowerMon_EmraldinQuay_Mischievous_3
-[BUFFER1] bumped into a market stall\nand knocked some things over[.]
+[BUFFER1] bumped into a market\nstall and knocked some things over[.]
 
 //Tsarvosa City
 
@@ -567,10 +567,10 @@
 [BUFFER1] is detecting the smell of\ncoffee in the air.
 
 #org @gText_FollowerMon_TsarvosaCity_Brave_3
-[BUFFER1] is flexing its muscles with\npride.
+[BUFFER1] is flexing its muscles\nwith pride.
 
 #org @gText_FollowerMon_TsarvosaCity_Cautious_1
-[BUFFER1] wants to see the Gym Trainee\nCafe.
+[BUFFER1] wants to see the Gym\nTrainee Cafe.
 
 #org @gText_FollowerMon_TsarvosaCity_Cautious_2
 [BUFFER1] is deep in thought.
@@ -579,16 +579,16 @@
 [BUFFER1] tripped!
 
 #org @gText_FollowerMon_TsarvosaCity_Sweet_1
-[BUFFER1] seems really excited by the\nmarketplace.
+[BUFFER1] seems really excited by\nthe marketplace.
 
 #org @gText_FollowerMon_TsarvosaCity_Sweet_2
-[BUFFER1] gave you a flower it found.
+[BUFFER1] gave you a flower it\nfound.
 
 #org @gText_FollowerMon_TsarvosaCity_Sweet_3
 [BUFFER1] is thinking about its next\nbattle.
 
 #org @gText_FollowerMon_TsarvosaCity_Playful_1
-[BUFFER1] is playing with something it\nfound on the ground.
+[BUFFER1] is playing with something\nit found on the ground.
 
 #org @gText_FollowerMon_TsarvosaCity_Playful_2
 [BUFFER1] wants to see the\nmarketplace!
@@ -597,16 +597,16 @@
 [BUFFER1] is spinning in circles.
 
 #org @gText_FollowerMon_TsarvosaCity_Calm_1
-[BUFFER1] is in awe of the city's size.
+[BUFFER1] is in awe of the city's\nsize.
 
 #org @gText_FollowerMon_TsarvosaCity_Calm_2
-[BUFFER1] enjoys watching people run\naround in the sun.
+[BUFFER1] enjoys watching people\nrun around in the sun.
 
 #org @gText_FollowerMon_TsarvosaCity_Calm_3
 [BUFFER1] noticed you looking at it\nand nodded enthusiastically.
 
 #org @gText_FollowerMon_TsarvosaCity_Mischievous_1
-[BUFFER1] untied your shoelaces, but\nyou caught it before tripping!
+[BUFFER1] untied your shoelaces,\nbut you caught it before tripping!
 
 #org @gText_FollowerMon_TsarvosaCity_Mischievous_2
 [BUFFER1] wants to battle!
@@ -617,13 +617,13 @@
 //Uteya Village
 
 #org @gText_FollowerMon_UteyaVillage_Brave_1
-[BUFFER1] is standing stalwartly with\nyou.
+[BUFFER1] is standing stalwartly\nwith you.
 
 #org @gText_FollowerMon_UteyaVillage_Brave_2
-[BUFFER1] is gazing up at the mountain\npeaks without fear.
+[BUFFER1] is gazing up at the\nmountain peaks without fear.
 
 #org @gText_FollowerMon_UteyaVillage_Brave_3
-[BUFFER1] feels at home in the rugged\natmosphere.
+[BUFFER1] feels at home in the\nrugged atmosphere.
 
 #org @gText_FollowerMon_UteyaVillage_Cautious_1
 [BUFFER1] is looking around the\nvillage uneasily.
@@ -632,28 +632,28 @@
 [BUFFER1] is sensing something it\ncan't quite place.
 
 #org @gText_FollowerMon_UteyaVillage_Cautious_3
-[BUFFER1] is eyeing the old buildings\nwarily.
+[BUFFER1] is eyeing the old\nbuildings warily.
 
 #org @gText_FollowerMon_UteyaVillage_Sweet_1
 [BUFFER1] is gazing at the villagers\nas they pass, then smiling at you.
 
 #org @gText_FollowerMon_UteyaVillage_Sweet_2
-[BUFFER1] is walking quietly by your\nside.
+[BUFFER1] is walking quietly by\nyour side.
 
 #org @gText_FollowerMon_UteyaVillage_Sweet_3
 [BUFFER1] bowed respectfully to\nsomeone as they passed.
 
 #org @gText_FollowerMon_UteyaVillage_Playful_1
-[BUFFER1] found an interesting pebble\nand showed it to you.
+[BUFFER1] found an interesting\npebble and showed it to you.
 
 #org @gText_FollowerMon_UteyaVillage_Playful_2
 [BUFFER1] is bouncing along the dirt\npaths of the village.
 
 #org @gText_FollowerMon_UteyaVillage_Playful_3
-[BUFFER1] is climbing small ledges for\nfun.
+[BUFFER1] is climbing small ledges\nfor fun.
 
 #org @gText_FollowerMon_UteyaVillage_Calm_1
-[BUFFER1] seems to like how quiet it is\nhere.
+[BUFFER1] seems to like how quiet\nit is here.
 
 #org @gText_FollowerMon_UteyaVillage_Calm_2
 [BUFFER1] is breathing in the cool\nmountain air.
@@ -662,10 +662,10 @@
 [BUFFER1] is listening to the faint\nsound of wind chimes.
 
 #org @gText_FollowerMon_UteyaVillage_Mischievous_1
-[BUFFER1] is peeking around a corner\nat the villagers.
+[BUFFER1] is peeking around a\ncorner at the villagers.
 
 #org @gText_FollowerMon_UteyaVillage_Mischievous_2
-[BUFFER1] is tapping a wind chime and\nacting innocent.
+[BUFFER1] is tapping a wind chime\nand acting innocent.
 
 #org @gText_FollowerMon_UteyaVillage_Mischievous_3
 [BUFFER1] made a loud noise then\npretended it didn't do it.
@@ -673,16 +673,16 @@
 //Calicin Bay
 
 #org @gText_FollowerMon_CalicinBay_Brave_1
-[BUFFER1] is thinking about swimming in\nthe bay.
+[BUFFER1] is thinking about swimming\nin the bay.
 
 #org @gText_FollowerMon_CalicinBay_Brave_2
 [BUFFER1] is trying to get the\nattention of Pok\emon in the bay.
 
 #org @gText_FollowerMon_CalicinBay_Brave_3
-[BUFFER1] is facing into the freezing\nwind without flinching.
+[BUFFER1] is facing into the\nfreezing wind without flinching.
 
 #org @gText_FollowerMon_CalicinBay_Cautious_1
-[BUFFER1] dipped a toe in the water,\nthen quickly pulled it back out!
+[BUFFER1] dipped a toe in the\nwater, then quickly pulled it back\lout!
 
 #org @gText_FollowerMon_CalicinBay_Cautious_2
 [BUFFER1] is testing the icy ground\nbefore each step.
@@ -691,13 +691,13 @@
 [BUFFER1] is keeping away from the\nthin ice at the water's edge.
 
 #org @gText_FollowerMon_CalicinBay_Sweet_1
-[BUFFER1] is pressing close to you to\nstay warm.
+[BUFFER1] is pressing close to you\nto stay warm.
 
 #org @gText_FollowerMon_CalicinBay_Sweet_2
-[BUFFER1] is shivering and looking up\nat you.
+[BUFFER1] is shivering and looking\nup at you.
 
 #org @gText_FollowerMon_CalicinBay_Sweet_3
-[BUFFER1] is leaving little footprints\nbeside yours in the snow.
+[BUFFER1] is leaving little\nfootprints beside yours in the snow.
 
 #org @gText_FollowerMon_CalicinBay_Playful_1
 [BUFFER1] is bounding through the\nsnowdrifts.
@@ -706,10 +706,10 @@
 [BUFFER1] is chasing its own breath\nclouds in the cold air.
 
 #org @gText_FollowerMon_CalicinBay_Playful_3
-[BUFFER1] is sliding across a patch of\nice!
+[BUFFER1] is sliding across a patch\nof ice!
 
 #org @gText_FollowerMon_CalicinBay_Calm_1
-[BUFFER1] is watching Pok\emon play in\nthe bay.
+[BUFFER1] is watching Pok\emon play\nin the bay.
 
 #org @gText_FollowerMon_CalicinBay_Calm_2
 [BUFFER1] is watching the snowflakes\ndrift down over the bay.
@@ -718,13 +718,13 @@
 [BUFFER1] is gazing at the frosty\nhorizon.
 
 #org @gText_FollowerMon_CalicinBay_Mischievous_1
-[BUFFER1] is scooping up snow with a\nsly look.
+[BUFFER1] is scooping up snow with\na sly look.
 
 #org @gText_FollowerMon_CalicinBay_Mischievous_2
-[BUFFER1] is pretending not to see the\nsnow it kicked onto your shoes.
+[BUFFER1] is pretending not to see\nthe snow it kicked onto your shoes.
 
 #org @gText_FollowerMon_CalicinBay_Mischievous_3
-[BUFFER1] is making footprints in the\nsnow that lead nowhere.
+[BUFFER1] is making footprints in\nthe snow that lead nowhere.
 
 //Battle Frontier
 
@@ -753,31 +753,31 @@
 [BUFFER1] looks at you with trust in\nits eyes.
 
 #org @gText_FollowerMon_BattleFrontier_Sweet_3
-[BUFFER1] is watching a nearby battle\nand getting excited.
+[BUFFER1] is watching a nearby\nbattle and getting excited.
 
 #org @gText_FollowerMon_BattleFrontier_Playful_1
 [BUFFER1] wants to go to the Battle\nFactory.
 
 #org @gText_FollowerMon_BattleFrontier_Playful_2
-[BUFFER1] is having fun watching the\nflags blow in the breeze.
+[BUFFER1] is having fun watching\nthe flags blow in the breeze.
 
 #org @gText_FollowerMon_BattleFrontier_Playful_3
 [BUFFER1] seems eager to try the\ndifferent battle facilities.
 
 #org @gText_FollowerMon_BattleFrontier_Calm_1
-[BUFFER1] wants to prove itself at the\nBattle Frontier.
+[BUFFER1] wants to prove itself at\nthe Battle Frontier.
 
 #org @gText_FollowerMon_BattleFrontier_Calm_2
-[BUFFER1] wants to explore the island.
+[BUFFER1] wants to explore the\nisland.
 
 #org @gText_FollowerMon_BattleFrontier_Calm_3
-[BUFFER1] is brimming with confidence.
+[BUFFER1] is brimming with\nconfidence.
 
 #org @gText_FollowerMon_BattleFrontier_Mischievous_1
-[BUFFER1] is scheming up unpredictable\nbattle strategies.
+[BUFFER1] is scheming up\nunpredictable battle strategies.
 
 #org @gText_FollowerMon_BattleFrontier_Mischievous_2
-[BUFFER1] saw a trainer miss a pivotal\nattack and laughed.
+[BUFFER1] saw a trainer miss a\npivotal attack and laughed.
 
 #org @gText_FollowerMon_BattleFrontier_Mischievous_3
 [BUFFER1] is studying the battle\nfacilities, to plan its next battle.
@@ -785,7 +785,7 @@
 //Varisi Forest
 
 #org @gText_FollowerMon_VarisiForest_Brave_1
-[BUFFER1] is walking confidently next\nto you.
+[BUFFER1] is walking confidently\nnext to you.
 
 #org @gText_FollowerMon_VarisiForest_Brave_2
 [BUFFER1] showed you a Pecha Berry\nand nodded enthusiastically.
@@ -794,7 +794,7 @@
 [BUFFER1] scared off a Pok\emon that\nwas sneaking up on you.
 
 #org @gText_FollowerMon_VarisiForest_Cautious_1
-[BUFFER1] is nervous about poison type\nPok\emon.
+[BUFFER1] is nervous about poison\ntype Pok\emon.
 
 #org @gText_FollowerMon_VarisiForest_Cautious_2
 [BUFFER1] checks the treetops\noccasionally, looking for Pok\emon.
@@ -803,63 +803,63 @@
 [BUFFER1] heard a Pok\emon cry and\ndecided to walk closer to you.
 
 #org @gText_FollowerMon_VarisiForest_Sweet_1
-[BUFFER1] is looking at the different\nkinds of mushrooms.
+[BUFFER1] is looking at the\ndifferent kinds of mushrooms.
 
 #org @gText_FollowerMon_VarisiForest_Sweet_2
 [BUFFER1] eagerly showed you an\ninteresting shrub it saw.
 
 #org @gText_FollowerMon_VarisiForest_Sweet_3
-[BUFFER1] seems like it wants to assure\nyou that you're safe.
+[BUFFER1] seems like it wants to\nassure you that you're safe.
 
 #org @gText_FollowerMon_VarisiForest_Playful_1
-[BUFFER1] is trying to mimic the songs\nof nearby birds.
+[BUFFER1] is trying to mimic the\nsongs of nearby birds.
 
 #org @gText_FollowerMon_VarisiForest_Playful_2
 [BUFFER1] watched a bug Pok\emon\nscurry up a tree.
 
 #org @gText_FollowerMon_VarisiForest_Playful_3
-[BUFFER1] is collecting acorns it finds.
+[BUFFER1] is collecting acorns it\nfinds.
 
 #org @gText_FollowerMon_VarisiForest_Calm_1
 [BUFFER1] is enjoying the songs of\nbirds in the trees overhead.
 
 #org @gText_FollowerMon_VarisiForest_Calm_2
-[BUFFER1] is being careful about where\nit steps.
+[BUFFER1] is being careful about\nwhere it steps.
 
 #org @gText_FollowerMon_VarisiForest_Calm_3
 [BUFFER1] seems to find the forest\nrelaxing.
 
 #org @gText_FollowerMon_VarisiForest_Mischievous_1
-[BUFFER1] is collecting rotten berries.\nThat's worrisome!
+[BUFFER1] is collecting rotten\nberries. That's worrisome!
 
 #org @gText_FollowerMon_VarisiForest_Mischievous_2
-[BUFFER1] climbed onto a nearby stump\nand puffed out its chest.
+[BUFFER1] climbed onto a nearby\nstump and puffed out its chest.
 
 #org @gText_FollowerMon_VarisiForest_Mischievous_3
-[BUFFER1] poked a mushroom, thinking\nit might've been a Pok\emon.
+[BUFFER1] poked a mushroom,\nthinking it might've been a Pok\emon.
 
 //Rubarr Desert
 
 #org @gText_FollowerMon_RubarrDesert_Brave_1
-[BUFFER1] is dutifully following along\nbehind you.
+[BUFFER1] is dutifully following\nalong behind you.
 
 #org @gText_FollowerMon_RubarrDesert_Brave_2
-[BUFFER1] is making shapes in the sand.
+[BUFFER1] is making shapes in the\nsand.
 
 #org @gText_FollowerMon_RubarrDesert_Brave_3
-[BUFFER1] is checking under rocks for\nPok\emon waiting to ambush you.
+[BUFFER1] is checking under rocks\nfor Pok\emon waiting to ambush you.
 
 #org @gText_FollowerMon_RubarrDesert_Cautious_1
 [BUFFER1] watches cacti carefully\nwhenever one is nearby.
 
 #org @gText_FollowerMon_RubarrDesert_Cautious_2
-[BUFFER1]'s ears pricked up, as though\nit heard the cry of a Pok\emon.
+[BUFFER1]'s ears pricked up, as\nthough it heard the cry of a\lPok\emon.
 
 #org @gText_FollowerMon_RubarrDesert_Cautious_3
 [BUFFER1] seems to be lost.
 
 #org @gText_FollowerMon_RubarrDesert_Sweet_1
-[BUFFER1] is laying down rocks to help\nyou find your way back.
+[BUFFER1] is laying down rocks to\nhelp you find your way back.
 
 #org @gText_FollowerMon_RubarrDesert_Sweet_2
 [BUFFER1] checked to make sure you\nweren't getting heatstroke.
@@ -868,7 +868,7 @@
 [BUFFER1] watched some Pok\emon\nplaying nearby.
 
 #org @gText_FollowerMon_RubarrDesert_Playful_1
-[BUFFER1] is making shapes in the sand.
+[BUFFER1] is making shapes in the\nsand.
 
 #org @gText_FollowerMon_RubarrDesert_Playful_2
 [BUFFER1] is seeing if it can walk\nbackwards through the sand.
@@ -880,16 +880,16 @@
 [BUFFER1] is tired from the heat.
 
 #org @gText_FollowerMon_RubarrDesert_Calm_2
-[BUFFER1] is interested in the oasis.
+[BUFFER1] is interested in the\noasis.
 
 #org @gText_FollowerMon_RubarrDesert_Calm_3
-[BUFFER1] is looking for items hidden\nin the sand.
+[BUFFER1] is looking for items\nhidden in the sand.
 
 #org @gText_FollowerMon_RubarrDesert_Mischievous_1
-[BUFFER1] is wiping away the footprints\nyou leave behind.
+[BUFFER1] is wiping away the\nfootprints you leave behind.
 
 #org @gText_FollowerMon_RubarrDesert_Mischievous_2
-[BUFFER1] appears to be thinking about\nhow to battle effectively here.
+[BUFFER1] appears to be thinking\nabout how to battle effectively\lhere.
 
 #org @gText_FollowerMon_RubarrDesert_Mischievous_3
 [BUFFER1] seems too tired from the\nheat to play tricks.
@@ -906,7 +906,7 @@
 [BUFFER1] is marching ahead of you\nwith confidence.
 
 #org @gText_FollowerMon_TormaCave_Cautious_1
-[BUFFER1] is taking care not to trip.
+[BUFFER1] is taking care not to\ntrip.
 
 #org @gText_FollowerMon_TormaCave_Cautious_2
 [BUFFER1] wants to warn you about\nPok\emon waiting in ambush.
@@ -918,10 +918,10 @@
 [BUFFER1] is surprised at how many\ntrainers there are.
 
 #org @gText_FollowerMon_TormaCave_Sweet_2
-[BUFFER1] is clearing away rubble in\nfront of where you're walking.
+[BUFFER1] is clearing away rubble\nin front of where you're walking.
 
 #org @gText_FollowerMon_TormaCave_Sweet_3
-[BUFFER1] seems eager to protect you\nas you travel.
+[BUFFER1] seems eager to protect\nyou as you travel.
 
 #org @gText_FollowerMon_TormaCave_Playful_1
 [BUFFER1] is trying to get the\nattention of Pok\emon on the ceiling.
@@ -930,7 +930,7 @@
 [BUFFER1] shouted to hear its own\necho.
 
 #org @gText_FollowerMon_TormaCave_Playful_3
-[BUFFER1] is looking in the direction\nof some water it heard.
+[BUFFER1] is looking in the\ndirection of some water it heard.
 
 #org @gText_FollowerMon_TormaCave_Calm_1
 [BUFFER1] is looking at the\nstalagmites.
@@ -945,24 +945,24 @@
 [BUFFER1] jumped out from behind a\nrock to surprise you!
 
 #org @gText_FollowerMon_TormaCave_Mischievous_2
-[BUFFER1] saw a trainer that appeared\nto be lost.
+[BUFFER1] saw a trainer that\nappeared to be lost.
 
 #org @gText_FollowerMon_TormaCave_Mischievous_3
-[BUFFER1] acted like it couldn't hear\nyou.
+[BUFFER1] acted like it couldn't\nhear you.
 
 //Heleo Ranch
 
 #org @gText_FollowerMon_HeleoRanch_Brave_1
-[BUFFER1] wants to protect the ranch.
+[BUFFER1] wants to protect the\nranch.
 
 #org @gText_FollowerMon_HeleoRanch_Brave_2
 [BUFFER1] is searching for new\nPok\emon.
 
 #org @gText_FollowerMon_HeleoRanch_Brave_3
-[BUFFER1] thinks it heard a powerful\nPok\emon nearby.
+[BUFFER1] thinks it heard a\npowerful Pok\emon nearby.
 
 #org @gText_FollowerMon_HeleoRanch_Cautious_1
-[BUFFER1] can hear Pok\emon playing at\nthe daycare nearby.
+[BUFFER1] can hear Pok\emon playing\nat the daycare nearby.
 
 #org @gText_FollowerMon_HeleoRanch_Cautious_2
 [BUFFER1] is staying away from the\nMareep so it doesn't scare them.
@@ -974,7 +974,7 @@
 [BUFFER1] wants to feel how soft a\nMareep's wool is!
 
 #org @gText_FollowerMon_HeleoRanch_Sweet_2
-[BUFFER1] is excited by all the baby\nPok\emon nearby!
+[BUFFER1] is excited by all the\nbaby Pok\emon nearby!
 
 #org @gText_FollowerMon_HeleoRanch_Sweet_3
 [BUFFER1] wants to try some Moomoo\nMilk!
@@ -995,13 +995,13 @@
 [BUFFER1] is watching the grass\nblowing in the breeze.
 
 #org @gText_FollowerMon_HeleoRanch_Calm_3
-[BUFFER1] looks like it wants to stop\nand have a picnic here.
+[BUFFER1] looks like it wants to\nstop and have a picnic here.
 
 #org @gText_FollowerMon_HeleoRanch_Mischievous_1
 [BUFFER1] put some Mareep wool it\nfound on its head.
 
 #org @gText_FollowerMon_HeleoRanch_Mischievous_2
-[BUFFER1] is swaying happily from side\nto side.
+[BUFFER1] is swaying happily from\nside to side.
 
 #org @gText_FollowerMon_HeleoRanch_Mischievous_3
 [BUFFER1] pulled at your bag.
@@ -1009,25 +1009,25 @@
 //Forgotten Manse
 
 #org @gText_FollowerMon_ForgottenManse_Brave_1
-[BUFFER1] doesn't seem bothered by the\nghosts lurking nearby.
+[BUFFER1] doesn't seem bothered by\nthe ghosts lurking nearby.
 
 #org @gText_FollowerMon_ForgottenManse_Brave_2
 [BUFFER1] is searching for ghosts to\nchallenge to battle.
 
 #org @gText_FollowerMon_ForgottenManse_Brave_3
-[BUFFER1] is checking corners ahead of\nyou to make sure you're safe.
+[BUFFER1] is checking corners ahead\nof you to make sure you're safe.
 
 #org @gText_FollowerMon_ForgottenManse_Cautious_1
 [BUFFER1] got scared by a ghost!
 
 #org @gText_FollowerMon_ForgottenManse_Cautious_2
-[BUFFER1] is holding onto you tightly.
+[BUFFER1] is holding onto you\ntightly.
 
 #org @gText_FollowerMon_ForgottenManse_Cautious_3
 [BUFFER1] is checking the area\ncarefully as it walks.
 
 #org @gText_FollowerMon_ForgottenManse_Sweet_1
-[BUFFER1] hopped onto a nearby chair\nfor a break.
+[BUFFER1] hopped onto a nearby\nchair for a break.
 
 #org @gText_FollowerMon_ForgottenManse_Sweet_2
 [BUFFER1] feels braver with you\nnearby.
@@ -1036,10 +1036,10 @@
 [BUFFER1] showed you something\nunusual that it found.
 
 #org @gText_FollowerMon_ForgottenManse_Playful_1
-[BUFFER1] was playing with a Pok\emon\nthat suddenly vanished!
+[BUFFER1] was playing with a\nPok\emon that suddenly vanished!
 
 #org @gText_FollowerMon_ForgottenManse_Playful_2
-[BUFFER1] is playing with the shadows.
+[BUFFER1] is playing with the\nshadows.
 
 #org @gText_FollowerMon_ForgottenManse_Playful_3
 [BUFFER1] is climbing onto the\nabandoned furniture.
@@ -1048,7 +1048,7 @@
 [BUFFER1] is admiring the mansion's\nlayout.
 
 #org @gText_FollowerMon_ForgottenManse_Calm_2
-A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
+A ghost appeared, but [BUFFER1]\nwasn't bothered by it.
 
 #org @gText_FollowerMon_ForgottenManse_Calm_3
 [BUFFER1] is focused on helping you\nexplore the mansion.
@@ -1057,7 +1057,7 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] played a trick on an\nunsuspecting trainer.
 
 #org @gText_FollowerMon_ForgottenManse_Mischievous_2
-[BUFFER1] moved some furniture around\nwhen you weren't looking.
+[BUFFER1] moved some furniture\naround when you weren't looking.
 
 #org @gText_FollowerMon_ForgottenManse_Mischievous_3
 [BUFFER1] got surprised by a ghost\nPok\emon and laughed.
@@ -1074,13 +1074,13 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] is scanning the water's\nsurface looking for Pok\emon.
 
 #org @gText_FollowerMon_LakeLaplaz_Cautious_1
-[BUFFER1] thought it heard the cry of\na powerful Pok\emon nearby.
+[BUFFER1] thought it heard the cry\nof a powerful Pok\emon nearby.
 
 #org @gText_FollowerMon_LakeLaplaz_Cautious_2
-[BUFFER1] is being careful not to fall\ninto the water.
+[BUFFER1] is being careful not to\nfall into the water.
 
 #org @gText_FollowerMon_LakeLaplaz_Cautious_3
-[BUFFER1] keeps checking the lake for\nripples that shouldn't be there.
+[BUFFER1] keeps checking the lake\nfor ripples that shouldn't be there.
 
 #org @gText_FollowerMon_LakeLaplaz_Sweet_1
 [BUFFER1] wants to go for a swim!
@@ -1089,31 +1089,31 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] is gazing at the sparkling\nwater, then smiling at you.
 
 #org @gText_FollowerMon_LakeLaplaz_Sweet_3
-[BUFFER1] is hopping joyfully behind\nyou.
+[BUFFER1] is hopping joyfully\nbehind you.
 
 #org @gText_FollowerMon_LakeLaplaz_Playful_1
 [BUFFER1] is watching water flow\ndownstream.
 
 #org @gText_FollowerMon_LakeLaplaz_Playful_2
-[BUFFER1] is running along the shore,\nkicking up little sprays of water!
+[BUFFER1] is running along the\nshore, kicking up little sprays of\lwater!
 
 #org @gText_FollowerMon_LakeLaplaz_Playful_3
 [BUFFER1] is trying to catch its own\nreflection in the ripples.
 
 #org @gText_FollowerMon_LakeLaplaz_Calm_1
-[BUFFER1] is watching the waves gently\nreach the shoreline.
+[BUFFER1] is watching the waves\ngently reach the shoreline.
 
 #org @gText_FollowerMon_LakeLaplaz_Calm_2
 [BUFFER1] is breathing in the cool,\nfresh air off the lake.
 
 #org @gText_FollowerMon_LakeLaplaz_Calm_3
-[BUFFER1] seems soothed by the sound\nof water lapping at the shore.
+[BUFFER1] seems soothed by the\nsound of water lapping at the shore.
 
 #org @gText_FollowerMon_LakeLaplaz_Mischievous_1
-[BUFFER1] splashed some water at you\nwhen you weren't looking!
+[BUFFER1] splashed some water at\nyou when you weren't looking!
 
 #org @gText_FollowerMon_LakeLaplaz_Mischievous_2
-[BUFFER1] is eyeing your bag, then the\nwater. Better keep an eye on it[.]
+[BUFFER1] is eyeing your bag, then\nthe water. Better keep an eye on it[.]
 
 #org @gText_FollowerMon_LakeLaplaz_Mischievous_3
 [BUFFER1] tossed a pebble into the\nlake and pretended it wasn't there.
@@ -1124,7 +1124,7 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] pushed through the thick\nbrush to clear a path for you!
 
 #org @gText_FollowerMon_PeradonForest_Brave_2
-[BUFFER1] is sizing up the deep woods\nwith a fearless stare.
+[BUFFER1] is sizing up the deep\nwoods with a fearless stare.
 
 #org @gText_FollowerMon_PeradonForest_Brave_3
 [BUFFER1] is marching ahead, daring\nanything in the trees to appear!
@@ -1139,7 +1139,7 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] keeps sniffing the air for\nanything that might be lurking.
 
 #org @gText_FollowerMon_PeradonForest_Sweet_1
-[BUFFER1] is nuzzling you, happy to be\nwalking among the trees.
+[BUFFER1] is nuzzling you, happy to\nbe walking among the trees.
 
 #org @gText_FollowerMon_PeradonForest_Sweet_2
 [BUFFER1] found a pretty flower and\nwants you to have it!
@@ -1154,7 +1154,7 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] is leaping over roots and\nfallen logs for fun!
 
 #org @gText_FollowerMon_PeradonForest_Playful_3
-[BUFFER1] is collecting small flowers\nit finds.
+[BUFFER1] is collecting small\nflowers it finds.
 
 #org @gText_FollowerMon_PeradonForest_Calm_1
 [BUFFER1] is listening to the rustle\nof leaves in the breeze.
@@ -1166,13 +1166,13 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] is gazing up at the\ncanopy with a relaxed look.
 
 #org @gText_FollowerMon_PeradonForest_Mischievous_1
-[BUFFER1] shook a branch and dropped\nleaves on you.
+[BUFFER1] shook a branch and\ndropped leaves on you.
 
 #org @gText_FollowerMon_PeradonForest_Mischievous_2
-[BUFFER1] hid behind a tree to try to\nstartle you.
+[BUFFER1] hid behind a tree to try\nto startle you.
 
 #org @gText_FollowerMon_PeradonForest_Mischievous_3
-[BUFFER1] is giggling about the muddy\ntracks it left behind.
+[BUFFER1] is giggling about the\nmuddy tracks it left behind.
 
 //Carnelidge Volcano
 
@@ -1180,10 +1180,10 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] stood its ground as the\nfloor shook beneath its feet!
 
 #org @gText_FollowerMon_CarnelidgeVolcano_Brave_2
-[BUFFER1] is glaring at the magma, as\nif daring it to come closer.
+[BUFFER1] is glaring at the magma,\nas if daring it to come closer.
 
 #org @gText_FollowerMon_CarnelidgeVolcano_Brave_3
-[BUFFER1] wants to climb to the very\nrim of the crater!
+[BUFFER1] wants to climb to the\nvery rim of the crater!
 
 #org @gText_FollowerMon_CarnelidgeVolcano_Cautious_1
 [BUFFER1] flinched at the volcano's\ntremors.
@@ -1198,28 +1198,28 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] pressed against you when\nthe ground started trembling.
 
 #org @gText_FollowerMon_CarnelidgeVolcano_Sweet_2
-[BUFFER1] is enjoying the warmth and\nlooks very content.
+[BUFFER1] is enjoying the warmth\nand looks very content.
 
 #org @gText_FollowerMon_CarnelidgeVolcano_Sweet_3
-[BUFFER1] is trying to usher you away\nfrom loose rocks in the area.
+[BUFFER1] is trying to usher you\naway from loose rocks in the area.
 
 #org @gText_FollowerMon_CarnelidgeVolcano_Playful_1
-[BUFFER1] is bouncing along with each\ntremor like it's a game!
+[BUFFER1] is bouncing along with\neach tremor like it's a game!
 
 #org @gText_FollowerMon_CarnelidgeVolcano_Playful_2
 [BUFFER1] is watching the magma\nbubble and pop with wide eyes.
 
 #org @gText_FollowerMon_CarnelidgeVolcano_Playful_3
-[BUFFER1] is hopping over the cracks\nin the ground!
+[BUFFER1] is hopping over the\ncracks in the ground!
 
 #org @gText_FollowerMon_CarnelidgeVolcano_Calm_1
-[BUFFER1] doesn't seem bothered by the\nrumbling at all.
+[BUFFER1] doesn't seem bothered by\nthe rumbling at all.
 
 #org @gText_FollowerMon_CarnelidgeVolcano_Calm_2
-[BUFFER1] is watching the slow flow of\nmagma with a steady gaze.
+[BUFFER1] is watching the slow flow\nof magma with a steady gaze.
 
 #org @gText_FollowerMon_CarnelidgeVolcano_Calm_3
-[BUFFER1] is breathing the hot, smoky\nair without a care.
+[BUFFER1] is breathing the hot,\nsmoky air without a care.
 
 #org @gText_FollowerMon_CarnelidgeVolcano_Mischievous_1
 [BUFFER1] pretended the tremor was\nyour fault and giggled.
@@ -1228,7 +1228,7 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] tossed a pebble into the\nmagma to watch it vanish.
 
 #org @gText_FollowerMon_CarnelidgeVolcano_Mischievous_3
-[BUFFER1] made a face at the magma as\nit bubbled up.
+[BUFFER1] made a face at the magma\nas it bubbled up.
 
 //Seppire Cove
 
@@ -1236,46 +1236,46 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] is peering into the murky\nwater, unafraid of what's below.
 
 #org @gText_FollowerMon_SeppireCove_Brave_2
-[BUFFER1] is leading the way through\nthe dark, head held high!
+[BUFFER1] is leading the way\nthrough the dark, head held high!
 
 #org @gText_FollowerMon_SeppireCove_Brave_3
-[BUFFER1] growled at a splash in the\ndark and didn't back down.
+[BUFFER1] growled at a splash in\nthe dark and didn't back down.
 
 #org @gText_FollowerMon_SeppireCove_Cautious_1
-[BUFFER1] is looking around the dark\ncave nervously.
+[BUFFER1] is looking around the\ndark cave nervously.
 
 #org @gText_FollowerMon_SeppireCove_Cautious_2
-[BUFFER1] heard the cry of a Pok\emon\nabove you and looked for it.
+[BUFFER1] heard the cry of a\nPok\emon above you and looked for it.
 
 #org @gText_FollowerMon_SeppireCove_Cautious_3
 [BUFFER1] is staying close to you.
 
 #org @gText_FollowerMon_SeppireCove_Sweet_1
-[BUFFER1] seems to enjoy the humidity.
+[BUFFER1] seems to enjoy the\nhumidity.
 
 #org @gText_FollowerMon_SeppireCove_Sweet_2
-[BUFFER1] looked up at you and smiled.
+[BUFFER1] looked up at you and\nsmiled.
 
 #org @gText_FollowerMon_SeppireCove_Sweet_3
-[BUFFER1] wants to stay close to you.
+[BUFFER1] wants to stay close to\nyou.
 
 #org @gText_FollowerMon_SeppireCove_Playful_1
 [BUFFER1] is cheerfully listening to\nits own echo.
 
 #org @gText_FollowerMon_SeppireCove_Playful_2
-[BUFFER1] is happily splashing around\nin the shallows.
+[BUFFER1] is happily splashing\naround in the shallows.
 
 #org @gText_FollowerMon_SeppireCove_Playful_3
 [BUFFER1] is trying to catch water\ndripping down from the stalagmites.
 
 #org @gText_FollowerMon_SeppireCove_Calm_1
-[BUFFER1] is listening to the sound of\ndripping water.
+[BUFFER1] is listening to the sound\nof dripping water.
 
 #org @gText_FollowerMon_SeppireCove_Calm_2
 [BUFFER1] is gazing quietly into the\nmurky water.
 
 #org @gText_FollowerMon_SeppireCove_Calm_3
-[BUFFER1] is watching water drip down\nfrom the stalagmites.
+[BUFFER1] is watching water drip\ndown from the stalagmites.
 
 #org @gText_FollowerMon_SeppireCove_Mischievous_1
 [BUFFER1] is sneaking around in the\nshadows.
@@ -1284,7 +1284,7 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] is flicking water at you\nwith a sly look.
 
 #org @gText_FollowerMon_SeppireCove_Mischievous_3
-[BUFFER1] dropped a rock in the water\njust to hear the echo.
+[BUFFER1] dropped a rock in the\nwater just to hear the echo.
 
 //Orichelle Garden
 
@@ -1295,22 +1295,22 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] wants to explore the area\nmore!
 
 #org @gText_FollowerMon_OrichelleGarden_Brave_3
-[BUFFER1] seems to be reinvigorated by\nthe fresh air.
+[BUFFER1] seems to be reinvigorated\nby the fresh air.
 
 #org @gText_FollowerMon_OrichelleGarden_Cautious_1
 [BUFFER1] is sniffing the flowers\ncarefully.
 
 #org @gText_FollowerMon_OrichelleGarden_Cautious_2
-[BUFFER1] breathed in some pollen and\nsneezed!
+[BUFFER1] breathed in some pollen\nand sneezed!
 
 #org @gText_FollowerMon_OrichelleGarden_Cautious_3
-[BUFFER1] is hesitating to step on the\ndelicate flowers.
+[BUFFER1] is hesitating to step on\nthe delicate flowers.
 
 #org @gText_FollowerMon_OrichelleGarden_Sweet_1
-[BUFFER1] shows you a pretty flower it\nfound.
+[BUFFER1] shows you a pretty flower\nit found.
 
 #org @gText_FollowerMon_OrichelleGarden_Sweet_2
-[BUFFER1] is happily romping through\nthe grass.
+[BUFFER1] is happily romping\nthrough the grass.
 
 #org @gText_FollowerMon_OrichelleGarden_Sweet_3
 [BUFFER1] nuzzled in close to you.
@@ -1319,16 +1319,16 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] is rolling around in the\nsoft grass.
 
 #org @gText_FollowerMon_OrichelleGarden_Playful_2
-[BUFFER1] is gazing out at the ocean\nwith wonder.
+[BUFFER1] is gazing out at the\nocean with wonder.
 
 #org @gText_FollowerMon_OrichelleGarden_Playful_3
-[BUFFER1] tried to catch some cotton\nfloating in the breeze.
+[BUFFER1] tried to catch some\ncotton floating in the breeze.
 
 #org @gText_FollowerMon_OrichelleGarden_Calm_1
 [BUFFER1] is admiring the flowers\nnearby.
 
 #org @gText_FollowerMon_OrichelleGarden_Calm_2
-[BUFFER1] can faintly smell the ocean\nair blowing through.
+[BUFFER1] can faintly smell the\nocean air blowing through.
 
 #org @gText_FollowerMon_OrichelleGarden_Calm_3
 [BUFFER1] seems very peaceful.
@@ -1345,13 +1345,13 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 //Mimmett Jungle
 
 #org @gText_FollowerMon_MimmettJungle_Brave_1
-[BUFFER1] is cutting down underbrush\nas it walks.
+[BUFFER1] is cutting down\nunderbrush as it walks.
 
 #org @gText_FollowerMon_MimmettJungle_Brave_2
-[BUFFER1] is pushing through the thick\nfoliage without fear.
+[BUFFER1] is pushing through the\nthick foliage without fear.
 
 #org @gText_FollowerMon_MimmettJungle_Brave_3
-[BUFFER1] is staring down the strange\nsounds echoing from the trees.
+[BUFFER1] is staring down the\nstrange sounds echoing from the\ltrees.
 
 #org @gText_FollowerMon_MimmettJungle_Cautious_1
 [BUFFER1] is taking care not to slip\ninto the swamp.
@@ -1360,22 +1360,22 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] is watching the treetops\ncarefully.
 
 #org @gText_FollowerMon_MimmettJungle_Cautious_3
-[BUFFER1] is flinching at the rustling\nin the dense leaves.
+[BUFFER1] is flinching at the\nrustling in the dense leaves.
 
 #org @gText_FollowerMon_MimmettJungle_Sweet_1
 [BUFFER1] wants to make sure you\naren't feeling sick!
 
 #org @gText_FollowerMon_MimmettJungle_Sweet_2
-[BUFFER1] is holding a large leaf over\nyou to keep you dry.
+[BUFFER1] is holding a large leaf\nover you to keep you dry.
 
 #org @gText_FollowerMon_MimmettJungle_Sweet_3
 [BUFFER1] is staying close as the\njungle grows darker.
 
 #org @gText_FollowerMon_MimmettJungle_Playful_1
-[BUFFER1] found a large stick nearby!
+[BUFFER1] found a large stick\nnearby!
 
 #org @gText_FollowerMon_MimmettJungle_Playful_2
-[BUFFER1] is hopping between the thick\nroots.
+[BUFFER1] is hopping between the\nthick roots.
 
 #org @gText_FollowerMon_MimmettJungle_Playful_3
 [BUFFER1] is collecting mossy rocks.
@@ -1393,7 +1393,7 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] nudged some rocks out of\nboredom.
 
 #org @gText_FollowerMon_MimmettJungle_Mischievous_2
-[BUFFER1] pulled at some vines hanging\nfrom the trees.
+[BUFFER1] pulled at some vines\nhanging from the trees.
 
 #org @gText_FollowerMon_MimmettJungle_Mischievous_3
 [BUFFER1] is amused by the bubbling\nswamp water.
@@ -1401,7 +1401,7 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 //Victory Road
 
 #org @gText_FollowerMon_VictoryRoad_Brave_1
-[BUFFER1] wants to face the strongest\nPok\emon trainers in battle.
+[BUFFER1] wants to face the\nstrongest Pok\emon trainers in battle.
 
 #org @gText_FollowerMon_VictoryRoad_Brave_2
 [BUFFER1] puffed its chest up with\npride.
@@ -1410,13 +1410,13 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] is alert for nearby wild\nPok\emon.
 
 #org @gText_FollowerMon_VictoryRoad_Cautious_1
-[BUFFER1] is following closely behind\nyou.
+[BUFFER1] is following closely\nbehind you.
 
 #org @gText_FollowerMon_VictoryRoad_Cautious_2
 [BUFFER1] seems to be studying how\ntrainers here battle.
 
 #org @gText_FollowerMon_VictoryRoad_Cautious_3
-[BUFFER1] is looking into the distance\nwith anticipation.
+[BUFFER1] is looking into the\ndistance with anticipation.
 
 #org @gText_FollowerMon_VictoryRoad_Sweet_1
 [BUFFER1] confidently hopped.
@@ -1434,7 +1434,7 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] is copying the way you're\nwalking.
 
 #org @gText_FollowerMon_VictoryRoad_Playful_3
-[BUFFER1] is juggling a rock it found.
+[BUFFER1] is juggling a rock it\nfound.
 
 #org @gText_FollowerMon_VictoryRoad_Calm_1
 [BUFFER1] seems assured of its own\nstrength.
@@ -1446,10 +1446,10 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] looks at you and smiles.
 
 #org @gText_FollowerMon_VictoryRoad_Mischievous_1
-[BUFFER1] jumped out at a trainer and\nsurprised them!
+[BUFFER1] jumped out at a trainer\nand surprised them!
 
 #org @gText_FollowerMon_VictoryRoad_Mischievous_2
-[BUFFER1] lined up sticks to point in\nthe wrong direction.
+[BUFFER1] lined up sticks to point\nin the wrong direction.
 
 #org @gText_FollowerMon_VictoryRoad_Mischievous_3
 [BUFFER1] is snickering to itself.
@@ -1469,51 +1469,51 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] seems nervous about the\nholes in the ground.
 
 #org @gText_FollowerMon_HessonPass_Cautious_2
-[BUFFER1] is trying to avoid stepping\non loose ground.
+[BUFFER1] is trying to avoid\nstepping on loose ground.
 
 #org @gText_FollowerMon_HessonPass_Cautious_3
 [BUFFER1] decided to walk closer to\nyou.1
 
 #org @gText_FollowerMon_HessonPass_Sweet_1
-[BUFFER1] got nervous and snuggled up\nto you for comfort.
+[BUFFER1] got nervous and snuggled\nup to you for comfort.
 
 #org @gText_FollowerMon_HessonPass_Sweet_2
-[BUFFER1] showed you a shiny stone it\nfound.
+[BUFFER1] showed you a shiny stone\nit found.
 
 #org @gText_FollowerMon_HessonPass_Sweet_3
 [BUFFER1] feels safe next to you.
 
 #org @gText_FollowerMon_HessonPass_Playful_1
-[BUFFER1] is shouting to hear an echo.
+[BUFFER1] is shouting to hear an\necho.
 
 #org @gText_FollowerMon_HessonPass_Playful_2
 [BUFFER1] is dizzy.
 
 #org @gText_FollowerMon_HessonPass_Playful_3
-[BUFFER1] is looking at the different\nrocks with wonder.
+[BUFFER1] is looking at the\ndifferent rocks with wonder.
 
 #org @gText_FollowerMon_HessonPass_Calm_1
-[BUFFER1] is unfazed by the holes in\nthe ground.
+[BUFFER1] is unfazed by the holes\nin the ground.
 
 #org @gText_FollowerMon_HessonPass_Calm_2
-[BUFFER1] is peering into the darkness.
+[BUFFER1] is peering into the\ndarkness.
 
 #org @gText_FollowerMon_HessonPass_Calm_3
-[BUFFER1] watched a Pok\emon fly by.
+[BUFFER1] watched a Pok\emon fly\nby.
 
 #org @gText_FollowerMon_HessonPass_Mischievous_1
 [BUFFER1] tripped and fell down.
 
 #org @gText_FollowerMon_HessonPass_Mischievous_2
-[BUFFER1] tossed a rock into a hole it\nfound.
+[BUFFER1] tossed a rock into a hole\nit found.
 
 #org @gText_FollowerMon_HessonPass_Mischievous_3
-[BUFFER1] looked around and laughed\nto itself.
+[BUFFER1] looked around and\nlaughed to itself.
 
 //Uteyan Ruins
 
 #org @gText_FollowerMon_UteyanRuins_Brave_1
-[BUFFER1] is standing next to you as\nit searches the area.
+[BUFFER1] is standing next to you\nas it searches the area.
 
 #org @gText_FollowerMon_UteyanRuins_Brave_2
 [BUFFER1] saw a rock starting to\nlevitate and knocked it back down.
@@ -1522,7 +1522,7 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] seems bothered by the\npsychic energy here.
 
 #org @gText_FollowerMon_UteyanRuins_Cautious_1
-[BUFFER1] is feeling a little strange.
+[BUFFER1] is feeling a little\nstrange.
 
 #org @gText_FollowerMon_UteyanRuins_Cautious_2
 [BUFFER1] thinks it saw a rock\nlevitating.
@@ -1531,7 +1531,7 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] jumped when it heard a\nsound.
 
 #org @gText_FollowerMon_UteyanRuins_Sweet_1
-[BUFFER1] leaned into you to make sure\nyou were feeling okay.
+[BUFFER1] leaned into you to make\nsure you were feeling okay.
 
 #org @gText_FollowerMon_UteyanRuins_Sweet_2
 [BUFFER1] is following behind you\nclosely.
@@ -1540,13 +1540,13 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] hopped alongside you.
 
 #org @gText_FollowerMon_UteyanRuins_Playful_1
-[BUFFER1] grabbed a rock that floated\nby it.
+[BUFFER1] grabbed a rock that\nfloated by it.
 
 #org @gText_FollowerMon_UteyanRuins_Playful_2
 [BUFFER1] tried to jump and make\nitself float.
 
 #org @gText_FollowerMon_UteyanRuins_Playful_3
-[BUFFER1] is looking at the ruins with\ncuriosity.
+[BUFFER1] is looking at the ruins\nwith curiosity.
 
 #org @gText_FollowerMon_UteyanRuins_Calm_1
 [BUFFER1] is studying the ruins.
@@ -1558,10 +1558,10 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] seems unfazed by the\npsychic energy present.
 
 #org @gText_FollowerMon_UteyanRuins_Mischievous_1
-[BUFFER1] feels at home in the ruins.
+[BUFFER1] feels at home in the\nruins.
 
 #org @gText_FollowerMon_UteyanRuins_Mischievous_2
-[BUFFER1] tossed a rock and pretended\nit didn't do it.
+[BUFFER1] tossed a rock and\npretended it didn't do it.
 
 #org @gText_FollowerMon_UteyanRuins_Mischievous_3
 [BUFFER1] is humming to itself.
@@ -1575,22 +1575,22 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] is daydreaming about\nentering the Hall of Fame.
 
 #org @gText_FollowerMon_AscensionTower_Brave_3
-[BUFFER1] is looking up toward the top\nfloor with anticipation.
+[BUFFER1] is looking up toward the\ntop floor with anticipation.
 
 #org @gText_FollowerMon_AscensionTower_Cautious_1
-[BUFFER1] is nervous to look out the\nwindows.
+[BUFFER1] is nervous to look out\nthe windows.
 
 #org @gText_FollowerMon_AscensionTower_Cautious_2
-[BUFFER1] is wondering what the next\nopponent will be like.
+[BUFFER1] is wondering what the\nnext opponent will be like.
 
 #org @gText_FollowerMon_AscensionTower_Cautious_3
 [BUFFER1] is looking around at the\nquiet halls.
 
 #org @gText_FollowerMon_AscensionTower_Sweet_1
-[BUFFER1] is staying close to you with\na determined look.
+[BUFFER1] is staying close to you\nwith a determined look.
 
 #org @gText_FollowerMon_AscensionTower_Sweet_2
-[BUFFER1] is looking up at you, as if\nto say it believes in you.
+[BUFFER1] is looking up at you, as\nif to say it believes in you.
 
 #org @gText_FollowerMon_AscensionTower_Sweet_3
 [BUFFER1] is leaning against you\nreassuringly.
@@ -1602,16 +1602,16 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] is sliding across the\npolished floor.
 
 #org @gText_FollowerMon_AscensionTower_Playful_3
-[BUFFER1] is bouncing with excitement,\nlike it's eager to prove itself!
+[BUFFER1] is bouncing with\nexcitement, like it's eager to prove\litself!
 
 #org @gText_FollowerMon_AscensionTower_Calm_1
-[BUFFER1] is admiring the furnishings.
+[BUFFER1] is admiring the\nfurnishings.
 
 #org @gText_FollowerMon_AscensionTower_Calm_2
 [BUFFER1] is looking forward with\ndetermination.
 
 #org @gText_FollowerMon_AscensionTower_Calm_3
-[BUFFER1] is breathing slowly, ready\nfor what's ahead.
+[BUFFER1] is breathing slowly,\nready for what's ahead.
 
 #org @gText_FollowerMon_AscensionTower_Mischievous_1
 [BUFFER1] is scheming something[.]
@@ -1625,31 +1625,31 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 //Daimyn Factory
 
 #org @gText_FollowerMon_DaimynFactory_Brave_1
-[BUFFER1] pushed aside some debris in\nits way.
+[BUFFER1] pushed aside some debris\nin its way.
 
 #org @gText_FollowerMon_DaimynFactory_Brave_2
 [BUFFER1] is searching for\nworking electrical panels.
 
 #org @gText_FollowerMon_DaimynFactory_Brave_3
-[BUFFER1] is protecting you from harm.
+[BUFFER1] is protecting you from\nharm.
 
 #org @gText_FollowerMon_DaimynFactory_Cautious_1
 [BUFFER1] heard something fall over\nand quickly turned to examine it.
 
 #org @gText_FollowerMon_DaimynFactory_Cautious_2
-[BUFFER1] is eyeing the damaged light\nfixtures nervously.
+[BUFFER1] is eyeing the damaged\nlight fixtures nervously.
 
 #org @gText_FollowerMon_DaimynFactory_Cautious_3
-[BUFFER1] heard the grinding sound of\nsteel type Pok\emon nearby.
+[BUFFER1] heard the grinding sound\nof steel type Pok\emon nearby.
 
 #org @gText_FollowerMon_DaimynFactory_Sweet_1
-[BUFFER1] is checking to make sure you\nhaven't tripped.
+[BUFFER1] is checking to make sure\nyou haven't tripped.
 
 #org @gText_FollowerMon_DaimynFactory_Sweet_2
 [BUFFER1] found an old wrench and\nwanted to share it with you!
 
 #org @gText_FollowerMon_DaimynFactory_Sweet_3
-[BUFFER1] seems to feel safe with you\nnearby.
+[BUFFER1] seems to feel safe with\nyou nearby.
 
 #org @gText_FollowerMon_DaimynFactory_Playful_1
 [BUFFER1] is watching the flickering\nlights on the equipment.
@@ -1661,7 +1661,7 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] hops with excitement.
 
 #org @gText_FollowerMon_DaimynFactory_Calm_1
-[BUFFER1] is taking its time to follow\nyou carefully.
+[BUFFER1] is taking its time to\nfollow you carefully.
 
 #org @gText_FollowerMon_DaimynFactory_Calm_2
 [BUFFER1] is checking the ground to\nfind safe places to walk.
@@ -1670,7 +1670,7 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] gazes at you intently.
 
 #org @gText_FollowerMon_DaimynFactory_Mischievous_1
-[BUFFER1] tapped an empty barrel to\nmake some noise.
+[BUFFER1] tapped an empty barrel\nto make some noise.
 
 #org @gText_FollowerMon_DaimynFactory_Mischievous_2
 [BUFFER1] is playing with some\nlow-hanging wires.
@@ -1681,10 +1681,10 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 //Pluto HQ
 
 #org @gText_FollowerMon_PlutoHQ_Brave_1
-[BUFFER1] is rushing through the halls.
+[BUFFER1] is rushing through the\nhalls.
 
 #org @gText_FollowerMon_PlutoHQ_Brave_2
-[BUFFER1] is putting on a brave face.
+[BUFFER1] is putting on a brave\nface.
 
 #org @gText_FollowerMon_PlutoHQ_Brave_3
 [BUFFER1] wants to protect you!
@@ -1699,7 +1699,7 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] feels lost from all the\ntwists and turns.
 
 #org @gText_FollowerMon_PlutoHQ_Sweet_1
-[BUFFER1] looks confident at your side.
+[BUFFER1] looks confident at your\nside.
 
 #org @gText_FollowerMon_PlutoHQ_Sweet_2
 [BUFFER1] is worried about your\nsafety.
@@ -1714,10 +1714,10 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] is watching the blinking\nlights on all the electronics.
 
 #org @gText_FollowerMon_PlutoHQ_Playful_3
-[BUFFER1] looked over its shoulder to\nsee if someone was there.
+[BUFFER1] looked over its shoulder\nto see if someone was there.
 
 #org @gText_FollowerMon_PlutoHQ_Calm_1
-[BUFFER1] is checking its surroundings\ncarefully.
+[BUFFER1] is checking its\nsurroundings carefully.
 
 #org @gText_FollowerMon_PlutoHQ_Calm_2
 [BUFFER1] is calm and collected.
@@ -1740,28 +1740,28 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] is trying to endure the\nheat.
 
 #org @gText_FollowerMon_ScaldingSpa_Brave_2
-[BUFFER1] is standing tall in the thick\nsteam.
+[BUFFER1] is standing tall in the\nthick steam.
 
 #org @gText_FollowerMon_ScaldingSpa_Brave_3
-[BUFFER1] is walking on ahead through\nthe sweltering air.
+[BUFFER1] is walking on ahead\nthrough the sweltering air.
 
 #org @gText_FollowerMon_ScaldingSpa_Cautious_1
 [BUFFER1] is keeping away from the\nsteaming sauna pools.
 
 #org @gText_FollowerMon_ScaldingSpa_Cautious_2
-[BUFFER1] is looking around warily at\nthe hissing vents.
+[BUFFER1] is looking around warily\nat the hissing vents.
 
 #org @gText_FollowerMon_ScaldingSpa_Cautious_3
-[BUFFER1] is stepping carefully across\nthe hot, damp ground.
+[BUFFER1] is stepping carefully\nacross the hot, damp ground.
 
 #org @gText_FollowerMon_ScaldingSpa_Sweet_1
 [BUFFER1] is feeling exhausted from\nthe heat.
 
 #org @gText_FollowerMon_ScaldingSpa_Sweet_2
-[BUFFER1] is looking at you to see if\nyou're feeling cool enough.
+[BUFFER1] is looking at you to see\nif you're feeling cool enough.
 
 #org @gText_FollowerMon_ScaldingSpa_Sweet_3
-[BUFFER1] is sticking close to you in\nthe warm haze.
+[BUFFER1] is sticking close to you\nin the warm haze.
 
 #org @gText_FollowerMon_ScaldingSpa_Playful_1
 [BUFFER1] is playing with the steam\ncoming out of the ground.
@@ -1770,7 +1770,7 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] is watching the steam fill\nthe cavern.
 
 #org @gText_FollowerMon_ScaldingSpa_Playful_3
-[BUFFER1] wants to play with the steam\nbut is too tired from the heat!
+[BUFFER1] wants to play with the\nsteam but is too tired from the heat!
 
 #org @gText_FollowerMon_ScaldingSpa_Calm_1
 [BUFFER1] wants to visit the hot\nspring!
@@ -1782,7 +1782,7 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] is listening to the water\nbubbling from deep in the mountain.
 
 #org @gText_FollowerMon_ScaldingSpa_Mischievous_1
-[BUFFER1] is blowing on the steam to\nspread it around.
+[BUFFER1] is blowing on the steam\nto spread it around.
 
 #org @gText_FollowerMon_ScaldingSpa_Mischievous_2
 [BUFFER1] is trying to cover places\nthat heat is escaping from.
@@ -1796,10 +1796,10 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] is helping you look for\ntreasure.
 
 #org @gText_FollowerMon_TreasureBeach_Brave_2
-[BUFFER1] is impatiently pawing at the\nsand at its feet.
+[BUFFER1] is impatiently pawing at\nthe sand at its feet.
 
 #org @gText_FollowerMon_TreasureBeach_Brave_3
-[BUFFER1] is confused about the lack\nof Pok\emon here.
+[BUFFER1] is confused about the\nlack of Pok\emon here.
 
 #org @gText_FollowerMon_TreasureBeach_Cautious_1
 [BUFFER1] is double-checking the\nplaces you've already searched.
@@ -1817,22 +1817,22 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] is holding up a sparkling\nseashell that it found!
 
 #org @gText_FollowerMon_TreasureBeach_Sweet_3
-[BUFFER1] wants to help you sort your\nbag.
+[BUFFER1] wants to help you sort\nyour bag.
 
 #org @gText_FollowerMon_TreasureBeach_Playful_1
 [BUFFER1] found a shiny treasure!\nOh! It was just trash.
 
 #org @gText_FollowerMon_TreasureBeach_Playful_2
-[BUFFER1] wants to help, but is easily\ndistracted by the sand!
+[BUFFER1] wants to help, but is\neasily distracted by the sand!
 
 #org @gText_FollowerMon_TreasureBeach_Playful_3
 [BUFFER1] is distracted by the warm\nsea breeze.
 
 #org @gText_FollowerMon_TreasureBeach_Calm_1
-[BUFFER1] is helping you search with a\nsmile on its face.
+[BUFFER1] is helping you search\nwith a smile on its face.
 
 #org @gText_FollowerMon_TreasureBeach_Calm_2
-[BUFFER1] seems to like coming here.
+[BUFFER1] seems to like coming\nhere.
 
 #org @gText_FollowerMon_TreasureBeach_Calm_3
 [BUFFER1] is diligently looking for\ntreasure with you.
@@ -1844,15 +1844,15 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] found some litter and\ninsisted that you take it.
 
 #org @gText_FollowerMon_TreasureBeach_Mischievous_3
-[BUFFER1] is following trainers to try\nto find treasures before they do.
+[BUFFER1] is following trainers to\ntry to find treasures before they do.
 
 //Ultra Space
 
 #org @gText_FollowerMon_UltraSpace_Brave_1
-[BUFFER1] is putting on a brave face\nso you don't feel anxious.
+[BUFFER1] is putting on a brave\nface so you don't feel anxious.
 
 #org @gText_FollowerMon_UltraSpace_Brave_2
-[BUFFER1] is quietly putting its trust\nin the strength it has built up.
+[BUFFER1] is quietly putting its\ntrust in the strength it has built up.
 
 #org @gText_FollowerMon_UltraSpace_Brave_3
 [BUFFER1] is thinking about battles\nback home to comfort itself.
@@ -1861,22 +1861,22 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] is nervous about what it\nmight find here[.]
 
 #org @gText_FollowerMon_UltraSpace_Cautious_2
-[BUFFER1] seems to feel safest at your\nside.
+[BUFFER1] seems to feel safest at\nyour side.
 
 #org @gText_FollowerMon_UltraSpace_Cautious_3
 [BUFFER1] wants to go home.
 
 #org @gText_FollowerMon_UltraSpace_Sweet_1
-[BUFFER1] is confused about where it\nis.
+[BUFFER1] is confused about where\nit is.
 
 #org @gText_FollowerMon_UltraSpace_Sweet_2
-[BUFFER1] seems concerned about what\nyou'll find here.
+[BUFFER1] seems concerned about\nwhat you'll find here.
 
 #org @gText_FollowerMon_UltraSpace_Sweet_3
-[BUFFER1] is walking closely to you.
+[BUFFER1] is walking closely to\nyou.
 
 #org @gText_FollowerMon_UltraSpace_Playful_1
-[BUFFER1] tries to play with something\nto cheer itself up.
+[BUFFER1] tries to play with\nsomething to cheer itself up.
 
 #org @gText_FollowerMon_UltraSpace_Playful_2
 [BUFFER1] seems more distant than\nusual.
@@ -1888,13 +1888,13 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] is trying to figure this\nunusual place out.
 
 #org @gText_FollowerMon_UltraSpace_Calm_2
-[BUFFER1] is doing its best to remain\ncalm.
+[BUFFER1] is doing its best to\nremain calm.
 
 #org @gText_FollowerMon_UltraSpace_Calm_3
 [BUFFER1] keeps checking on you to\nreassure itself.
 
 #org @gText_FollowerMon_UltraSpace_Mischievous_1
-[BUFFER1] is normally mischievous, but\njust isn't feeling it right now.
+[BUFFER1] is normally mischievous,\nbut just isn't feeling it right now.
 
 #org @gText_FollowerMon_UltraSpace_Mischievous_2
 [BUFFER1] looked like it wanted to\nplay a trick, but changed its mind.
@@ -1908,7 +1908,7 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] is eager to face its next\nchallenger!
 
 #org @gText_FollowerMon_GrassyRoute_Brave_2
-[BUFFER1] is striding through the tall\ngrass with confidence.
+[BUFFER1] is striding through the\ntall grass with confidence.
 
 #org @gText_FollowerMon_GrassyRoute_Brave_3
 [BUFFER1] wants to test its mettle\nagainst wild Pok\emon.
@@ -1920,7 +1920,7 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] is looking around at the\nrustling leaves.
 
 #org @gText_FollowerMon_GrassyRoute_Cautious_3
-[BUFFER1] is staying close to you as\nit walks.
+[BUFFER1] is staying close to you\nas it walks.
 
 #org @gText_FollowerMon_GrassyRoute_Sweet_1
 [BUFFER1] is enjoying traveling with\nyou.
@@ -1929,7 +1929,7 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] is gazing up at you\nhappily.
 
 #org @gText_FollowerMon_GrassyRoute_Sweet_3
-[BUFFER1] is walking close beside you\nwith a content look.
+[BUFFER1] is walking close beside\nyou with a content look.
 
 #org @gText_FollowerMon_GrassyRoute_Playful_1
 [BUFFER1] is skipping along through\nthe grass.
@@ -1938,7 +1938,7 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] is chasing the wind-blown\nleaves.
 
 #org @gText_FollowerMon_GrassyRoute_Playful_3
-[BUFFER1] is hopping around a rock in\nthe path.
+[BUFFER1] is hopping around a rock\nin the path.
 
 #org @gText_FollowerMon_GrassyRoute_Calm_1
 [BUFFER1] is gazing at the clouds\ndrifting overhead.
@@ -1961,19 +1961,19 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 //Cliffy Route
 
 #org @gText_FollowerMon_CliffyRoute_Brave_1
-[BUFFER1] is gazing out from the edge\nof a hilltop.
+[BUFFER1] is gazing out from the\nedge of a hilltop.
 
 #org @gText_FollowerMon_CliffyRoute_Brave_2
 [BUFFER1] is looking over the hills\nahead with determination.
 
 #org @gText_FollowerMon_CliffyRoute_Brave_3
-[BUFFER1] pushed aside some rocks in\nthe way.
+[BUFFER1] pushed aside some rocks\nin the way.
 
 #org @gText_FollowerMon_CliffyRoute_Cautious_1
 [BUFFER1] is watching its footing on\nthe loose, rocky slopes.
 
 #org @gText_FollowerMon_CliffyRoute_Cautious_2
-[BUFFER1] is watching the ground as it\nwalks.
+[BUFFER1] is watching the ground as\nit walks.
 
 #org @gText_FollowerMon_CliffyRoute_Cautious_3
 [BUFFER1] is intently watching the\ntrainers in the area.
@@ -1985,7 +1985,7 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] showed you an interesting\nrock formation it saw.
 
 #org @gText_FollowerMon_CliffyRoute_Sweet_3
-[BUFFER1] walks proudly alongside you.
+[BUFFER1] walks proudly alongside\nyou.
 
 #org @gText_FollowerMon_CliffyRoute_Playful_1
 [BUFFER1] is choosing to climb small\nledges instead of taking the path.
@@ -1994,7 +1994,7 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] tried to whistle, but\ncouldn't!
 
 #org @gText_FollowerMon_CliffyRoute_Playful_3
-[BUFFER1] is running up to each ledge\nto look over it.
+[BUFFER1] is running up to each\nledge to look over it.
 
 #org @gText_FollowerMon_CliffyRoute_Calm_1
 [BUFFER1] is keeping an eye out for\nplaces to rest.
@@ -2003,7 +2003,7 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] is deep in thought.
 
 #org @gText_FollowerMon_CliffyRoute_Calm_3
-[BUFFER1] looks further up the trail\nwith curiosity.
+[BUFFER1] looks further up the\ntrail with curiosity.
 
 #org @gText_FollowerMon_CliffyRoute_Mischievous_1
 [BUFFER1] is racing ahead and\npretending it didn't hear you call.
@@ -2017,7 +2017,7 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 //River Route
 
 #org @gText_FollowerMon_RiverRoute_Brave_1
-[BUFFER1] wants to do some endurance\ntraining in the river's stream.
+[BUFFER1] wants to do some\nendurance training in the river's\lstream.
 
 #org @gText_FollowerMon_RiverRoute_Brave_2
 [BUFFER1] marches proudly alongside\nyou.
@@ -2026,31 +2026,31 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] seems to be hungry.
 
 #org @gText_FollowerMon_RiverRoute_Cautious_1
-[BUFFER1] is taking care not to slip.
+[BUFFER1] is taking care not to\nslip.
 
 #org @gText_FollowerMon_RiverRoute_Cautious_2
-[BUFFER1] checks the water's surface\noccasionally for lurking Pok\emon.
+[BUFFER1] checks the water's\nsurface occasionally for lurking\lPok\emon.
 
 #org @gText_FollowerMon_RiverRoute_Cautious_3
 [BUFFER1] pokes at your leg.
 
 #org @gText_FollowerMon_RiverRoute_Sweet_1
-[BUFFER1] is watching lily pads float\ndown the river.
+[BUFFER1] is watching lily pads\nfloat down the river.
 
 #org @gText_FollowerMon_RiverRoute_Sweet_2
-[BUFFER1] showed you a water lily it\nfound.
+[BUFFER1] showed you a water lily\nit found.
 
 #org @gText_FollowerMon_RiverRoute_Sweet_3
 [BUFFER1] is watching frogs play in\nthe mud.
 
 #org @gText_FollowerMon_RiverRoute_Playful_1
-[BUFFER1] is thinking about swimming in\nthe river.
+[BUFFER1] is thinking about swimming\nin the river.
 
 #org @gText_FollowerMon_RiverRoute_Playful_2
 [BUFFER1] is waving its limbs as\nthough it were swimming.
 
 #org @gText_FollowerMon_RiverRoute_Playful_3
-[BUFFER1] caught some leaves blowing\nin the wind.
+[BUFFER1] caught some leaves\nblowing in the wind.
 
 #org @gText_FollowerMon_RiverRoute_Calm_1
 [BUFFER1] enjoys listening to the\nriver.
@@ -2062,33 +2062,33 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] heard someone playing a\ngrass whistle and smiled.
 
 #org @gText_FollowerMon_RiverRoute_Mischievous_1
-[BUFFER1] tossed a small pebble into\nthe river.
+[BUFFER1] tossed a small pebble\ninto the river.
 
 #org @gText_FollowerMon_RiverRoute_Mischievous_2
 [BUFFER1] licked a rock!
 
 #org @gText_FollowerMon_RiverRoute_Mischievous_3
-[BUFFER1] found some bugs hiding under\na log that had fallen over.
+[BUFFER1] found some bugs hiding\nunder a log that had fallen over.
 
 //Mountain Route
 
 #org @gText_FollowerMon_MountainRoute_Brave_1
-[BUFFER1] climbed up a cliffside with\nease.
+[BUFFER1] climbed up a cliffside\nwith ease.
 
 #org @gText_FollowerMon_MountainRoute_Brave_2
-[BUFFER1] boldly cried out to hear its\nown echo.
+[BUFFER1] boldly cried out to hear\nits own echo.
 
 #org @gText_FollowerMon_MountainRoute_Brave_3
-[BUFFER1] attacked a rock to test its\nnew moves.
+[BUFFER1] attacked a rock to test\nits new moves.
 
 #org @gText_FollowerMon_MountainRoute_Cautious_1
 [BUFFER1] nervously looked over a\nledge, then moved closer to you.
 
 #org @gText_FollowerMon_MountainRoute_Cautious_2
-[BUFFER1] is being careful not to fall\non the uneven terrain.
+[BUFFER1] is being careful not to\nfall on the uneven terrain.
 
 #org @gText_FollowerMon_MountainRoute_Cautious_3
-[BUFFER1] is testing each step before\nit commits to it.
+[BUFFER1] is testing each step\nbefore it commits to it.
 
 #org @gText_FollowerMon_MountainRoute_Sweet_1
 [BUFFER1] checked to see if you're\nresting enough during the hike.
@@ -2100,25 +2100,25 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] found a pretty pebble for\nyou.
 
 #org @gText_FollowerMon_MountainRoute_Playful_1
-[BUFFER1] kicked a pebble off a cliff\nand watched it tumble down.
+[BUFFER1] kicked a pebble off a\ncliff and watched it tumble down.
 
 #org @gText_FollowerMon_MountainRoute_Playful_2
 [BUFFER1] is hopping along the tops\nof rocks.
 
 #org @gText_FollowerMon_MountainRoute_Playful_3
-[BUFFER1] is rolling a rock it found to\nkeep itself amused.
+[BUFFER1] is rolling a rock it found\nto keep itself amused.
 
 #org @gText_FollowerMon_MountainRoute_Calm_1
-[BUFFER1] is watching trainers climbing\nin the distance.
+[BUFFER1] is watching trainers\nclimbing in the distance.
 
 #org @gText_FollowerMon_MountainRoute_Calm_2
 [BUFFER1] smelled the brisk mountain\nair.
 
 #org @gText_FollowerMon_MountainRoute_Calm_3
-[BUFFER1] rested on a nearby rock for\na moment.
+[BUFFER1] rested on a nearby rock\nfor a moment.
 
 #org @gText_FollowerMon_MountainRoute_Mischievous_1
-[BUFFER1] gathered some rocks in the\nshape of a circle.
+[BUFFER1] gathered some rocks in\nthe shape of a circle.
 
 #org @gText_FollowerMon_MountainRoute_Mischievous_2
 [BUFFER1] looked over a ledge.
@@ -2138,7 +2138,7 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] walks alongside you with\nconfidence.
 
 #org @gText_FollowerMon_BeachRoute_Cautious_1
-[BUFFER1] is keeping its distance from\nthe water.
+[BUFFER1] is keeping its distance\nfrom the water.
 
 #org @gText_FollowerMon_BeachRoute_Cautious_2
 [BUFFER1] moved away from a nearby\ncrab.
@@ -2150,10 +2150,10 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] found a pretty shell for\nyou.
 
 #org @gText_FollowerMon_BeachRoute_Sweet_2
-[BUFFER1] drew a picture in the sand\nfor you.
+[BUFFER1] drew a picture in the\nsand for you.
 
 #org @gText_FollowerMon_BeachRoute_Sweet_3
-[BUFFER1] showed you a crab that was\nhiding in its shell.
+[BUFFER1] showed you a crab that\nwas hiding in its shell.
 
 #org @gText_FollowerMon_BeachRoute_Playful_1
 [BUFFER1] is trying to hop into your\nfootprints behind you.
@@ -2174,10 +2174,10 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] is enjoying the warmth of\nthe sand.
 
 #org @gText_FollowerMon_BeachRoute_Mischievous_1
-[BUFFER1] hid in the sand, then leapt\nout at you!
+[BUFFER1] hid in the sand, then\nleapt out at you!
 
 #org @gText_FollowerMon_BeachRoute_Mischievous_2
-[BUFFER1] buried something it found in\nthe sand.
+[BUFFER1] buried something it found\nin the sand.
 
 #org @gText_FollowerMon_BeachRoute_Mischievous_3
 [BUFFER1] is jumping in the shallows\nof the water.
@@ -2188,16 +2188,16 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] dropped something, then\ndove underwater to get it back.
 
 #org @gText_FollowerMon_OceanRoute_Brave_2
-[BUFFER1] is staring down the crashing\nwaves!
+[BUFFER1] is staring down the\ncrashing waves!
 
 #org @gText_FollowerMon_OceanRoute_Brave_3
 [BUFFER1] is watching birds flying\nthrough the air.
 
 #org @gText_FollowerMon_OceanRoute_Cautious_1
-[BUFFER1] is keeping its distance from\nthe incoming waves.
+[BUFFER1] is keeping its distance\nfrom the incoming waves.
 
 #org @gText_FollowerMon_OceanRoute_Cautious_2
-[BUFFER1] is carefully staring into the\nocean depths.
+[BUFFER1] is carefully staring into\nthe ocean depths.
 
 #org @gText_FollowerMon_OceanRoute_Cautious_3
 [BUFFER1] is watching you so it is\nready to catch you if you fall.
@@ -2206,16 +2206,16 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] showed you its seashell\ncollection.
 
 #org @gText_FollowerMon_OceanRoute_Sweet_2
-[BUFFER1] seems to enjoy the smell of\nthe ocean air!
+[BUFFER1] seems to enjoy the smell\nof the ocean air!
 
 #org @gText_FollowerMon_OceanRoute_Sweet_3
-[BUFFER1] seems to appreciate seeing\nthe ocean with you.
+[BUFFER1] seems to appreciate\nseeing the ocean with you.
 
 #org @gText_FollowerMon_OceanRoute_Playful_1
 [BUFFER1] tasted some seawater.
 
 #org @gText_FollowerMon_OceanRoute_Playful_2
-[BUFFER1] is watching Pok\emon sway to\nand fro in the waves.
+[BUFFER1] is watching Pok\emon sway\nto and fro in the waves.
 
 #org @gText_FollowerMon_OceanRoute_Playful_3
 [BUFFER1] is enjoying watching the\nbirds fly overhead.
@@ -2224,48 +2224,48 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] is gazing out across the\nocean.
 
 #org @gText_FollowerMon_OceanRoute_Calm_2
-[BUFFER1] is listening to the sound of\nthe waves.
+[BUFFER1] is listening to the sound\nof the waves.
 
 #org @gText_FollowerMon_OceanRoute_Calm_3
 [BUFFER1] is enjoying the warm sea\nbreeze.
 
 #org @gText_FollowerMon_OceanRoute_Mischievous_1
-[BUFFER1] splashed some water around.
+[BUFFER1] splashed some water\naround.
 
 #org @gText_FollowerMon_OceanRoute_Mischievous_2
-[BUFFER1] seems bothered by the ocean\nwaves.
+[BUFFER1] seems bothered by the\nocean waves.
 
 #org @gText_FollowerMon_OceanRoute_Mischievous_3
-[BUFFER1] spat some seawater in your\ndirection playfully.
+[BUFFER1] spat some seawater in\nyour direction playfully.
 
 //Marsh Route
 
 #org @gText_FollowerMon_MarshRoute_Brave_1
-[BUFFER1] cut down some tall grass in\nits way.
+[BUFFER1] cut down some tall grass\nin its way.
 
 #org @gText_FollowerMon_MarshRoute_Brave_2
-[BUFFER1] is feeling emboldened by the\nunkempt wilderness!
+[BUFFER1] is feeling emboldened by\nthe unkempt wilderness!
 
 #org @gText_FollowerMon_MarshRoute_Brave_3
 [BUFFER1] lets out a hearty battle\ncry.
 
 #org @gText_FollowerMon_MarshRoute_Cautious_1
-[BUFFER1] is testing each step before\ncommitting to it[.]
+[BUFFER1] is testing each step\nbefore committing to it[.]
 
 #org @gText_FollowerMon_MarshRoute_Cautious_2
-[BUFFER1] is taking care not to trip on\nthe uneven ground.
+[BUFFER1] is taking care not to trip\non the uneven ground.
 
 #org @gText_FollowerMon_MarshRoute_Cautious_3
-[BUFFER1] is warily watching the long\ngrass nearby.
+[BUFFER1] is warily watching the\nlong grass nearby.
 
 #org @gText_FollowerMon_MarshRoute_Sweet_1
-[BUFFER1] is looking back to make sure\nyou're still behind it.
+[BUFFER1] is looking back to make\nsure you're still behind it.
 
 #org @gText_FollowerMon_MarshRoute_Sweet_2
-[BUFFER1] is weaving through the grass\nto stay close to you.
+[BUFFER1] is weaving through the\ngrass to stay close to you.
 
 #org @gText_FollowerMon_MarshRoute_Sweet_3
-[BUFFER1] is trying to support you so\nyou don't fall.
+[BUFFER1] is trying to support you\nso you don't fall.
 
 #org @gText_FollowerMon_MarshRoute_Playful_1
 [BUFFER1] made a skirt out of tall\ngrass it cut down.
@@ -2283,16 +2283,16 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] is listening to the wind\nrustling through the tall grass.
 
 #org @gText_FollowerMon_MarshRoute_Calm_3
-[BUFFER1] is taking care not to step in\nmud whenever possible.
+[BUFFER1] is taking care not to step\nin mud whenever possible.
 
 #org @gText_FollowerMon_MarshRoute_Mischievous_1
-[BUFFER1] is jumping in the mud with a\nsmile.
+[BUFFER1] is jumping in the mud\nwith a smile.
 
 #org @gText_FollowerMon_MarshRoute_Mischievous_2
-[BUFFER1] hid in some tall grass and\nsurprised a passing trainer.
+[BUFFER1] hid in some tall grass\nand surprised a passing trainer.
 
 #org @gText_FollowerMon_MarshRoute_Mischievous_3
-[BUFFER1] flicked mud in your direction\nand looked away[.]
+[BUFFER1] flicked mud in your\ndirection and looked away[.]
 
 //Snowy Route
 
@@ -2300,10 +2300,10 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] seems unbothered by the\ncold.
 
 #org @gText_FollowerMon_SnowyRoute_Brave_2
-[BUFFER1] is looking for rare Pok\emon.
+[BUFFER1] is looking for rare\nPok\emon.
 
 #org @gText_FollowerMon_SnowyRoute_Brave_3
-[BUFFER1] is clearing a path through\nthe snow for you.
+[BUFFER1] is clearing a path\nthrough the snow for you.
 
 #org @gText_FollowerMon_SnowyRoute_Cautious_1
 [BUFFER1] is shivering in the cold.
@@ -2312,13 +2312,13 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] slipped on some ice!
 
 #org @gText_FollowerMon_SnowyRoute_Cautious_3
-[BUFFER1] is looking in the direction\nof Bruccie Village.
+[BUFFER1] is looking in the\ndirection of Bruccie Village.
 
 #org @gText_FollowerMon_SnowyRoute_Sweet_1
 [BUFFER1] snuggled in to help keep\nyou warm.
 
 #org @gText_FollowerMon_SnowyRoute_Sweet_2
-[BUFFER1] gave you an acorn it found\nnearby.
+[BUFFER1] gave you an acorn it\nfound nearby.
 
 #org @gText_FollowerMon_SnowyRoute_Sweet_3
 [BUFFER1] seems really happy to be\nexploring with you!
@@ -2336,16 +2336,16 @@ A ghost appeared, but [BUFFER1] wasn't\nbothered by it.
 [BUFFER1] is admiring the freshly\nfallen snow.
 
 #org @gText_FollowerMon_SnowyRoute_Calm_2
-[BUFFER1] is watching its breath fog in\nthe cold air.
+[BUFFER1] is watching its breath fog\nin the cold air.
 
 #org @gText_FollowerMon_SnowyRoute_Calm_3
 [BUFFER1] is watching a trainer keep\nwarm with their Fire type Pok\emon.
 
 #org @gText_FollowerMon_SnowyRoute_Mischievous_1
-[BUFFER1] is swinging an icicle like a\nsword!
+[BUFFER1] is swinging an icicle like\na sword!
 
 #org @gText_FollowerMon_SnowyRoute_Mischievous_2
-[BUFFER1] knocked some snow off of a\nnearby tree.
+[BUFFER1] knocked some snow off of\na nearby tree.
 
 #org @gText_FollowerMon_SnowyRoute_Mischievous_3
-[BUFFER1] threw a snowball at a wild\nPok\emon like a Pok\e Ball.
+[BUFFER1] threw a snowball at a\nwild Pok\emon like a Pok\e Ball.
