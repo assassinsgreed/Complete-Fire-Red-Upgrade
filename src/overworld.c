@@ -1641,6 +1641,16 @@ static const u8* GetCustomWalkingScript(void)
 	return NULL;
 }
 
+// TryStartStepCountScript queues the walking script and returns FALSE, so the vanilla field input handler starts
+// the player's next step in the same frame, before the script has run. Anything checking ScriptContext2 at that
+// moment sees a script that won't touch the player
+bool8 IsCustomWalkingScriptPending(void)
+{
+	const u8* script = GetCustomWalkingScript();
+
+	return script != NULL && gScriptEnv1.scriptPtr == script;
+}
+
 static bool8 SafariZoneTakeStep(void)
 {
 	// check in safari zone

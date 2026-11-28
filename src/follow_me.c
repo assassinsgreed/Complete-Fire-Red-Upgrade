@@ -1602,6 +1602,11 @@ void sp0E1_DoesPlayerHaveFollower(void)
 
 bool8 ShouldFollowerIgnoreActiveScript(void)
 {
+	// Carnelidge Volcano's tremors queue a script at the end of every step. Without this, the follower skips
+	// every step taken while walking continuously and is left behind
+	if (IsCustomWalkingScriptPending())
+		return TRUE;
+
 	// The flag is for scripted partners. A Pokemon put away for Fly or Rock Climb would otherwise come back out
 	// on the player's tile from the field effect's own movements (and the Empty World never clears the flag)
 	if (IsMonFollowerActive())

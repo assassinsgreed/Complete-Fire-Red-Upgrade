@@ -50,6 +50,12 @@ extern void sp0AF_DismountBicyle(void);
 #define RECALL_FRAMES 20
 #define BATTLE_SLIDE_SPEED 4
 
+#define LAPLAZ_GYM_MAP_GROUP 10
+#define LAPLAZ_GYM_MAP_NUM 8
+#define UTEYA_GYM_MAP_GROUP 14
+#define UTEYA_GYM_MAP_NUM 9
+#define FLAG_HIDE_UTEYA_GYM_COPYCAT 0x3C
+
 #define MON_FOLLOWER_FLAGS (FOLLOWER_FLAG_CAN_BIKE | FOLLOWER_FLAG_CAN_LEAVE_ROUTE | FOLLOWER_FLAG_CAN_SURF \
                           | FOLLOWER_FLAG_CAN_WATERFALL | FOLLOWER_FLAG_CAN_DIVE | FOLLOWER_FLAG_CAN_ROCK_CLIMB)
 
@@ -202,9 +208,21 @@ static u8 GetFollowerMonKey(struct Pokemon* mon, const struct FollowerMonSpecies
 	return key;
 }
 
+static bool8 IsMonFollowerBlockedHere(void)
+{
+	//The rotating floor tiles turn and push the player out from under the follower
+	if (gSaveBlock1->location.mapGroup == LAPLAZ_GYM_MAP_GROUP && gSaveBlock1->location.mapNum == LAPLAZ_GYM_MAP_NUM)
+		return TRUE;
+
+	//The Uteya Gym copycat mirrors the player's steps while it's shown. The flag also hides NPCs on other maps
+	return gSaveBlock1->location.mapGroup == UTEYA_GYM_MAP_GROUP
+		&& gSaveBlock1->location.mapNum == UTEYA_GYM_MAP_NUM
+		&& !FlagGet(FLAG_HIDE_UTEYA_GYM_COPYCAT);
+}
+
 static bool8 ShouldHaveMonFollower(void)
 {
-	if (FlagGet(FLAG_OPTIONS_FOLLOWER_POKEMON_OFF) || IsNPCFollowerActive())
+	if (FlagGet(FLAG_OPTIONS_FOLLOWER_POKEMON_OFF) || IsNPCFollowerActive() || IsMonFollowerBlockedHere())
 		return FALSE;
 
 	return GetFollowerMonSpeciesInfo(GetFollowerMon()) != NULL;
@@ -351,6 +369,10 @@ void MonFollower_Update(void)
 
 		if (!ShouldHaveMonFollower())
 		{
+			struct EventObject* follower = &gEventObjects[gFollowerState.objId];
+
+			if (!follower->invisible)
+				ShowRecallBall(follower);
 			MonFollower_Remove();
 			return;
 		}

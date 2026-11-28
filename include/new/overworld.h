@@ -59,6 +59,7 @@ void SetUpTrainerEncounterMusic(void);
 void SetTrainerFlags(void);
 void PostReleaseAutomaticFixes(void);
 bool8 TryStartStepCountScript(u16 metatileBehavior);
+bool8 IsCustomWalkingScriptPending(void);
 bool8 TryRunOnFrameMapScript(void);
 void ItemUseCB_DowserToggle(u8 taskId);
 void StopDowserIndicator(void);
