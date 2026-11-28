@@ -63,7 +63,7 @@ u8 __attribute__((long_call)) GetCurrentRegionMapSectionId(void);
 #define MAPSEC_CALICIN_BAY                  0x8F
 #define MAPSEC_PLUTO_HQ                     0x90
 #define MAPSEC_ROUTE_15_SOUTH               0x91
-#define MAPSEC_FOUR_ISLAND                  0x92
+#define MAPSEC_BATTLE_FRONTIER              0x92
 #define MAPSEC_FIVE_ISLAND                  0x93
 #define MAPSEC_SEVEN_ISLAND                 0x94
 #define MAPSEC_SIX_ISLAND                   0x95

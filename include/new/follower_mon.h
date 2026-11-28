@@ -38,6 +38,7 @@ void MonFollower_Stow(void);
 void MonFollower_Remove(void);
 void FollowerMon_PlayCry(void);
 void FollowerMon_RestoreStringVar1(void);
+void FollowerMon_PickLine(void);
 
 bool8 ShouldFollowerMonSlideIntoBattle(u8 battler);
 void StartFollowerMonBattleSlideIn(u8 battler);

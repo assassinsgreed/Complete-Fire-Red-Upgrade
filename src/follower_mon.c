@@ -3,11 +3,13 @@
 #include "../include/event_object_movement.h"
 #include "../include/field_player_avatar.h"
 #include "../include/fieldmap.h"
+#include "../include/random.h"
 #include "../include/script.h"
 #include "../include/sound.h"
 #include "../include/constants/event_object_movement_constants.h"
 #include "../include/constants/event_objects.h"
 #include "../include/constants/pokemon.h"
+#include "../include/constants/region_map_sections.h"
 
 #include "../include/new/battle_util.h"
 #include "../include/new/dynamic_ow_pals.h"
@@ -68,6 +70,7 @@ static u8 SpawnFollowerMonObject(s16 x, s16 y, u8 elevation, u8 direction);
 static void RefreshMonFollowerGraphics(void);
 static void ShowRecallBall(struct EventObject* follower);
 static void Task_RemoveRecallBall(u8 taskId);
+static const u8* GetFollowerMonLine(u8 nature, u8 mapSec, u16 rand);
 void SpriteCB_FollowerMonWaitForGfx(struct Sprite* sprite);
 void SpriteCB_FollowerMonSlideIn(struct Sprite* sprite);
 
@@ -527,6 +530,832 @@ void FollowerMon_PlayCry(void)
 	GetMonData(mon, MON_DATA_NICKNAME, gStringVar1);
 	StringGetEnd10(gStringVar1);
 	PlayCry1(GetMonData(mon, MON_DATA_SPECIES, NULL), 0);
+}
+
+// Natures are classified under 6 personality archetypes, which determine the lines they say.
+enum FollowerPersonality
+{
+	PERSONALITY_BRAVE,
+	PERSONALITY_CAUTIOUS,
+	PERSONALITY_SWEET,
+	PERSONALITY_PLAYFUL,
+	PERSONALITY_CALM,
+	PERSONALITY_MISCHIEVOUS,
+	NUM_PERSONALITIES
+};
+
+enum FollowerLineTheme
+{
+	THEME_GENERIC, // Any area not listed in sMapSecThemes
+
+	// Towns and cities
+	THEME_ANTHRA_TOWN,
+	THEME_OLENIC_TOWN,
+	THEME_RHODANZI_CITY,
+	THEME_FERROX_VILLAGE,
+	THEME_HELEO_CITY,
+	THEME_DAIMYN_CITY,
+	THEME_LAPLAZ_TOWN,
+	THEME_BRUCCIE_VILLAGE,
+	THEME_EMRALDIN_QUAY,
+	THEME_TSARVOSA_CITY,
+	THEME_UTEYA_VILLAGE,
+	THEME_BATTLE_FRONTIER,
+	
+	// Dungeons and landmarks
+	THEME_VARISI_FOREST,
+	THEME_RUBARR_DESERT,
+	THEME_TORMA_CAVE,
+	THEME_HELEO_RANCH,
+	THEME_FORGOTTEN_MANSE,
+	THEME_LAKE_LAPLAZ,
+	THEME_PERADON_FOREST,
+	THEME_CALICIN_BAY,
+	THEME_CARNELIDGE_VOLCANO,
+	THEME_SEPPIRE_COVE,
+	THEME_ORICHELLE_GARDEN,
+	THEME_MIMMETT_JUNGLE,
+	THEME_VICTORY_ROAD,
+	THEME_HESSON_PASS,
+	THEME_UTEYAN_RUINS,
+	THEME_ASCENSION_TOWER,
+	THEME_DAIMYN_FACTORY,
+	THEME_PLUTO_HQ,
+	THEME_SCALDING_SPA,
+	THEME_TREASURE_BEACH, // Not necessary but why not
+	THEME_ULTRA_SPACE,
+
+	// Routes, grouped by terrain
+	THEME_GRASSY_ROUTE,
+	THEME_CLIFFY_ROUTE,
+	THEME_RIVER_ROUTE,
+	THEME_MOUNTAIN_ROUTE,
+	THEME_BEACH_ROUTE,
+	THEME_OCEAN_ROUTE,
+	THEME_MARSH_ROUTE,
+	THEME_SNOWY_ROUTE,
+	NUM_LINE_THEMES
+};
+
+struct FollowerLinePool
+{
+	const u8* const* lines;
+	u8 count;
+};
+
+#define LINES(...) {(const u8* const[]) {__VA_ARGS__}, ARRAY_COUNT(((const u8* const[]) {__VA_ARGS__}))}
+#define NO_LINES {NULL, 0}
+
+static const u8 sNaturePersonalities[NUM_NATURES] =
+{
+	[NATURE_BRAVE] = PERSONALITY_BRAVE,
+	[NATURE_ADAMANT] = PERSONALITY_BRAVE,
+	[NATURE_BOLD] = PERSONALITY_BRAVE,
+	[NATURE_HARDY] = PERSONALITY_BRAVE,
+	[NATURE_TIMID] = PERSONALITY_CAUTIOUS,
+	[NATURE_CAREFUL] = PERSONALITY_CAUTIOUS,
+	[NATURE_MODEST] = PERSONALITY_CAUTIOUS,
+	[NATURE_BASHFUL] = PERSONALITY_CAUTIOUS,
+	[NATURE_GENTLE] = PERSONALITY_SWEET,
+	[NATURE_LONELY] = PERSONALITY_SWEET,
+	[NATURE_MILD] = PERSONALITY_SWEET,
+	[NATURE_DOCILE] = PERSONALITY_SWEET,
+	[NATURE_JOLLY] = PERSONALITY_PLAYFUL,
+	[NATURE_NAIVE] = PERSONALITY_PLAYFUL,
+	[NATURE_IMPISH] = PERSONALITY_PLAYFUL,
+	[NATURE_HASTY] = PERSONALITY_PLAYFUL,
+	[NATURE_RELAXED] = PERSONALITY_CALM,
+	[NATURE_CALM] = PERSONALITY_CALM,
+	[NATURE_QUIET] = PERSONALITY_CALM,
+	[NATURE_SERIOUS] = PERSONALITY_CALM,
+	[NATURE_NAUGHTY] = PERSONALITY_MISCHIEVOUS,
+	[NATURE_RASH] = PERSONALITY_MISCHIEVOUS,
+	[NATURE_SASSY] = PERSONALITY_MISCHIEVOUS,
+	[NATURE_LAX] = PERSONALITY_MISCHIEVOUS,
+	[NATURE_QUIRKY] = PERSONALITY_MISCHIEVOUS,
+};
+
+// Interiors match their area's MAPSEC, so a town's Pokemon Center gets the town's lines.
+// The route rest houses (MAPSEC_ROUTE_12/13_REST_HOUSE) stay on GENERIC.
+static const u8 sMapSecThemes[MAPSEC_NONE + 1] =
+{
+	[MAPSEC_ANTHRA_TOWN] = THEME_ANTHRA_TOWN,
+	[MAPSEC_OLENIC_TOWN] = THEME_OLENIC_TOWN,
+	[MAPSEC_RHODANZI_CITY] = THEME_RHODANZI_CITY,
+	[MAPSEC_FERROX_VILLAGE] = THEME_FERROX_VILLAGE,
+	[MAPSEC_HELEO_CITY] = THEME_HELEO_CITY,
+	[MAPSEC_DAIMYN_CITY] = THEME_DAIMYN_CITY,
+	[MAPSEC_LAPLAZ_TOWN] = THEME_LAPLAZ_TOWN,
+	[MAPSEC_BRUCCIE_VILLAGE] = THEME_BRUCCIE_VILLAGE,
+	[MAPSEC_EMRALDIN_QUAY] = THEME_EMRALDIN_QUAY,
+	[MAPSEC_TSARVOSA_CITY] = THEME_TSARVOSA_CITY,
+	[MAPSEC_UTEYA_VILLAGE] = THEME_UTEYA_VILLAGE,
+	[MAPSEC_BATTLE_FRONTIER] = THEME_BATTLE_FRONTIER,
+	[MAPSEC_VARISI_FOREST] = THEME_VARISI_FOREST,
+	[MAPSEC_RUBARR_DESERT] = THEME_RUBARR_DESERT,
+	[MAPSEC_TORMA_CAVE] = THEME_TORMA_CAVE,
+	[MAPSEC_HELEO_RANCH] = THEME_HELEO_RANCH,
+	[MAPSEC_FORGOTTEN_MANSE] = THEME_FORGOTTEN_MANSE,
+	[MAPSEC_LAKE_LAPLAZ] = THEME_LAKE_LAPLAZ,
+	[MAPSEC_PERADON_FOREST] = THEME_PERADON_FOREST,
+	[MAPSEC_CALICIN_BAY] = THEME_CALICIN_BAY,
+	[MAPSEC_CARNELIDGE_VOLCANO] = THEME_CARNELIDGE_VOLCANO,
+	[MAPSEC_SEPPIRE_COVE] = THEME_SEPPIRE_COVE,
+	[MAPSEC_ORICHELLE_GARDEN] = THEME_ORICHELLE_GARDEN,
+	[MAPSEC_MIMMETT_JUNGLE] = THEME_MIMMETT_JUNGLE,
+	[MAPSEC_VICTORY_ROAD] = THEME_VICTORY_ROAD,
+	[MAPSEC_HESSON_PASS] = THEME_HESSON_PASS,
+	[MAPSEC_UTEYAN_RUINS] = THEME_UTEYAN_RUINS,
+	[MAPSEC_ASCENSION_TOWER] = THEME_ASCENSION_TOWER,
+	[MAPSEC_DAIMYN_FACTORY] = THEME_DAIMYN_FACTORY,
+	[MAPSEC_PLUTO_HQ] = THEME_PLUTO_HQ,
+	[MAPSEC_SCALDING_SPA] = THEME_SCALDING_SPA,
+	[MAPSEC_TREASURE_BEACH] = THEME_TREASURE_BEACH,
+	[MAPSEC_SECRET_TRAIL] = THEME_GRASSY_ROUTE,
+	[MAPSEC_ULTRA_SPACE] = THEME_ULTRA_SPACE,
+	[MAPSEC_ROUTE_1] = THEME_BEACH_ROUTE,
+	[MAPSEC_ROUTE_2] = THEME_GRASSY_ROUTE,
+	[MAPSEC_ROUTE_3] = THEME_GRASSY_ROUTE,
+	[MAPSEC_ROUTE_4] = THEME_CLIFFY_ROUTE,
+	[MAPSEC_ROUTE_5] = THEME_GRASSY_ROUTE,
+	[MAPSEC_ROUTE_6] = THEME_RIVER_ROUTE,
+	[MAPSEC_ROUTE_7] = THEME_GRASSY_ROUTE,
+	[MAPSEC_ROUTE_8] = THEME_MARSH_ROUTE,
+	[MAPSEC_ROUTE_9] = THEME_GRASSY_ROUTE,
+	[MAPSEC_ROUTE_10] = THEME_RIVER_ROUTE,
+	[MAPSEC_ROUTE_11_SOUTH] = THEME_MOUNTAIN_ROUTE,
+	[MAPSEC_ROUTE_11_NORTH] = THEME_GRASSY_ROUTE,
+	[MAPSEC_ROUTE_12_EAST] = THEME_GRASSY_ROUTE,
+	[MAPSEC_ROUTE_12_WEST] = THEME_SNOWY_ROUTE,
+	[MAPSEC_ROUTE_13] = THEME_MOUNTAIN_ROUTE,
+	[MAPSEC_ROUTE_14] = THEME_OCEAN_ROUTE,
+	[MAPSEC_ROUTE_15_NORTH] = THEME_OCEAN_ROUTE,
+	[MAPSEC_ROUTE_15_SOUTH] = THEME_OCEAN_ROUTE,
+	[MAPSEC_ROUTE_16] = THEME_OCEAN_ROUTE,
+	[MAPSEC_ROUTE_17] = THEME_GRASSY_ROUTE,
+	[MAPSEC_ROUTE_18] = THEME_BEACH_ROUTE,
+	[MAPSEC_ROUTE_19] = THEME_BEACH_ROUTE,
+	[MAPSEC_ROUTE_20] = THEME_MARSH_ROUTE,
+	[MAPSEC_ROUTE_21] = THEME_MOUNTAIN_ROUTE,
+	[MAPSEC_ROUTE_22] = THEME_GRASSY_ROUTE,
+	[MAPSEC_ROUTE_23] = THEME_BEACH_ROUTE,
+	[MAPSEC_ROUTE_24] = THEME_CLIFFY_ROUTE,
+};
+
+extern const u8 gText_FollowerMon_Generic_Brave_1[], gText_FollowerMon_Generic_Brave_2[], gText_FollowerMon_Generic_Brave_3[];
+extern const u8 gText_FollowerMon_Generic_Cautious_1[], gText_FollowerMon_Generic_Cautious_2[], gText_FollowerMon_Generic_Cautious_3[];
+extern const u8 gText_FollowerMon_Generic_Sweet_1[], gText_FollowerMon_Generic_Sweet_2[], gText_FollowerMon_Generic_Sweet_3[];
+extern const u8 gText_FollowerMon_Generic_Playful_1[], gText_FollowerMon_Generic_Playful_2[], gText_FollowerMon_Generic_Playful_3[];
+extern const u8 gText_FollowerMon_Generic_Calm_1[], gText_FollowerMon_Generic_Calm_2[], gText_FollowerMon_Generic_Calm_3[];
+extern const u8 gText_FollowerMon_Generic_Mischievous_1[], gText_FollowerMon_Generic_Mischievous_2[], gText_FollowerMon_Generic_Mischievous_3[];
+extern const u8 gText_FollowerMon_AnthraTown_Brave_1[], gText_FollowerMon_AnthraTown_Brave_2[], gText_FollowerMon_AnthraTown_Brave_3[];
+extern const u8 gText_FollowerMon_AnthraTown_Cautious_1[], gText_FollowerMon_AnthraTown_Cautious_2[], gText_FollowerMon_AnthraTown_Cautious_3[];
+extern const u8 gText_FollowerMon_AnthraTown_Sweet_1[], gText_FollowerMon_AnthraTown_Sweet_2[], gText_FollowerMon_AnthraTown_Sweet_3[];
+extern const u8 gText_FollowerMon_AnthraTown_Playful_1[], gText_FollowerMon_AnthraTown_Playful_2[], gText_FollowerMon_AnthraTown_Playful_3[];
+extern const u8 gText_FollowerMon_AnthraTown_Calm_1[], gText_FollowerMon_AnthraTown_Calm_2[], gText_FollowerMon_AnthraTown_Calm_3[];
+extern const u8 gText_FollowerMon_AnthraTown_Mischievous_1[], gText_FollowerMon_AnthraTown_Mischievous_2[], gText_FollowerMon_AnthraTown_Mischievous_3[];
+extern const u8 gText_FollowerMon_OlenicTown_Brave_1[], gText_FollowerMon_OlenicTown_Brave_2[], gText_FollowerMon_OlenicTown_Brave_3[];
+extern const u8 gText_FollowerMon_OlenicTown_Cautious_1[], gText_FollowerMon_OlenicTown_Cautious_2[], gText_FollowerMon_OlenicTown_Cautious_3[];
+extern const u8 gText_FollowerMon_OlenicTown_Sweet_1[], gText_FollowerMon_OlenicTown_Sweet_2[], gText_FollowerMon_OlenicTown_Sweet_3[];
+extern const u8 gText_FollowerMon_OlenicTown_Playful_1[], gText_FollowerMon_OlenicTown_Playful_2[], gText_FollowerMon_OlenicTown_Playful_3[];
+extern const u8 gText_FollowerMon_OlenicTown_Calm_1[], gText_FollowerMon_OlenicTown_Calm_2[], gText_FollowerMon_OlenicTown_Calm_3[];
+extern const u8 gText_FollowerMon_OlenicTown_Mischievous_1[], gText_FollowerMon_OlenicTown_Mischievous_2[], gText_FollowerMon_OlenicTown_Mischievous_3[];
+extern const u8 gText_FollowerMon_RhodanziCity_Brave_1[], gText_FollowerMon_RhodanziCity_Brave_2[], gText_FollowerMon_RhodanziCity_Brave_3[];
+extern const u8 gText_FollowerMon_RhodanziCity_Cautious_1[], gText_FollowerMon_RhodanziCity_Cautious_2[], gText_FollowerMon_RhodanziCity_Cautious_3[];
+extern const u8 gText_FollowerMon_RhodanziCity_Sweet_1[], gText_FollowerMon_RhodanziCity_Sweet_2[], gText_FollowerMon_RhodanziCity_Sweet_3[];
+extern const u8 gText_FollowerMon_RhodanziCity_Playful_1[], gText_FollowerMon_RhodanziCity_Playful_2[], gText_FollowerMon_RhodanziCity_Playful_3[];
+extern const u8 gText_FollowerMon_RhodanziCity_Calm_1[], gText_FollowerMon_RhodanziCity_Calm_2[], gText_FollowerMon_RhodanziCity_Calm_3[];
+extern const u8 gText_FollowerMon_RhodanziCity_Mischievous_1[], gText_FollowerMon_RhodanziCity_Mischievous_2[], gText_FollowerMon_RhodanziCity_Mischievous_3[];
+extern const u8 gText_FollowerMon_FerroxVillage_Brave_1[], gText_FollowerMon_FerroxVillage_Brave_2[], gText_FollowerMon_FerroxVillage_Brave_3[];
+extern const u8 gText_FollowerMon_FerroxVillage_Cautious_1[], gText_FollowerMon_FerroxVillage_Cautious_2[], gText_FollowerMon_FerroxVillage_Cautious_3[];
+extern const u8 gText_FollowerMon_FerroxVillage_Sweet_1[], gText_FollowerMon_FerroxVillage_Sweet_2[], gText_FollowerMon_FerroxVillage_Sweet_3[];
+extern const u8 gText_FollowerMon_FerroxVillage_Playful_1[], gText_FollowerMon_FerroxVillage_Playful_2[], gText_FollowerMon_FerroxVillage_Playful_3[];
+extern const u8 gText_FollowerMon_FerroxVillage_Calm_1[], gText_FollowerMon_FerroxVillage_Calm_2[], gText_FollowerMon_FerroxVillage_Calm_3[];
+extern const u8 gText_FollowerMon_FerroxVillage_Mischievous_1[], gText_FollowerMon_FerroxVillage_Mischievous_2[], gText_FollowerMon_FerroxVillage_Mischievous_3[];
+extern const u8 gText_FollowerMon_HeleoCity_Brave_1[], gText_FollowerMon_HeleoCity_Brave_2[], gText_FollowerMon_HeleoCity_Brave_3[];
+extern const u8 gText_FollowerMon_HeleoCity_Cautious_1[], gText_FollowerMon_HeleoCity_Cautious_2[], gText_FollowerMon_HeleoCity_Cautious_3[];
+extern const u8 gText_FollowerMon_HeleoCity_Sweet_1[], gText_FollowerMon_HeleoCity_Sweet_2[], gText_FollowerMon_HeleoCity_Sweet_3[];
+extern const u8 gText_FollowerMon_HeleoCity_Playful_1[], gText_FollowerMon_HeleoCity_Playful_2[], gText_FollowerMon_HeleoCity_Playful_3[];
+extern const u8 gText_FollowerMon_HeleoCity_Calm_1[], gText_FollowerMon_HeleoCity_Calm_2[], gText_FollowerMon_HeleoCity_Calm_3[];
+extern const u8 gText_FollowerMon_HeleoCity_Mischievous_1[], gText_FollowerMon_HeleoCity_Mischievous_2[], gText_FollowerMon_HeleoCity_Mischievous_3[];
+extern const u8 gText_FollowerMon_DaimynCity_Brave_1[], gText_FollowerMon_DaimynCity_Brave_2[], gText_FollowerMon_DaimynCity_Brave_3[];
+extern const u8 gText_FollowerMon_DaimynCity_Cautious_1[], gText_FollowerMon_DaimynCity_Cautious_2[], gText_FollowerMon_DaimynCity_Cautious_3[];
+extern const u8 gText_FollowerMon_DaimynCity_Sweet_1[], gText_FollowerMon_DaimynCity_Sweet_2[], gText_FollowerMon_DaimynCity_Sweet_3[];
+extern const u8 gText_FollowerMon_DaimynCity_Playful_1[], gText_FollowerMon_DaimynCity_Playful_2[], gText_FollowerMon_DaimynCity_Playful_3[];
+extern const u8 gText_FollowerMon_DaimynCity_Calm_1[], gText_FollowerMon_DaimynCity_Calm_2[], gText_FollowerMon_DaimynCity_Calm_3[];
+extern const u8 gText_FollowerMon_DaimynCity_Mischievous_1[], gText_FollowerMon_DaimynCity_Mischievous_2[], gText_FollowerMon_DaimynCity_Mischievous_3[];
+extern const u8 gText_FollowerMon_LaplazTown_Brave_1[], gText_FollowerMon_LaplazTown_Brave_2[], gText_FollowerMon_LaplazTown_Brave_3[];
+extern const u8 gText_FollowerMon_LaplazTown_Cautious_1[], gText_FollowerMon_LaplazTown_Cautious_2[], gText_FollowerMon_LaplazTown_Cautious_3[];
+extern const u8 gText_FollowerMon_LaplazTown_Sweet_1[], gText_FollowerMon_LaplazTown_Sweet_2[], gText_FollowerMon_LaplazTown_Sweet_3[];
+extern const u8 gText_FollowerMon_LaplazTown_Playful_1[], gText_FollowerMon_LaplazTown_Playful_2[], gText_FollowerMon_LaplazTown_Playful_3[];
+extern const u8 gText_FollowerMon_LaplazTown_Calm_1[], gText_FollowerMon_LaplazTown_Calm_2[], gText_FollowerMon_LaplazTown_Calm_3[];
+extern const u8 gText_FollowerMon_LaplazTown_Mischievous_1[], gText_FollowerMon_LaplazTown_Mischievous_2[], gText_FollowerMon_LaplazTown_Mischievous_3[];
+extern const u8 gText_FollowerMon_BruccieVillage_Brave_1[], gText_FollowerMon_BruccieVillage_Brave_2[], gText_FollowerMon_BruccieVillage_Brave_3[];
+extern const u8 gText_FollowerMon_BruccieVillage_Cautious_1[], gText_FollowerMon_BruccieVillage_Cautious_2[], gText_FollowerMon_BruccieVillage_Cautious_3[];
+extern const u8 gText_FollowerMon_BruccieVillage_Sweet_1[], gText_FollowerMon_BruccieVillage_Sweet_2[], gText_FollowerMon_BruccieVillage_Sweet_3[];
+extern const u8 gText_FollowerMon_BruccieVillage_Playful_1[], gText_FollowerMon_BruccieVillage_Playful_2[], gText_FollowerMon_BruccieVillage_Playful_3[];
+extern const u8 gText_FollowerMon_BruccieVillage_Calm_1[], gText_FollowerMon_BruccieVillage_Calm_2[], gText_FollowerMon_BruccieVillage_Calm_3[];
+extern const u8 gText_FollowerMon_BruccieVillage_Mischievous_1[], gText_FollowerMon_BruccieVillage_Mischievous_2[], gText_FollowerMon_BruccieVillage_Mischievous_3[];
+extern const u8 gText_FollowerMon_EmraldinQuay_Brave_1[], gText_FollowerMon_EmraldinQuay_Brave_2[], gText_FollowerMon_EmraldinQuay_Brave_3[];
+extern const u8 gText_FollowerMon_EmraldinQuay_Cautious_1[], gText_FollowerMon_EmraldinQuay_Cautious_2[], gText_FollowerMon_EmraldinQuay_Cautious_3[];
+extern const u8 gText_FollowerMon_EmraldinQuay_Sweet_1[], gText_FollowerMon_EmraldinQuay_Sweet_2[], gText_FollowerMon_EmraldinQuay_Sweet_3[];
+extern const u8 gText_FollowerMon_EmraldinQuay_Playful_1[], gText_FollowerMon_EmraldinQuay_Playful_2[], gText_FollowerMon_EmraldinQuay_Playful_3[];
+extern const u8 gText_FollowerMon_EmraldinQuay_Calm_1[], gText_FollowerMon_EmraldinQuay_Calm_2[], gText_FollowerMon_EmraldinQuay_Calm_3[];
+extern const u8 gText_FollowerMon_EmraldinQuay_Mischievous_1[], gText_FollowerMon_EmraldinQuay_Mischievous_2[], gText_FollowerMon_EmraldinQuay_Mischievous_3[];
+extern const u8 gText_FollowerMon_TsarvosaCity_Brave_1[], gText_FollowerMon_TsarvosaCity_Brave_2[], gText_FollowerMon_TsarvosaCity_Brave_3[];
+extern const u8 gText_FollowerMon_TsarvosaCity_Cautious_1[], gText_FollowerMon_TsarvosaCity_Cautious_2[], gText_FollowerMon_TsarvosaCity_Cautious_3[];
+extern const u8 gText_FollowerMon_TsarvosaCity_Sweet_1[], gText_FollowerMon_TsarvosaCity_Sweet_2[], gText_FollowerMon_TsarvosaCity_Sweet_3[];
+extern const u8 gText_FollowerMon_TsarvosaCity_Playful_1[], gText_FollowerMon_TsarvosaCity_Playful_2[], gText_FollowerMon_TsarvosaCity_Playful_3[];
+extern const u8 gText_FollowerMon_TsarvosaCity_Calm_1[], gText_FollowerMon_TsarvosaCity_Calm_2[], gText_FollowerMon_TsarvosaCity_Calm_3[];
+extern const u8 gText_FollowerMon_TsarvosaCity_Mischievous_1[], gText_FollowerMon_TsarvosaCity_Mischievous_2[], gText_FollowerMon_TsarvosaCity_Mischievous_3[];
+extern const u8 gText_FollowerMon_UteyaVillage_Brave_1[], gText_FollowerMon_UteyaVillage_Brave_2[], gText_FollowerMon_UteyaVillage_Brave_3[];
+extern const u8 gText_FollowerMon_UteyaVillage_Cautious_1[], gText_FollowerMon_UteyaVillage_Cautious_2[], gText_FollowerMon_UteyaVillage_Cautious_3[];
+extern const u8 gText_FollowerMon_UteyaVillage_Sweet_1[], gText_FollowerMon_UteyaVillage_Sweet_2[], gText_FollowerMon_UteyaVillage_Sweet_3[];
+extern const u8 gText_FollowerMon_UteyaVillage_Playful_1[], gText_FollowerMon_UteyaVillage_Playful_2[], gText_FollowerMon_UteyaVillage_Playful_3[];
+extern const u8 gText_FollowerMon_UteyaVillage_Calm_1[], gText_FollowerMon_UteyaVillage_Calm_2[], gText_FollowerMon_UteyaVillage_Calm_3[];
+extern const u8 gText_FollowerMon_UteyaVillage_Mischievous_1[], gText_FollowerMon_UteyaVillage_Mischievous_2[], gText_FollowerMon_UteyaVillage_Mischievous_3[];
+extern const u8 gText_FollowerMon_CalicinBay_Brave_1[], gText_FollowerMon_CalicinBay_Brave_2[], gText_FollowerMon_CalicinBay_Brave_3[];
+extern const u8 gText_FollowerMon_CalicinBay_Cautious_1[], gText_FollowerMon_CalicinBay_Cautious_2[], gText_FollowerMon_CalicinBay_Cautious_3[];
+extern const u8 gText_FollowerMon_CalicinBay_Sweet_1[], gText_FollowerMon_CalicinBay_Sweet_2[], gText_FollowerMon_CalicinBay_Sweet_3[];
+extern const u8 gText_FollowerMon_CalicinBay_Playful_1[], gText_FollowerMon_CalicinBay_Playful_2[], gText_FollowerMon_CalicinBay_Playful_3[];
+extern const u8 gText_FollowerMon_CalicinBay_Calm_1[], gText_FollowerMon_CalicinBay_Calm_2[], gText_FollowerMon_CalicinBay_Calm_3[];
+extern const u8 gText_FollowerMon_CalicinBay_Mischievous_1[], gText_FollowerMon_CalicinBay_Mischievous_2[], gText_FollowerMon_CalicinBay_Mischievous_3[];
+extern const u8 gText_FollowerMon_BattleFrontier_Brave_1[], gText_FollowerMon_BattleFrontier_Brave_2[], gText_FollowerMon_BattleFrontier_Brave_3[];
+extern const u8 gText_FollowerMon_BattleFrontier_Cautious_1[], gText_FollowerMon_BattleFrontier_Cautious_2[], gText_FollowerMon_BattleFrontier_Cautious_3[];
+extern const u8 gText_FollowerMon_BattleFrontier_Sweet_1[], gText_FollowerMon_BattleFrontier_Sweet_2[], gText_FollowerMon_BattleFrontier_Sweet_3[];
+extern const u8 gText_FollowerMon_BattleFrontier_Playful_1[], gText_FollowerMon_BattleFrontier_Playful_2[], gText_FollowerMon_BattleFrontier_Playful_3[];
+extern const u8 gText_FollowerMon_BattleFrontier_Calm_1[], gText_FollowerMon_BattleFrontier_Calm_2[], gText_FollowerMon_BattleFrontier_Calm_3[];
+extern const u8 gText_FollowerMon_BattleFrontier_Mischievous_1[], gText_FollowerMon_BattleFrontier_Mischievous_2[], gText_FollowerMon_BattleFrontier_Mischievous_3[];
+extern const u8 gText_FollowerMon_VarisiForest_Brave_1[], gText_FollowerMon_VarisiForest_Brave_2[], gText_FollowerMon_VarisiForest_Brave_3[];
+extern const u8 gText_FollowerMon_VarisiForest_Cautious_1[], gText_FollowerMon_VarisiForest_Cautious_2[], gText_FollowerMon_VarisiForest_Cautious_3[];
+extern const u8 gText_FollowerMon_VarisiForest_Sweet_1[], gText_FollowerMon_VarisiForest_Sweet_2[], gText_FollowerMon_VarisiForest_Sweet_3[];
+extern const u8 gText_FollowerMon_VarisiForest_Playful_1[], gText_FollowerMon_VarisiForest_Playful_2[], gText_FollowerMon_VarisiForest_Playful_3[];
+extern const u8 gText_FollowerMon_VarisiForest_Calm_1[], gText_FollowerMon_VarisiForest_Calm_2[], gText_FollowerMon_VarisiForest_Calm_3[];
+extern const u8 gText_FollowerMon_VarisiForest_Mischievous_1[], gText_FollowerMon_VarisiForest_Mischievous_2[], gText_FollowerMon_VarisiForest_Mischievous_3[];
+extern const u8 gText_FollowerMon_RubarrDesert_Brave_1[], gText_FollowerMon_RubarrDesert_Brave_2[], gText_FollowerMon_RubarrDesert_Brave_3[];
+extern const u8 gText_FollowerMon_RubarrDesert_Cautious_1[], gText_FollowerMon_RubarrDesert_Cautious_2[], gText_FollowerMon_RubarrDesert_Cautious_3[];
+extern const u8 gText_FollowerMon_RubarrDesert_Sweet_1[], gText_FollowerMon_RubarrDesert_Sweet_2[], gText_FollowerMon_RubarrDesert_Sweet_3[];
+extern const u8 gText_FollowerMon_RubarrDesert_Playful_1[], gText_FollowerMon_RubarrDesert_Playful_2[], gText_FollowerMon_RubarrDesert_Playful_3[];
+extern const u8 gText_FollowerMon_RubarrDesert_Calm_1[], gText_FollowerMon_RubarrDesert_Calm_2[], gText_FollowerMon_RubarrDesert_Calm_3[];
+extern const u8 gText_FollowerMon_RubarrDesert_Mischievous_1[], gText_FollowerMon_RubarrDesert_Mischievous_2[], gText_FollowerMon_RubarrDesert_Mischievous_3[];
+extern const u8 gText_FollowerMon_TormaCave_Brave_1[], gText_FollowerMon_TormaCave_Brave_2[], gText_FollowerMon_TormaCave_Brave_3[];
+extern const u8 gText_FollowerMon_TormaCave_Cautious_1[], gText_FollowerMon_TormaCave_Cautious_2[], gText_FollowerMon_TormaCave_Cautious_3[];
+extern const u8 gText_FollowerMon_TormaCave_Sweet_1[], gText_FollowerMon_TormaCave_Sweet_2[], gText_FollowerMon_TormaCave_Sweet_3[];
+extern const u8 gText_FollowerMon_TormaCave_Playful_1[], gText_FollowerMon_TormaCave_Playful_2[], gText_FollowerMon_TormaCave_Playful_3[];
+extern const u8 gText_FollowerMon_TormaCave_Calm_1[], gText_FollowerMon_TormaCave_Calm_2[], gText_FollowerMon_TormaCave_Calm_3[];
+extern const u8 gText_FollowerMon_TormaCave_Mischievous_1[], gText_FollowerMon_TormaCave_Mischievous_2[], gText_FollowerMon_TormaCave_Mischievous_3[];
+extern const u8 gText_FollowerMon_HeleoRanch_Brave_1[], gText_FollowerMon_HeleoRanch_Brave_2[], gText_FollowerMon_HeleoRanch_Brave_3[];
+extern const u8 gText_FollowerMon_HeleoRanch_Cautious_1[], gText_FollowerMon_HeleoRanch_Cautious_2[], gText_FollowerMon_HeleoRanch_Cautious_3[];
+extern const u8 gText_FollowerMon_HeleoRanch_Sweet_1[], gText_FollowerMon_HeleoRanch_Sweet_2[], gText_FollowerMon_HeleoRanch_Sweet_3[];
+extern const u8 gText_FollowerMon_HeleoRanch_Playful_1[], gText_FollowerMon_HeleoRanch_Playful_2[], gText_FollowerMon_HeleoRanch_Playful_3[];
+extern const u8 gText_FollowerMon_HeleoRanch_Calm_1[], gText_FollowerMon_HeleoRanch_Calm_2[], gText_FollowerMon_HeleoRanch_Calm_3[];
+extern const u8 gText_FollowerMon_HeleoRanch_Mischievous_1[], gText_FollowerMon_HeleoRanch_Mischievous_2[], gText_FollowerMon_HeleoRanch_Mischievous_3[];
+extern const u8 gText_FollowerMon_ForgottenManse_Brave_1[], gText_FollowerMon_ForgottenManse_Brave_2[], gText_FollowerMon_ForgottenManse_Brave_3[];
+extern const u8 gText_FollowerMon_ForgottenManse_Cautious_1[], gText_FollowerMon_ForgottenManse_Cautious_2[], gText_FollowerMon_ForgottenManse_Cautious_3[];
+extern const u8 gText_FollowerMon_ForgottenManse_Sweet_1[], gText_FollowerMon_ForgottenManse_Sweet_2[], gText_FollowerMon_ForgottenManse_Sweet_3[];
+extern const u8 gText_FollowerMon_ForgottenManse_Playful_1[], gText_FollowerMon_ForgottenManse_Playful_2[], gText_FollowerMon_ForgottenManse_Playful_3[];
+extern const u8 gText_FollowerMon_ForgottenManse_Calm_1[], gText_FollowerMon_ForgottenManse_Calm_2[], gText_FollowerMon_ForgottenManse_Calm_3[];
+extern const u8 gText_FollowerMon_ForgottenManse_Mischievous_1[], gText_FollowerMon_ForgottenManse_Mischievous_2[], gText_FollowerMon_ForgottenManse_Mischievous_3[];
+extern const u8 gText_FollowerMon_LakeLaplaz_Brave_1[], gText_FollowerMon_LakeLaplaz_Brave_2[], gText_FollowerMon_LakeLaplaz_Brave_3[];
+extern const u8 gText_FollowerMon_LakeLaplaz_Cautious_1[], gText_FollowerMon_LakeLaplaz_Cautious_2[], gText_FollowerMon_LakeLaplaz_Cautious_3[];
+extern const u8 gText_FollowerMon_LakeLaplaz_Sweet_1[], gText_FollowerMon_LakeLaplaz_Sweet_2[], gText_FollowerMon_LakeLaplaz_Sweet_3[];
+extern const u8 gText_FollowerMon_LakeLaplaz_Playful_1[], gText_FollowerMon_LakeLaplaz_Playful_2[], gText_FollowerMon_LakeLaplaz_Playful_3[];
+extern const u8 gText_FollowerMon_LakeLaplaz_Calm_1[], gText_FollowerMon_LakeLaplaz_Calm_2[], gText_FollowerMon_LakeLaplaz_Calm_3[];
+extern const u8 gText_FollowerMon_LakeLaplaz_Mischievous_1[], gText_FollowerMon_LakeLaplaz_Mischievous_2[], gText_FollowerMon_LakeLaplaz_Mischievous_3[];
+extern const u8 gText_FollowerMon_PeradonForest_Brave_1[], gText_FollowerMon_PeradonForest_Brave_2[], gText_FollowerMon_PeradonForest_Brave_3[];
+extern const u8 gText_FollowerMon_PeradonForest_Cautious_1[], gText_FollowerMon_PeradonForest_Cautious_2[], gText_FollowerMon_PeradonForest_Cautious_3[];
+extern const u8 gText_FollowerMon_PeradonForest_Sweet_1[], gText_FollowerMon_PeradonForest_Sweet_2[], gText_FollowerMon_PeradonForest_Sweet_3[];
+extern const u8 gText_FollowerMon_PeradonForest_Playful_1[], gText_FollowerMon_PeradonForest_Playful_2[], gText_FollowerMon_PeradonForest_Playful_3[];
+extern const u8 gText_FollowerMon_PeradonForest_Calm_1[], gText_FollowerMon_PeradonForest_Calm_2[], gText_FollowerMon_PeradonForest_Calm_3[];
+extern const u8 gText_FollowerMon_PeradonForest_Mischievous_1[], gText_FollowerMon_PeradonForest_Mischievous_2[], gText_FollowerMon_PeradonForest_Mischievous_3[];
+extern const u8 gText_FollowerMon_CarnelidgeVolcano_Brave_1[], gText_FollowerMon_CarnelidgeVolcano_Brave_2[], gText_FollowerMon_CarnelidgeVolcano_Brave_3[];
+extern const u8 gText_FollowerMon_CarnelidgeVolcano_Cautious_1[], gText_FollowerMon_CarnelidgeVolcano_Cautious_2[], gText_FollowerMon_CarnelidgeVolcano_Cautious_3[];
+extern const u8 gText_FollowerMon_CarnelidgeVolcano_Sweet_1[], gText_FollowerMon_CarnelidgeVolcano_Sweet_2[], gText_FollowerMon_CarnelidgeVolcano_Sweet_3[];
+extern const u8 gText_FollowerMon_CarnelidgeVolcano_Playful_1[], gText_FollowerMon_CarnelidgeVolcano_Playful_2[], gText_FollowerMon_CarnelidgeVolcano_Playful_3[];
+extern const u8 gText_FollowerMon_CarnelidgeVolcano_Calm_1[], gText_FollowerMon_CarnelidgeVolcano_Calm_2[], gText_FollowerMon_CarnelidgeVolcano_Calm_3[];
+extern const u8 gText_FollowerMon_CarnelidgeVolcano_Mischievous_1[], gText_FollowerMon_CarnelidgeVolcano_Mischievous_2[], gText_FollowerMon_CarnelidgeVolcano_Mischievous_3[];
+extern const u8 gText_FollowerMon_SeppireCove_Brave_1[], gText_FollowerMon_SeppireCove_Brave_2[], gText_FollowerMon_SeppireCove_Brave_3[];
+extern const u8 gText_FollowerMon_SeppireCove_Cautious_1[], gText_FollowerMon_SeppireCove_Cautious_2[], gText_FollowerMon_SeppireCove_Cautious_3[];
+extern const u8 gText_FollowerMon_SeppireCove_Sweet_1[], gText_FollowerMon_SeppireCove_Sweet_2[], gText_FollowerMon_SeppireCove_Sweet_3[];
+extern const u8 gText_FollowerMon_SeppireCove_Playful_1[], gText_FollowerMon_SeppireCove_Playful_2[], gText_FollowerMon_SeppireCove_Playful_3[];
+extern const u8 gText_FollowerMon_SeppireCove_Calm_1[], gText_FollowerMon_SeppireCove_Calm_2[], gText_FollowerMon_SeppireCove_Calm_3[];
+extern const u8 gText_FollowerMon_SeppireCove_Mischievous_1[], gText_FollowerMon_SeppireCove_Mischievous_2[], gText_FollowerMon_SeppireCove_Mischievous_3[];
+extern const u8 gText_FollowerMon_OrichelleGarden_Brave_1[], gText_FollowerMon_OrichelleGarden_Brave_2[], gText_FollowerMon_OrichelleGarden_Brave_3[];
+extern const u8 gText_FollowerMon_OrichelleGarden_Cautious_1[], gText_FollowerMon_OrichelleGarden_Cautious_2[], gText_FollowerMon_OrichelleGarden_Cautious_3[];
+extern const u8 gText_FollowerMon_OrichelleGarden_Sweet_1[], gText_FollowerMon_OrichelleGarden_Sweet_2[], gText_FollowerMon_OrichelleGarden_Sweet_3[];
+extern const u8 gText_FollowerMon_OrichelleGarden_Playful_1[], gText_FollowerMon_OrichelleGarden_Playful_2[], gText_FollowerMon_OrichelleGarden_Playful_3[];
+extern const u8 gText_FollowerMon_OrichelleGarden_Calm_1[], gText_FollowerMon_OrichelleGarden_Calm_2[], gText_FollowerMon_OrichelleGarden_Calm_3[];
+extern const u8 gText_FollowerMon_OrichelleGarden_Mischievous_1[], gText_FollowerMon_OrichelleGarden_Mischievous_2[], gText_FollowerMon_OrichelleGarden_Mischievous_3[];
+extern const u8 gText_FollowerMon_MimmettJungle_Brave_1[], gText_FollowerMon_MimmettJungle_Brave_2[], gText_FollowerMon_MimmettJungle_Brave_3[];
+extern const u8 gText_FollowerMon_MimmettJungle_Cautious_1[], gText_FollowerMon_MimmettJungle_Cautious_2[], gText_FollowerMon_MimmettJungle_Cautious_3[];
+extern const u8 gText_FollowerMon_MimmettJungle_Sweet_1[], gText_FollowerMon_MimmettJungle_Sweet_2[], gText_FollowerMon_MimmettJungle_Sweet_3[];
+extern const u8 gText_FollowerMon_MimmettJungle_Playful_1[], gText_FollowerMon_MimmettJungle_Playful_2[], gText_FollowerMon_MimmettJungle_Playful_3[];
+extern const u8 gText_FollowerMon_MimmettJungle_Calm_1[], gText_FollowerMon_MimmettJungle_Calm_2[], gText_FollowerMon_MimmettJungle_Calm_3[];
+extern const u8 gText_FollowerMon_MimmettJungle_Mischievous_1[], gText_FollowerMon_MimmettJungle_Mischievous_2[], gText_FollowerMon_MimmettJungle_Mischievous_3[];
+extern const u8 gText_FollowerMon_VictoryRoad_Brave_1[], gText_FollowerMon_VictoryRoad_Brave_2[], gText_FollowerMon_VictoryRoad_Brave_3[];
+extern const u8 gText_FollowerMon_VictoryRoad_Cautious_1[], gText_FollowerMon_VictoryRoad_Cautious_2[], gText_FollowerMon_VictoryRoad_Cautious_3[];
+extern const u8 gText_FollowerMon_VictoryRoad_Sweet_1[], gText_FollowerMon_VictoryRoad_Sweet_2[], gText_FollowerMon_VictoryRoad_Sweet_3[];
+extern const u8 gText_FollowerMon_VictoryRoad_Playful_1[], gText_FollowerMon_VictoryRoad_Playful_2[], gText_FollowerMon_VictoryRoad_Playful_3[];
+extern const u8 gText_FollowerMon_VictoryRoad_Calm_1[], gText_FollowerMon_VictoryRoad_Calm_2[], gText_FollowerMon_VictoryRoad_Calm_3[];
+extern const u8 gText_FollowerMon_VictoryRoad_Mischievous_1[], gText_FollowerMon_VictoryRoad_Mischievous_2[], gText_FollowerMon_VictoryRoad_Mischievous_3[];
+extern const u8 gText_FollowerMon_HessonPass_Brave_1[], gText_FollowerMon_HessonPass_Brave_2[], gText_FollowerMon_HessonPass_Brave_3[];
+extern const u8 gText_FollowerMon_HessonPass_Cautious_1[], gText_FollowerMon_HessonPass_Cautious_2[], gText_FollowerMon_HessonPass_Cautious_3[];
+extern const u8 gText_FollowerMon_HessonPass_Sweet_1[], gText_FollowerMon_HessonPass_Sweet_2[], gText_FollowerMon_HessonPass_Sweet_3[];
+extern const u8 gText_FollowerMon_HessonPass_Playful_1[], gText_FollowerMon_HessonPass_Playful_2[], gText_FollowerMon_HessonPass_Playful_3[];
+extern const u8 gText_FollowerMon_HessonPass_Calm_1[], gText_FollowerMon_HessonPass_Calm_2[], gText_FollowerMon_HessonPass_Calm_3[];
+extern const u8 gText_FollowerMon_HessonPass_Mischievous_1[], gText_FollowerMon_HessonPass_Mischievous_2[], gText_FollowerMon_HessonPass_Mischievous_3[];
+extern const u8 gText_FollowerMon_UteyanRuins_Brave_1[], gText_FollowerMon_UteyanRuins_Brave_2[], gText_FollowerMon_UteyanRuins_Brave_3[];
+extern const u8 gText_FollowerMon_UteyanRuins_Cautious_1[], gText_FollowerMon_UteyanRuins_Cautious_2[], gText_FollowerMon_UteyanRuins_Cautious_3[];
+extern const u8 gText_FollowerMon_UteyanRuins_Sweet_1[], gText_FollowerMon_UteyanRuins_Sweet_2[], gText_FollowerMon_UteyanRuins_Sweet_3[];
+extern const u8 gText_FollowerMon_UteyanRuins_Playful_1[], gText_FollowerMon_UteyanRuins_Playful_2[], gText_FollowerMon_UteyanRuins_Playful_3[];
+extern const u8 gText_FollowerMon_UteyanRuins_Calm_1[], gText_FollowerMon_UteyanRuins_Calm_2[], gText_FollowerMon_UteyanRuins_Calm_3[];
+extern const u8 gText_FollowerMon_UteyanRuins_Mischievous_1[], gText_FollowerMon_UteyanRuins_Mischievous_2[], gText_FollowerMon_UteyanRuins_Mischievous_3[];
+extern const u8 gText_FollowerMon_AscensionTower_Brave_1[], gText_FollowerMon_AscensionTower_Brave_2[], gText_FollowerMon_AscensionTower_Brave_3[];
+extern const u8 gText_FollowerMon_AscensionTower_Cautious_1[], gText_FollowerMon_AscensionTower_Cautious_2[], gText_FollowerMon_AscensionTower_Cautious_3[];
+extern const u8 gText_FollowerMon_AscensionTower_Sweet_1[], gText_FollowerMon_AscensionTower_Sweet_2[], gText_FollowerMon_AscensionTower_Sweet_3[];
+extern const u8 gText_FollowerMon_AscensionTower_Playful_1[], gText_FollowerMon_AscensionTower_Playful_2[], gText_FollowerMon_AscensionTower_Playful_3[];
+extern const u8 gText_FollowerMon_AscensionTower_Calm_1[], gText_FollowerMon_AscensionTower_Calm_2[], gText_FollowerMon_AscensionTower_Calm_3[];
+extern const u8 gText_FollowerMon_AscensionTower_Mischievous_1[], gText_FollowerMon_AscensionTower_Mischievous_2[], gText_FollowerMon_AscensionTower_Mischievous_3[];
+extern const u8 gText_FollowerMon_DaimynFactory_Brave_1[], gText_FollowerMon_DaimynFactory_Brave_2[], gText_FollowerMon_DaimynFactory_Brave_3[];
+extern const u8 gText_FollowerMon_DaimynFactory_Cautious_1[], gText_FollowerMon_DaimynFactory_Cautious_2[], gText_FollowerMon_DaimynFactory_Cautious_3[];
+extern const u8 gText_FollowerMon_DaimynFactory_Sweet_1[], gText_FollowerMon_DaimynFactory_Sweet_2[], gText_FollowerMon_DaimynFactory_Sweet_3[];
+extern const u8 gText_FollowerMon_DaimynFactory_Playful_1[], gText_FollowerMon_DaimynFactory_Playful_2[], gText_FollowerMon_DaimynFactory_Playful_3[];
+extern const u8 gText_FollowerMon_DaimynFactory_Calm_1[], gText_FollowerMon_DaimynFactory_Calm_2[], gText_FollowerMon_DaimynFactory_Calm_3[];
+extern const u8 gText_FollowerMon_DaimynFactory_Mischievous_1[], gText_FollowerMon_DaimynFactory_Mischievous_2[], gText_FollowerMon_DaimynFactory_Mischievous_3[];
+extern const u8 gText_FollowerMon_PlutoHQ_Brave_1[], gText_FollowerMon_PlutoHQ_Brave_2[], gText_FollowerMon_PlutoHQ_Brave_3[];
+extern const u8 gText_FollowerMon_PlutoHQ_Cautious_1[], gText_FollowerMon_PlutoHQ_Cautious_2[], gText_FollowerMon_PlutoHQ_Cautious_3[];
+extern const u8 gText_FollowerMon_PlutoHQ_Sweet_1[], gText_FollowerMon_PlutoHQ_Sweet_2[], gText_FollowerMon_PlutoHQ_Sweet_3[];
+extern const u8 gText_FollowerMon_PlutoHQ_Playful_1[], gText_FollowerMon_PlutoHQ_Playful_2[], gText_FollowerMon_PlutoHQ_Playful_3[];
+extern const u8 gText_FollowerMon_PlutoHQ_Calm_1[], gText_FollowerMon_PlutoHQ_Calm_2[], gText_FollowerMon_PlutoHQ_Calm_3[];
+extern const u8 gText_FollowerMon_PlutoHQ_Mischievous_1[], gText_FollowerMon_PlutoHQ_Mischievous_2[], gText_FollowerMon_PlutoHQ_Mischievous_3[];
+extern const u8 gText_FollowerMon_ScaldingSpa_Brave_1[], gText_FollowerMon_ScaldingSpa_Brave_2[], gText_FollowerMon_ScaldingSpa_Brave_3[];
+extern const u8 gText_FollowerMon_ScaldingSpa_Cautious_1[], gText_FollowerMon_ScaldingSpa_Cautious_2[], gText_FollowerMon_ScaldingSpa_Cautious_3[];
+extern const u8 gText_FollowerMon_ScaldingSpa_Sweet_1[], gText_FollowerMon_ScaldingSpa_Sweet_2[], gText_FollowerMon_ScaldingSpa_Sweet_3[];
+extern const u8 gText_FollowerMon_ScaldingSpa_Playful_1[], gText_FollowerMon_ScaldingSpa_Playful_2[], gText_FollowerMon_ScaldingSpa_Playful_3[];
+extern const u8 gText_FollowerMon_ScaldingSpa_Calm_1[], gText_FollowerMon_ScaldingSpa_Calm_2[], gText_FollowerMon_ScaldingSpa_Calm_3[];
+extern const u8 gText_FollowerMon_ScaldingSpa_Mischievous_1[], gText_FollowerMon_ScaldingSpa_Mischievous_2[], gText_FollowerMon_ScaldingSpa_Mischievous_3[];
+extern const u8 gText_FollowerMon_TreasureBeach_Brave_1[], gText_FollowerMon_TreasureBeach_Brave_2[], gText_FollowerMon_TreasureBeach_Brave_3[];
+extern const u8 gText_FollowerMon_TreasureBeach_Cautious_1[], gText_FollowerMon_TreasureBeach_Cautious_2[], gText_FollowerMon_TreasureBeach_Cautious_3[];
+extern const u8 gText_FollowerMon_TreasureBeach_Sweet_1[], gText_FollowerMon_TreasureBeach_Sweet_2[], gText_FollowerMon_TreasureBeach_Sweet_3[];
+extern const u8 gText_FollowerMon_TreasureBeach_Playful_1[], gText_FollowerMon_TreasureBeach_Playful_2[], gText_FollowerMon_TreasureBeach_Playful_3[];
+extern const u8 gText_FollowerMon_TreasureBeach_Calm_1[], gText_FollowerMon_TreasureBeach_Calm_2[], gText_FollowerMon_TreasureBeach_Calm_3[];
+extern const u8 gText_FollowerMon_TreasureBeach_Mischievous_1[], gText_FollowerMon_TreasureBeach_Mischievous_2[], gText_FollowerMon_TreasureBeach_Mischievous_3[];
+extern const u8 gText_FollowerMon_UltraSpace_Brave_1[], gText_FollowerMon_UltraSpace_Brave_2[], gText_FollowerMon_UltraSpace_Brave_3[];
+extern const u8 gText_FollowerMon_UltraSpace_Cautious_1[], gText_FollowerMon_UltraSpace_Cautious_2[], gText_FollowerMon_UltraSpace_Cautious_3[];
+extern const u8 gText_FollowerMon_UltraSpace_Sweet_1[], gText_FollowerMon_UltraSpace_Sweet_2[], gText_FollowerMon_UltraSpace_Sweet_3[];
+extern const u8 gText_FollowerMon_UltraSpace_Playful_1[], gText_FollowerMon_UltraSpace_Playful_2[], gText_FollowerMon_UltraSpace_Playful_3[];
+extern const u8 gText_FollowerMon_UltraSpace_Calm_1[], gText_FollowerMon_UltraSpace_Calm_2[], gText_FollowerMon_UltraSpace_Calm_3[];
+extern const u8 gText_FollowerMon_UltraSpace_Mischievous_1[], gText_FollowerMon_UltraSpace_Mischievous_2[], gText_FollowerMon_UltraSpace_Mischievous_3[];
+extern const u8 gText_FollowerMon_GrassyRoute_Brave_1[], gText_FollowerMon_GrassyRoute_Brave_2[], gText_FollowerMon_GrassyRoute_Brave_3[];
+extern const u8 gText_FollowerMon_GrassyRoute_Cautious_1[], gText_FollowerMon_GrassyRoute_Cautious_2[], gText_FollowerMon_GrassyRoute_Cautious_3[];
+extern const u8 gText_FollowerMon_GrassyRoute_Sweet_1[], gText_FollowerMon_GrassyRoute_Sweet_2[], gText_FollowerMon_GrassyRoute_Sweet_3[];
+extern const u8 gText_FollowerMon_GrassyRoute_Playful_1[], gText_FollowerMon_GrassyRoute_Playful_2[], gText_FollowerMon_GrassyRoute_Playful_3[];
+extern const u8 gText_FollowerMon_GrassyRoute_Calm_1[], gText_FollowerMon_GrassyRoute_Calm_2[], gText_FollowerMon_GrassyRoute_Calm_3[];
+extern const u8 gText_FollowerMon_GrassyRoute_Mischievous_1[], gText_FollowerMon_GrassyRoute_Mischievous_2[], gText_FollowerMon_GrassyRoute_Mischievous_3[];
+extern const u8 gText_FollowerMon_CliffyRoute_Brave_1[], gText_FollowerMon_CliffyRoute_Brave_2[], gText_FollowerMon_CliffyRoute_Brave_3[];
+extern const u8 gText_FollowerMon_CliffyRoute_Cautious_1[], gText_FollowerMon_CliffyRoute_Cautious_2[], gText_FollowerMon_CliffyRoute_Cautious_3[];
+extern const u8 gText_FollowerMon_CliffyRoute_Sweet_1[], gText_FollowerMon_CliffyRoute_Sweet_2[], gText_FollowerMon_CliffyRoute_Sweet_3[];
+extern const u8 gText_FollowerMon_CliffyRoute_Playful_1[], gText_FollowerMon_CliffyRoute_Playful_2[], gText_FollowerMon_CliffyRoute_Playful_3[];
+extern const u8 gText_FollowerMon_CliffyRoute_Calm_1[], gText_FollowerMon_CliffyRoute_Calm_2[], gText_FollowerMon_CliffyRoute_Calm_3[];
+extern const u8 gText_FollowerMon_CliffyRoute_Mischievous_1[], gText_FollowerMon_CliffyRoute_Mischievous_2[], gText_FollowerMon_CliffyRoute_Mischievous_3[];
+extern const u8 gText_FollowerMon_RiverRoute_Brave_1[], gText_FollowerMon_RiverRoute_Brave_2[], gText_FollowerMon_RiverRoute_Brave_3[];
+extern const u8 gText_FollowerMon_RiverRoute_Cautious_1[], gText_FollowerMon_RiverRoute_Cautious_2[], gText_FollowerMon_RiverRoute_Cautious_3[];
+extern const u8 gText_FollowerMon_RiverRoute_Sweet_1[], gText_FollowerMon_RiverRoute_Sweet_2[], gText_FollowerMon_RiverRoute_Sweet_3[];
+extern const u8 gText_FollowerMon_RiverRoute_Playful_1[], gText_FollowerMon_RiverRoute_Playful_2[], gText_FollowerMon_RiverRoute_Playful_3[];
+extern const u8 gText_FollowerMon_RiverRoute_Calm_1[], gText_FollowerMon_RiverRoute_Calm_2[], gText_FollowerMon_RiverRoute_Calm_3[];
+extern const u8 gText_FollowerMon_RiverRoute_Mischievous_1[], gText_FollowerMon_RiverRoute_Mischievous_2[], gText_FollowerMon_RiverRoute_Mischievous_3[];
+extern const u8 gText_FollowerMon_MountainRoute_Brave_1[], gText_FollowerMon_MountainRoute_Brave_2[], gText_FollowerMon_MountainRoute_Brave_3[];
+extern const u8 gText_FollowerMon_MountainRoute_Cautious_1[], gText_FollowerMon_MountainRoute_Cautious_2[], gText_FollowerMon_MountainRoute_Cautious_3[];
+extern const u8 gText_FollowerMon_MountainRoute_Sweet_1[], gText_FollowerMon_MountainRoute_Sweet_2[], gText_FollowerMon_MountainRoute_Sweet_3[];
+extern const u8 gText_FollowerMon_MountainRoute_Playful_1[], gText_FollowerMon_MountainRoute_Playful_2[], gText_FollowerMon_MountainRoute_Playful_3[];
+extern const u8 gText_FollowerMon_MountainRoute_Calm_1[], gText_FollowerMon_MountainRoute_Calm_2[], gText_FollowerMon_MountainRoute_Calm_3[];
+extern const u8 gText_FollowerMon_MountainRoute_Mischievous_1[], gText_FollowerMon_MountainRoute_Mischievous_2[], gText_FollowerMon_MountainRoute_Mischievous_3[];
+extern const u8 gText_FollowerMon_BeachRoute_Brave_1[], gText_FollowerMon_BeachRoute_Brave_2[], gText_FollowerMon_BeachRoute_Brave_3[];
+extern const u8 gText_FollowerMon_BeachRoute_Cautious_1[], gText_FollowerMon_BeachRoute_Cautious_2[], gText_FollowerMon_BeachRoute_Cautious_3[];
+extern const u8 gText_FollowerMon_BeachRoute_Sweet_1[], gText_FollowerMon_BeachRoute_Sweet_2[], gText_FollowerMon_BeachRoute_Sweet_3[];
+extern const u8 gText_FollowerMon_BeachRoute_Playful_1[], gText_FollowerMon_BeachRoute_Playful_2[], gText_FollowerMon_BeachRoute_Playful_3[];
+extern const u8 gText_FollowerMon_BeachRoute_Calm_1[], gText_FollowerMon_BeachRoute_Calm_2[], gText_FollowerMon_BeachRoute_Calm_3[];
+extern const u8 gText_FollowerMon_BeachRoute_Mischievous_1[], gText_FollowerMon_BeachRoute_Mischievous_2[], gText_FollowerMon_BeachRoute_Mischievous_3[];
+extern const u8 gText_FollowerMon_OceanRoute_Brave_1[], gText_FollowerMon_OceanRoute_Brave_2[], gText_FollowerMon_OceanRoute_Brave_3[];
+extern const u8 gText_FollowerMon_OceanRoute_Cautious_1[], gText_FollowerMon_OceanRoute_Cautious_2[], gText_FollowerMon_OceanRoute_Cautious_3[];
+extern const u8 gText_FollowerMon_OceanRoute_Sweet_1[], gText_FollowerMon_OceanRoute_Sweet_2[], gText_FollowerMon_OceanRoute_Sweet_3[];
+extern const u8 gText_FollowerMon_OceanRoute_Playful_1[], gText_FollowerMon_OceanRoute_Playful_2[], gText_FollowerMon_OceanRoute_Playful_3[];
+extern const u8 gText_FollowerMon_OceanRoute_Calm_1[], gText_FollowerMon_OceanRoute_Calm_2[], gText_FollowerMon_OceanRoute_Calm_3[];
+extern const u8 gText_FollowerMon_OceanRoute_Mischievous_1[], gText_FollowerMon_OceanRoute_Mischievous_2[], gText_FollowerMon_OceanRoute_Mischievous_3[];
+extern const u8 gText_FollowerMon_MarshRoute_Brave_1[], gText_FollowerMon_MarshRoute_Brave_2[], gText_FollowerMon_MarshRoute_Brave_3[];
+extern const u8 gText_FollowerMon_MarshRoute_Cautious_1[], gText_FollowerMon_MarshRoute_Cautious_2[], gText_FollowerMon_MarshRoute_Cautious_3[];
+extern const u8 gText_FollowerMon_MarshRoute_Sweet_1[], gText_FollowerMon_MarshRoute_Sweet_2[], gText_FollowerMon_MarshRoute_Sweet_3[];
+extern const u8 gText_FollowerMon_MarshRoute_Playful_1[], gText_FollowerMon_MarshRoute_Playful_2[], gText_FollowerMon_MarshRoute_Playful_3[];
+extern const u8 gText_FollowerMon_MarshRoute_Calm_1[], gText_FollowerMon_MarshRoute_Calm_2[], gText_FollowerMon_MarshRoute_Calm_3[];
+extern const u8 gText_FollowerMon_MarshRoute_Mischievous_1[], gText_FollowerMon_MarshRoute_Mischievous_2[], gText_FollowerMon_MarshRoute_Mischievous_3[];
+extern const u8 gText_FollowerMon_SnowyRoute_Brave_1[], gText_FollowerMon_SnowyRoute_Brave_2[], gText_FollowerMon_SnowyRoute_Brave_3[];
+extern const u8 gText_FollowerMon_SnowyRoute_Cautious_1[], gText_FollowerMon_SnowyRoute_Cautious_2[], gText_FollowerMon_SnowyRoute_Cautious_3[];
+extern const u8 gText_FollowerMon_SnowyRoute_Sweet_1[], gText_FollowerMon_SnowyRoute_Sweet_2[], gText_FollowerMon_SnowyRoute_Sweet_3[];
+extern const u8 gText_FollowerMon_SnowyRoute_Playful_1[], gText_FollowerMon_SnowyRoute_Playful_2[], gText_FollowerMon_SnowyRoute_Playful_3[];
+extern const u8 gText_FollowerMon_SnowyRoute_Calm_1[], gText_FollowerMon_SnowyRoute_Calm_2[], gText_FollowerMon_SnowyRoute_Calm_3[];
+extern const u8 gText_FollowerMon_SnowyRoute_Mischievous_1[], gText_FollowerMon_SnowyRoute_Mischievous_2[], gText_FollowerMon_SnowyRoute_Mischievous_3[];
+
+static const struct FollowerLinePool sLinePools[NUM_LINE_THEMES][NUM_PERSONALITIES] =
+{
+	[THEME_GENERIC] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_Generic_Brave_1, gText_FollowerMon_Generic_Brave_2, gText_FollowerMon_Generic_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_Generic_Cautious_1, gText_FollowerMon_Generic_Cautious_2, gText_FollowerMon_Generic_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_Generic_Sweet_1, gText_FollowerMon_Generic_Sweet_2, gText_FollowerMon_Generic_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_Generic_Playful_1, gText_FollowerMon_Generic_Playful_2, gText_FollowerMon_Generic_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_Generic_Calm_1, gText_FollowerMon_Generic_Calm_2, gText_FollowerMon_Generic_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_Generic_Mischievous_1, gText_FollowerMon_Generic_Mischievous_2, gText_FollowerMon_Generic_Mischievous_3),
+	},
+	[THEME_ANTHRA_TOWN] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_AnthraTown_Brave_1, gText_FollowerMon_AnthraTown_Brave_2, gText_FollowerMon_AnthraTown_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_AnthraTown_Cautious_1, gText_FollowerMon_AnthraTown_Cautious_2, gText_FollowerMon_AnthraTown_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_AnthraTown_Sweet_1, gText_FollowerMon_AnthraTown_Sweet_2, gText_FollowerMon_AnthraTown_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_AnthraTown_Playful_1, gText_FollowerMon_AnthraTown_Playful_2, gText_FollowerMon_AnthraTown_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_AnthraTown_Calm_1, gText_FollowerMon_AnthraTown_Calm_2, gText_FollowerMon_AnthraTown_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_AnthraTown_Mischievous_1, gText_FollowerMon_AnthraTown_Mischievous_2, gText_FollowerMon_AnthraTown_Mischievous_3),
+	},
+	[THEME_OLENIC_TOWN] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_OlenicTown_Brave_1, gText_FollowerMon_OlenicTown_Brave_2, gText_FollowerMon_OlenicTown_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_OlenicTown_Cautious_1, gText_FollowerMon_OlenicTown_Cautious_2, gText_FollowerMon_OlenicTown_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_OlenicTown_Sweet_1, gText_FollowerMon_OlenicTown_Sweet_2, gText_FollowerMon_OlenicTown_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_OlenicTown_Playful_1, gText_FollowerMon_OlenicTown_Playful_2, gText_FollowerMon_OlenicTown_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_OlenicTown_Calm_1, gText_FollowerMon_OlenicTown_Calm_2, gText_FollowerMon_OlenicTown_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_OlenicTown_Mischievous_1, gText_FollowerMon_OlenicTown_Mischievous_2, gText_FollowerMon_OlenicTown_Mischievous_3),
+	},
+	[THEME_RHODANZI_CITY] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_RhodanziCity_Brave_1, gText_FollowerMon_RhodanziCity_Brave_2, gText_FollowerMon_RhodanziCity_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_RhodanziCity_Cautious_1, gText_FollowerMon_RhodanziCity_Cautious_2, gText_FollowerMon_RhodanziCity_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_RhodanziCity_Sweet_1, gText_FollowerMon_RhodanziCity_Sweet_2, gText_FollowerMon_RhodanziCity_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_RhodanziCity_Playful_1, gText_FollowerMon_RhodanziCity_Playful_2, gText_FollowerMon_RhodanziCity_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_RhodanziCity_Calm_1, gText_FollowerMon_RhodanziCity_Calm_2, gText_FollowerMon_RhodanziCity_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_RhodanziCity_Mischievous_1, gText_FollowerMon_RhodanziCity_Mischievous_2, gText_FollowerMon_RhodanziCity_Mischievous_3),
+	},
+	[THEME_FERROX_VILLAGE] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_FerroxVillage_Brave_1, gText_FollowerMon_FerroxVillage_Brave_2, gText_FollowerMon_FerroxVillage_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_FerroxVillage_Cautious_1, gText_FollowerMon_FerroxVillage_Cautious_2, gText_FollowerMon_FerroxVillage_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_FerroxVillage_Sweet_1, gText_FollowerMon_FerroxVillage_Sweet_2, gText_FollowerMon_FerroxVillage_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_FerroxVillage_Playful_1, gText_FollowerMon_FerroxVillage_Playful_2, gText_FollowerMon_FerroxVillage_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_FerroxVillage_Calm_1, gText_FollowerMon_FerroxVillage_Calm_2, gText_FollowerMon_FerroxVillage_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_FerroxVillage_Mischievous_1, gText_FollowerMon_FerroxVillage_Mischievous_2, gText_FollowerMon_FerroxVillage_Mischievous_3),
+	},
+	[THEME_HELEO_CITY] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_HeleoCity_Brave_1, gText_FollowerMon_HeleoCity_Brave_2, gText_FollowerMon_HeleoCity_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_HeleoCity_Cautious_1, gText_FollowerMon_HeleoCity_Cautious_2, gText_FollowerMon_HeleoCity_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_HeleoCity_Sweet_1, gText_FollowerMon_HeleoCity_Sweet_2, gText_FollowerMon_HeleoCity_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_HeleoCity_Playful_1, gText_FollowerMon_HeleoCity_Playful_2, gText_FollowerMon_HeleoCity_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_HeleoCity_Calm_1, gText_FollowerMon_HeleoCity_Calm_2, gText_FollowerMon_HeleoCity_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_HeleoCity_Mischievous_1, gText_FollowerMon_HeleoCity_Mischievous_2, gText_FollowerMon_HeleoCity_Mischievous_3),
+	},
+	[THEME_DAIMYN_CITY] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_DaimynCity_Brave_1, gText_FollowerMon_DaimynCity_Brave_2, gText_FollowerMon_DaimynCity_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_DaimynCity_Cautious_1, gText_FollowerMon_DaimynCity_Cautious_2, gText_FollowerMon_DaimynCity_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_DaimynCity_Sweet_1, gText_FollowerMon_DaimynCity_Sweet_2, gText_FollowerMon_DaimynCity_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_DaimynCity_Playful_1, gText_FollowerMon_DaimynCity_Playful_2, gText_FollowerMon_DaimynCity_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_DaimynCity_Calm_1, gText_FollowerMon_DaimynCity_Calm_2, gText_FollowerMon_DaimynCity_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_DaimynCity_Mischievous_1, gText_FollowerMon_DaimynCity_Mischievous_2, gText_FollowerMon_DaimynCity_Mischievous_3),
+	},
+	[THEME_LAPLAZ_TOWN] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_LaplazTown_Brave_1, gText_FollowerMon_LaplazTown_Brave_2, gText_FollowerMon_LaplazTown_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_LaplazTown_Cautious_1, gText_FollowerMon_LaplazTown_Cautious_2, gText_FollowerMon_LaplazTown_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_LaplazTown_Sweet_1, gText_FollowerMon_LaplazTown_Sweet_2, gText_FollowerMon_LaplazTown_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_LaplazTown_Playful_1, gText_FollowerMon_LaplazTown_Playful_2, gText_FollowerMon_LaplazTown_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_LaplazTown_Calm_1, gText_FollowerMon_LaplazTown_Calm_2, gText_FollowerMon_LaplazTown_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_LaplazTown_Mischievous_1, gText_FollowerMon_LaplazTown_Mischievous_2, gText_FollowerMon_LaplazTown_Mischievous_3),
+	},
+	[THEME_BRUCCIE_VILLAGE] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_BruccieVillage_Brave_1, gText_FollowerMon_BruccieVillage_Brave_2, gText_FollowerMon_BruccieVillage_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_BruccieVillage_Cautious_1, gText_FollowerMon_BruccieVillage_Cautious_2, gText_FollowerMon_BruccieVillage_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_BruccieVillage_Sweet_1, gText_FollowerMon_BruccieVillage_Sweet_2, gText_FollowerMon_BruccieVillage_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_BruccieVillage_Playful_1, gText_FollowerMon_BruccieVillage_Playful_2, gText_FollowerMon_BruccieVillage_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_BruccieVillage_Calm_1, gText_FollowerMon_BruccieVillage_Calm_2, gText_FollowerMon_BruccieVillage_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_BruccieVillage_Mischievous_1, gText_FollowerMon_BruccieVillage_Mischievous_2, gText_FollowerMon_BruccieVillage_Mischievous_3),
+	},
+	[THEME_EMRALDIN_QUAY] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_EmraldinQuay_Brave_1, gText_FollowerMon_EmraldinQuay_Brave_2, gText_FollowerMon_EmraldinQuay_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_EmraldinQuay_Cautious_1, gText_FollowerMon_EmraldinQuay_Cautious_2, gText_FollowerMon_EmraldinQuay_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_EmraldinQuay_Sweet_1, gText_FollowerMon_EmraldinQuay_Sweet_2, gText_FollowerMon_EmraldinQuay_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_EmraldinQuay_Playful_1, gText_FollowerMon_EmraldinQuay_Playful_2, gText_FollowerMon_EmraldinQuay_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_EmraldinQuay_Calm_1, gText_FollowerMon_EmraldinQuay_Calm_2, gText_FollowerMon_EmraldinQuay_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_EmraldinQuay_Mischievous_1, gText_FollowerMon_EmraldinQuay_Mischievous_2, gText_FollowerMon_EmraldinQuay_Mischievous_3),
+	},
+	[THEME_TSARVOSA_CITY] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_TsarvosaCity_Brave_1, gText_FollowerMon_TsarvosaCity_Brave_2, gText_FollowerMon_TsarvosaCity_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_TsarvosaCity_Cautious_1, gText_FollowerMon_TsarvosaCity_Cautious_2, gText_FollowerMon_TsarvosaCity_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_TsarvosaCity_Sweet_1, gText_FollowerMon_TsarvosaCity_Sweet_2, gText_FollowerMon_TsarvosaCity_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_TsarvosaCity_Playful_1, gText_FollowerMon_TsarvosaCity_Playful_2, gText_FollowerMon_TsarvosaCity_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_TsarvosaCity_Calm_1, gText_FollowerMon_TsarvosaCity_Calm_2, gText_FollowerMon_TsarvosaCity_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_TsarvosaCity_Mischievous_1, gText_FollowerMon_TsarvosaCity_Mischievous_2, gText_FollowerMon_TsarvosaCity_Mischievous_3),
+	},
+	[THEME_UTEYA_VILLAGE] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_UteyaVillage_Brave_1, gText_FollowerMon_UteyaVillage_Brave_2, gText_FollowerMon_UteyaVillage_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_UteyaVillage_Cautious_1, gText_FollowerMon_UteyaVillage_Cautious_2, gText_FollowerMon_UteyaVillage_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_UteyaVillage_Sweet_1, gText_FollowerMon_UteyaVillage_Sweet_2, gText_FollowerMon_UteyaVillage_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_UteyaVillage_Playful_1, gText_FollowerMon_UteyaVillage_Playful_2, gText_FollowerMon_UteyaVillage_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_UteyaVillage_Calm_1, gText_FollowerMon_UteyaVillage_Calm_2, gText_FollowerMon_UteyaVillage_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_UteyaVillage_Mischievous_1, gText_FollowerMon_UteyaVillage_Mischievous_2, gText_FollowerMon_UteyaVillage_Mischievous_3),
+	},
+	[THEME_CALICIN_BAY] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_CalicinBay_Brave_1, gText_FollowerMon_CalicinBay_Brave_2, gText_FollowerMon_CalicinBay_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_CalicinBay_Cautious_1, gText_FollowerMon_CalicinBay_Cautious_2, gText_FollowerMon_CalicinBay_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_CalicinBay_Sweet_1, gText_FollowerMon_CalicinBay_Sweet_2, gText_FollowerMon_CalicinBay_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_CalicinBay_Playful_1, gText_FollowerMon_CalicinBay_Playful_2, gText_FollowerMon_CalicinBay_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_CalicinBay_Calm_1, gText_FollowerMon_CalicinBay_Calm_2, gText_FollowerMon_CalicinBay_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_CalicinBay_Mischievous_1, gText_FollowerMon_CalicinBay_Mischievous_2, gText_FollowerMon_CalicinBay_Mischievous_3),
+	},
+	[THEME_BATTLE_FRONTIER] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_BattleFrontier_Brave_1, gText_FollowerMon_BattleFrontier_Brave_2, gText_FollowerMon_BattleFrontier_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_BattleFrontier_Cautious_1, gText_FollowerMon_BattleFrontier_Cautious_2, gText_FollowerMon_BattleFrontier_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_BattleFrontier_Sweet_1, gText_FollowerMon_BattleFrontier_Sweet_2, gText_FollowerMon_BattleFrontier_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_BattleFrontier_Playful_1, gText_FollowerMon_BattleFrontier_Playful_2, gText_FollowerMon_BattleFrontier_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_BattleFrontier_Calm_1, gText_FollowerMon_BattleFrontier_Calm_2, gText_FollowerMon_BattleFrontier_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_BattleFrontier_Mischievous_1, gText_FollowerMon_BattleFrontier_Mischievous_2, gText_FollowerMon_BattleFrontier_Mischievous_3),
+	},
+	[THEME_VARISI_FOREST] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_VarisiForest_Brave_1, gText_FollowerMon_VarisiForest_Brave_2, gText_FollowerMon_VarisiForest_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_VarisiForest_Cautious_1, gText_FollowerMon_VarisiForest_Cautious_2, gText_FollowerMon_VarisiForest_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_VarisiForest_Sweet_1, gText_FollowerMon_VarisiForest_Sweet_2, gText_FollowerMon_VarisiForest_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_VarisiForest_Playful_1, gText_FollowerMon_VarisiForest_Playful_2, gText_FollowerMon_VarisiForest_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_VarisiForest_Calm_1, gText_FollowerMon_VarisiForest_Calm_2, gText_FollowerMon_VarisiForest_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_VarisiForest_Mischievous_1, gText_FollowerMon_VarisiForest_Mischievous_2, gText_FollowerMon_VarisiForest_Mischievous_3),
+	},
+	[THEME_RUBARR_DESERT] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_RubarrDesert_Brave_1, gText_FollowerMon_RubarrDesert_Brave_2, gText_FollowerMon_RubarrDesert_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_RubarrDesert_Cautious_1, gText_FollowerMon_RubarrDesert_Cautious_2, gText_FollowerMon_RubarrDesert_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_RubarrDesert_Sweet_1, gText_FollowerMon_RubarrDesert_Sweet_2, gText_FollowerMon_RubarrDesert_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_RubarrDesert_Playful_1, gText_FollowerMon_RubarrDesert_Playful_2, gText_FollowerMon_RubarrDesert_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_RubarrDesert_Calm_1, gText_FollowerMon_RubarrDesert_Calm_2, gText_FollowerMon_RubarrDesert_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_RubarrDesert_Mischievous_1, gText_FollowerMon_RubarrDesert_Mischievous_2, gText_FollowerMon_RubarrDesert_Mischievous_3),
+	},
+	[THEME_TORMA_CAVE] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_TormaCave_Brave_1, gText_FollowerMon_TormaCave_Brave_2, gText_FollowerMon_TormaCave_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_TormaCave_Cautious_1, gText_FollowerMon_TormaCave_Cautious_2, gText_FollowerMon_TormaCave_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_TormaCave_Sweet_1, gText_FollowerMon_TormaCave_Sweet_2, gText_FollowerMon_TormaCave_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_TormaCave_Playful_1, gText_FollowerMon_TormaCave_Playful_2, gText_FollowerMon_TormaCave_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_TormaCave_Calm_1, gText_FollowerMon_TormaCave_Calm_2, gText_FollowerMon_TormaCave_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_TormaCave_Mischievous_1, gText_FollowerMon_TormaCave_Mischievous_2, gText_FollowerMon_TormaCave_Mischievous_3),
+	},
+	[THEME_HELEO_RANCH] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_HeleoRanch_Brave_1, gText_FollowerMon_HeleoRanch_Brave_2, gText_FollowerMon_HeleoRanch_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_HeleoRanch_Cautious_1, gText_FollowerMon_HeleoRanch_Cautious_2, gText_FollowerMon_HeleoRanch_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_HeleoRanch_Sweet_1, gText_FollowerMon_HeleoRanch_Sweet_2, gText_FollowerMon_HeleoRanch_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_HeleoRanch_Playful_1, gText_FollowerMon_HeleoRanch_Playful_2, gText_FollowerMon_HeleoRanch_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_HeleoRanch_Calm_1, gText_FollowerMon_HeleoRanch_Calm_2, gText_FollowerMon_HeleoRanch_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_HeleoRanch_Mischievous_1, gText_FollowerMon_HeleoRanch_Mischievous_2, gText_FollowerMon_HeleoRanch_Mischievous_3),
+	},
+	[THEME_FORGOTTEN_MANSE] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_ForgottenManse_Brave_1, gText_FollowerMon_ForgottenManse_Brave_2, gText_FollowerMon_ForgottenManse_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_ForgottenManse_Cautious_1, gText_FollowerMon_ForgottenManse_Cautious_2, gText_FollowerMon_ForgottenManse_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_ForgottenManse_Sweet_1, gText_FollowerMon_ForgottenManse_Sweet_2, gText_FollowerMon_ForgottenManse_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_ForgottenManse_Playful_1, gText_FollowerMon_ForgottenManse_Playful_2, gText_FollowerMon_ForgottenManse_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_ForgottenManse_Calm_1, gText_FollowerMon_ForgottenManse_Calm_2, gText_FollowerMon_ForgottenManse_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_ForgottenManse_Mischievous_1, gText_FollowerMon_ForgottenManse_Mischievous_2, gText_FollowerMon_ForgottenManse_Mischievous_3),
+	},
+	[THEME_LAKE_LAPLAZ] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_LakeLaplaz_Brave_1, gText_FollowerMon_LakeLaplaz_Brave_2, gText_FollowerMon_LakeLaplaz_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_LakeLaplaz_Cautious_1, gText_FollowerMon_LakeLaplaz_Cautious_2, gText_FollowerMon_LakeLaplaz_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_LakeLaplaz_Sweet_1, gText_FollowerMon_LakeLaplaz_Sweet_2, gText_FollowerMon_LakeLaplaz_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_LakeLaplaz_Playful_1, gText_FollowerMon_LakeLaplaz_Playful_2, gText_FollowerMon_LakeLaplaz_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_LakeLaplaz_Calm_1, gText_FollowerMon_LakeLaplaz_Calm_2, gText_FollowerMon_LakeLaplaz_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_LakeLaplaz_Mischievous_1, gText_FollowerMon_LakeLaplaz_Mischievous_2, gText_FollowerMon_LakeLaplaz_Mischievous_3),
+	},
+	[THEME_PERADON_FOREST] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_PeradonForest_Brave_1, gText_FollowerMon_PeradonForest_Brave_2, gText_FollowerMon_PeradonForest_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_PeradonForest_Cautious_1, gText_FollowerMon_PeradonForest_Cautious_2, gText_FollowerMon_PeradonForest_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_PeradonForest_Sweet_1, gText_FollowerMon_PeradonForest_Sweet_2, gText_FollowerMon_PeradonForest_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_PeradonForest_Playful_1, gText_FollowerMon_PeradonForest_Playful_2, gText_FollowerMon_PeradonForest_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_PeradonForest_Calm_1, gText_FollowerMon_PeradonForest_Calm_2, gText_FollowerMon_PeradonForest_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_PeradonForest_Mischievous_1, gText_FollowerMon_PeradonForest_Mischievous_2, gText_FollowerMon_PeradonForest_Mischievous_3),
+	},
+	[THEME_CARNELIDGE_VOLCANO] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_CarnelidgeVolcano_Brave_1, gText_FollowerMon_CarnelidgeVolcano_Brave_2, gText_FollowerMon_CarnelidgeVolcano_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_CarnelidgeVolcano_Cautious_1, gText_FollowerMon_CarnelidgeVolcano_Cautious_2, gText_FollowerMon_CarnelidgeVolcano_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_CarnelidgeVolcano_Sweet_1, gText_FollowerMon_CarnelidgeVolcano_Sweet_2, gText_FollowerMon_CarnelidgeVolcano_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_CarnelidgeVolcano_Playful_1, gText_FollowerMon_CarnelidgeVolcano_Playful_2, gText_FollowerMon_CarnelidgeVolcano_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_CarnelidgeVolcano_Calm_1, gText_FollowerMon_CarnelidgeVolcano_Calm_2, gText_FollowerMon_CarnelidgeVolcano_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_CarnelidgeVolcano_Mischievous_1, gText_FollowerMon_CarnelidgeVolcano_Mischievous_2, gText_FollowerMon_CarnelidgeVolcano_Mischievous_3),
+	},
+	[THEME_SEPPIRE_COVE] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_SeppireCove_Brave_1, gText_FollowerMon_SeppireCove_Brave_2, gText_FollowerMon_SeppireCove_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_SeppireCove_Cautious_1, gText_FollowerMon_SeppireCove_Cautious_2, gText_FollowerMon_SeppireCove_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_SeppireCove_Sweet_1, gText_FollowerMon_SeppireCove_Sweet_2, gText_FollowerMon_SeppireCove_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_SeppireCove_Playful_1, gText_FollowerMon_SeppireCove_Playful_2, gText_FollowerMon_SeppireCove_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_SeppireCove_Calm_1, gText_FollowerMon_SeppireCove_Calm_2, gText_FollowerMon_SeppireCove_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_SeppireCove_Mischievous_1, gText_FollowerMon_SeppireCove_Mischievous_2, gText_FollowerMon_SeppireCove_Mischievous_3),
+	},
+	[THEME_ORICHELLE_GARDEN] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_OrichelleGarden_Brave_1, gText_FollowerMon_OrichelleGarden_Brave_2, gText_FollowerMon_OrichelleGarden_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_OrichelleGarden_Cautious_1, gText_FollowerMon_OrichelleGarden_Cautious_2, gText_FollowerMon_OrichelleGarden_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_OrichelleGarden_Sweet_1, gText_FollowerMon_OrichelleGarden_Sweet_2, gText_FollowerMon_OrichelleGarden_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_OrichelleGarden_Playful_1, gText_FollowerMon_OrichelleGarden_Playful_2, gText_FollowerMon_OrichelleGarden_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_OrichelleGarden_Calm_1, gText_FollowerMon_OrichelleGarden_Calm_2, gText_FollowerMon_OrichelleGarden_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_OrichelleGarden_Mischievous_1, gText_FollowerMon_OrichelleGarden_Mischievous_2, gText_FollowerMon_OrichelleGarden_Mischievous_3),
+	},
+	[THEME_MIMMETT_JUNGLE] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_MimmettJungle_Brave_1, gText_FollowerMon_MimmettJungle_Brave_2, gText_FollowerMon_MimmettJungle_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_MimmettJungle_Cautious_1, gText_FollowerMon_MimmettJungle_Cautious_2, gText_FollowerMon_MimmettJungle_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_MimmettJungle_Sweet_1, gText_FollowerMon_MimmettJungle_Sweet_2, gText_FollowerMon_MimmettJungle_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_MimmettJungle_Playful_1, gText_FollowerMon_MimmettJungle_Playful_2, gText_FollowerMon_MimmettJungle_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_MimmettJungle_Calm_1, gText_FollowerMon_MimmettJungle_Calm_2, gText_FollowerMon_MimmettJungle_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_MimmettJungle_Mischievous_1, gText_FollowerMon_MimmettJungle_Mischievous_2, gText_FollowerMon_MimmettJungle_Mischievous_3),
+	},
+	[THEME_VICTORY_ROAD] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_VictoryRoad_Brave_1, gText_FollowerMon_VictoryRoad_Brave_2, gText_FollowerMon_VictoryRoad_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_VictoryRoad_Cautious_1, gText_FollowerMon_VictoryRoad_Cautious_2, gText_FollowerMon_VictoryRoad_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_VictoryRoad_Sweet_1, gText_FollowerMon_VictoryRoad_Sweet_2, gText_FollowerMon_VictoryRoad_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_VictoryRoad_Playful_1, gText_FollowerMon_VictoryRoad_Playful_2, gText_FollowerMon_VictoryRoad_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_VictoryRoad_Calm_1, gText_FollowerMon_VictoryRoad_Calm_2, gText_FollowerMon_VictoryRoad_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_VictoryRoad_Mischievous_1, gText_FollowerMon_VictoryRoad_Mischievous_2, gText_FollowerMon_VictoryRoad_Mischievous_3),
+	},
+	[THEME_HESSON_PASS] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_HessonPass_Brave_1, gText_FollowerMon_HessonPass_Brave_2, gText_FollowerMon_HessonPass_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_HessonPass_Cautious_1, gText_FollowerMon_HessonPass_Cautious_2, gText_FollowerMon_HessonPass_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_HessonPass_Sweet_1, gText_FollowerMon_HessonPass_Sweet_2, gText_FollowerMon_HessonPass_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_HessonPass_Playful_1, gText_FollowerMon_HessonPass_Playful_2, gText_FollowerMon_HessonPass_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_HessonPass_Calm_1, gText_FollowerMon_HessonPass_Calm_2, gText_FollowerMon_HessonPass_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_HessonPass_Mischievous_1, gText_FollowerMon_HessonPass_Mischievous_2, gText_FollowerMon_HessonPass_Mischievous_3),
+	},
+	[THEME_UTEYAN_RUINS] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_UteyanRuins_Brave_1, gText_FollowerMon_UteyanRuins_Brave_2, gText_FollowerMon_UteyanRuins_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_UteyanRuins_Cautious_1, gText_FollowerMon_UteyanRuins_Cautious_2, gText_FollowerMon_UteyanRuins_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_UteyanRuins_Sweet_1, gText_FollowerMon_UteyanRuins_Sweet_2, gText_FollowerMon_UteyanRuins_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_UteyanRuins_Playful_1, gText_FollowerMon_UteyanRuins_Playful_2, gText_FollowerMon_UteyanRuins_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_UteyanRuins_Calm_1, gText_FollowerMon_UteyanRuins_Calm_2, gText_FollowerMon_UteyanRuins_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_UteyanRuins_Mischievous_1, gText_FollowerMon_UteyanRuins_Mischievous_2, gText_FollowerMon_UteyanRuins_Mischievous_3),
+	},
+	[THEME_ASCENSION_TOWER] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_AscensionTower_Brave_1, gText_FollowerMon_AscensionTower_Brave_2, gText_FollowerMon_AscensionTower_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_AscensionTower_Cautious_1, gText_FollowerMon_AscensionTower_Cautious_2, gText_FollowerMon_AscensionTower_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_AscensionTower_Sweet_1, gText_FollowerMon_AscensionTower_Sweet_2, gText_FollowerMon_AscensionTower_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_AscensionTower_Playful_1, gText_FollowerMon_AscensionTower_Playful_2, gText_FollowerMon_AscensionTower_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_AscensionTower_Calm_1, gText_FollowerMon_AscensionTower_Calm_2, gText_FollowerMon_AscensionTower_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_AscensionTower_Mischievous_1, gText_FollowerMon_AscensionTower_Mischievous_2, gText_FollowerMon_AscensionTower_Mischievous_3),
+	},
+	[THEME_DAIMYN_FACTORY] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_DaimynFactory_Brave_1, gText_FollowerMon_DaimynFactory_Brave_2, gText_FollowerMon_DaimynFactory_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_DaimynFactory_Cautious_1, gText_FollowerMon_DaimynFactory_Cautious_2, gText_FollowerMon_DaimynFactory_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_DaimynFactory_Sweet_1, gText_FollowerMon_DaimynFactory_Sweet_2, gText_FollowerMon_DaimynFactory_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_DaimynFactory_Playful_1, gText_FollowerMon_DaimynFactory_Playful_2, gText_FollowerMon_DaimynFactory_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_DaimynFactory_Calm_1, gText_FollowerMon_DaimynFactory_Calm_2, gText_FollowerMon_DaimynFactory_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_DaimynFactory_Mischievous_1, gText_FollowerMon_DaimynFactory_Mischievous_2, gText_FollowerMon_DaimynFactory_Mischievous_3),
+	},
+	[THEME_PLUTO_HQ] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_PlutoHQ_Brave_1, gText_FollowerMon_PlutoHQ_Brave_2, gText_FollowerMon_PlutoHQ_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_PlutoHQ_Cautious_1, gText_FollowerMon_PlutoHQ_Cautious_2, gText_FollowerMon_PlutoHQ_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_PlutoHQ_Sweet_1, gText_FollowerMon_PlutoHQ_Sweet_2, gText_FollowerMon_PlutoHQ_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_PlutoHQ_Playful_1, gText_FollowerMon_PlutoHQ_Playful_2, gText_FollowerMon_PlutoHQ_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_PlutoHQ_Calm_1, gText_FollowerMon_PlutoHQ_Calm_2, gText_FollowerMon_PlutoHQ_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_PlutoHQ_Mischievous_1, gText_FollowerMon_PlutoHQ_Mischievous_2, gText_FollowerMon_PlutoHQ_Mischievous_3),
+	},
+	[THEME_SCALDING_SPA] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_ScaldingSpa_Brave_1, gText_FollowerMon_ScaldingSpa_Brave_2, gText_FollowerMon_ScaldingSpa_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_ScaldingSpa_Cautious_1, gText_FollowerMon_ScaldingSpa_Cautious_2, gText_FollowerMon_ScaldingSpa_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_ScaldingSpa_Sweet_1, gText_FollowerMon_ScaldingSpa_Sweet_2, gText_FollowerMon_ScaldingSpa_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_ScaldingSpa_Playful_1, gText_FollowerMon_ScaldingSpa_Playful_2, gText_FollowerMon_ScaldingSpa_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_ScaldingSpa_Calm_1, gText_FollowerMon_ScaldingSpa_Calm_2, gText_FollowerMon_ScaldingSpa_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_ScaldingSpa_Mischievous_1, gText_FollowerMon_ScaldingSpa_Mischievous_2, gText_FollowerMon_ScaldingSpa_Mischievous_3),
+	},
+	[THEME_TREASURE_BEACH] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_TreasureBeach_Brave_1, gText_FollowerMon_TreasureBeach_Brave_2, gText_FollowerMon_TreasureBeach_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_TreasureBeach_Cautious_1, gText_FollowerMon_TreasureBeach_Cautious_2, gText_FollowerMon_TreasureBeach_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_TreasureBeach_Sweet_1, gText_FollowerMon_TreasureBeach_Sweet_2, gText_FollowerMon_TreasureBeach_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_TreasureBeach_Playful_1, gText_FollowerMon_TreasureBeach_Playful_2, gText_FollowerMon_TreasureBeach_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_TreasureBeach_Calm_1, gText_FollowerMon_TreasureBeach_Calm_2, gText_FollowerMon_TreasureBeach_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_TreasureBeach_Mischievous_1, gText_FollowerMon_TreasureBeach_Mischievous_2, gText_FollowerMon_TreasureBeach_Mischievous_3),
+	},
+	[THEME_ULTRA_SPACE] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_UltraSpace_Brave_1, gText_FollowerMon_UltraSpace_Brave_2, gText_FollowerMon_UltraSpace_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_UltraSpace_Cautious_1, gText_FollowerMon_UltraSpace_Cautious_2, gText_FollowerMon_UltraSpace_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_UltraSpace_Sweet_1, gText_FollowerMon_UltraSpace_Sweet_2, gText_FollowerMon_UltraSpace_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_UltraSpace_Playful_1, gText_FollowerMon_UltraSpace_Playful_2, gText_FollowerMon_UltraSpace_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_UltraSpace_Calm_1, gText_FollowerMon_UltraSpace_Calm_2, gText_FollowerMon_UltraSpace_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_UltraSpace_Mischievous_1, gText_FollowerMon_UltraSpace_Mischievous_2, gText_FollowerMon_UltraSpace_Mischievous_3),
+	},
+	[THEME_GRASSY_ROUTE] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_GrassyRoute_Brave_1, gText_FollowerMon_GrassyRoute_Brave_2, gText_FollowerMon_GrassyRoute_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_GrassyRoute_Cautious_1, gText_FollowerMon_GrassyRoute_Cautious_2, gText_FollowerMon_GrassyRoute_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_GrassyRoute_Sweet_1, gText_FollowerMon_GrassyRoute_Sweet_2, gText_FollowerMon_GrassyRoute_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_GrassyRoute_Playful_1, gText_FollowerMon_GrassyRoute_Playful_2, gText_FollowerMon_GrassyRoute_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_GrassyRoute_Calm_1, gText_FollowerMon_GrassyRoute_Calm_2, gText_FollowerMon_GrassyRoute_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_GrassyRoute_Mischievous_1, gText_FollowerMon_GrassyRoute_Mischievous_2, gText_FollowerMon_GrassyRoute_Mischievous_3),
+	},
+	[THEME_CLIFFY_ROUTE] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_CliffyRoute_Brave_1, gText_FollowerMon_CliffyRoute_Brave_2, gText_FollowerMon_CliffyRoute_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_CliffyRoute_Cautious_1, gText_FollowerMon_CliffyRoute_Cautious_2, gText_FollowerMon_CliffyRoute_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_CliffyRoute_Sweet_1, gText_FollowerMon_CliffyRoute_Sweet_2, gText_FollowerMon_CliffyRoute_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_CliffyRoute_Playful_1, gText_FollowerMon_CliffyRoute_Playful_2, gText_FollowerMon_CliffyRoute_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_CliffyRoute_Calm_1, gText_FollowerMon_CliffyRoute_Calm_2, gText_FollowerMon_CliffyRoute_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_CliffyRoute_Mischievous_1, gText_FollowerMon_CliffyRoute_Mischievous_2, gText_FollowerMon_CliffyRoute_Mischievous_3),
+	},
+	[THEME_RIVER_ROUTE] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_RiverRoute_Brave_1, gText_FollowerMon_RiverRoute_Brave_2, gText_FollowerMon_RiverRoute_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_RiverRoute_Cautious_1, gText_FollowerMon_RiverRoute_Cautious_2, gText_FollowerMon_RiverRoute_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_RiverRoute_Sweet_1, gText_FollowerMon_RiverRoute_Sweet_2, gText_FollowerMon_RiverRoute_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_RiverRoute_Playful_1, gText_FollowerMon_RiverRoute_Playful_2, gText_FollowerMon_RiverRoute_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_RiverRoute_Calm_1, gText_FollowerMon_RiverRoute_Calm_2, gText_FollowerMon_RiverRoute_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_RiverRoute_Mischievous_1, gText_FollowerMon_RiverRoute_Mischievous_2, gText_FollowerMon_RiverRoute_Mischievous_3),
+	},
+	[THEME_MOUNTAIN_ROUTE] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_MountainRoute_Brave_1, gText_FollowerMon_MountainRoute_Brave_2, gText_FollowerMon_MountainRoute_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_MountainRoute_Cautious_1, gText_FollowerMon_MountainRoute_Cautious_2, gText_FollowerMon_MountainRoute_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_MountainRoute_Sweet_1, gText_FollowerMon_MountainRoute_Sweet_2, gText_FollowerMon_MountainRoute_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_MountainRoute_Playful_1, gText_FollowerMon_MountainRoute_Playful_2, gText_FollowerMon_MountainRoute_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_MountainRoute_Calm_1, gText_FollowerMon_MountainRoute_Calm_2, gText_FollowerMon_MountainRoute_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_MountainRoute_Mischievous_1, gText_FollowerMon_MountainRoute_Mischievous_2, gText_FollowerMon_MountainRoute_Mischievous_3),
+	},
+	[THEME_BEACH_ROUTE] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_BeachRoute_Brave_1, gText_FollowerMon_BeachRoute_Brave_2, gText_FollowerMon_BeachRoute_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_BeachRoute_Cautious_1, gText_FollowerMon_BeachRoute_Cautious_2, gText_FollowerMon_BeachRoute_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_BeachRoute_Sweet_1, gText_FollowerMon_BeachRoute_Sweet_2, gText_FollowerMon_BeachRoute_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_BeachRoute_Playful_1, gText_FollowerMon_BeachRoute_Playful_2, gText_FollowerMon_BeachRoute_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_BeachRoute_Calm_1, gText_FollowerMon_BeachRoute_Calm_2, gText_FollowerMon_BeachRoute_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_BeachRoute_Mischievous_1, gText_FollowerMon_BeachRoute_Mischievous_2, gText_FollowerMon_BeachRoute_Mischievous_3),
+	},
+	[THEME_OCEAN_ROUTE] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_OceanRoute_Brave_1, gText_FollowerMon_OceanRoute_Brave_2, gText_FollowerMon_OceanRoute_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_OceanRoute_Cautious_1, gText_FollowerMon_OceanRoute_Cautious_2, gText_FollowerMon_OceanRoute_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_OceanRoute_Sweet_1, gText_FollowerMon_OceanRoute_Sweet_2, gText_FollowerMon_OceanRoute_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_OceanRoute_Playful_1, gText_FollowerMon_OceanRoute_Playful_2, gText_FollowerMon_OceanRoute_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_OceanRoute_Calm_1, gText_FollowerMon_OceanRoute_Calm_2, gText_FollowerMon_OceanRoute_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_OceanRoute_Mischievous_1, gText_FollowerMon_OceanRoute_Mischievous_2, gText_FollowerMon_OceanRoute_Mischievous_3),
+	},
+	[THEME_MARSH_ROUTE] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_MarshRoute_Brave_1, gText_FollowerMon_MarshRoute_Brave_2, gText_FollowerMon_MarshRoute_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_MarshRoute_Cautious_1, gText_FollowerMon_MarshRoute_Cautious_2, gText_FollowerMon_MarshRoute_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_MarshRoute_Sweet_1, gText_FollowerMon_MarshRoute_Sweet_2, gText_FollowerMon_MarshRoute_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_MarshRoute_Playful_1, gText_FollowerMon_MarshRoute_Playful_2, gText_FollowerMon_MarshRoute_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_MarshRoute_Calm_1, gText_FollowerMon_MarshRoute_Calm_2, gText_FollowerMon_MarshRoute_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_MarshRoute_Mischievous_1, gText_FollowerMon_MarshRoute_Mischievous_2, gText_FollowerMon_MarshRoute_Mischievous_3),
+	},
+	[THEME_SNOWY_ROUTE] =
+	{
+		[PERSONALITY_BRAVE] = LINES(gText_FollowerMon_SnowyRoute_Brave_1, gText_FollowerMon_SnowyRoute_Brave_2, gText_FollowerMon_SnowyRoute_Brave_3),
+		[PERSONALITY_CAUTIOUS] = LINES(gText_FollowerMon_SnowyRoute_Cautious_1, gText_FollowerMon_SnowyRoute_Cautious_2, gText_FollowerMon_SnowyRoute_Cautious_3),
+		[PERSONALITY_SWEET] = LINES(gText_FollowerMon_SnowyRoute_Sweet_1, gText_FollowerMon_SnowyRoute_Sweet_2, gText_FollowerMon_SnowyRoute_Sweet_3),
+		[PERSONALITY_PLAYFUL] = LINES(gText_FollowerMon_SnowyRoute_Playful_1, gText_FollowerMon_SnowyRoute_Playful_2, gText_FollowerMon_SnowyRoute_Playful_3),
+		[PERSONALITY_CALM] = LINES(gText_FollowerMon_SnowyRoute_Calm_1, gText_FollowerMon_SnowyRoute_Calm_2, gText_FollowerMon_SnowyRoute_Calm_3),
+		[PERSONALITY_MISCHIEVOUS] = LINES(gText_FollowerMon_SnowyRoute_Mischievous_1, gText_FollowerMon_SnowyRoute_Mischievous_2, gText_FollowerMon_SnowyRoute_Mischievous_3),
+	},
+};
+
+static const u8* GetFollowerMonLine(u8 nature, u8 mapSec, u16 rand)
+{
+	u8 personality = (nature < NUM_NATURES) ? sNaturePersonalities[nature] : 0;
+	u8 theme = (mapSec <= MAPSEC_NONE) ? sMapSecThemes[mapSec] : THEME_GENERIC;
+	const struct FollowerLinePool* pool = &sLinePools[theme][personality];
+
+	if (pool->count == 0)
+		pool = &sLinePools[THEME_GENERIC][personality];
+
+	return pool->lines[rand % pool->count];
+}
+
+// Leaves the follower's line in gLoadPointer for the talk script's callstd
+void FollowerMon_PickLine(void)
+{
+	struct Pokemon* mon = GetFollowerMon();
+	u8 nature = (mon != NULL) ? GetNature(mon) : 0;
+
+	gLoadPointer = GetFollowerMonLine(nature, GetCurrentRegionMapSectionId(), Random());
 }
 
 bool8 ShouldFollowerMonSlideIntoBattle(u8 battler)
