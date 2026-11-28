@@ -1098,6 +1098,7 @@ ShowCopyCat:
     clearflag 0x82F @ Player cannot run for duration of gym puzzle
     clearflag 0x3C @ Show copycat on map reload
     showsprite CopyCatNPC
+    callasm MonFollower_Remove @ Screen is faded out; the follower stays away until the copycat is hidden again
     return
 
 SetCopyCatGender:
