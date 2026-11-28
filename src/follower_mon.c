@@ -36,6 +36,7 @@ extern void sp0AF_DismountBicyle(void);
 // follower uses (the NPC's flag and map template)
 #define sShownSpecies (gFollowerState.flag)
 #define sShownKey (gFollowerState.map.number)
+#define sFollowDuringScript (gFollowerState.map.group)
 #define KEY_IS_64 0x80
 #define KEY_SHINY 0x40
 #define KEY_TINT (PERSONALITY_TINT_MASK >> PERSONALITY_TINT_SHIFT)
@@ -302,6 +303,7 @@ static void InitMonFollowerState(void)
 	gFollowerState.locked = FALSE;
 	gFollowerState.createSurfBlob = 0;
 	gFollowerState.comeOutDoorStairs = FALSE;
+	sFollowDuringScript = FALSE;
 }
 
 static u8 SpawnFollowerMonObject(s16 x, s16 y, u8 elevation, u8 direction)
@@ -356,7 +358,21 @@ void MonFollower_SpawnAvatar(void)
 	if (!IsMonFollowerActive())
 		InitMonFollowerState();
 
+	sFollowDuringScript = FALSE;
 	SpawnHiddenOnPlayer();
+}
+
+//For cutscenes that walk the player a short way. Lasts until the player next moves freely, the Pokemon is put
+//away, or the map changes. Fly and Rock Climb stow first, so their own movements never get followed
+void FollowerMon_FollowDuringScript(void)
+{
+	if (IsMonFollowerActive())
+		sFollowDuringScript = TRUE;
+}
+
+bool8 MonFollower_ShouldFollowDuringScript(void)
+{
+	return IsMonFollowerActive() && sFollowDuringScript;
 }
 
 //Called each time the player starts a movement outside of scripts, to pick up party and option changes
@@ -366,6 +382,9 @@ void MonFollower_Update(void)
 	{
 		struct Pokemon* mon;
 		const struct FollowerMonSpeciesInfo* info;
+
+		if (!ScriptContext2_IsEnabled())
+			sFollowDuringScript = FALSE;
 
 		if (!ShouldHaveMonFollower())
 		{
@@ -450,6 +469,7 @@ void MonFollower_Stow(void)
 	gFollowerState.warpEnd = TRUE;
 	gFollowerState.delayedState = 0;
 	gFollowerState.comeOutDoorStairs = FALSE; //Else the next reveal replays a door exit wherever the player is
+	sFollowDuringScript = FALSE;
 }
 
 //The Pokemon doesn't ride along on the bike, Surf or Dive

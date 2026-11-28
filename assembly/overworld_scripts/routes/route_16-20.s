@@ -156,6 +156,7 @@ TileScript_Route17_StoryCaveBlocker:
     applymovement Hawthorne m_LookUp
     lock
     msgbox gText_Route17_HawthorneBlocker MSG_NORMAL
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_WalkDown
     compare StoryEventVar PlayerAndRivalCanGoOnJourney
     if greaterorequal _goto HawthorneLookDown

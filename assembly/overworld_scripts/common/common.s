@@ -306,24 +306,28 @@ LookRight:
 
 .global PlayerWalkUp_Return
 PlayerWalkUp_Return:
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_WalkUp
     waitmovement PLAYER
     return
 
 .global PlayerWalkLeft_Return
 PlayerWalkLeft_Return:
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_WalkLeft
     waitmovement PLAYER
     return
 
 .global PlayerWalkRight_Return
 PlayerWalkRight_Return:
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_WalkRight
     waitmovement PLAYER
     return
 
 .global PlayerWalkDown_Return
 PlayerWalkDown_Return:
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_WalkDown
     waitmovement PLAYER
     return

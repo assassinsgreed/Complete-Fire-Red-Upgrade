@@ -70,6 +70,7 @@ TileScript_RhodanziOverworld_ThugsCaught:
     sound 0x7 @Bumping into wall
     applymovement 0x6 m_ThugPush
     applymovement 0x7 m_ThugPush
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_PlayerJump
     waitmovement ALLEVENTS
     applymovement 0x6 m_ThugBottomMoveBack

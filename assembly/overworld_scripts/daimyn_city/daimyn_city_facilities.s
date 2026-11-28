@@ -60,6 +60,7 @@ EventScript_DaimynCity_GuardHouseNorth_Guard:
 TileScript_DaimynCity_GuardHouseWest_TriggerRival:
     lock
     call RivalBattleCommon_Intro
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_WalkLeft
     applymovement SpriteRival m_RivalMeetsPlayer_West
     waitmovement ALLEVENTS
@@ -83,6 +84,7 @@ TileScript_DaimynCity_GuardHouseWest_TriggerRival:
 TileScript_DaimynCity_GuardHouseSouth_TriggerRival:
     lock
     call RivalBattleCommon_Intro
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_WalkDown
     applymovement SpriteRival m_RivalMeetsPlayer_South
     waitmovement ALLEVENTS
@@ -888,6 +890,7 @@ GoToDaisOfLight:
     compare 0x4001 0x5 @ Beside
     if lessthan _call PlayerWalksToMachineFromAbove
     if equal _call PlayerWalksToMachineFromRight
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_PlayerWalksToUltraSpaceMachineFromBelow
     waitmovement PLAYER
     applymovement Sakura m_SakuraJoinsPlayerAtMachine
@@ -950,12 +953,14 @@ ChoseNotToGoToUltraSpace:
     end
 
 PlayerWalksToMachineFromAbove:
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_PlayerWalksToUltraSpaceMachineFromAbove
     waitmovement PLAYER
     call PlayerWalksToMachineFromRight
     return
 
 PlayerWalksToMachineFromRight:
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_PlayerWalksToUltraSpaceMachineFromRight
     waitmovement PLAYER
     return
@@ -966,6 +971,7 @@ GoToEclipseVillage:
     compare 0x4001 0x5 @ Beside
     if lessthan _call PlayerWalksToMachineFromAbove
     if equal _call PlayerWalksToMachineFromRight
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_PlayerWalksToUltraSpaceMachineFromBelow
     waitmovement PLAYER
     applymovement 0x7 m_LookDown

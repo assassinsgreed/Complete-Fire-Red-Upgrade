@@ -650,6 +650,7 @@ SkippingCutscenes_Route11South_EncounteringEna:
     fadescreen FADEOUT_BLACK
     msgbox gText_SkippingCutscenes_Header MSG_SIGN
     msgbox gText_SkippingCutscenes_Route11South_HeadToMountCarnelidge MSG_SIGN
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_WalkDown
     applymovement 29 m_WalkDown
     waitmovement 29

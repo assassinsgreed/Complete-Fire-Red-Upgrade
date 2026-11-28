@@ -196,6 +196,7 @@ TileScript_DaimynFactoryOverworld_DaimynFactoryLocked:
     if equal _goto OpenDoor
     pause 0x10
     msgbox gText_DoorIsLocked MSG_NORMAL
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_WalkDown
     waitmovement PLAYER
     release
@@ -850,6 +851,7 @@ NoNeedToFlipBreaker:
     end
 
 TileScript_EncounterMeltan_Left:
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_WalkRight
     waitmovement PLAYER
     goto TileScript_EncounterMeltan_Middle
@@ -888,6 +890,7 @@ TileScript_EncounterMeltan_Middle:
     end
 
 TileScript_EncounterMeltan_Right:
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_WalkLeft
     waitmovement PLAYER
     goto TileScript_EncounterMeltan_Middle

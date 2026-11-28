@@ -36,6 +36,8 @@ void MonFollower_Update(void);
 bool8 MonFollower_HandleStowed(void);
 void MonFollower_Stow(void);
 void MonFollower_Remove(void);
+void FollowerMon_FollowDuringScript(void);
+bool8 MonFollower_ShouldFollowDuringScript(void);
 void FollowerMon_PlayCry(void);
 void FollowerMon_RestoreStringVar1(void);
 void FollowerMon_PickLine(void);

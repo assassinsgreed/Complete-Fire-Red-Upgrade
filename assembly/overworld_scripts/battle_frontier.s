@@ -652,6 +652,7 @@ EventScript_BattleFrontier_SWCaptain:
     compare 0x4000 0x1D @ Above
     if lessthan _goto PlayerEntersFromLeft
     if greaterthan _goto PlayerEntersFromRight
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_WalkDown
 EnterShipCommon:
     pause DELAY_HALFSECOND
@@ -663,12 +664,14 @@ EnterShipCommon:
     end
 
 PlayerEntersFromLeft:
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_WalkRight
     waitmovement PLAYER
     applymovement PLAYER m_LookDown
     goto EnterShipCommon
 
 PlayerEntersFromRight:
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_WalkLeft
     waitmovement PLAYER
     applymovement PLAYER m_LookDown
@@ -1364,6 +1367,7 @@ BattleFrontier_Common_BattleEnded:
 
 @ Once per run, as it starts. Both a new run and one picked back up come through here.
 BattleFrontier_Common_EnterBattlePosition:
+    special 0xAF @ Dismount bike and put the following Pokemon away; it stays in the lobby otherwise
     switch VAR_BATTLE_FACILITY_NUM
     case IN_BATTLE_TOWER, BattleFrontier_Tower_EnterBattlePosition, _call
     case IN_BATTLE_SANDS, BattleFrontier_Sands_EnterBattlePosition, _call

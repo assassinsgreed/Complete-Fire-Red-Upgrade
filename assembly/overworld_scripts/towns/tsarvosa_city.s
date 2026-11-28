@@ -64,6 +64,7 @@ CaptainAsChampion:
     compare 0x4000 0xD @ Above
     if lessthan _goto PlayerEntersFromLeft
     if greaterthan _goto PlayerEntersFromRight
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_WalkDown
 EnterShipCommon:
     pause DELAY_HALFSECOND
@@ -75,12 +76,14 @@ EnterShipCommon:
     end
 
 PlayerEntersFromLeft:
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_WalkRight
     waitmovement PLAYER
     applymovement PLAYER m_LookDown
     goto EnterShipCommon
 
 PlayerEntersFromRight:
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_WalkLeft
     waitmovement PLAYER
     applymovement PLAYER m_LookDown
@@ -3409,6 +3412,7 @@ IrisRematch_BeatenToday:
 .global TileScript_TsarvosaCity_Gym_BarricadeSouth
 TileScript_TsarvosaCity_Gym_BarricadeSouth:
     call GymBarricadeCommon
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_WalkUp
     waitmovement PLAYER
     release
@@ -3417,6 +3421,7 @@ TileScript_TsarvosaCity_Gym_BarricadeSouth:
 .global TileScript_TsarvosaCity_Gym_BarricadeWest
 TileScript_TsarvosaCity_Gym_BarricadeWest:
     call GymBarricadeCommon
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_WalkRight
     waitmovement PLAYER
     release

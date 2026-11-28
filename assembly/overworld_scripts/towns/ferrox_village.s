@@ -742,6 +742,7 @@ EventScript_FerroxLibrary_PokemonTrainerVincent:
 
 .global EventScript_FerroxLibrary_Alistair
 EventScript_FerroxLibrary_Alistair:
+    special 0xAF @ Dismount bike and put the following Pokemon away
     checkflag 0x93D @ Skipping Cutscenes
     if SET _goto SkippingCutscene_FerroxVillage_AlistairInFerroxLibrary
     call AlignPlayerForPlot

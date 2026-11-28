@@ -998,6 +998,7 @@ TileScript_UteyaVillage_Gym_FirstPuzzle:
     lockall
     checkflag 0x82F @ Player cannot run
     if NOT_SET _goto GymPuzzleConfirmationCheckRoomOneAndTwo
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_WalkUp
     waitmovement PLAYER
     fadescreen FADEOUT_BLACK
@@ -1018,6 +1019,7 @@ TileScript_UteyaVillage_Gym_SecondPuzzle:
     lockall
     checkflag 0x82F @ Player cannot run
     if NOT_SET _goto GymPuzzleConfirmationCheckRoomOneAndTwo
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_WalkUp
     waitmovement PLAYER
     fadescreen FADEOUT_BLACK
@@ -1038,6 +1040,7 @@ TileScript_UteyaVillage_Gym_ThirdAndFifthPuzzles:
     lockall
     checkflag 0x82F @ Player cannot run
     if NOT_SET _goto GymPuzzleConfirmationCheckRoomThreeAndFive
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_WalkRight
     waitmovement PLAYER
     fadescreen FADEOUT_BLACK
@@ -1056,6 +1059,7 @@ TileScript_UteyaVillage_Gym_FourthPuzzle:
     lockall
     checkflag 0x82F @ Player cannot run
     if NOT_SET _goto GymPuzzleConfirmationCheckRoomFour
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_WalkDown
     waitmovement PLAYER
     fadescreen FADEOUT_BLACK
@@ -1070,18 +1074,21 @@ TileScript_UteyaVillage_Gym_FourthPuzzle:
 
 GymPuzzleConfirmationCheckRoomOneAndTwo:
     call EventScript_UteyaVillage_Gym_Copycat
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_WalkUp
     waitmovement PLAYER
     end
 
 GymPuzzleConfirmationCheckRoomThreeAndFive:
     call EventScript_UteyaVillage_Gym_Copycat
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_WalkRight
     waitmovement PLAYER
     end
 
 GymPuzzleConfirmationCheckRoomFour:
     call EventScript_UteyaVillage_Gym_Copycat
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_WalkDown
     waitmovement PLAYER
     end
@@ -1316,6 +1323,7 @@ EventScript_UteyaVillage_Gym_LeaderDennis:
     compare 0x4001 0x5
     if equal _goto DennisAfterMovement
     msgbox gText_UteyaVillageGym_LeaderDennis_PrePositioningPlayer MSG_NORMAL
+    special 0xAF @ Dismount bike and put the following Pokemon away
     compare 0x4001 0x3
     if equal _call PlayerWalkFromAboveDennis
     applymovement PLAYER m_PlayerWalkInFront_Dennis
@@ -1339,6 +1347,7 @@ EventScript_UteyaVillage_Gym_LeaderDee:
     compare 0x4001 0x5
     if equal _goto DeeAfterMovement
     msgbox gText_UteyaVillageGym_LeaderDee_PrePositioningPlayer MSG_NORMAL
+    special 0xAF @ Dismount bike and put the following Pokemon away
     compare 0x4001 0x3
     if equal _call PlayerWalkFromAboveDee
     applymovement PLAYER m_PlayerWalkInFront_Dee
@@ -1432,6 +1441,7 @@ Dennis_Postgame:
 
 DennisRepositioning:
     msgbox gText_UteyaVillageGym_LeaderDennis_PrePositioningPlayer MSG_NORMAL
+    special 0xAF @ Dismount bike and put the following Pokemon away
     compare 0x4001 0x3
     if equal _call PlayerWalkFromAboveDennis
     applymovement PLAYER m_PlayerWalkInFront_Dennis
@@ -1457,6 +1467,7 @@ Dee_Postgame:
 
 DeeRepositioning:
     msgbox gText_UteyaVillageGym_LeaderDee_PrePositioningPlayer MSG_NORMAL
+    special 0xAF @ Dismount bike and put the following Pokemon away
     compare 0x4001 0x3
     if equal _call PlayerWalkFromAboveDee
     applymovement PLAYER m_PlayerWalkInFront_Dee

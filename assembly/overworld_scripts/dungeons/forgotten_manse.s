@@ -102,6 +102,7 @@ TileScript_ForgottenManseExterior_FrontDoor:
     if equal _goto OpenDoor
     pause 0x10
     msgbox gText_DoorIsLocked MSG_NORMAL
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_WalkDown
     waitmovement ALLEVENTS
     release
@@ -132,6 +133,7 @@ TileScript_ForgottenManse1F_StorageDoor:
     if equal _goto OpenDoorInterior
     pause 0x10
     msgbox gText_DoorIsLocked MSG_NORMAL
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_WalkDown
     waitmovement ALLEVENTS
     release

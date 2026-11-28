@@ -379,6 +379,7 @@ TrainerHouse_Common_AlreadyBattledToday:
 
 .global TrainerHouse_Common_MoveToBattlePosition
 TrainerHouse_Common_MoveToBattlePosition:
+    special 0xAF @ Dismount bike and put the following Pokemon away
     getplayerpos 0x4000 0x4001 @ Get player x y into variables
     compare 0x4000 0xA
     if equal _call MovePlayerFromRight

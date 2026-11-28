@@ -1054,6 +1054,7 @@ EventScript_UndergroundMining:
 EventScript_UndergroundMining_ReloadDoorTiles:
 	special 0x8E @Reload tiles
 	checksound
+	callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
 	applymovement PLAYER m_WalkUp1
 	waitmovement 0x0
 	callasm DoWarp

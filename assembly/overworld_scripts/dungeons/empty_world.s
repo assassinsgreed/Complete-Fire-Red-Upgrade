@@ -983,6 +983,7 @@ EventScript_EmptyWorld_InterdimensionalResearchFacility_Rival:
     compare LASTRESULT NO
     if equal _goto NotReadyToGoToUltraSpace
     msgbox gText_EmptyWorld_InterdimensionalResearchFacility_Rival_PlayerIsReady MSG_NORMAL
+    special 0xAF @ Dismount bike and put the following Pokemon away
     getplayerpos 0x4000 0x4001
     compare 0x4001 0x9
     if equal _call PlayerWalksToBeBesideRival

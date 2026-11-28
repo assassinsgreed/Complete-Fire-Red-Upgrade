@@ -627,6 +627,7 @@ HandleEnaEvent:
     applymovement PLAYER m_Surprise
     waitmovement PLAYER
     pause DELAY_HALFSECOND
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_WalkDown
     waitmovement PLAYER
     applymovement PLAYER m_LookUp
@@ -912,6 +913,7 @@ ClancyAndEnaSharedEvent:
     if equal _call RivalHealsAfterBattle
     compare PartnerVar PartnerAlistair
     if equal _call AlistairHealsAfterBattle
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_WalkUp
     waitmovement PLAYER
     warpwalk 20 0 0 @ Event continued in house
@@ -940,6 +942,7 @@ MoveRivalAndPlayerAfterClancyAndEna:
     applymovement Rival m_WalkLeft
     waitmovement Rival
     applymovement Rival m_LookRight
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_WalkLeft
     waitmovement PLAYER
     return
@@ -957,6 +960,7 @@ MoveAlistairAndPlayerAfterClancyAndEna:
     applymovement Alistair m_WalkLeft
     waitmovement Alistair
     applymovement Alistair m_LookRight
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_WalkLeft
     waitmovement PLAYER
     return

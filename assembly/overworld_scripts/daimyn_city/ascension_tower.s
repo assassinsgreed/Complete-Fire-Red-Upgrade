@@ -176,6 +176,7 @@ TakeEliteFourChallenge:
     call OpenFloorBarrier
     applymovement LASTTALKED m_LookDown
     msgbox gText_AscensionTower_EliteFourAttendant_WishingLuck MSG_NORMAL
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_PlayerWalksToElevator
     waitmovement PLAYER
     playse 0x8 @ door open

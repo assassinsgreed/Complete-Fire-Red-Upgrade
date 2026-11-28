@@ -489,6 +489,7 @@ PlayerRunLeft:
 .global TileScript_UltraSpaceWilds_AltarOfEclipse_UltraEpisodeIntroduction
 TileScript_UltraSpaceWilds_AltarOfEclipse_UltraEpisodeIntroduction:
     lock
+    special 0xAF @ Dismount bike and put the following Pokemon away
     getplayerpos 0x4000 0x4001
     compare 0x4000 0xA
     if equal _call PlayerRunLeft
@@ -1203,6 +1204,7 @@ TileScript_UltraSpace_DaisOfLight_FirstEvent:
 .global TileScript_UltraSpace_DaisOfLight_SecondEvent
 TileScript_UltraSpace_DaisOfLight_SecondEvent:
     lock
+    special 0xAF @ Dismount bike and put the following Pokemon away
     applymovement Sakura m_LookLeft
     applymovement PLAYER m_LookRight
     msgbox gText_DaisOfLight_SakuraCommentsOnSourceOfEclipses MSG_NORMAL

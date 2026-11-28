@@ -1610,7 +1610,7 @@ bool8 ShouldFollowerIgnoreActiveScript(void)
 	// The flag is for scripted partners. A Pokemon put away for Fly or Rock Climb would otherwise come back out
 	// on the player's tile from the field effect's own movements (and the Empty World never clears the flag)
 	if (IsMonFollowerActive())
-		return FALSE;
+		return MonFollower_ShouldFollowDuringScript(); // Only cutscenes that ask for it
 
 	#ifdef FLAG_FOLLOWER_IGNORE_ACTIVE_SCRIPT
 	return FlagGet(FLAG_FOLLOWER_IGNORE_ACTIVE_SCRIPT);

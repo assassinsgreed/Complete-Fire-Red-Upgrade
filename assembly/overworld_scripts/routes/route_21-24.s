@@ -96,6 +96,7 @@ CanTakeVictoryRoadChallenge:
     end
 
 PlayerMovesOutOfGuardsWay:
+    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_WalkDown
     waitmovement PLAYER
     return
