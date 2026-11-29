@@ -1284,6 +1284,7 @@ FlagSet = 0x806E680 | 1;
 FlagClear = 0x806E6A8 | 1;
 GetFlagPointer = 0x806E5C0 | 1;
 FlagGet = 0x806E6D0 | 1;
+InitMultichoiceCheckWrap = 0x809CC18 | 1;
 Task_MultichoiceMenu_HandleInput = 0x809CC98 | 1;
 CreatePCMenu = 0x809D040 | 1;
 ScriptMenu_DisplayPCStartupPrompt = 0x809D254 | 1;

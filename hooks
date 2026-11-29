@@ -495,6 +495,9 @@ HallOfFame_PrintWelcomeText 080F313C 0
 HallOfFame_PrintMonInfo 080F3194 3
 ReshowPCMenuAfterHallOfFamePC 080CA5C0 0
 
+##Game Modifiers - PC main menu gains a Game Modifiers row
+CreatePCMenuWithGameModifiers 0809D040 0
+
 ##Unhidden Power
 WriteTypeHook 08030984 0
 DisplayTypeHook 081368CC 1

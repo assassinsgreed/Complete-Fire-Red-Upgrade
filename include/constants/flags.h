@@ -1475,6 +1475,7 @@ Daily Flags, cleared at the start of each day.  Goes up to 0xEFF
 #define FLAG_UTEYA_VILLAGE_TRAINER_HOUSE      0xE34
 #define FLAG_DAIMYN_CITY_POKEBALL_TRAVELLER   0xE35
 #define FLAG_DAIMYN_CITY_RIVAL_EXHIBITION_BATTLE 0xE36
+*/
 #define FLAG_GYM_LEADER_REMATCH_TERRENCE      0xE37
 #define FLAG_GYM_LEADER_REMATCH_STELLA        0xE38
 #define FLAG_GYM_LEADER_REMATCH_RAINE         0xE39
@@ -1483,6 +1484,7 @@ Daily Flags, cleared at the start of each day.  Goes up to 0xEFF
 #define FLAG_GYM_LEADER_REMATCH_ABBY          0xE3C
 #define FLAG_GYM_LEADER_REMATCH_IRIS          0xE3D
 #define FLAG_GYM_LEADER_REMATCH_DENNIS_AND_DEE 0xE3E
+/*
 #define FLAG_BLISSEY_TRAINER                  0xE3F
 #define FLAG_BATTLE_FRONTIER_RELIC_SELLER     0xE40
 #define FLAG_BATTLE_FRONTIER_WONDER_PICK      0xE41

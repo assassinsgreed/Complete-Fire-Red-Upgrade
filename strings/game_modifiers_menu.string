@@ -1,0 +1,270 @@
+// Game Modifiers menu (src/game_modifiers_menu.c)
+// Descriptions and unlock criteria get two lines each in the pane, about 224 px wide.
+
+#org @gText_GameModifiersMenu_Title
+Game Modifiers
+
+#org @gText_GameModifiersMenu_Locked
+Locked
+
+#org @gText_GameModifiersMenu_LeftArrow
+<
+
+#org @gText_GameModifiersMenu_RightArrow
+>
+
+#org @gText_GameModifiersMenu_SelectorArrow
+▶
+
+#org @gText_GameModifiersMenu_PasswordLabel
+[BLUE]Password for new saves: [BLACK]
+
+#org @gText_GameModifiersMenu_HintUnlocked
+[DPAD_LEFT_RIGHT] Change  [B_BUTTON] Exit
+
+#org @gText_GameModifiersMenu_HintLocked
+[A_BUTTON] Password  [B_BUTTON] Exit
+
+#org @gText_GameModifiersMenu_HintSavePrompt
+[A_BUTTON] OK  [B_BUTTON] Back
+
+#org @gText_GameModifiersMenu_SavePrompt
+Save your changes?
+
+#org @gText_GameModifiersMenu_SaveAndExit
+Save and exit
+
+#org @gText_GameModifiersMenu_ExitWithoutSaving
+Exit without saving
+
+#org @gText_GameModifiersMenu_PasswordCorrect
+[GREEN]Password accepted![BLACK]\nThis modifier is now unlocked.
+
+#org @gText_GameModifiersMenu_ProgressSeparator
+/
+
+#org @gText_GameModifiersMenu_PasswordIncorrect
+[RED]That password is incorrect.[BLACK]
+
+// Values
+#org @gText_GameModifiersMenu_Off
+Off
+
+#org @gText_GameModifiersMenu_On
+On
+
+#org @gText_GameModifiersMenu_Kulure
+Kulure
+
+#org @gText_GameModifiersMenu_AllGens
+All Gens
+
+#org @gText_GameModifiersMenu_Sun
+Sun
+
+#org @gText_GameModifiersMenu_Rain
+Rain
+
+#org @gText_GameModifiersMenu_Sandstorm
+Sandstorm
+
+#org @gText_GameModifiersMenu_Hail
+Hail
+
+#org @gText_GameModifiersMenu_Fog
+Fog
+
+#org @gText_GameModifiersMenu_Electric
+Electric
+
+#org @gText_GameModifiersMenu_Grassy
+Grassy
+
+#org @gText_GameModifiersMenu_Misty
+Misty
+
+#org @gText_GameModifiersMenu_Psychic
+Psychic
+
+// Names
+#org @gText_GameModifiersMenu_Name_RandomizerSpecies
+Species Randomizer
+
+#org @gText_GameModifiersMenu_Name_RandomizerMovesets
+Moveset Randomizer
+
+#org @gText_GameModifiersMenu_Name_RandomizerAbilities
+Ability Randomizer
+
+#org @gText_GameModifiersMenu_Name_InverseBattles
+Inverse Battles
+
+#org @gText_GameModifiersMenu_Name_CamomonBattles
+Camomon Battles
+
+#org @gText_GameModifiersMenu_Name_DoubleBattles
+Double Battles
+
+#org @gText_GameModifiersMenu_Name_GuaranteedCaptures
+Guaranteed Captures
+
+#org @gText_GameModifiersMenu_Name_CatchTrainerPokemon
+Catch Trainer Pok\emon
+
+#org @gText_GameModifiersMenu_Name_ScaleWildPokemon
+Scale Wild Pok\emon
+
+#org @gText_GameModifiersMenu_Name_ScaleTrainerPokemon
+Scale Trainer Pok\emon
+
+#org @gText_GameModifiersMenu_Name_HiddenAbilities
+Hidden Abilities
+
+#org @gText_GameModifiersMenu_Name_Shinies
+Shiny Wild Pok\emon
+
+#org @gText_GameModifiersMenu_Name_MoveReminderAllMoves
+Remind All Moves
+
+#org @gText_GameModifiersMenu_Name_KeepHeldConsumables
+Keep Consumables
+
+#org @gText_GameModifiersMenu_Name_DexNavShowAll
+DexNav Show All
+
+#org @gText_GameModifiersMenu_Name_InstantBattleWeather
+Battle Weather
+
+#org @gText_GameModifiersMenu_Name_InstantBattleTerrain
+Battle Terrain
+
+#org @gText_GameModifiersMenu_Name_InstantFriendship
+Instant Friendship
+
+#org @gText_GameModifiersMenu_Name_PerfectWildIVs
+Perfect Wild IVs
+
+#org @gText_GameModifiersMenu_Name_EVIVViewer
+EV/IV Viewer
+
+#org @gText_GameModifiersMenu_Name_RepeatedMegaEvolution
+Repeat Mega Evolution
+
+#org @gText_GameModifiersMenu_Name_DivergentToggle
+Divergent Toggle
+
+// Descriptions
+#org @gText_GameModifiersMenu_Desc_RandomizerSpecies
+Randomizes Pok\emon species, from the\nKulure Dex or from Gens 1-8.
+
+#org @gText_GameModifiersMenu_Desc_RandomizerMovesets
+Randomizes Pok\emon movesets, based on\na seed assigned to your save file.
+
+#org @gText_GameModifiersMenu_Desc_RandomizerAbilities
+Randomizes Pok\emon abilities, based on\na seed assigned to your save file.
+
+#org @gText_GameModifiersMenu_Desc_InverseBattles
+Type effectiveness is reversed in\nbattle.
+
+#org @gText_GameModifiersMenu_Desc_CamomonBattles
+Pok\emon types are decided by their\nfirst two moves.
+
+#org @gText_GameModifiersMenu_Desc_DoubleBattles
+All battles are double battles,\nwhenever possible.
+
+#org @gText_GameModifiersMenu_Desc_GuaranteedCaptures
+Every Pok\e Ball is guaranteed to\ncatch its target.
+
+#org @gText_GameModifiersMenu_Desc_CatchTrainerPokemon
+Catch trainers' Pok\emon. The battle\nends on a catch, with no prize money.
+
+#org @gText_GameModifiersMenu_Desc_ScaleWildPokemon
+Wild Pok\emon match the lowest level\nin your party.
+
+#org @gText_GameModifiersMenu_Desc_ScaleTrainerPokemon
+Trainer Pok\emon match the highest\nlevel in your party.
+
+#org @gText_GameModifiersMenu_Desc_HiddenAbilities
+Wild Pok\emon have their Hidden\nAbility, if they have one.
+
+#org @gText_GameModifiersMenu_Desc_Shinies
+Every wild Pok\emon is shiny.
+
+#org @gText_GameModifiersMenu_Desc_MoveReminderAllMoves
+The Move Reminder teaches level-up\nmoves regardless of level.
+
+#org @gText_GameModifiersMenu_Desc_KeepHeldConsumables
+Held consumables return after battle.\nItems gained in battle are lost.
+
+#org @gText_GameModifiersMenu_Desc_DexNavShowAll
+DexNav shows every searchable\nPok\emon, even unencountered ones.
+
+#org @gText_GameModifiersMenu_Desc_InstantBattleWeather
+Battles start with the chosen weather.\nAbilities can still override it.
+
+#org @gText_GameModifiersMenu_Desc_InstantBattleTerrain
+Battles start with the chosen terrain.\nAbilities can still override it.
+
+#org @gText_GameModifiersMenu_Desc_InstantFriendship
+Pok\emon instantly reach max\nfriendship.
+
+#org @gText_GameModifiersMenu_Desc_PerfectWildIVs
+Wild Pok\emon have 31 IVs in every\nstat. Roamers are maxed when caught.
+
+#org @gText_GameModifiersMenu_Desc_EVIVViewer
+Press [A_BUTTON] on a party Pok\emon's\nSummary screen to see its EVs and IVs.
+
+#org @gText_GameModifiersMenu_Desc_RepeatedMegaEvolution
+You may Mega Evolve more than once\nper battle. Opponents still can't.
+
+#org @gText_GameModifiersMenu_Desc_DivergentToggle
+Swap Standard and Divergent Pok\emon\nfrom the Options menu.
+
+// Unlock criteria
+#org @gText_GameModifiersMenu_Unlock_AllTrainerHouses
+[BLUE]Unlock: [BLACK]Complete all Trainer Houses\nand become Champion.
+
+#org @gText_GameModifiersMenu_Unlock_CompleteThePokedex
+[BLUE]Unlock: [BLACK]Catch all Pok\emon in the\ngame.
+
+#org @gText_GameModifiersMenu_Unlock_DefeatKurtis
+[BLUE]Unlock: [BLACK]Defeat a vengeful trainer in\nthe postgame.
+
+#org @gText_GameModifiersMenu_Unlock_CatchAllLegendaries
+[BLUE]Unlock: [BLACK]Catch all legendary and\nmythical Pok\emon in Kulure.
+
+#org @gText_GameModifiersMenu_Unlock_ChampionDefense
+[BLUE]Unlock: [BLACK]Defend your Champion title\n3 or more times.
+
+#org @gText_GameModifiersMenu_Unlock_GymLeaderRematches
+[BLUE]Unlock: [BLACK]Complete all Gym Leader\nrematches in a single day.
+
+#org @gText_GameModifiersMenu_Unlock_LevelOneHundred
+[BLUE]Unlock: [BLACK]Have a level 100 Pok\emon in\nyour party or boxes.
+
+#org @gText_GameModifiersMenu_Unlock_AllTMsAndHMs
+[BLUE]Unlock: [BLACK]Acquire all 100 TMs and all\n6 HMs in Kulure.
+
+#org @gText_GameModifiersMenu_Unlock_DexNavSearchLevels
+[BLUE]Unlock: [BLACK]Reach DexNav Search Level 25\nwith 3 Pok\emon and become Champion.
+
+#org @gText_GameModifiersMenu_Unlock_BattleBondGreninja
+[BLUE]Unlock: [BLACK]Obtain an unbreakable bond\nwith a Greninja.
+
+#org @gText_GameModifiersMenu_Unlock_AllUteyanRuinPuzzles
+[BLUE]Unlock: [BLACK]Solve the mysteries of the\nUteyan Ruins and become Champion.
+
+#org @gText_GameModifiersMenu_Unlock_CompleteUltraSpaceEpisode
+[BLUE]Unlock: [BLACK]Complete the postgame Ultra\nepisode.
+
+#org @gText_GameModifiersMenu_Unlock_BattleFacilityStreak
+[BLUE]Unlock: [BLACK]Reach a 20-win streak at any\nBattle Facility.
+
+#org @gText_GameModifiersMenu_Unlock_150IVPokemon
+[BLUE]Unlock: [BLACK]Have a Pok\emon with 150+ total\nIVs and become Champion.
+
+#org @gText_GameModifiersMenu_Unlock_SwarmingPokemon
+[BLUE]Unlock: [BLACK]Show 5+ swarms to the Swarm\nSwami assistant and become Champion.
+
+#org @gText_GameModifiersMenu_Unlock_AllMegaStones
+[BLUE]Unlock: [BLACK]Collect every Mega Stone.

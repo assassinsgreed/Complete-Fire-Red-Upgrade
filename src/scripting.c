@@ -3332,30 +3332,6 @@ extern const u8 gText_GameStats_TimesThePlayerWasRainedOn[];
 extern const u8 gText_GameStats_TimesMined[];
 extern const u8 gText_GameStats_TimesItemsWereFoundWhileMining[];
 
-// Game Modifiers
-extern const u8 gText_GameModifiers_RandomizerSpecies[];
-extern const u8 gText_GameModifiers_RandomizerAbilities[];
-extern const u8 gText_GameModifiers_RandomizerMovesets[];
-extern const u8 gText_GameModifiers_InverseBattles[];
-extern const u8 gText_GameModifiers_CamomonBattles[];
-extern const u8 gText_GameModifiers_DoubleBattles[];
-extern const u8 gText_GameModifiers_GuaranteedCaptures[];
-extern const u8 gText_GameModifiers_CatchTrainerPokemon[];
-extern const u8 gText_GameModifiers_ScaleWildPokemon[];
-extern const u8 gText_GameModifiers_ScaleTrainerPokemon[];
-extern const u8 gText_GameModifiers_HiddenAbilities[];
-extern const u8 gText_GameModifiers_ShinyPokemon[];
-extern const u8 gText_GameModifiers_MoveReminderAllMoves[];
-extern const u8 gText_GameModifiers_KeepHeldItemsAfterBattle[];
-extern const u8 gText_GameModifiers_DexNavShowAll[];
-extern const u8 gText_GameModifiers_InstantBattleWeather[];
-extern const u8 gText_GameModifiers_InstantBattleTerrain[];
-extern const u8 gText_GameModifiers_InstantFriendship[];
-extern const u8 gText_GameModifiers_PerfectWildIVs[];
-extern const u8 gText_GameModifiers_EVIVViewer[];
-extern const u8 gText_GameModifiers_RepeatedMegaEvolution[];
-extern const u8 gText_GameModifiers_DivergentToggle[];
-
 // Ultra Wormholes
 extern const u8 gText_UltraWormholes_Nihilego[];
 extern const u8 gText_UltraWormholes_Buzzwole[];
@@ -3724,33 +3700,6 @@ static const u8* sGameStats[] =
 	gText_End,
 };
 
-static const u8* sGameModifiers[] =
-{
-	gText_GameModifiers_RandomizerSpecies,
-	gText_GameModifiers_RandomizerAbilities,
-	gText_GameModifiers_RandomizerMovesets,
-	gText_GameModifiers_InverseBattles,
-	gText_GameModifiers_CamomonBattles,
-	gText_GameModifiers_DoubleBattles,
-	gText_GameModifiers_GuaranteedCaptures,
-	gText_GameModifiers_CatchTrainerPokemon,
-	gText_GameModifiers_ScaleWildPokemon,
-	gText_GameModifiers_ScaleTrainerPokemon,
-	gText_GameModifiers_HiddenAbilities,
-	gText_GameModifiers_ShinyPokemon,
-	gText_GameModifiers_MoveReminderAllMoves,
-	gText_GameModifiers_KeepHeldItemsAfterBattle,
-	gText_GameModifiers_DexNavShowAll,
-	gText_GameModifiers_InstantBattleWeather,
-	gText_GameModifiers_InstantBattleTerrain,
-	gText_GameModifiers_InstantFriendship,
-	gText_GameModifiers_PerfectWildIVs,
-	gText_GameModifiers_EVIVViewer,
-	gText_GameModifiers_RepeatedMegaEvolution,
-	gText_GameModifiers_DivergentToggle,
-	gText_End,
-};
-
 static const u8* sUltraWormholes[] =
 {
 	gText_UltraWormholes_Nihilego,
@@ -3870,7 +3819,7 @@ const struct ScrollingMulti gScrollingSets[] =
 	{.set = sTutorsUteya, .count = ARRAY_COUNT(sTutorsUteya)},
 	{.set = sNatures, .count = ARRAY_COUNT(sNatures)},
 	{.set = sGameStats, .count = ARRAY_COUNT(sGameStats)},
-	{.set = sGameModifiers, .count = ARRAY_COUNT(sGameModifiers)},
+	{.set = NULL, .count = 0}, //Retired (was the Game Modifiers list); kept so later list ids don't shift
 	{.set = sUltraWormholes, .count = ARRAY_COUNT(sUltraWormholes)},
 	{.set = sGameCornerPokemonExchange_Divergent, .count = ARRAY_COUNT(sGameCornerPokemonExchange_Divergent)},
 	{.set = gFrontierMusicChoiceNames, .count = NUM_FRONTIER_MUSIC_CHOICES + 1, .getHighlightedIndex = GetCurrentFrontierMusicChoice},
@@ -4310,136 +4259,6 @@ void ResetAllLegendaries()
 		if (!hasPoipole && FlagGet(0x276))
 			FlagClear(0x276); // Received Poipole (explanation flag 0x275 stays set)
 	}
-}
-
-void ComputeCompletedGameModifierRequirements()
-{
-	// All Trainer Houses cleared + became champion. Cannot check trainer house rewards because these are given with NG QoL items.
-	if (FlagGet(FLAG_TRAINER_HOUSE_HELEO_CITY_CLEARED)
-	&&  FlagGet(FLAG_TRAINER_HOUSE_EMRALDIN_QUAY_CLEARED)
-	&&  FlagGet(FLAG_TRAINER_HOUSE_LAPLAZ_TOWN_CLEARED)
-	&&  FlagGet(FLAG_TRAINER_HOUSE_UTEYA_VILLAGE_CLEARED)
-	&&  FlagGet(FLAG_SYS_GAME_CLEAR))
-	{
-		FlagSet(FLAG_GAMEMODIFIER_INVERSEBATTLES_UNLOCKED);
-		FlagSet(FLAG_GAMEMODIFIER_CAMOMONBATTLES_UNLOCKED);
-		FlagSet(FLAG_GAMEMODIFIER_DOUBLEBATTLES_UNLOCKED);
-	}
-
-	// Pokedex is complete. Filling either mode's dex counts, so these stay unlocked across a switch.
-	bool8 isPokedexComplete = IsPokedexComplete();
-
-	if (isPokedexComplete)
-	{
-		FlagSet(FLAG_GAMEMODIFIER_RANDOMIZERSPECIES_UNLOCKED);
-		FlagSet(FLAG_GAMEMODIFIER_RANDOMIZERMOVESETS_UNLOCKED);
-		FlagSet(FLAG_GAMEMODIFIER_RANDOMIZERABILITIES_UNLOCKED);
-		FlagSet(FLAG_GAMEMODIFIER_GUARANTEEDCAPTURES_UNLOCKED);
-		FlagSet(FLAG_GAMEMODIFIER_SHINIES_UNLOCKED);
-	}
-
-	// All legendaries caught. Checks based on the current mode (standard or divergent)
-	bool8 divergent = FlagGet(FLAG_DIVERGENT_WILD_ENCOUNTERS);
-
-	u16 legendaries[] = {
-		SPECIES_JIRACHI,  // Jirachi, Victini, Type: Null and Silvally are the same in both modes
-		SPECIES_VICTINI,
-		SPECIES_TYPE_NULL,
-		SPECIES_SILVALLY,
-		divergent ? SPECIES_XERNEAS    : SPECIES_SHAYMIN,
-		divergent ? SPECIES_LUGIA      : SPECIES_KYOGRE,
-		divergent ? SPECIES_HOOPA      : SPECIES_GROUDON,
-		divergent ? SPECIES_HEATRAN    : SPECIES_VOLCANION,
-		divergent ? SPECIES_SPECTRIER  : SPECIES_GLASTRIER,
-		divergent ? SPECIES_GENESECT   : SPECIES_MELTAN,
-		divergent ? SPECIES_ZARUDE     : SPECIES_ZERAORA,
-		divergent ? SPECIES_TORNADUS   : SPECIES_ARTICUNO_G,
-		divergent ? SPECIES_THUNDURUS  : SPECIES_ZAPDOS_G,
-		divergent ? SPECIES_LANDORUS   : SPECIES_MOLTRES_G,
-		// Genesect has no evolution, so Divergent mode fields Monty's Darkrai in Melmetal's place
-		divergent ? SPECIES_DARKRAI    : SPECIES_MELMETAL,
-		// UBs not in Kulure
-	};
-
-	bool8 areAllLegendariesCaught = TRUE;
-	for (u32 i = 0; i < ARRAY_COUNT(legendaries); i++)
-	{
-		if (!GetSetPokedexFlag(SpeciesToNationalPokedexNum(legendaries[i]), FLAG_GET_CAUGHT))
-		{
-			areAllLegendariesCaught = FALSE;
-			break;
-		}
-	}
-
-	if (areAllLegendariesCaught)
-		FlagSet(FLAG_GAMEMODIFIER_SCALEWILDPOKEMON_UNLOCKED);
-
-	// Champion Defense 3+ times
-	if (VarGet(VAR_TITLE_DEFENSE_VICTORIES) >= 3)
-		FlagSet(FLAG_GAMEMODIFIER_SCALETRAINERPOKEMON_UNLOCKED);
-
-	// Level 100 in party
-	for (int i = 0; i < PARTY_SIZE; i++)
-	{
-		struct Pokemon* mon = &gPlayerParty[i];
-		u16 species = GetMonData(mon, MON_DATA_SPECIES, NULL);
-		if (species != SPECIES_NONE && GetMonData(mon, MON_DATA_LEVEL, NULL) == 100)
-		{
-			FlagSet(FLAG_GAMEMODIFIER_MOVEREMINDERALLMOVES_UNLOCKED);
-			break;
-		}
-	}
-
-	// All TMs and HMs
-	if (HasEveryTMAndHM())
-		FlagSet(FLAG_GAMEMODIFIER_KEEPHELDCONSUMABLES_UNLOCKED);
-
-	// 3+ Level 25 DexNav Search Levels
-	if (VarGet(VAR_DEX_NAV_LEVEL_25_PLUS) >= 3)
-		FlagSet(FLAG_GAMEMODIFIER_DEXNAVSHOWALL_UNLOCKED);
-
-	// Uteyan Ruins puzzles
-	if (FlagGet(FLAG_UTEYAN_RUINS_TOP_CHAMBER_SOLVED) &&
-		FlagGet(FLAG_UTEYAN_RUINS_MIDDLE_CHAMBER_SOLVED) &&
-		FlagGet(FLAG_UTEYAN_RUINS_LEFT_CHAMBER_SOLVED) &&
-		FlagGet(FLAG_UTEYAN_RUINS_RIGHT_CHAMBER_SOLVED) &&
-		FlagGet(FLAG_UTEYAN_RUINS_BOTTOM_CHAMBER_SOLVED) &&
-		FlagGet(FLAG_SYS_GAME_CLEAR))
-	{
-		FlagSet(FLAG_GAMEMODIFIER_INSTANTBATTLETERRAIN_UNLOCKED);
-	}
-
-	// Pokemon with 150+ IVs in party
-	for (int i = 0; i < PARTY_SIZE; i++)
-	{
-		struct Pokemon* mon = &gPlayerParty[i];
-		u16 species = GetMonData(mon, MON_DATA_SPECIES, NULL);
-		u8 ivTotal = 
-			GetMonData(mon, MON_DATA_HP_IV, NULL) +
-			GetMonData(mon, MON_DATA_ATK_IV, NULL) +
-			GetMonData(mon, MON_DATA_DEF_IV, NULL) +
-			GetMonData(mon, MON_DATA_SPEED_IV, NULL) +
-			GetMonData(mon, MON_DATA_SPATK_IV, NULL) +
-			GetMonData(mon, MON_DATA_SPDEF_IV, NULL);
-
-		if (species != SPECIES_NONE && ivTotal >= 150)
-		{
-			FlagSet(FLAG_GAMEMODIFIER_EV_IV_VIEWER_UNLOCKED);
-			break;
-		}
-	}
-
-	// Entered HoF and show 5+ swarm species
-	if (FlagGet(FLAG_SYS_GAME_CLEAR) && VarGet(VAR_SWARM_POKEMON_SHOWN) >= 5)
-		FlagSet(FLAG_GAMEMODIFIER_DIVERGENT_TOGGLE_UNLOCKED);
-
-	// The player has all mega stones for their current mode (in bag, party, or box)
-	if (!FlagGet(FLAG_GAMEMODIFIER_REPEATED_MEGA_EVOLUTION_UNLOCKED) && HasEveryMegaStoneForCurrentMode())
-		FlagSet(FLAG_GAMEMODIFIER_REPEATED_MEGA_EVOLUTION_UNLOCKED);
-
-	// A 20+ win streak at any battle facility, in either format
-	if (HasAchievedFrontierStreak(20))
-		FlagSet(FLAG_GAMEMODIFIER_PERFECT_WILD_IVS_UNLOCKED);
 }
 
 /// @brief Checks if Type:Null or Silvally is in the party. 1 if true, 0 if false

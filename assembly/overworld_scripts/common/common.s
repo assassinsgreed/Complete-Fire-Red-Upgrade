@@ -1103,7 +1103,9 @@ AskWhichPCToAccess:
     waitstate
     goto ChooseWhichPCToAccess
 
+@ The menu's rows depend on story flags, so NormalizePCMenuResult turns the row index into a fixed id
 ChooseWhichPCToAccess:
+    callasm NormalizePCMenuResult
     copyvar 0x8000 LASTRESULT
     compare 0x8000 0x0
     if TRUE _goto PokemonStorage
@@ -1112,12 +1114,20 @@ ChooseWhichPCToAccess:
     compare 0x8000 0x2
     if TRUE _goto HawthornesPC
     compare 0x8000 0x3
-    if TRUE _goto HallOfFame @ Access Hall of Fame (or log off, if player hasn't beaten the game yet)
+    if TRUE _goto HallOfFame
     compare 0x8000 0x4
     if TRUE _goto LogOff @ Log off
+    compare 0x8000 0x5
+    if TRUE _goto GameModifiersPC
     compare 0x8000 0x7F
     if TRUE _goto LogOff @ Log off
     end
+
+GameModifiersPC:
+    sound 0x2
+    callasm OpenGameModifiersMenu
+    waitstate
+    goto AskWhichPCToAccess
 
 PokemonStorage:
     sound 0x2

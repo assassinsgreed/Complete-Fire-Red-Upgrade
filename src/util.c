@@ -236,27 +236,54 @@ bool8 IsPokedexComplete(void)
 	return FALSE;
 }
 
-// Checks if items from start to end index are held in the bag
-static bool8 AreAllItemsInRangeObtained(u16 startRange, u16 endRange)
+u16 CountCaughtInRegionalDex(bool8 divergent, u16* total)
 {
-	for (u32 i = startRange; i <= endRange; ++i)
+	const u16* speciesTable = GetRegionalDexSpeciesTable(divergent, total);
+	u16 caught = 0;
+
+	for (u32 i = 0; i < *total; ++i)
 	{
-		if (!CheckBagHasItem(i, 1))
-			return FALSE;
+		if (GetSetPokedexFlag(SpeciesToNationalPokedexNum(speciesTable[i]), FLAG_GET_CAUGHT))
+			++caught;
 	}
 
-	return TRUE;
+	return caught;
+}
+
+// Counts how many items from start to end index are held in the bag, adding the range's size to total
+static u16 CountItemsInRangeObtained(u16 startRange, u16 endRange, u16* total)
+{
+	u16 count = 0;
+
+	for (u32 i = startRange; i <= endRange; ++i)
+	{
+		if (CheckBagHasItem(i, 1))
+			++count;
+	}
+
+	*total += endRange - startRange + 1;
+	return count;
 }
 
 // Reminder: TMs are in split ranges and HMs 5 and 7 are unused.
+u16 CountTMsAndHMsObtained(u16* total)
+{
+	u16 count = 0;
+
+	*total = 0;
+	count += CountItemsInRangeObtained(ITEM_TM01_WORK_UP, ITEM_TM50_OVERHEAT, total);
+	count += CountItemsInRangeObtained(ITEM_TM51_STEEL_WING, ITEM_TM58_ENDURE, total);
+	count += CountItemsInRangeObtained(ITEM_TM59_BRUTAL_SWING, ITEM_TM100_CONFIDE, total);
+	count += CountItemsInRangeObtained(ITEM_HM01_CUT, ITEM_HM04_STRENGTH, total);
+	count += CountItemsInRangeObtained(ITEM_HM06_ROCK_SMASH, ITEM_HM06_ROCK_SMASH, total);
+	count += CountItemsInRangeObtained(ITEM_HM08_ROCK_CLIMB, ITEM_HM08_ROCK_CLIMB, total);
+	return count;
+}
+
 bool8 HasEveryTMAndHM(void)
 {
-	return AreAllItemsInRangeObtained(ITEM_TM01_WORK_UP, ITEM_TM50_OVERHEAT)
-	    && AreAllItemsInRangeObtained(ITEM_TM51_STEEL_WING, ITEM_TM58_ENDURE)
-	    && AreAllItemsInRangeObtained(ITEM_TM59_BRUTAL_SWING, ITEM_TM100_CONFIDE)
-	    && AreAllItemsInRangeObtained(ITEM_HM01_CUT, ITEM_HM04_STRENGTH)
-	    && CheckBagHasItem(ITEM_HM06_ROCK_SMASH, 1)
-	    && CheckBagHasItem(ITEM_HM08_ROCK_CLIMB, 1);
+	u16 total;
+	return CountTMsAndHMsObtained(&total) == total;
 }
 
 // Starter mega stones are shared between Standard and Divergent modes
@@ -374,7 +401,7 @@ static u32 RemoveMegaStoneFromMissingList(u16* missing, u32 numMissing, u16 item
 	return numMissing;
 }
 
-bool8 HasEveryMegaStoneForCurrentMode(void)
+u16 CountMegaStonesObtainedForCurrentMode(u16* total)
 {
 	u16 missing[MAX_REQUIRED_MEGA_STONES];
 	const u16* modeStones;
@@ -404,7 +431,14 @@ bool8 HasEveryMegaStoneForCurrentMode(void)
 			numMissing = RemoveMegaStoneFromMissingList(missing, numMissing, GetBoxMonDataAt(box, pos, MON_DATA_HELD_ITEM));
 	}
 
-	return numMissing == 0;
+	*total = ARRAY_COUNT(sSharedMegaStones) + numModeStones;
+	return *total - numMissing;
+}
+
+bool8 HasEveryMegaStoneForCurrentMode(void)
+{
+	u16 total;
+	return CountMegaStonesObtainedForCurrentMode(&total) == total;
 }
 
 bool8 SpeciesWithDexNumOnTeam(u16 dexNum)
