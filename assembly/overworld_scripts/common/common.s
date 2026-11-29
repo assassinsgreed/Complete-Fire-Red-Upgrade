@@ -1469,6 +1469,7 @@ EnableExtraHardMode:
 
 GiveQoLItemsFromStart:
     additem ITEM_EXP_SHARE 0x1
+    additem ITEM_VS_SEEKER 0x1
     additem ITEM_PORTA_PC 0x1
     additem ITEM_POKE_VIAL 0x1
     additem ITEM_INFINITE_REPEL 0x1

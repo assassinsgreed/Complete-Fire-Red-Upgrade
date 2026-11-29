@@ -129,3 +129,6 @@ If you're a trainer, you must be\nwanting to get stronger, right?\pHere, take th
 
 #org @gText_TormaCave_ObtainedTheVsSeeker
 Obtained the [GREEN]VS Seeker[BLACK]!
+
+#org @gText_TormaCave_VsSeekerHint
+[BLACK]The VS Seeker can help you level\nup your party quickly.\pThe challenges ahead have been\ndesigned assuming it is not used.

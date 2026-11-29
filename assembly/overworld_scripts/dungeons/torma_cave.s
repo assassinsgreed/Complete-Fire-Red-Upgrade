@@ -269,8 +269,9 @@ MCaseyEventPostBattle:
     msgbox gText_TormaCave_MCaseyCommentsOnBeingLost MSG_NORMAL
     applymovement Casey m_Question
     msgbox gText_TormaCave_MCaseyAboutToLeave MSG_NORMAL
-    msgbox gText_TormaCave_GenericCaseyGivesVsSeeker MSG_NORMAL
-    obtainitem ITEM_VS_SEEKER 0x1
+    checkitem ITEM_VS_SEEKER 0x1
+    compare LASTRESULT TRUE
+    if FALSE _call CaseyGivesVsSeeker
     msgbox gText_TormaCave_MCaseyLeaves MSG_NORMAL
     goto CaseyLeaves
 
@@ -293,8 +294,9 @@ FCaseyEventPostBattle:
     msgbox gText_TormaCave_FCaseyRemembers MSG_NORMAL
     applymovement Casey m_Question
     msgbox gText_TormaCave_FCaseyAboutToLeave MSG_NORMAL
-    msgbox gText_TormaCave_GenericCaseyGivesVsSeeker MSG_NORMAL
-    obtainitem ITEM_VS_SEEKER 0x1
+    checkitem ITEM_VS_SEEKER 0x1
+    compare LASTRESULT TRUE
+    if FALSE _call CaseyGivesVsSeeker
     msgbox gText_TormaCave_FCaseyLeaves MSG_NORMAL
     goto CaseyLeaves
 
@@ -307,6 +309,14 @@ SaidYesToFCasey:
     sound 0x15 @ Exclaim
 	applymovement Casey m_Surprise
     msgbox gText_TormaCave_FCaseySaidYes MSG_NORMAL
+    return
+
+CaseyGivesVsSeeker:
+    msgbox gText_TormaCave_GenericCaseyGivesVsSeeker MSG_NORMAL
+    obtainitem ITEM_VS_SEEKER 0x1
+    signmsg
+    msgbox gText_TormaCave_VsSeekerHint MSG_SIGN
+    normalmsg
     return
 
 CaseyLeaves:

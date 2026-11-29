@@ -743,6 +743,7 @@ FCaseyGivesExpShare:
     msgbox gText_Route10_CaseyFExpShareGift MSG_NORMAL
     obtainitem ITEM_EXP_SHARE 0x1
     msgbox gText_Route10_CaseyFExpShareExplained MSG_NORMAL
+    call ExpShareHint
     return
 
 MCaseyEvent:
@@ -765,6 +766,7 @@ MCaseyGivesExpShare:
     msgbox gText_Route10_CaseyMExpShareGift MSG_NORMAL
     obtainitem ITEM_EXP_SHARE 0x1
     msgbox gText_Route10_CaseyMExpShareExplained MSG_NORMAL
+    call ExpShareHint
     return
 
 CaseyLeavesCommon:
@@ -774,9 +776,6 @@ CaseyLeavesCommon:
     setflag 0x03D @ Hide Casey
     setflag 0x256 @ Battled Casey on route 10
     playbgm 0x15E 0x1 @ Regular route 10 track (Replace override from cutscene)
-    checkitem ITEM_EXP_SHARE 0x1
-    compare LASTRESULT TRUE
-    if FALSE _call ExpShareHint
     end
 
 .global ExpShareHint
