@@ -159,6 +159,11 @@ PlayerFishingFix:
 .align 2
 .pool
 NPCMartFix:
+	push {r0}
+	bl IsFollowerMonEventObject
+	cmp r0, #0x0
+	pop {r0}
+	bne NPCMartFix_SkipFollowerMon
 	bl GetEventObjectGraphicsId
 	bl GetEventObjectGraphicsInfo
 	mov r1, #0x0
@@ -174,6 +179,10 @@ NPCMartFix:
 	pop {r0-r3}
 	ldr r2, =0x809BA80 | 1
 	bx r2
+
+NPCMartFix_SkipFollowerMon:
+	ldr r0, =0x809BACE | 1 @ The loop's "no object here" path
+	bx r0
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 

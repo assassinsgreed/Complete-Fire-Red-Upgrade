@@ -29,6 +29,7 @@ extern const u8 EventScript_FollowerMon[];
 //Exported Functions
 bool8 IsMonFollowerActive(void);
 bool8 IsNPCFollowerActive(void);
+bool8 IsFollowerMonEventObject(struct EventObject* eventObj);
 const struct EventObjectGraphicsInfo* GetFollowerMonGraphicsInfo(void);
 void LoadFollowerMonPalette(u8 paletteSlot);
 void MonFollower_SpawnAvatar(void);

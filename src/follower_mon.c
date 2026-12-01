@@ -12,6 +12,7 @@
 #include "../include/constants/region_map_sections.h"
 
 #include "../include/new/battle_util.h"
+#include "../include/new/character_customization.h"
 #include "../include/new/dynamic_ow_pals.h"
 #include "../include/new/follow_me.h"
 #include "../include/new/follower_mon.h"
@@ -149,6 +150,13 @@ bool8 IsMonFollowerActive(void)
 bool8 IsNPCFollowerActive(void)
 {
 	return gFollowerState.inProgress && gFollowerState.gfxId != FOLLOWER_MON_GFX_ID;
+}
+
+//The buy screen redraws nearby objects as pseudo sprites, which can't use the follower's sheet-mode graphics or
+//its dynamically patched palette, so NPCMartFix leaves it out
+bool8 IsFollowerMonEventObject(struct EventObject* eventObj)
+{
+	return GetEventObjectGraphicsId(eventObj) == FOLLOWER_MON_GFX_ID;
 }
 
 // Same rule the battle uses to pick the first Pokemon sent out, so the follower is the one that slides in
