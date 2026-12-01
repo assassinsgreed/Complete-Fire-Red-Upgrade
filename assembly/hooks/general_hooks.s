@@ -1633,3 +1633,15 @@ AutoScrollBattleLevelUpBoxHook2:
 	beq AutoScrollBattleLevelUpBoxHook_ReturnNo
 	ldr r0, =0x8026358 | 1
 	bx r0
+
+@0x8078694 with r1
+@Start of AnimTask_StatsChange: strips the shared-animation flag from the argument before the task
+@reads it, so a stat animation can cover both partners on both GBAs in a link battle.
+AnimTask_StatsChangeHook:
+	push {r4-r5, lr}
+	lsl r4, r0, #0x18
+	lsr r4, r4, #0x18
+	bl ConsumeSharedStatAnimFlag
+	mov r3, #0x0
+	ldr r0, =0x807869C | 1
+	bx r0

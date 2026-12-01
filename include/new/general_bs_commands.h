@@ -33,6 +33,7 @@ u8 GetCamouflageType(void);
 void BufferAttackerItem(void);
 void ResetDoublesSpreadMoveCalcs(void);
 void MoveValuesCleanUp(void);
+bool8 MessagePauseDone(u16 toWait);
 
 //Exported Constants
 

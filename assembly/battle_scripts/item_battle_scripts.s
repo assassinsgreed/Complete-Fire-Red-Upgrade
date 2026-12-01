@@ -70,12 +70,14 @@ item_battle_scripts.s
 
 BattleScript_BerryConfuseHealRet:
 	call BattleScript_TryPrintRipenAbilityPopUp
-	playanimation BANK_SCRIPTING ANIM_BERRY_EAT 0x0
+	nextprintconcurrent
 	printstring 0x12A
-	waitmessage DELAY_1SECOND
+	playanimation BANK_SCRIPTING ANIM_BERRY_EAT 0x0
+	concurrentprintfallback DELAY_1SECOND @;Without the overlap, the message shows before the HP rises like it used to
 	orword HIT_MARKER HITMARKER_IGNORE_SUBSTITUTE | HITMARKER_NON_ATTACK_DMG @;NON_ATTACK_DMG is needed in case of Jump Kick missing
 	graphicalhpupdate BANK_SCRIPTING
 	datahpupdate BANK_SCRIPTING
+	waitmessage DELAY_1SECOND
 	printstring 0x144
 	waitmessage DELAY_1SECOND
 	setmoveeffect MOVE_EFFECT_CONFUSION
@@ -96,11 +98,11 @@ BattleScript_BerryHealHP_RemoveBerryRet:
 	playanimation BANK_SCRIPTING ANIM_BERRY_EAT 0x0
 	
 BattleScript_ItemHealHP_RemoveItem_SkipAnim:
+	printstringconcurrent 0x12A
 	playanimation BANK_SCRIPTING ANIM_HEALING_SPARKLES 0x0
 	orword HIT_MARKER HITMARKER_IGNORE_SUBSTITUTE | HITMARKER_NON_ATTACK_DMG @;NON_ATTACK_DMG is needed in case of Jump Kick missing
 	graphicalhpupdate BANK_SCRIPTING
 	datahpupdate BANK_SCRIPTING
-	printstring 0x12A
 	waitmessage DELAY_1SECOND
 	call BattleScript_CheekPouch
 	return
@@ -121,11 +123,29 @@ BattleScript_ItemHealHP_RemoveItemEnd2:
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
+@;Leftovers, Black Sludge, and Shell Bell
+BattleScript_ItemHealHP_End2:
+	call BattleScript_ItemHealHP_Ret
+	end2
+
+BattleScript_ItemHealHP_Ret:
+	printstringconcurrent 0x12D @;STRINGID_PKMNSITEMRESTOREDHPALITTLE
+	playanimation BANK_ATTACKER ANIM_ITEM_USE 0x0
+	concurrentprintfallback DELAY_1SECOND @;Without the overlap, the message shows before the HP rises like it used to
+	orword HIT_MARKER HITMARKER_IGNORE_SUBSTITUTE
+	graphicalhpupdate BANK_ATTACKER
+	datahpupdate BANK_ATTACKER
+	waitmessage DELAY_1SECOND
+	return
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+
 BattleScript_BerryPPHealRet:
 	waitstateatk
 	call BattleScript_TryPrintRipenAbilityPopUp
-	playanimation BANK_SCRIPTING ANIM_BERRY_EAT 0x0
+	nextprintconcurrent
 	printstring 0x12B
+	playanimation BANK_SCRIPTING ANIM_BERRY_EAT 0x0
 	waitmessage DELAY_1SECOND
 	call BattleScript_CheekPouch
 	return
@@ -137,8 +157,9 @@ BattleScript_BerryPPHealEnd2:
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 BattleScript_BerryFocusEnergyRet:
-	playanimation BANK_SCRIPTING ANIM_BERRY_EAT 0x0
+	nextprintconcurrent
 	printstring 0x146
+	playanimation BANK_SCRIPTING ANIM_BERRY_EAT 0x0
 	waitmessage DELAY_1SECOND
 	call BattleScript_CheekPouch
 	return
@@ -164,9 +185,10 @@ BattleScript_BerryStatRaiseEnd2:
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 BattleScript_BerryCureParRet:
+	nextprintconcurrent
+	printstring 0x123
 	playanimation BANK_SCRIPTING ANIM_BERRY_EAT 0x0
 	refreshhpbar BANK_SCRIPTING
-	printstring 0x123
 	waitmessage DELAY_1SECOND
 	call BattleScript_CheekPouch
 	return
@@ -179,9 +201,10 @@ BattleScript_BerryCurePrlzEnd2:
 
 
 BattleScript_BerryCurePsnRet:
+	nextprintconcurrent
+	printstring 0x124
 	playanimation BANK_SCRIPTING ANIM_BERRY_EAT 0x0
 	refreshhpbar BANK_SCRIPTING
-	printstring 0x124
 	waitmessage DELAY_1SECOND
 	call BattleScript_CheekPouch
 	return
@@ -193,9 +216,10 @@ BattleScript_BerryCurePsnEnd2:
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 BattleScript_BerryCureBrnRet:
+	nextprintconcurrent
+	printstring 0x125
 	playanimation BANK_SCRIPTING ANIM_BERRY_EAT 0x0
 	refreshhpbar BANK_SCRIPTING
-	printstring 0x125
 	waitmessage DELAY_1SECOND
 	call BattleScript_CheekPouch
 	return
@@ -207,9 +231,10 @@ BattleScript_BerryCureBrnEnd2:
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 BattleScript_BerryCureFrzRet:
+	nextprintconcurrent
+	printstring 0x126
 	playanimation BANK_SCRIPTING ANIM_BERRY_EAT 0x0
 	refreshhpbar BANK_SCRIPTING
-	printstring 0x126
 	waitmessage DELAY_1SECOND
 	call BattleScript_CheekPouch
 	return
@@ -221,9 +246,10 @@ BattleScript_BerryCureFrzEnd2:
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 BattleScript_BerryCureSlpRet:
+	nextprintconcurrent
+	printstring 0x127
 	playanimation BANK_SCRIPTING ANIM_BERRY_EAT 0x0
 	refreshhpbar BANK_SCRIPTING
-	printstring 0x127
 	waitmessage DELAY_1SECOND
 	call BattleScript_CheekPouch
 	return
@@ -235,8 +261,9 @@ BattleScript_BerryCureSlpEnd2:
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 BattleScript_BerryCureConfusionRet:
-	playanimation BANK_SCRIPTING ANIM_BERRY_EAT 0x0
+	nextprintconcurrent
 	printstring 0x128
+	playanimation BANK_SCRIPTING ANIM_BERRY_EAT 0x0
 	waitmessage DELAY_1SECOND
 	call BattleScript_CheekPouch
 	return
@@ -248,9 +275,10 @@ BattleScript_BerryCureConfusionEnd2:
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 BattleScript_BerryCureChosenStatusRet:
+	nextprintconcurrent
+	printfromtable 0x83FE634
 	playanimation BANK_SCRIPTING ANIM_BERRY_EAT 0x0
 	refreshhpbar BANK_SCRIPTING
-	printfromtable 0x83FE634
 	waitmessage DELAY_1SECOND
 	call BattleScript_CheekPouch
 	return
@@ -266,12 +294,13 @@ BattleScript_CheekPouch:
 	jumpifbyte EQUALS FORM_COUNTER 0x0 CheeckPouchRet
 	setbyte FORM_COUNTER 0x0
 	call BattleScript_AbilityPopUp
+	setword BATTLE_STRING_LOADER CheekPouchString
+	nextprintconcurrent
+	printstring 0x184
 	playanimation BANK_SCRIPTING ANIM_HEALING_SPARKLES 0x0
 	orword HIT_MARKER HITMARKER_IGNORE_SUBSTITUTE | HITMARKER_NON_ATTACK_DMG @;NON_ATTACK_DMG is needed in case of Jump Kick missing
 	graphicalhpupdate BANK_SCRIPTING
 	datahpupdate BANK_SCRIPTING
-	setword BATTLE_STRING_LOADER CheekPouchString
-	printstring 0x184
 	waitmessage DELAY_1SECOND
 	call BattleScript_AbilityPopUpRevert
 CheeckPouchRet:
@@ -293,9 +322,10 @@ BattleScript_PrintRipenAbilityPopUp:
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 BattleScript_HerbCureChosenStatusRet:
+	nextprintconcurrent
+	printfromtable 0x83FE634
 	playanimation BANK_SCRIPTING ANIM_ITEM_USE 0x0
 	refreshhpbar BANK_SCRIPTING
-	printfromtable 0x83FE634
 	waitmessage DELAY_1SECOND
 	removeitem BANK_SCRIPTING
 	return
@@ -305,9 +335,10 @@ BattleScript_HerbCureChosenStatusEnd2:
 	end2
 	
 BattleScript_HerbCureChosenStatusFling:
+	nextprintconcurrent
+	printfromtable 0x83FE634
 	playanimation BANK_SCRIPTING ANIM_ITEM_USE 0x0
 	refreshhpbar BANK_SCRIPTING
-	printfromtable 0x83FE634
 	waitmessage DELAY_1SECOND
 	return
 
@@ -340,9 +371,10 @@ ItemStatChangeReturn:
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 BattleScript_WhiteHerbFling:
-	playanimation BANK_SCRIPTING ANIM_ITEM_USE 0x0
 	setword BATTLE_STRING_LOADER gText_WhiteHerbFling
+	nextprintconcurrent
 	printstring 0x184
+	playanimation BANK_SCRIPTING ANIM_ITEM_USE 0x0
 	waitmessage DELAY_1SECOND
 	return
 
@@ -359,10 +391,13 @@ BattleScript_AirBallooonPop:
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 BattleScript_WeaknessPolicy:
-	playanimation BANK_TARGET ANIM_ITEM_USE 0x0
 	setword BATTLE_STRING_LOADER WeaknessPolicyString
+	nextprintconcurrent
 	printstring 0x184
-	
+	playanimation BANK_TARGET ANIM_ITEM_USE 0x0
+	concurrentprintfallback 0x0 @;Without the overlap, the stat changes follow the message with no extra wait like they used to
+	waitmessage DELAY_HALFSECOND
+
 WP_Atk:
 	setbyte 0x2023FDF 0x0
 	playstatchangeanimation BANK_TARGET STAT_ANIM_ATK | STAT_ANIM_SPATK  STAT_ANIM_UP | STAT_ANIM_IGNORE_ABILITIES | STAT_ANIM_BY_TWO
@@ -386,11 +421,12 @@ WP_Ret:
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 BattleScript_RockyHelmetDamage:
+	setword BATTLE_STRING_LOADER RockyHelmetString
+	nextprintconcurrent
+	printstring 0x184
 	orword HIT_MARKER HITMARKER_IGNORE_SUBSTITUTE | HITMARKER_NON_ATTACK_DMG
 	graphicalhpupdate BANK_ATTACKER
 	datahpupdate BANK_ATTACKER
-	setword BATTLE_STRING_LOADER RockyHelmetString
-	printstring 0x184
 	waitmessage DELAY_1SECOND
 	faintpokemon BANK_ATTACKER 0x0 0x0
 	return
@@ -399,12 +435,13 @@ BattleScript_RockyHelmetDamage:
 
 BattleScript_JabocaRowapBerry:
 	call BattleScript_TryPrintRipenAbilityPopUp
+	setword BATTLE_STRING_LOADER RockyHelmetString
+	nextprintconcurrent
+	printstring 0x184
 	playanimation BANK_TARGET ANIM_BERRY_EAT 0x0
 	orword HIT_MARKER HITMARKER_IGNORE_SUBSTITUTE | HITMARKER_NON_ATTACK_DMG
 	graphicalhpupdate BANK_ATTACKER
 	datahpupdate BANK_ATTACKER
-	setword BATTLE_STRING_LOADER RockyHelmetString
-	printstring 0x184
 	waitmessage DELAY_1SECOND
 	faintpokemon BANK_ATTACKER 0x0 0x0
 	call BattleScript_CheekPouch
@@ -413,12 +450,12 @@ BattleScript_JabocaRowapBerry:
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 BattleScript_BlackSludgeHurt:
+	setword BATTLE_STRING_LOADER BlackSludgeHurtString
+	printstringconcurrent 0x184
 	playanimation BANK_SCRIPTING ANIM_WAITING_WAGGLE 0x0
 	orword HIT_MARKER HITMARKER_IGNORE_SUBSTITUTE | HITMARKER_NON_ATTACK_DMG
 	graphicalhpupdate BANK_SCRIPTING
 	datahpupdate BANK_SCRIPTING
-	setword BATTLE_STRING_LOADER BlackSludgeHurtString
-	printstring 0x184
 	waitmessage DELAY_1SECOND
 	faintpokemon BANK_SCRIPTING 0x0 0x0
 	end2
@@ -427,9 +464,10 @@ BattleScript_BlackSludgeHurt:
 
 BattleScript_MicleBerryRet:
 	call BattleScript_TryPrintRipenAbilityPopUp
-	playanimation BANK_SCRIPTING ANIM_BERRY_EAT 0x0
 	setword BATTLE_STRING_LOADER MicleBerryString
+	nextprintconcurrent
 	printstring 0x184
+	playanimation BANK_SCRIPTING ANIM_BERRY_EAT 0x0
 	waitmessage DELAY_1SECOND
 	call BattleScript_CheekPouch
 	return
@@ -442,9 +480,10 @@ BattleScript_MicleBerryEnd2:
 
 BattleScript_StickyBarbTransfer:
 	callasm TransferLastUsedItem
-	playanimation BANK_SCRIPTING ANIM_STEAL_ITEM 0x0
 	setword BATTLE_STRING_LOADER StickyBarbString
+	nextprintconcurrent
 	printstring 0x184
+	playanimation BANK_SCRIPTING ANIM_STEAL_ITEM 0x0
 	waitmessage DELAY_1SECOND
 	removeitem BANK_SCRIPTING
 	return
@@ -453,9 +492,10 @@ BattleScript_StickyBarbTransfer:
 
 BattleScript_EjectButton:
 	jumpifcannotswitch BANK_SWITCHING | ATK4F_DONT_CHECK_STATUSES EjectButtonEnd
-	playanimation BANK_SWITCHING ANIM_ITEM_USE 0x0
 	setword BATTLE_STRING_LOADER EjectButtonString
+	nextprintconcurrent
 	printstring 0x184
+	playanimation BANK_SWITCHING ANIM_ITEM_USE 0x0
 	waitmessage DELAY_1SECOND
 	removeitem BANK_SWITCHING
 	playanimation BANK_SWITCHING ANIM_CALL_BACK_POKEMON 0x0
@@ -501,9 +541,10 @@ BattleScript_EjectPackGiveEXP:
 
 BattleScript_RedCard:
 	jumpifcannotswitch BANK_ATTACKER | ATK4F_DONT_CHECK_STATUSES RedCardRet
-	playanimation BANK_SCRIPTING ANIM_ITEM_USE 0x0
 	setword BATTLE_STRING_LOADER RedCardString
+	nextprintconcurrent
 	printstring 0x184
+	playanimation BANK_SCRIPTING ANIM_ITEM_USE 0x0
 	waitmessage DELAY_1SECOND
 	jumpifdynamaxed BANK_ATTACKER RedCard_Dynamax
 	jumpifspecialstatusflag BANK_ATTACKER STATUS3_ROOTED 0x0 RedCard_Ingrain
@@ -537,8 +578,9 @@ RedCard_SuctionCups:
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 BattleScript_HangedOnFocusSash:
-	playanimation BANK_TARGET ANIM_ITEM_USE 0x0
+	nextprintconcurrent
 	printstring 0x12F
+	playanimation BANK_TARGET ANIM_ITEM_USE 0x0
 	waitmessage DELAY_1SECOND
 	removeitem BANK_TARGET
 	return
@@ -548,9 +590,10 @@ BattleScript_HangedOnFocusSash:
 BattleScript_Gems:
 	callasm BufferAttackerItem
 	pause DELAY_HALFSECOND
-	playanimation BANK_ATTACKER ANIM_ITEM_USE 0x0
 	setword BATTLE_STRING_LOADER GemString
+	nextprintconcurrent
 	printstring 0x184
+	playanimation BANK_ATTACKER ANIM_ITEM_USE 0x0
 	waitmessage DELAY_1SECOND
 	removeitem BANK_ATTACKER
 	return
@@ -560,9 +603,10 @@ BattleScript_Gems:
 BattleScript_WeaknessBerryActivate:
 	pause DELAY_HALFSECOND
 	call BattleScript_TryPrintRipenAbilityPopUp
-	playanimation BANK_SCRIPTING ANIM_BERRY_EAT 0x0
 	setword BATTLE_STRING_LOADER WeaknessBerryString
+	nextprintconcurrent
 	printstring 0x184
+	playanimation BANK_SCRIPTING ANIM_BERRY_EAT 0x0
 	waitmessage DELAY_HALFSECOND
 	call BattleScript_CheekPouch
 	return
@@ -576,11 +620,12 @@ BattleScript_AIUseFullRestoreOrHpHeal:
 	printstring 343 @;STRINGID_TRAINER1USEDITEM
 	waitmessage DELAY_1SECOND
 	useitemonopponent
+	nextprintconcurrent
+	printstring 298 @;STRINGID_PKMNSITEMRESTOREDHEALTH
 	playanimation BANK_ATTACKER, ANIM_HEALING_SPARKLES, 0x0 @Purposely before ignore Substitute
 	orword HIT_MARKER, HITMARKER_IGNORE_SUBSTITUTE
 	graphicalhpupdate BANK_ATTACKER
 	datahpupdate BANK_ATTACKER
-	printstring 298 @;STRINGID_PKMNSITEMRESTOREDHEALTH
 	waitmessage DELAY_1SECOND
 	reloadhealthbar BANK_ATTACKER
 	finishaction

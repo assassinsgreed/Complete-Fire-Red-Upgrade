@@ -13,8 +13,6 @@
 #define BattleScript_WishComesTrue ((u8*) 0x81D8ED5)
 #define BattleScript_ShedSkinActivates ((u8*) 0x81D92D3)
 #define BattleScript_IngrainTurnHeal ((u8*) 0x81D8F0C)
-#define BattleScript_PoisonTurnDmg ((u8*) 0x81D9053)
-#define BattleScript_BurnTurnDmg ((u8*) 0x81D9075)
 #define BattleScript_NightmareTurnDmg ((u8*) 0x81D9155)
 #define BattleScript_CurseTurnDmg ((u8*) 0x81D9166)
 #define BattleScript_WrapTurnDmg ((u8*) 0x81D9124)
@@ -47,6 +45,8 @@ extern const u8 BattleScript_AquaRing[];
 extern const u8 BattleScript_LeechSeedTurnDrain[];
 extern const u8 BattleScript_PoisonHeal[];
 extern const u8 BattleScript_FrostbiteTurnDmg[];
+extern const u8 BattleScript_PoisonTurnDmg[];
+extern const u8 BattleScript_BurnTurnDmg[];
 extern const u8 BattleScript_SplintersTurnDmg[];
 extern const u8 BattleScript_BadThoughtsTurnDmg[];
 extern const u8 BattleScript_YawnMakesAsleep[];

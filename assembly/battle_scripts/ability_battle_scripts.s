@@ -345,9 +345,10 @@ BattleScript_AttackerAbilityStatRaiseEnd3:
 	
 BattleScript_AttackerAbilityStatRaise:
 	call BattleScript_AbilityPopUp
+	callasm RecordAbilityStatRaiseForMessage @;The stage was raised in C, so the message merger needs telling
 	setgraphicalstatchangevalues
 	playanimation BANK_ATTACKER ANIM_STAT_BUFF ANIM_ARG_1
-	printstring 0xD5 @;STRINGID_PKMNSSTATCHANGED
+	printfromtable gStatUpStringIds @;Chooser 0: STRINGID_PKMNSSTATCHANGED when it doesn't merge
 	waitmessage DELAY_1SECOND
 	call BattleScript_AbilityPopUpRevert
 	return
@@ -469,11 +470,12 @@ EmergencyExitReturn:
 
 BattleScript_RainDishActivates:
 	call BattleScript_AbilityPopUp
+	nextprintconcurrent
+	printstring 0x133
 	playanimation BANK_SCRIPTING ANIM_HEALING_SPARKLES 0x0
 	orword HIT_MARKER HITMARKER_IGNORE_SUBSTITUTE
 	graphicalhpupdate BANK_SCRIPTING
 	datahpupdate BANK_SCRIPTING
-	printstring 0x133
 	waitmessage DELAY_1SECOND
 	call BattleScript_AbilityPopUpRevert
 	end3
@@ -483,11 +485,12 @@ BattleScript_RainDishActivates:
 BattleScript_DrySkinDamage:
 BattleScript_SolarPowerDamage:
 	call BattleScript_AbilityPopUp
+	setword BATTLE_STRING_LOADER HurtByAbilityString
+	nextprintconcurrent
+	printstring 0x184
 	orword HIT_MARKER HITMARKER_IGNORE_SUBSTITUTE | HITMARKER_NON_ATTACK_DMG
 	graphicalhpupdate BANK_SCRIPTING
 	datahpupdate BANK_SCRIPTING
-	setword BATTLE_STRING_LOADER HurtByAbilityString
-	printstring 0x184
 	waitmessage DELAY_1SECOND
 	call BattleScript_AbilityPopUpRevert
 	faintpokemon BANK_SCRIPTING 0x0 0x0

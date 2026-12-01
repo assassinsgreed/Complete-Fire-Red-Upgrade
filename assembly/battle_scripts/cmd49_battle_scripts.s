@@ -181,11 +181,12 @@ BattleScript_FaintAttackerForExplosion:
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 BattleScript_LifeOrbDamage:
+	setword BATTLE_STRING_LOADER LifeOrbString
+	nextprintconcurrent
+	printstring 0x184
 	orword HIT_MARKER 0x100 | HITMARKER_NON_ATTACK_DMG
 	graphicalhpupdate BANK_ATTACKER
 	datahpupdate BANK_ATTACKER
-	setword BATTLE_STRING_LOADER LifeOrbString
-	printstring 0x184
 	waitmessage DELAY_1SECOND
 	faintpokemon BANK_ATTACKER 0x0 0x0
 	return
@@ -206,10 +207,10 @@ BattleScript_Pickpocket:
 
 BattleScript_PoisonedBy:
 	jumpifbyte EQUALS POISONED_BY 0x1 PoisonTouchPSN
-	statusanimation 0x2
 	jumpifbyte EQUALS POISONED_BY 0x2 ToxicSpikesPSN
 	jumpifbyte EQUALS POISONED_BY 0x3 ToxicOrbBadPSN
 	jumpifbyte EQUALS POISONED_BY 0x4 BanefulBunkerPSN
+	statusanimation 0x2 @;Each branch keeps the animation right before its message so they play together
 	printfromtable 0x83FE5BC
 	waitmessage DELAY_1SECOND
 	goto 0x81D91C3
@@ -226,6 +227,7 @@ PoisonTouchPSN:
 ToxicSpikesPSN:
 	setbyte POISONED_BY 0x0
 	setword BATTLE_STRING_LOADER ToxicSpikesPSNString
+	statusanimation 0x2
 	printstring 0x184
 	waitmessage DELAY_1SECOND
 	goto 0x81D91C3
@@ -233,6 +235,7 @@ ToxicSpikesPSN:
 BanefulBunkerPSN:
 	setbyte POISONED_BY 0x0
 	setword BATTLE_STRING_LOADER BanefulBunkerPSNString
+	statusanimation 0x2
 	printstring 0x184
 	waitmessage DELAY_1SECOND
 	goto 0x81D91C3
@@ -240,11 +243,11 @@ BanefulBunkerPSN:
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 BattleScript_BadPoisonedBy:
-	statusanimation 0x2
 	jumpifbyte EQUALS POISONED_BY 0x1 PoisonTouchPSN
 	jumpifbyte EQUALS POISONED_BY 0x2 ToxicSpikesBadPSN
 	jumpifbyte EQUALS POISONED_BY 0x3 ToxicOrbBadPSN
 	jumpifbyte EQUALS POISONED_BY 0x4 BanefulBunkerPSN
+	statusanimation 0x2
 	printstring 0x2C
 	waitmessage DELAY_1SECOND
 	goto 0x81D91C3
@@ -252,6 +255,7 @@ BattleScript_BadPoisonedBy:
 ToxicSpikesBadPSN:
 	setbyte POISONED_BY 0x0
 	setword BATTLE_STRING_LOADER ToxicSpikesBadPSNString
+	statusanimation 0x2
 	printstring 0x184
 	waitmessage DELAY_1SECOND
 	goto 0x81D91C3
@@ -259,6 +263,7 @@ ToxicSpikesBadPSN:
 ToxicOrbBadPSN:
 	setbyte POISONED_BY 0x0
 	setword BATTLE_STRING_LOADER ToxicOrbString
+	statusanimation 0x2
 	printstring 0x184
 	waitmessage DELAY_1SECOND
 	goto 0x81D91C3
@@ -266,9 +271,9 @@ ToxicOrbBadPSN:
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 BattleScript_BurnedBy:
-	statusanimation 0x2
 	jumpifbyte EQUALS POISONED_BY 0x1 BeakBlastBurnBS
 	jumpifbyte EQUALS POISONED_BY 0x3 FlameOrbBurnBS
+	statusanimation 0x2
 	printfromtable 0x83FE5C8
 	waitmessage DELAY_1SECOND
 	goto 0x81D91C3
@@ -276,6 +281,7 @@ BattleScript_BurnedBy:
 BeakBlastBurnBS:
 	setbyte POISONED_BY 0x0
 	setword BATTLE_STRING_LOADER BeakBlastString
+	statusanimation 0x2
 	printstring 0x184
 	waitmessage DELAY_1SECOND
 	goto 0x81D91C3
@@ -283,6 +289,7 @@ BeakBlastBurnBS:
 FlameOrbBurnBS:
 	setbyte POISONED_BY 0x0
 	setword BATTLE_STRING_LOADER FlameOrbString
+	statusanimation 0x2
 	printstring 0x184
 	waitmessage DELAY_1SECOND
 	goto 0x81D91C3

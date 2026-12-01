@@ -29,6 +29,11 @@ RunTurnActionsFunctions 80155C8 0
 HandleEndTurn_BattleWon 8015670 0
 HandleEndTurn_BattleLost 801578C 0
 HandleEndTurn_RanFromBattle 8015850 0
+RunBattleScriptCommands_PopCallbacksStack 8015C00 0
+RunBattleScriptCommands 8015C74 0
+RunBattleScriptCommands 801D030 0
+AnimTask_StatsChangeHook 8078694 1
+InitStatsChangeAnimation 80BB088 1
 HandleAction_UseMove 8015CA0 0
 TryRunFromBattle 8016748 1
 GetBankForBattleScript 8016E24 1
@@ -738,8 +743,9 @@ ActivateMGBAPrint 81E381C 0
 
 #ifdef INSTANT_TEXT
 FixInstantTextOptionSpeed 08002D10 0
-RunTextPrintersForInstantTextHook 08002DEE 0
 #endif
+##RunTextPrintersWithOwnColors also runs instant text, which used to hook 0x8002DEE inside this function
+RunTextPrintersWithOwnColors 08002DE8 0
 TextPrinterWaitWithDownArrow 08005634 1
 TextPrinterWait 8005680 1
 AutoScrollBattleLevelUpBoxHook1 8026330 0 

@@ -1735,6 +1735,29 @@
 	.4byte \rom_address
 	.endm
 
+@ Prints without waiting, so the animation and HP bar that follow play under the message. Must be followed by waitmessage.
+	.macro printstringconcurrent string
+	.byte 0xFF, 0x37
+	.2byte \string
+	.endm
+
+@ The printstring/printfromtable right after this prints without waiting. Must be followed by waitmessage.
+	.macro nextprintconcurrent
+	.byte 0xFF, 0x38
+	.endm
+
+@ Where a concurrent print's message goes when it can't overlap, if that was before the waitmessage. Prints there and waits delay frames (0 for none); a no-op when the print overlapped.
+	.macro concurrentprintfallback delay
+	.byte 0xFF, 0x39
+	.2byte \delay
+	.endm
+
+@ Ends a concurrent message's overlap early when the commands after it need bank's controller: waits for the text if it's printing through bank. Those commands must only use bank.
+	.macro waitconcurrentprint bank
+	.byte 0xFF, 0x3A
+	.byte \bank
+	.endm
+
 @ various command changed to more readable macros
 	.equ VARIOUS_CANCEL_MULTI_TURN_MOVES, 0
 	.equ VARIOUS_SET_MAGIC_COAT_TARGET, 1

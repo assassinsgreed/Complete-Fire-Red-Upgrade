@@ -327,3 +327,7 @@ gBattleScriptingCommandsTable2:
 .word atkFF34_canconfuse
 .word atkFF35_jumpifmaxchistrikecapped
 .word atkFF36_trygetcottondowntarget
+.word atkFF37_printstringconcurrent
+.word atkFF38_nextprintconcurrent
+.word atkFF39_concurrentprintfallback
+.word atkFF3A_waitconcurrentprint

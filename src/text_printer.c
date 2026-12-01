@@ -43,6 +43,11 @@ bool32 RunTextPrintersForInstantText(void)
 	{
 		if (sTextPrinters[i].active != 0)
 		{
+			//See RunTextPrintersWithOwnColors. Once per printer is enough: colour codes in the
+			//text update the template and the table together.
+			if (gMain.inBattle)
+				GenerateFontHalfRowLookupTable(sTextPrinters[i].printerTemplate.fgColor, sTextPrinters[i].printerTemplate.bgColor, sTextPrinters[i].printerTemplate.shadowColor);
+
 			for (j = 0; j < 0x400; j++)
 			{
 				u32 oldState;
@@ -135,4 +140,42 @@ bool8 ShouldCloseBattleLevelUpBox(void)
 {
 	return gMain.newKeys
 		|| (JOY_HELD(R_BUTTON) && IsAutoScrollEnabled());
+}
+
+//Replaces RunTextPrinters (0x8002DE8). Glyphs are drawn through one global colour table that is only
+//set when a printer starts, so anything else that draws text mid-message (the healthbox HP numbers
+//during an HP drain) leaves the message drawing its remaining letters in the wrong colours. In battle,
+//each printer's own colours are reloaded before it renders.
+void RunTextPrintersWithOwnColors(void)
+{
+	u32 i;
+
+	if (RunTextPrintersForInstantText())
+		return;
+
+	for (i = 0; i < 0x20; ++i)
+	{
+		struct TextPrinter* printer = &sTextPrinters[i];
+		u16 result;
+
+		if (!printer->active)
+			continue;
+
+		if (gMain.inBattle)
+			GenerateFontHalfRowLookupTable(printer->printerTemplate.fgColor, printer->printerTemplate.bgColor, printer->printerTemplate.shadowColor);
+
+		result = RenderFont(printer);
+		switch (result) {
+			case 0:
+				CopyWindowToVram(printer->printerTemplate.windowId, 2);
+				//Fallthrough
+			case 3:
+				if (printer->callback != NULL)
+					printer->callback(&printer->printerTemplate, result);
+				break;
+			case 1:
+				printer->active = 0;
+				break;
+		}
+	}
 }

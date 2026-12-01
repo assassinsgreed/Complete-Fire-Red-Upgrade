@@ -7,6 +7,7 @@
 
 #include "../include/new/ability_battle_scripts.h"
 #include "../include/new/accuracy_calc.h"
+#include "../include/new/battle_message_merge.h"
 #include "../include/new/battle_strings.h"
 #include "../include/new/battle_util.h"
 #include "../include/new/stat_buffs.h"
@@ -33,12 +34,15 @@ void atk13_printfromtable(void)
 {
 	if (gBattleExecBuffer) return;
 
-	u16* ptr = (u16*)T1_READ_PTR(gBattlescriptCurrInstr + 1);
-	ptr += gBattleCommunication[MULTISTRING_CHOOSER];
-	u16 stringId = *(u16*)ptr;
-	PrepareStringBattle(stringId, gBankAttacker);
+	u16* table = (u16*)T1_READ_PTR(gBattlescriptCurrInstr + 1);
+	bool8 queued = TryQueueStatMessage(table); //Printed later alongside the stat animation
+	u16 stringId = table[gBattleCommunication[MULTISTRING_CHOOSER]];
+	if (!queued)
+	{
+		PrepareStringBattle(stringId, gBankAttacker);
+		gBattleCommunication[MSG_DISPLAY] = 1;
+	}
 	gBattlescriptCurrInstr += 5;
-	gBattleCommunication[MSG_DISPLAY] = 1;
 
 	if (stringId == STRINGID_PKMNSSTATCHANGED4)
 	{
@@ -247,8 +251,11 @@ void atk48_playstatchangeanimation(void)
 	}
 	else if (changeableStatsCount != 0 && !gBattleScripting.statAnimPlayed)
 	{
-		EmitBattleAnimation(0, B_ANIM_STATS_CHANGE, statAnimId);
-		MarkBufferBankForExecution(gActiveBattler);
+		if (!TryDeferStatAnim(gActiveBattler, statAnimId))
+		{
+			EmitBattleAnimation(0, B_ANIM_STATS_CHANGE, statAnimId);
+			MarkBufferBankForExecution(gActiveBattler);
+		}
 		if ((T2_READ_8(gBattlescriptCurrInstr + 3) & ATK48_ONLY_MULTIPLE && changeableStatsCount > 1)
 		||  (T2_READ_8(gBattlescriptCurrInstr + 3) & ATK48_ONLY_TRIPLE && changeableStatsCount > 2))
 			gBattleScripting.statAnimPlayed = TRUE;
@@ -273,6 +280,8 @@ u8 ChangeStatBuffs(s8 statValue, u8 statId, u8 flags, const u8* BS_ptr)
 	bool8 affectsUser = FALSE;
 	bool8 notProtectAffected = FALSE;
 	u32 index;
+
+	gNewBS->msgMerge.lastChangeValid = FALSE;
 
 	if (flags & MOVE_EFFECT_AFFECTS_USER)
 	{
@@ -508,6 +517,9 @@ u8 ChangeStatBuffs(s8 statValue, u8 statId, u8 flags, const u8* BS_ptr)
 		gBattleMons[gActiveBattler].statStages[statId - 1] = 0;
 	if (gBattleMons[gActiveBattler].statStages[statId - 1] > STAT_STAGE_MAX)
 		gBattleMons[gActiveBattler].statStages[statId - 1] = STAT_STAGE_MAX;
+
+	if (gBattleCommunication[MULTISTRING_CHOOSER] < 2 && !gNewBS->zMoveData.runningZEffect)
+		RecordStatChangeForMessage(gActiveBattler, statId, statValue);
 
 	if (gBattleCommunication[MULTISTRING_CHOOSER] == 2 && flags & STAT_CHANGE_BS_PTR)
 		gMoveResultFlags |= MOVE_RESULT_MISSED;

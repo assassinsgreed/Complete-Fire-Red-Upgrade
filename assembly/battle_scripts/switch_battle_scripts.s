@@ -61,11 +61,12 @@ Sparkles:
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 BattleScript_SpikesHurt:
+	setword BATTLE_STRING_LOADER gText_HurtBySpikes
+	nextprintconcurrent
+	printstring 0x184
 	orword HIT_MARKER 0x100100
 	graphicalhpupdate BANK_TARGET
 	datahpupdate BANK_TARGET
-	setword BATTLE_STRING_LOADER gText_HurtBySpikes
-	printstring 0x184
 	waitmessage DELAY_1SECOND
 	faintpokemon BANK_TARGET 0x0 0x0
 	faintpokemon BANK_TARGET TRUE BattleScript_DmgHazardsOnTargetFainted
@@ -82,11 +83,12 @@ BattleScript_DmgHazardsOnTargetFainted:
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 	
 BattleScript_SRHurt:
+	setword BATTLE_STRING_LOADER gText_HurtByStealthRock
+	nextprintconcurrent
+	printstring 0x184
 	orword HIT_MARKER 0x100100
 	graphicalhpupdate BANK_TARGET
 	datahpupdate BANK_TARGET
-	setword BATTLE_STRING_LOADER gText_HurtByStealthRock
-	printstring 0x184
 	waitmessage DELAY_1SECOND
 	faintpokemon BANK_TARGET 0x0 0x0
 	faintpokemon BANK_TARGET TRUE BattleScript_DmgHazardsOnTargetFainted
@@ -95,11 +97,12 @@ BattleScript_SRHurt:
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 BattleScript_SteelsurgeHurt:
+	setword BATTLE_STRING_LOADER gText_HurtBySteelsurge
+	nextprintconcurrent
+	printstring 0x184
 	orword HIT_MARKER 0x100100
 	graphicalhpupdate BANK_TARGET
 	datahpupdate BANK_TARGET
-	setword BATTLE_STRING_LOADER gText_HurtBySteelsurge
-	printstring 0x184
 	waitmessage DELAY_1SECOND
 	faintpokemon BANK_TARGET 0x0 0x0
 	faintpokemon BANK_TARGET TRUE BattleScript_DmgHazardsOnTargetFainted

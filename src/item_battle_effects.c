@@ -18,8 +18,6 @@ item_battle_effects.c
 	handles functions that deal with battle effects of specific items
 */
 
-#define BattleScript_ItemHealHP_Ret (u8*) 0x81D9622
-#define BattleScript_ItemHealHP_End2 (u8*) 0x81D961C
 #define BattleScript_WhiteHerbRet (u8*) 0x81D95DF
 #define BattleScript_WhiteHerbEnd2 (u8*) 0x81D95D9
 

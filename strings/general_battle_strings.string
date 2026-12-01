@@ -128,6 +128,15 @@ drastically
 #org @SeverelyString
 severely 
 
+#org @gText_MsgMerge_Possessive
+'s
+
+#org @gText_MsgMerge_And
+and
+
+#org @gText_MsgMerge_Stats
+stats
+
 //General String Updates
 
 #org @sText_FoePkmnPrefix2

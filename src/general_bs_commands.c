@@ -17,6 +17,7 @@
 #include "../include/new/attackcanceler.h"
 #include "../include/new/battle_start_turn_start.h"
 #include "../include/new/battle_start_turn_start_battle_scripts.h"
+#include "../include/new/battle_message_merge.h"
 #include "../include/new/battle_strings.h"
 #include "../include/new/battle_terrain.h"
 #include "../include/new/battle_util.h"
@@ -1224,27 +1225,46 @@ void atk0F_resultmessage(void)
 	}
 }
 
+//Counts one frame of a message's wait. Returns TRUE (and resets the count) once it's over.
+bool8 MessagePauseDone(u16 toWait)
+{
+	if (++gPauseCounterBattle >= toWait
+	#ifdef FLAG_FAST_BATTLE_MESSAGES
+	|| FlagGet(FLAG_FAST_BATTLE_MESSAGES)
+	#endif
+	|| gMain.newKeys & A_BUTTON)
+	{
+		gPauseCounterBattle = 0;
+		return TRUE;
+	}
+
+	return FALSE;
+}
+
 void atk12_waitmessage(void)
 {
 	if (gBattleExecBuffer == 0)
 	{
+		if (TryRunDeferredPrint()) //A concurrent print that couldn't overlap prints here, then this waits for it
+			return;
+
 		if (!gBattleCommunication[MSG_DISPLAY])
 		{
 			gBattlescriptCurrInstr += 3;
 		}
-		else
+		else if (gNewBS->msgMerge.concurrentText) //Started by printstringconcurrent, so it may still be printing
 		{
-			u16 toWait = T2_READ_16(gBattlescriptCurrInstr + 1);
-			if (++gPauseCounterBattle >= toWait
-			#ifdef FLAG_FAST_BATTLE_MESSAGES
-			|| FlagGet(FLAG_FAST_BATTLE_MESSAGES)
-			#endif
-			|| gMain.newKeys & A_BUTTON)
+			if (WaitForConcurrentText(T2_READ_16(gBattlescriptCurrInstr + 1)))
 			{
 				gPauseCounterBattle = 0;
 				gBattlescriptCurrInstr += 3;
 				gBattleCommunication[MSG_DISPLAY] = 0;
 			}
+		}
+		else if (MessagePauseDone(T2_READ_16(gBattlescriptCurrInstr + 1)))
+		{
+			gBattlescriptCurrInstr += 3;
+			gBattleCommunication[MSG_DISPLAY] = 0;
 		}
 	}
 }
@@ -1965,6 +1985,10 @@ void atk45_playanimation(void)
 	&&  gActiveBattler == gNewBS->skipBankStatAnim) //The Pokemon has no sprite on the screen, so don't play the stat anim
 	{
 		gNewBS->skipBankStatAnim = 0xFF;
+		gBattlescriptCurrInstr += 7;
+	}
+	else if (animId == B_ANIM_STATS_CHANGE && TryDeferStatAnim(gActiveBattler, *argumentPtr)) //Plays alongside the stat message
+	{
 		gBattlescriptCurrInstr += 7;
 	}
 	else if (ShouldAnimBeDoneEvenWithBattleAnimsOff(animId))

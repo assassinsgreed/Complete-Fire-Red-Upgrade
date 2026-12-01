@@ -26,6 +26,8 @@ et_battle_scripts.s
 .global BattleScript_LeechSeedTurnDrain
 .global BattleScript_PoisonHeal
 .global BattleScript_FrostbiteTurnDmg
+.global BattleScript_PoisonTurnDmg
+.global BattleScript_BurnTurnDmg
 .global BattleScript_SplintersTurnDmg
 .global BattleScript_BadThoughtsTurnDmg
 .global BattleScript_YawnMakesAsleep
@@ -73,6 +75,7 @@ et_battle_scripts.s
 
 .equ BattleScript_DoStatusTurnDmg, 0x81d9059
 .equ BattleScript_DoTurnDmg, 0x81D905B
+.equ BattleScript_DoTurnDmgFaintCheck, 0x81D9068 @;tryfaintmon, inside BattleScript_DoTurnDmg
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
@@ -133,13 +136,15 @@ BattleScript_SandstormHailContinuesNoString:
 BattleScript_WeatherDamage:
 	weatherdamage
 	jumpifword EQUALS DAMAGE_LOC 0x0 BattleScript_WeatherDamage_End
+	nextprintconcurrent
 	printfromtable gSandstormHailDmgStringIds
-	waitmessage DELAY_1SECOND
+	concurrentprintfallback DELAY_1SECOND @;Without the overlap, the message shows before the hit like it used to
 	orword HIT_MARKER, HITMARKER_x20 | HITMARKER_IGNORE_SUBSTITUTE | HITMARKER_NON_ATTACK_DMG | HITMARKER_GRUDGE
-	effectivenesssound
+	effectivenesssound @;The end-turn loop sets the target to the damaged battler, so this doesn't touch the printing one
 	flash BANK_ATTACKER
 	graphicalhpupdate BANK_ATTACKER
 	datahpupdate BANK_ATTACKER
+	waitmessage DELAY_1SECOND
 	faintpokemon BANK_ATTACKER, FALSE, 0x0
 	bicword HIT_MARKER, HITMARKER_x20 | HITMARKER_IGNORE_SUBSTITUTE | HITMARKER_NON_ATTACK_DMG | HITMARKER_GRUDGE
 BattleScript_WeatherDamage_End:
@@ -170,20 +175,26 @@ BattleScript_FogContinuesNoString:
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 BattleScript_SeaOfFireDamage:
-	playanimation2 BANK_ATTACKER ANIM_ARG_1 0x0
+	nextprintconcurrent
 	printstring 0x184
+	playanimation2 BANK_ATTACKER ANIM_ARG_1 0x0
+	concurrentprintfallback DELAY_1SECOND @;Without the overlap, the message shows before the HP drain like it used to
+	orword HIT_MARKER HITMARKER_IGNORE_SUBSTITUTE | HITMARKER_NON_ATTACK_DMG @;BattleScript_DoTurnDmg, with the waitmessage before the faint check
+	graphicalhpupdate BANK_ATTACKER
+	datahpupdate BANK_ATTACKER
 	waitmessage DELAY_1SECOND
-	goto BattleScript_DoTurnDmg
+	goto BattleScript_DoTurnDmgFaintCheck
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
 BattleScript_GrassyTerrainHeal:
+	setword BATTLE_STRING_LOADER GrassyTerrainHealString
+	nextprintconcurrent
+	printstring 0x184
 	playanimation BANK_ATTACKER ANIM_GRASSY_TERRAIN_HEAL 0x0
-	orword HIT_MARKER 0x100
+	orword HIT_MARKER HITMARKER_IGNORE_SUBSTITUTE
 	graphicalhpupdate BANK_ATTACKER
 	datahpupdate BANK_ATTACKER
-	setword BATTLE_STRING_LOADER GrassyTerrainHealString
-	printstring 0x184
 	waitmessage DELAY_1SECOND
 	end2
 
@@ -201,32 +212,33 @@ BattleScript_AquaRing:
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
+@;The message is picked first so it can print over the drain. Attacker is the mon losing health; target is the seeder.
+@;Without the overlap it still prints after both HP bars, at the waitmessage, like it used to.
 BattleScript_LeechSeedTurnDrain:
+	setbyte MULTISTRING_CHOOSER, 0x3
+	jumpifability BANK_ATTACKER, ABILITY_LIQUIDOOZE, BattleScript_LeechSeedTurnLiquidOoze
+BattleScript_LeechSeedTurnDrainHp:
+	nextprintconcurrent
+	printfromtable 0x83FE558 @;gLeechSeedStringIds
 	playanimation BANK_ATTACKER, ANIM_LEECH_SEED_DRAIN, ANIM_ARG_1
 	orword HIT_MARKER, HITMARKER_IGNORE_SUBSTITUTE | HITMARKER_NON_ATTACK_DMG
-	graphicalhpupdate BANK_ATTACKER @;Attacker being the mon losing health
+	graphicalhpupdate BANK_ATTACKER
 	datahpupdate BANK_ATTACKER
-	copyword DAMAGE_LOC HP_DEALT
-	callasm TryManipulateDamageForLeechSeedBigRoot
-	jumpifability BANK_ATTACKER, ABILITY_LIQUIDOOZE, BattleScript_LeechSeedTurnPrintLiquidOoze
-	manipulatedamage 0x0
-	setbyte MULTISTRING_CHOOSER, 0x3
-	goto BattleScript_LeechSeedTurnPrintAndUpdateHp
-
-BattleScript_LeechSeedTurnPrintLiquidOoze:
-	setbyte MULTISTRING_CHOOSER, 0x4
-
-BattleScript_LeechSeedTurnPrintAndUpdateHp:
-	jumpifcounter BANK_TARGET HEAL_BLOCK_TIMERS NOTEQUALS 0x0 BattleScript_LeechSeedTurnPrintAndUpdateHp_SkipForHealBlock
+	callasm PrepareLeechSeedHeal
+	waitconcurrentprint BANK_TARGET @;In singles the seeder is the only free battler to print through, so its HP bar waits for the text
+	jumpifcounter BANK_TARGET HEAL_BLOCK_TIMERS NOTEQUALS 0x0 BattleScript_LeechSeedTurnSkipForHealBlock
 	orword HIT_MARKER, HITMARKER_IGNORE_SUBSTITUTE | HITMARKER_NON_ATTACK_DMG
 	graphicalhpupdate BANK_TARGET
 	datahpupdate BANK_TARGET
-BattleScript_LeechSeedTurnPrintAndUpdateHp_SkipForHealBlock:
-	printfromtable 0x83FE558 @;gLeechSeedStringIds
+BattleScript_LeechSeedTurnSkipForHealBlock:
 	waitmessage DELAY_1SECOND
 	faintpokemon BANK_ATTACKER 0x0 0x0
 	faintpokemon BANK_TARGET 0x0 0x0
 	end2
+
+BattleScript_LeechSeedTurnLiquidOoze:
+	setbyte MULTISTRING_CHOOSER, 0x4
+	goto BattleScript_LeechSeedTurnDrainHp
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
@@ -245,9 +257,26 @@ BattleScript_PoisonHeal:
 
 BattleScript_FrostbiteTurnDmg:
 	setword BATTLE_STRING_LOADER gText_HurtByFrostbite
-	printstring 0x184
-	waitmessage 0x40
-	goto BattleScript_DoStatusTurnDmg
+	printstringconcurrent 0x184
+	goto BattleScript_DoStatusTurnDmgConcurrent
+
+BattleScript_PoisonTurnDmg:
+	printstringconcurrent 0x2A @;STRINGID_PKMNHURTBYPOISON
+	goto BattleScript_DoStatusTurnDmgConcurrent
+
+BattleScript_BurnTurnDmg:
+	printstringconcurrent 0x30 @;STRINGID_PKMNHURTBYBURN
+	goto BattleScript_DoStatusTurnDmgConcurrent
+
+@;The message prints over the status animation and HP drain, then the vanilla faint check runs
+BattleScript_DoStatusTurnDmgConcurrent:
+	concurrentprintfallback DELAY_1SECOND @;Without the overlap, the message shows before the animation like it used to
+	statusanimation BANK_ATTACKER
+	orword HIT_MARKER HITMARKER_IGNORE_SUBSTITUTE | HITMARKER_NON_ATTACK_DMG
+	graphicalhpupdate BANK_ATTACKER
+	datahpupdate BANK_ATTACKER
+	waitmessage DELAY_1SECOND
+	goto BattleScript_DoTurnDmgFaintCheck
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 

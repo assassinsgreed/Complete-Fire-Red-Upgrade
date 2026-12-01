@@ -1771,6 +1771,17 @@ void TryManipulateDamageForLeechSeedBigRoot(void)
 		gBattleMoveDamage = (gBattleMoveDamage * 130) / 100;
 }
 
+//The seeder's HP change after the drain, in one command so the Leech Seed message can print over
+//both HP bars: what was taken, boosted by Big Root, and a heal unless the script picked the Liquid
+//Ooze message (chooser 4), in which case it hurts.
+void PrepareLeechSeedHeal(void)
+{
+	gBattleMoveDamage = gHpDealt;
+	TryManipulateDamageForLeechSeedBigRoot();
+	if (gBattleCommunication[MULTISTRING_CHOOSER] != 4)
+		gBattleMoveDamage *= -1;
+}
+
 #define gText_BattleYesNoChoice (u8*) 0x83FE791
 void DisplayForfeitYesNoBox(void)
 {

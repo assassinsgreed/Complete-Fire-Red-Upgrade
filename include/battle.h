@@ -1085,6 +1085,62 @@ struct NewBattleStruct
 		u8 cursor;
 		bool8 ready; //Built by a task a frame after opening, so input must wait for it
 	} teamPreview;
+
+	struct MessageMergeState
+	{
+		struct MessageMergeEvent
+		{
+			u8 isAnim;
+			u8 bank;
+			u8 statId;
+			s8 amount;
+			u16 animArg;
+		} events[16];
+		u8 numEvents;
+
+		bool8 lastChangeValid; //Set by a stat change, consumed by the printfromtable that reports it
+		u8 lastChangeBank;
+		u8 lastChangeStat;
+		s8 lastChangeAmount;
+
+		bool8 flushing;
+		u8 flushPos;
+		u8 unitAnims[16]; //Event indices of the current unit's animations; one per event, so none can be dropped
+		u8 numUnitAnims;
+		u8 nextUnitAnim;
+		
+		struct MessageMergeGroup
+		{
+			u8 banks[2];
+			u8 numBanks;
+			s8 amount;
+			u8 statMask;
+		} groups[16]; //Even fully split, a unit never has more groups than it has messages, so none can be dropped
+		u8 numGroups;
+		u8 nextGroup;
+		bool8 textStarted;
+		u16 framesSinceTextDone;
+		u8 savedActiveBattler;
+
+		bool8 concurrentText; //A message printing during an animation still needs its waitmessage
+		u8 printBank; //Battler + 1 whose controller is printing while the script keeps running; 0 for none
+		u8 concurrentPrintRequest; //Battler + 1 the next PrepareStringBattle prints through, without waiting; 0 for none
+		bool8 animsAfterText; //No free battler to print through, so this unit's animations wait for its text
+		u8 sharedStatAnimBank; //Battler + 1 whose next stat animation also covers its partner; 0 for none
+		u8 heldPrintBank; //Battler + 1 whose print waits for the held stat messages; 0 for none
+		u16 heldPrintStringId;
+		const u8* heldPrintLoader;
+		bool8 pendingWait; //A skipped waitmessage still has to happen
+		u16 pendingWaitDelay;
+		u8 mergedText[0x96]; //MAX_BATTLE_STRING_LOADER_LENGTH; sent to the controllers as a custom string
+		u8 savedTextBuffs[3][16]; //gBattleTextBuff1-3 when the flush started; the printing controller copies its own back
+		const u8* savedStringLoader;
+
+		bool8 inHookedDispatcher; //Only the replaced dispatchers count down a concurrent message's delay
+		const u8* deferredPrint; //A concurrent print that couldn't overlap; it runs where the script printed before the overlap existed
+		bool8 deferredPrintIsStringId; //deferredPrint is a printstringconcurrent, not a printstring/printfromtable
+		bool8 fallbackWaiting; //concurrentprintfallback printed the deferred message and is waiting out its delay
+	} msgMerge;
 };
 
 extern struct NewBattleStruct* gNewBS; //0x203E038

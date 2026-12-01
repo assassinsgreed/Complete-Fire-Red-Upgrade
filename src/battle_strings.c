@@ -10,6 +10,7 @@
 #include "../include/constants/trainers.h"
 #include "../include/constants/trainer_classes.h"
 
+#include "../include/new/battle_message_merge.h"
 #include "../include/new/battle_strings.h"
 #include "../include/new/battle_strings_2.h"
 #include "../include/new/battle_util.h"
@@ -62,7 +63,10 @@ static const u8* GetTrainerClassName(u8 class, u8* text);
 
 void PrepareStringBattle(u16 stringId, u8 bank)
 {
-	gActiveBattler = bank;
+	if (HoldPrintForMessageMerge(stringId, bank)) //Held stat messages have to show first
+		return;
+
+	gActiveBattler = TakeConcurrentPrintBank(bank); //Prints during the animation that follows
 	EmitPrintString(0, stringId);
 	MarkBufferBankForExecution(gActiveBattler);
 }
