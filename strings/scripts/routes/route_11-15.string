@@ -350,8 +350,14 @@ Heh, so you're the real deal[.]
 #org @gText_Route11SouthHouse_PlutoEvent_RefinerExplainsMegaRing
 [BLUE]That is a Mega Ring.\pIf your Pok\emon holds a suitable\nMega Stone, you can use this ring\lto help it Mega Evolve.\pAs for these stones[.] They can be\nfound all over the region.\pI have also perfected the art of\nmaking new stones, and will sell\lthem to you if you'd like.\pI don't mean to toot my own horn,\nbut I'm quite the gifted refiner.\lHohoho!\p[PLAYER], I trust you will use this\npower to bring out the best in your\lPok\emon.
 
+#org @gText_Route11SouthHouse_PlutoEvent_GivesMoney
+[BLUE]As a show of appreciation, please\ntake this.
+
+#org @gText_Route11SouthHouse_PlutoEvent_PurchasePrompt
+[BLUE]If it interests you, you may use that\nto buy one of my Mega Stones?
+
 #org @gText_Route11SouthHouse_PlutoEvent_RefinerBidsPlayerFarewell
-[BLUE]Now[.] I think I've talked your ear\noff long enough. Hohoho!\pI suggest you go and let Alistair\nand your friend know you are safe.
+[BLUE]If you return later, my niece\nshould have returned by then.\pShe is quite gifted and makes Mega\nStones you've never imagined!\pNow[.] I think I've talked your ear\noff long enough. Hohoho!\pI suggest you go and let Alistair\nand your friend know you are safe.
 
 #org @gText_Route11SouthHouse_PlutoEvent_RivalCommentsOnPlayersReturn
 [BLACK][RIVAL]:[BLUE] [PLAYER], you're back! I'm\nglad you're safe.
@@ -1204,3 +1210,9 @@ I don't see many trainers out here,\nso I simply must battle those I\lsee.
 
 #org @gText_Route15South_RestStopSign
 Route 15 Rest Stop\nFreshen up here!\pBattling on this island is strictly\nprohibited.
+
+#org @gText_Route11SouthHouse_ZAMegaStoneShopWelcome
+Oh, you're [PLAYER]?\pI heard you helped my uncle when\nTeam Pluto came a knockin'.\pThanks for busting their heads.\pIt'd be my pleasure to sell you\nKalosian Mega Stones.\pAre you interested?
+
+#org @gText_Route11SouthHouse_ZAMegaStoneShopFarewell
+Come back anytime!

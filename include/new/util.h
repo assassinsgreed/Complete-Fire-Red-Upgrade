@@ -25,6 +25,7 @@ void SetMonPokedexFlags(struct Pokemon* mon);
 u16 GetNationalPokedexCount(u8 caseID);
 const u16* GetRegionalDexSpeciesTable(bool8 divergent, u16* count);
 u16 GetDisplayedPokedexNum(u16 species);
+bool8 IsSpeciesInRegionalDex(u16 species, bool8 divergent);
 bool8 IsPokedexComplete(void);
 u16 CountCaughtInRegionalDex(bool8 divergent, u16* total);
 u16 CountTMsAndHMsObtained(u16* total);

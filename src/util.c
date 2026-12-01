@@ -199,6 +199,11 @@ static u16 GetPositionInRegionalDex(u16 dexNum, bool8 divergent)
 	return 0;
 }
 
+bool8 IsSpeciesInRegionalDex(u16 species, bool8 divergent)
+{
+	return GetPositionInRegionalDex(SpeciesToNationalPokedexNum(species), divergent) != 0;
+}
+
 // The number the summary screen and the Hall of Fame print for a Pokemon.
 u16 GetDisplayedPokedexNum(u16 species)
 {

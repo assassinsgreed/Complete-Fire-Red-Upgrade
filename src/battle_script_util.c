@@ -89,10 +89,15 @@ void IncreaseNimbleCounter(void)
 void ModifyGrowthInSun(void)
 {
 	if (gCurrentMove == MOVE_GROWTH
-	&& WEATHER_HAS_EFFECT
-	&& gBattleWeather & WEATHER_SUN_ANY
-	&& AffectedBySun(gBankAttacker))
+	&& ((WEATHER_HAS_EFFECT && gBattleWeather & WEATHER_SUN_ANY && AffectedBySun(gBankAttacker))
+	 || IsMegaSolActive(gBankAttacker)))
 		gBattleScripting.statChanger += INCREASE_1;
+}
+
+void TryMegaSolSolarbeam(void)
+{
+	if (IsMegaSolActive(gBankAttacker))
+		gBattlescriptCurrInstr = BattleScript_SolarbeamOnFirstTurn - 5;
 }
 
 void AcupressureFunc(void)

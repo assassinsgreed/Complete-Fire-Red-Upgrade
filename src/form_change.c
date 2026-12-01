@@ -82,7 +82,12 @@ void DoFormChange(u8 bank, u16 species, bool8 ReloadType, bool8 ReloadStats, boo
 	}
 
 	if (reloadAbility)
+	{
+		//The new form's own Ability replaces any copied one, so forget whose it was. Clone Abilities are gated on
+		//that species, and a stale one would let e.g. a Mega Levitate user act as Eelevate.
+		ResetTookAbilityFrom(bank);
 		*GetAbilityLocation(bank) = GetMonAbility(mon);
+	}
 
 	EmitSetMonData(0, REQUEST_FORM_CHANGE_BATTLE, 0, sizeof(struct BattlePokemon), &gBattleMons[bank]);
 	MarkBufferBankForExecution(gActiveBattler);
@@ -499,7 +504,14 @@ void HandleFormChange(void)
 	u8 oldGender = GetMonGender(mon);
 	#endif
 
-	mon->backupSpecies = GetMonData(mon, MON_DATA_SPECIES, NULL);
+	u16 currentSpecies = GetMonData(mon, MON_DATA_SPECIES, NULL);
+	#if (defined SPECIES_ZYGARDE && defined SPECIES_ZYGARDE_10 && defined SPECIES_ZYGARDE_COMPLETE)
+	// Mega Evolving from Complete must not overwrite the 10%/50% Forme that Power Construct backed up, or the
+	// end-of-battle revert would leave the mon as Zygarde Complete for good
+	if (!(currentSpecies == SPECIES_ZYGARDE_COMPLETE
+	&& (mon->backupSpecies == SPECIES_ZYGARDE || mon->backupSpecies == SPECIES_ZYGARDE_10)))
+	#endif
+		mon->backupSpecies = currentSpecies;
 	SetMonData(mon, MON_DATA_SPECIES, &battleMon->species);
 
 	#ifdef UNBOUND

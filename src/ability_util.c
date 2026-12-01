@@ -7,6 +7,7 @@
 
 #include "../include/new/ability_tables.h"
 #include "../include/new/ability_util.h"
+#include "../include/new/mega.h"
 #include "../include/new/battle_util.h"
 #include "../include/new/move_tables.h"
 #include "../include/new/util.h"
@@ -54,11 +55,25 @@ extern const u8 gText_AbilityName_FaceShield[];
 extern const u8 gText_AbilityName_RoyalRoar[];
 extern const u8 gText_AbilityName_Sharpness[];
 
+//Legends Z-A Mega Abilities
+extern const u8 gText_AbilityName_Dragonize[];
+extern const u8 gText_AbilityName_FireMane[];
+extern const u8 gText_AbilityName_Eelevate[];
+extern const u8 gText_AbilityName_PiercingDrill[];
+extern const u8 gText_AbilityName_AuraGuard[];
+extern const u8 gText_AbilityName_MegaSol[];
+
 extern const u8 gText_AbilityDescription_Evaporate[];
 extern const u8 gText_AbilityDescription_GrassDash[];
 extern const u8 gText_AbilityDescription_SlipperyTail[];
 extern const u8 gText_AbilityDescription_DrillBeak[];
 extern const u8 gText_AbilityDescription_Sharpness[];
+extern const u8 gText_AbilityDescription_Dragonize[];
+extern const u8 gText_AbilityDescription_FireMane[];
+extern const u8 gText_AbilityDescription_Eelevate[];
+extern const u8 gText_AbilityDescription_PiercingDrill[];
+extern const u8 gText_AbilityDescription_AuraGuard[];
+extern const u8 gText_AbilityDescription_MegaSol[];
 
 const u8* GetAbilityNameOverride(const u8 ability, const u16 species) //Bypasses the 255 Ability limitation and implements clone Abilities
 {
@@ -265,6 +280,30 @@ const u8* GetAbilityNameOverride(const u8 ability, const u16 species) //Bypasses
 			if (SpeciesHasDrillBeak(species))
 				return gText_AbilityName_DrillBeak;
 			break;
+		case ABILITY_REFRIGERATE:
+			if (SpeciesHasDragonize(species))
+				return gText_AbilityName_Dragonize;
+			break;
+		case ABILITY_DRAGONSMAW:
+			if (SpeciesHasFireMane(species))
+				return gText_AbilityName_FireMane;
+			break;
+		case ABILITY_LEVITATE:
+			if (SpeciesHasEelevate(species))
+				return gText_AbilityName_Eelevate;
+			break;
+		case ABILITY_UNSEENFIST:
+			if (SpeciesHasPiercingDrill(species))
+				return gText_AbilityName_PiercingDrill;
+			break;
+		case ABILITY_FLUFFY:
+			if (SpeciesHasAuraGuard(species))
+				return gText_AbilityName_AuraGuard;
+			break;
+		case ABILITY_ILLUMINATE:
+			if (SpeciesHasMegaSol(species))
+				return gText_AbilityName_MegaSol;
+			break;
 		case ABILITY_STRONGJAW:
 			if (SpeciesHasSharpness(species))
 				return gText_AbilityName_Sharpness;
@@ -396,6 +435,30 @@ const u8* GetAbilityDescriptionOverride(const u8 ability, const u16 species) //B
 			if (SpeciesHasDrillBeak(species))
 				return gText_AbilityDescription_DrillBeak;
 			break;
+		case ABILITY_REFRIGERATE:
+			if (SpeciesHasDragonize(species))
+				return gText_AbilityDescription_Dragonize;
+			break;
+		case ABILITY_DRAGONSMAW:
+			if (SpeciesHasFireMane(species))
+				return gText_AbilityDescription_FireMane;
+			break;
+		case ABILITY_LEVITATE:
+			if (SpeciesHasEelevate(species))
+				return gText_AbilityDescription_Eelevate;
+			break;
+		case ABILITY_UNSEENFIST:
+			if (SpeciesHasPiercingDrill(species))
+				return gText_AbilityDescription_PiercingDrill;
+			break;
+		case ABILITY_FLUFFY:
+			if (SpeciesHasAuraGuard(species))
+				return gText_AbilityDescription_AuraGuard;
+			break;
+		case ABILITY_ILLUMINATE:
+			if (SpeciesHasMegaSol(species))
+				return gText_AbilityDescription_MegaSol;
+			break;
 		case ABILITY_STRONGJAW:
 			if (SpeciesHasSharpness(species))
 				return gText_AbilityDescription_Sharpness;
@@ -504,10 +567,98 @@ bool8 SpeciesHasDrillBeak(unusedArg u16 species) //Custom Unbound Ability
 bool8 SpeciesHasSharpness(unusedArg u16 species) //Gen 9 Ability, cloned onto Strong Jaw
 {
 	#if (defined SPECIES_KLEAVOR && defined SPECIES_SAMUROTT_H)
-	return species == SPECIES_KLEAVOR || species == SPECIES_SAMUROTT_H;
+	return species == SPECIES_KLEAVOR || species == SPECIES_SAMUROTT_H
+	#ifdef SPECIES_ABSOL_MEGA_Z
+		|| species == SPECIES_ABSOL_MEGA_Z
+	#endif
+		;
 	#else
 	return FALSE;
 	#endif
+}
+
+bool8 SpeciesHasDragonize(unusedArg u16 species) //Legends Z-A Mega Ability, cloned onto Refrigerate
+{
+	#ifdef SPECIES_FERALIGATR_MEGA
+	return species == SPECIES_FERALIGATR_MEGA;
+	#else
+	return FALSE;
+	#endif
+}
+
+bool8 SpeciesHasFireMane(unusedArg u16 species) //Legends Z-A Mega Ability, cloned onto Dragon's Maw
+{
+	#ifdef SPECIES_PYROAR_MEGA
+	return species == SPECIES_PYROAR_MEGA;
+	#else
+	return FALSE;
+	#endif
+}
+
+bool8 SpeciesHasEelevate(unusedArg u16 species) //Legends Z-A Mega Ability, cloned onto Levitate
+{
+	#ifdef SPECIES_EELEKTROSS_MEGA
+	return species == SPECIES_EELEKTROSS_MEGA;
+	#else
+	return FALSE;
+	#endif
+}
+
+bool8 SpeciesHasPiercingDrill(unusedArg u16 species) //Legends Z-A Mega Ability, cloned onto Unseen Fist
+{
+	#ifdef SPECIES_EXCADRILL_MEGA
+	return species == SPECIES_EXCADRILL_MEGA;
+	#else
+	return FALSE;
+	#endif
+}
+
+bool8 SpeciesHasAuraGuard(unusedArg u16 species) //Legends Z-A Mega Ability, cloned onto Fluffy
+{
+	#ifdef SPECIES_LUCARIO_MEGA_Z
+	return species == SPECIES_LUCARIO_MEGA_Z;
+	#else
+	return FALSE;
+	#endif
+}
+
+bool8 SpeciesHasMegaSol(unusedArg u16 species) //Legends Z-A Mega Ability, cloned onto Illuminate
+{
+	#ifdef SPECIES_MEGANIUM_MEGA
+	return species == SPECIES_MEGANIUM_MEGA;
+	#else
+	return FALSE;
+	#endif
+}
+
+// Mega Sol makes its user's own moves act as if in harsh sunlight, as in Pokemon Champions. It is not weather,
+// so Cloud Nine and Air Lock don't stop it, it overrides the field's weather, and a Utility Umbrella on either
+// side is ignored (Showdown's effectiveWeather returns sun for every mon during the user's move).
+bool8 IsMegaSolActive(u8 bank)
+{
+	return ABILITY(bank) == ABILITY_MEGASOL
+		&& SpeciesHasMegaSol(GetProperAbilityPopUpSpecies(bank));
+}
+
+// The AI chooses moves before Mega Evolving, so a Meganium that will Mega Evolve this turn should already plan its moves as Mega Sol.
+bool8 HasOrWillGainMegaSol(u8 bank)
+{
+	const struct Evolution* mega;
+
+	if (IsMegaSolActive(bank))
+		return TRUE;
+
+	if (BankMegaEvolved(bank, FALSE) && !CanMegaEvolveRepeatedly(bank))
+		return FALSE; // CanMegaEvolve doesn't know the side's Mega Evolution is spent
+
+	mega = CanMegaEvolve(bank, FALSE);
+	return mega != NULL && SpeciesHasMegaSol(mega->targetSpecies);
+}
+
+bool8 IsMonMegaSolActive(struct Pokemon* mon)
+{
+	return GetMonAbility(mon) == ABILITY_MEGASOL
+		&& SpeciesHasMegaSol(mon->species);
 }
 
 bool8 SpeciesHasGrassDash(unusedArg u16 species) //Custom Unbound Ability

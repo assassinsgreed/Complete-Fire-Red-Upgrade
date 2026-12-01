@@ -244,10 +244,21 @@ def ProcessCToObjectFile(cFile: str, objectFile: str) -> str:
     return objectFile
 
 
+# Flag file -> the header holding the count its generated table is sized by
+FLAG_FILE_COUNT_HEADERS = {
+    "move_tables": "include/constants/moves.h",
+    "species_tables": "include/constants/species.h",
+    "ability_tables": "include/constants/abilities.h",
+}
+
+
 def ProcessSpecialFlagFile(flagFile: str) -> str:
     objectFile, regenerateObjectFile = MakeGeneralOutputFile(flagFile)
     if regenerateObjectFile is False:
-        return objectFile  # No point in recreating and recompiling file
+        # A table sized by a count that has since grown would end early, and the ids past it read whatever follows
+        countHeader = next((header for name, header in FLAG_FILE_COUNT_HEADERS.items() if name in flagFile), None)
+        if countHeader is None or os.path.getmtime(countHeader) <= os.path.getmtime(objectFile):
+            return objectFile  # No point in recreating and recompiling file
 
     # The flag files are predetermined
     cFile = flagFile.split('.json')[0] + '.c'

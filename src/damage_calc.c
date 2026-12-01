@@ -1659,7 +1659,7 @@ u8 GetMoveTypeSpecial(u8 bankAtk, u16 move)
 	if (moveType != 0xFF)
 		return moveType;
 
-	return GetMoveTypeSpecialPostAbility(move, atkAbility, gNewBS->zMoveData.active || gNewBS->zMoveData.viewing);
+	return GetMoveTypeSpecialPostAbility(move, atkAbility, GetProperAbilityPopUpSpecies(bankAtk), gNewBS->zMoveData.active || gNewBS->zMoveData.viewing);
 }
 
 u8 GetMoveTypeSpecialPreAbility(u16 move, u8 bankAtk, struct Pokemon* monAtk)
@@ -1684,7 +1684,7 @@ u8 GetMoveTypeSpecialPreAbility(u16 move, u8 bankAtk, struct Pokemon* monAtk)
 	return 0xFF;
 }
 
-u8 GetMoveTypeSpecialPostAbility(u16 move, u8 atkAbility, bool8 zMoveActive)
+u8 GetMoveTypeSpecialPostAbility(u16 move, u8 atkAbility, u16 atkAbilitySpecies, bool8 zMoveActive)
 {
 	u8 moveType = gBattleMoves[move].type;
 	bool8 moveTypeCanBeChanged = !zMoveActive || SPLIT(move) == SPLIT_STATUS;
@@ -1696,7 +1696,7 @@ u8 GetMoveTypeSpecialPostAbility(u16 move, u8 atkAbility, bool8 zMoveActive)
 		{
 			switch (atkAbility) {
 				case ABILITY_REFRIGERATE:
-					return TYPE_ICE;
+					return SpeciesHasDragonize(atkAbilitySpecies) ? TYPE_DRAGON : TYPE_ICE;
 				case ABILITY_PIXILATE:
 					return TYPE_FAIRY;
 				case ABILITY_AERILATE:
@@ -1727,7 +1727,7 @@ u8 GetMonMoveTypeSpecial(struct Pokemon* mon, u16 move)
 	if (moveType != 0xFF)
 		return moveType;
 
-	return GetMoveTypeSpecialPostAbility(move, atkAbility, FALSE);
+	return GetMoveTypeSpecialPostAbility(move, atkAbility, mon->species, FALSE);
 }
 
 static bool8 AbilityCanChangeTypeAndBoost(u16 move, u8 atkAbility, u8 electrifyTimer, bool8 zMoveActive)
@@ -1781,7 +1781,9 @@ u8 GetExceptionMoveType(u8 bankAtk, u16 move)
 			break;
 
 		case MOVE_WEATHERBALL:
-			if (gBattleWeather & WEATHER_RAIN_ANY && !ItemEffectIgnoresSunAndRain(effect) && WEATHER_HAS_EFFECT)
+			if (IsMegaSolActive(bankAtk))
+				moveType = TYPE_FIRE;
+			else if (gBattleWeather & WEATHER_RAIN_ANY && !ItemEffectIgnoresSunAndRain(effect) && WEATHER_HAS_EFFECT)
 				moveType = TYPE_WATER;
 			else if (gBattleWeather & WEATHER_SANDSTORM_ANY && WEATHER_HAS_EFFECT)
 				moveType = TYPE_ROCK;
@@ -1902,7 +1904,9 @@ u8 GetMonExceptionMoveType(struct Pokemon* mon, u16 move)
 		case MOVE_WEATHERBALL:
 			if (gMain.inBattle)
 			{
-				if (gBattleWeather & WEATHER_RAIN_ANY && !ItemEffectIgnoresSunAndRain(effect) && WEATHER_HAS_EFFECT)
+				if (IsMonMegaSolActive(mon))
+					moveType = TYPE_FIRE;
+				else if (gBattleWeather & WEATHER_RAIN_ANY && !ItemEffectIgnoresSunAndRain(effect) && WEATHER_HAS_EFFECT)
 					moveType = TYPE_WATER;
 				else if (gBattleWeather & WEATHER_SANDSTORM_ANY && WEATHER_HAS_EFFECT)
 					moveType = TYPE_ROCK;
@@ -2923,8 +2927,9 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 		}
 	#endif
 
-//Sandstorm Sp. Def Increase
-	if (gBattleWeather & WEATHER_SANDSTORM_ANY && WEATHER_HAS_EFFECT)
+//Sandstorm Sp. Def Increase - a Mega Sol user's moves see harsh sunlight instead
+	if (gBattleWeather & WEATHER_SANDSTORM_ANY && WEATHER_HAS_EFFECT
+	&& !(useMonAtk ? IsMonMegaSolActive(data->monAtk) : IsMegaSolActive(bankAtk)))
 	{
 		if ((!useMonDef && IsOfType(bankDef, TYPE_ROCK)) || (useMonDef && IsMonOfType(data->monDef, TYPE_ROCK)))
 			spDefense = (15 * spDefense) / 10;
@@ -3041,7 +3046,8 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 		case MOVE_SOLARBLADE:
 			if (WEATHER_HAS_EFFECT
 			&& !ItemEffectIgnoresSunAndRain(data->atkItemEffect)
-			&& gBattleWeather & (WEATHER_RAIN_ANY | WEATHER_SANDSTORM_ANY | WEATHER_HAIL_ANY | WEATHER_FOG_ANY | WEATHER_AIR_CURRENT_PRIMAL))
+			&& gBattleWeather & (WEATHER_RAIN_ANY | WEATHER_SANDSTORM_ANY | WEATHER_HAIL_ANY | WEATHER_FOG_ANY | WEATHER_AIR_CURRENT_PRIMAL)
+			&& !(useMonAtk ? IsMonMegaSolActive(data->monAtk) : IsMegaSolActive(bankAtk))) //Mega Sol fires it as in harsh sunlight
 				damage /= 2; //Any weather except sun weakens Solar Beam
 			break;
 
@@ -3065,8 +3071,20 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 	if (!(data->specialFlags & FLAG_AI_CALC) && gProtectStructs[bankAtk].helpingHand)
 		damage = (damage * 15) / 10;
 
-	//Weather Boost
-	if (WEATHER_HAS_EFFECT && !ItemEffectIgnoresSunAndRain(data->defItemEffect))
+	//Weather Boost - Mega Sol's moves act as in harsh sunlight whatever the weather
+	bool8 megaSol = useMonAtk ? IsMonMegaSolActive(data->monAtk) : IsMegaSolActive(bankAtk);
+	if (megaSol) //The target's Utility Umbrella doesn't stop it either
+	{
+		switch (data->moveType) {
+			case TYPE_FIRE:
+				damage = (damage * 15) / 10;
+				break;
+			case TYPE_WATER:
+				damage /= 2;
+				break;
+		}
+	}
+	else if (WEATHER_HAS_EFFECT && !ItemEffectIgnoresSunAndRain(data->defItemEffect))
 	{
 		if (gBattleWeather & WEATHER_RAIN_ANY)
 		{
@@ -3159,8 +3177,9 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 			break;
 
 		case ABILITY_FLUFFY:
-		//2x Boost / 0.5x Decrement
-			if (data->moveType == TYPE_FIRE)
+		//2x Boost / 0.5x Decrement - Aura Guard only halves contact damage
+			if (data->moveType == TYPE_FIRE
+			&& !SpeciesHasAuraGuard(useMonDef ? data->defSpecies : GetProperAbilityPopUpSpecies(bankDef)))
 				damage *= 2;
 
 			if ((useMonAtk && CheckContactByMon(move, data->monAtk))
@@ -3448,7 +3467,8 @@ static u16 GetBasePower(struct DamageCalc* data)
 			break;
 
 		case MOVE_WEATHERBALL:
-			if (gBattleWeather & WEATHER_ANY && WEATHER_HAS_EFFECT && !(gBattleWeather & WEATHER_AIR_CURRENT_PRIMAL))
+			if ((gBattleWeather & WEATHER_ANY && WEATHER_HAS_EFFECT && !(gBattleWeather & WEATHER_AIR_CURRENT_PRIMAL))
+			|| (useMonAtk ? IsMonMegaSolActive(data->monAtk) : IsMegaSolActive(bankAtk)))
 				power *= 2;
 			break;
 
@@ -4020,8 +4040,9 @@ static u16 AdjustBasePower(struct DamageCalc* data, u16 power)
 
 		#ifdef ABILITY_DRAGONSMAW
 		case ABILITY_DRAGONSMAW:
-		//1.5x Boost
-			if (data->moveType == TYPE_DRAGON)
+		//1.5x Boost - Fire-type instead of Dragon-type for Fire Mane
+			if (data->moveType == (SpeciesHasFireMane(useMonAtk ? data->atkSpecies : GetProperAbilityPopUpSpecies(bankAtk))
+			 ? TYPE_FIRE : TYPE_DRAGON))
 				power = (power * 15) / 10;
 			break;
 		#endif
@@ -4311,7 +4332,8 @@ u16 CalcVisualBasePower(u8 bankAtk, u8 bankDef, u16 move, bool8 ignoreDef)
 		case MOVE_SOLARBLADE:
 			if (gBattleWeather & (WEATHER_RAIN_ANY | WEATHER_SANDSTORM_ANY | WEATHER_HAIL_ANY | WEATHER_FOG_ANY | WEATHER_AIR_CURRENT_PRIMAL)
 			&& WEATHER_HAS_EFFECT
-			&& !ItemEffectIgnoresSunAndRain(data.atkItemEffect))
+			&& !ItemEffectIgnoresSunAndRain(data.atkItemEffect)
+			&& !IsMegaSolActive(bankAtk)) //Mega Sol fires it as in harsh sunlight
 				power /= 2; //Any weather except sun weakens Solar Beam
 			break;
 		case MOVE_DYNAMAXCANNON:

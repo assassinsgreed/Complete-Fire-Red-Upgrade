@@ -368,7 +368,7 @@ static bool8 AccuracyCalcHelper(u16 move, u8 bankDef)
 	}
 	else if (WEATHER_HAS_EFFECT)
 	{
-		if (((gBattleWeather & WEATHER_RAIN_ANY) && gSpecialMoveFlags[move].gAlwaysHitInRainMoves && AffectedByRain(bankDef))
+		if (((gBattleWeather & WEATHER_RAIN_ANY) && gSpecialMoveFlags[move].gAlwaysHitInRainMoves && AffectedByRain(bankDef) && !IsMegaSolActive(gBankAttacker))
 		||  ((gBattleWeather & WEATHER_HAIL_ANY) && move == MOVE_BLIZZARD))
 		{
 			//JumpIfMoveFailed(7, move);
@@ -430,9 +430,8 @@ static u32 AccuracyCalcPassDefAbilityItemEffect(u16 move, u8 bankAtk, u8 bankDef
 	moveAcc = TryAdjustAccuracyForOriginForms(moveAcc, move, bankAtk);
 
 	//Check Thunder + Hurricane in sunny weather
-	if (WEATHER_HAS_EFFECT
-	&& (gBattleWeather & WEATHER_SUN_ANY)
-	&& !ItemEffectIgnoresSunAndRain(defEffect)
+	if (((WEATHER_HAS_EFFECT && (gBattleWeather & WEATHER_SUN_ANY) && !ItemEffectIgnoresSunAndRain(defEffect))
+	  || IsMegaSolActive(bankAtk))
 	&& gSpecialMoveFlags[move].gAlwaysHitInRainMoves)
 		moveAcc = 50;
 
@@ -536,7 +535,7 @@ u32 VisualAccuracyCalc(u16 move, u8 bankAtk, u8 bankDef)
 		acc = 0xFFFF; //No Miss
 	else if (WEATHER_HAS_EFFECT)
 	{
-		if (((gBattleWeather & WEATHER_RAIN_ANY) && gSpecialMoveFlags[move].gAlwaysHitInRainMoves && !ItemEffectIgnoresSunAndRain(defEffect))
+		if (((gBattleWeather & WEATHER_RAIN_ANY) && gSpecialMoveFlags[move].gAlwaysHitInRainMoves && !ItemEffectIgnoresSunAndRain(defEffect) && !IsMegaSolActive(bankAtk))
 		||  ((gBattleWeather & WEATHER_HAIL_ANY) && move == MOVE_BLIZZARD))
 			acc = 0xFFFF; //No Miss
 	}
@@ -559,8 +558,7 @@ u32 VisualAccuracyCalc_NoTarget(u16 move, u8 bankAtk)
 	moveAcc = TryAdjustAccuracyForOriginForms(moveAcc, move, bankAtk);
 
 	//Check Thunder + Hurricane in sunny weather
-	if (WEATHER_HAS_EFFECT
-	&& (gBattleWeather & WEATHER_SUN_ANY)
+	if (((WEATHER_HAS_EFFECT && (gBattleWeather & WEATHER_SUN_ANY)) || IsMegaSolActive(bankAtk))
 	&& gSpecialMoveFlags[move].gAlwaysHitInRainMoves)
 		moveAcc = 50;
 
@@ -618,7 +616,7 @@ u32 VisualAccuracyCalc_NoTarget(u16 move, u8 bankAtk)
 		calc = 0xFFFF; //No Miss
 	else if (WEATHER_HAS_EFFECT)
 	{
-		if (((gBattleWeather & WEATHER_RAIN_ANY) && gSpecialMoveFlags[move].gAlwaysHitInRainMoves)
+		if (((gBattleWeather & WEATHER_RAIN_ANY) && gSpecialMoveFlags[move].gAlwaysHitInRainMoves && !IsMegaSolActive(bankAtk))
 		||  ((gBattleWeather & WEATHER_HAIL_ANY) && move == MOVE_BLIZZARD))
 			calc = 0xFFFF; //No Miss
 	}

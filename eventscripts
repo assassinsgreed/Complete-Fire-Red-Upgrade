@@ -1286,6 +1286,8 @@ tile 3 29 18 TileScript_Route11South_SouthByHesson
 tile 3 29 19 TileScript_Route11South_SouthByHesson
 tile 3 29 20 TileScript_Route11South_SouthByHesson
 npc 20 0 0 EventScript_Route11SouthRefiner_RefinerShop
+## NPC 1 is Ronald
+npc 20 0 2 EventScript_Route11SouthRefiner_ZAMegaStoneShop
 
 # Hesson Pass
 ## BF1
@@ -2569,6 +2571,7 @@ tile 2 18 0 TileScript_EmptyWorld_Common_HandleRivalComments
 tile 2 18 1 TileScript_EmptyWorld_Common_HandleRivalComments
 ### Refiners House
 npc 2 22 0 EventScript_EmptyWorld_Route11South_RefinersHouse_MegaStoneRefiner
+npc 2 22 1 EventScript_EmptyWorld_Route11South_RefinersHouse_MegaStoneRefinerApprentice
 ## Route 10
 npc 2 19 0 ItemScript_Common_RockIncense
 npc 2 19 1 ItemScript_Common_PsychicSeed

@@ -15,7 +15,7 @@
 #define FLAG_TEMP_D 0x00D
 #define FLAG_TEMP_E 0x00E
 #define FLAG_TEMP_F 0x00F
-#define FLAG_TEMP_10 0x010
+#define FLAG_TEMP_10 0x010 // Used to hide the Mega Stone Refiner's apprentice until the Route 11 Pluto event is over
 #define FLAG_TEMP_11 0x011
 #define FLAG_TEMP_12 0x012
 #define FLAG_TEMP_13 0x013

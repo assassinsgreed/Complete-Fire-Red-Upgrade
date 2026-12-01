@@ -262,4 +262,13 @@
 #define ABILITY_DRILLBEAK ABILITY_MERCILESS
 #define ABILITY_SHARPNESS ABILITY_STRONGJAW //Boosts slicing moves rather than biting ones
 
+//Legends Z-A Mega Abilities: clones that share their host's id, gated by SpeciesHas* in ability_util.c.
+//An alias equals its host, so never use both as case labels in one switch - branch inside the host's case.
+#define ABILITY_DRAGONIZE ABILITY_REFRIGERATE
+#define ABILITY_FIREMANE ABILITY_DRAGONSMAW
+#define ABILITY_EELEVATE ABILITY_LEVITATE
+#define ABILITY_PIERCINGDRILL ABILITY_UNSEENFIST
+#define ABILITY_AURAGUARD ABILITY_FLUFFY
+#define ABILITY_MEGASOL ABILITY_ILLUMINATE // Illuminate has no battle effect, so the host is inert
+
 #define ABILITIES_COUNT (ABILITY_PASTELVEIL + 1)

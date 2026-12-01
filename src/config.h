@@ -251,7 +251,7 @@ enum //These vars need to be one after the other (hence the enum)
 #define FLAG_POKEMON_RANDOMIZER 0x940 //Setting randomizes Pokemon species that are created.
 #define FLAG_POKEMON_LEARNSET_RANDOMIZER 0x941 //Setting randomizes Pokemon learnsets.
 #define FLAG_ABILITY_RANDOMIZER 0x942 //Setting randomizes Pokemon abilities.
-#define NUM_SPECIES_RANDOMIZER NUM_SPECIES //The final number of Pokemon (+ 1) of species that can appear in the randomizer. Change to NUM_SPECIES for Gen 8
+#define NUM_SPECIES_RANDOMIZER (SPECIES_URSHIFU_RAPID_GIGA + 1) //The final number of Pokemon (+ 1) of species that can appear in the randomizer. Pinned: it seeds every randomized species, so growing it reshuffles existing randomizer saves
 #define FLAG_POKEMON_RANDOMIZER_KULURE_ONLY 0x933 //If set, only Pokmeon from Pokemon Amethyst can be randomized in
 
 /*===== Pre-existing Offsets =====*/

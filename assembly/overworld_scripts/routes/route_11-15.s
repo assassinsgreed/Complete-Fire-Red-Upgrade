@@ -94,14 +94,18 @@ LevelScript_PlayerReturnsToRivalAndAlistair:
 
 .global MapScript_Route11SouthHouse
 MapScript_Route11SouthHouse:
-    mapscript MAP_SCRIPT_ON_LOAD MapEntryScript_SetRefinerFacing
+    mapscript MAP_SCRIPT_ON_LOAD MapLoadScript_Route11SouthHouse_PostPlutoEvent
     mapscript MAP_SCRIPT_ON_FRAME_TABLE LevelScripts_Route11SouthHouse_RonaldCutscene
     .byte MAP_SCRIPT_TERMIN
 
-MapEntryScript_SetRefinerFacing:
+MapLoadScript_Route11SouthHouse_PostPlutoEvent:
     compare PlutoEncounterVar 0x3
-    if lessthan _goto End
+    if lessthan _goto HideRefinerApprentice
     setobjectmovementtype 0x1 look_down
+    end
+
+HideRefinerApprentice:
+    setflag 0x10 @ Temp flag used to hide the refiner's apprentice until the Pluto event is over
     end
 
 LevelScripts_Route11SouthHouse_RonaldCutscene:
@@ -201,6 +205,18 @@ PostRonaldBattle:
     msgbox gText_Route11SouthHouse_PlutoEvent_RefinerGivesMegaRing MSG_NORMAL
     obtainitem ITEM_MEGA_RING 0x1
     msgbox gText_Route11SouthHouse_PlutoEvent_RefinerExplainsMegaRing MSG_NORMAL
+    showmoney 0x0 0x0
+    msgbox gText_Route11SouthHouse_PlutoEvent_GivesMoney MSG_NORMAL
+    addmoney 10000
+    updatemoney 0x0 0x0
+    sound 0xF8 @ Money SE
+    waitse
+    hidemoney
+    msgbox gText_Route11SouthHouse_PlutoEvent_PurchasePrompt MSG_YESNO
+    compare LASTRESULT NO
+    if equal _goto RefinerSayingFarewell
+    call HandleMegaStoneShop
+RefinerSayingFarewell:
     msgbox gText_Route11SouthHouse_PlutoEvent_RefinerBidsPlayerFarewell MSG_NORMAL
     pause DELAY_HALFSECOND
     warp 3 29 0xFF 0x1D 0x2F
@@ -964,6 +980,17 @@ MoveAlistairAndPlayerAfterClancyAndEna:
     applymovement PLAYER m_WalkLeft
     waitmovement PLAYER
     return
+
+.global EventScript_Route11SouthRefiner_ZAMegaStoneShop
+EventScript_Route11SouthRefiner_ZAMegaStoneShop:
+    lock
+    faceplayer
+    msgbox gText_Route11SouthHouse_ZAMegaStoneShopWelcome MSG_KEEPOPEN
+    callasm OpenRefinerMegaStoneShop @ Lists only stones for species the player can get, see src/mega_stone_shop.c
+    waitstate
+    msgbox gText_Route11SouthHouse_ZAMegaStoneShopFarewell MSG_NORMAL
+    release
+    end
 
 .global EventScript_Route11SouthRefiner_RefinerShop
 EventScript_Route11SouthRefiner_RefinerShop:

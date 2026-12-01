@@ -890,6 +890,10 @@ void atk49_moveend(void) //All the effects that happen after a move is used
 					break;
 				#endif
 
+				case ABILITY_LEVITATE: // Eelevate also gets Beast Boost's KO boost
+					if (!SpeciesHasEelevate(GetProperAbilityPopUpSpecies(gBankAttacker)))
+						break;
+					__attribute__ ((fallthrough));
 				case ABILITY_BEASTBOOST: ;
 					if ((arg1 != ARG_IN_FUTURE_ATTACK || gWishFutureKnock.futureSightPartyIndex[bankDef] == gBattlerPartyIndexes[gBankAttacker])
 					&& gBattleMons[bankDef].hp == 0

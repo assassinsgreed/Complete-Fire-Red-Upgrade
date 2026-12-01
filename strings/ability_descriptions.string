@@ -586,3 +586,21 @@ Drill moves land critical hits.
 
 #org @gText_AbilityDescription_Sharpness
 Boosts slicing moves.
+
+#org @gText_AbilityDescription_Dragonize
+Normal moves become Dragon-type.
+
+#org @gText_AbilityDescription_FireMane
+Powers up Fire-type moves.
+
+#org @gText_AbilityDescription_Eelevate
+Floats. KOs raise its best stat.
+
+#org @gText_AbilityDescription_PiercingDrill
+Contact moves pierce protection.
+
+#org @gText_AbilityDescription_AuraGuard
+Halves contact damage taken.
+
+#org @gText_AbilityDescription_MegaSol
+Its moves act as if in harsh sun.

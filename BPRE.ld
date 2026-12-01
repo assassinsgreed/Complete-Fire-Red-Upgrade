@@ -333,6 +333,7 @@ sBagContextMenuNumItems = 0x203AD28;
 sBackupPlayerBag = 0x203AD2C;
 sBerryPouchListMenuItems = 0x203F37C;
 gShopData = 0x2039934;
+CreatePokemartMenu = 0x809C164 | 1;
 gShopTilemapBuffer1 = 0x2039954;
 sShopMenuItemStrings = 0x2039968;
 sItemPCStateDataPtr = 0x203adbc;
@@ -470,8 +471,8 @@ gPokedexEntries = 0x844E850;
 /* Amethyst's two regional dex species lists, each a u16 count followed by that many species.
    Don't edit by hand; this is updated by the build script based on where DPE puts it.
    Do not edit by hand. */
-gRegionalDexTableStandard = 0x9AF3396;
-gRegionalDexTableDivergent = 0x9AF2448;
+gRegionalDexTableStandard = 0x9B0F4B2;
+gRegionalDexTableDivergent = 0x9B0E564;
 sPartyMenuFontColorTable = 0x8459FFC;
 MonHoverShadowPal = 0x8D11B84;
 MonHoverShadowSprite = 0x8E7BAD4;
@@ -522,8 +523,8 @@ TryIncrementMonLevel = 0x8043B90 | 1;
 GetMonSpritePalFromSpeciesAndPersonality = 0x80440F4 | 1;
 GetMonSpritePalStructFromOtIdPersonality = 0x8044180 | 1;
 /* DPE functions the base ROM hooks the two above into; scripts/make.py keeps these in sync */
-DPE_GetFrontSpritePalFromSpeciesAndPersonality = 0x9856579;
-DPE_GetMonSpritePalStructFromOtIdPersonality = 0x9856545;
+DPE_GetFrontSpritePalFromSpeciesAndPersonality = 0x9856A2D;
+DPE_GetMonSpritePalStructFromOtIdPersonality = 0x98569F9;
 GetPokeFlavourRelation = 0x8044234 | 1;
 IsTradedMon = 0x804425C | 1;
 IsOtherTrainer = 0x8044288 | 1;

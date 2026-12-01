@@ -144,14 +144,11 @@ void DebugMenu_ProcessGiveItem(void)
 			}
 			break;
 		case 6: // Mega Stones and Typed Z-Crystals
-			for (i = ITEM_VENUSAURITE; i <= ITEM_DIANCITE; ++i)
-				AddBagItem(i, 1);
-			for (i = ITEM_VENUSAURITE_G; i <= ITEM_URSHIFITE; ++i)
-				AddBagItem(i, 1);
-			for (i = ITEM_CENTISKORITE; i <= ITEM_DURALUDITE; ++i)
-				AddBagItem(i, 1);
-			for (i = ITEM_LAPRASITE; i <= ITEM_TOXTRICITE; ++i)
-				AddBagItem(i, 1);
+			for (i = 0; i < ITEMS_COUNT; ++i) // Stone ids are scattered (the Z-A ones fill unused slots)
+			{
+				if (IsMegaStone(i))
+					AddBagItem(i, 1);
+			}
 			for (i = ITEM_NORMALIUM_Z; i <= ITEM_FAIRIUM_Z; ++i)
 				AddBagItem(i, 1);
 			break;

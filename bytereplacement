@@ -746,9 +746,7 @@
 080444B0 0F
 # TryShinyAnimation, the battle sparkle
 080F1776 0F
-# DPE palette lookups
-09856566 0F
-098565A6 0F
+# DPE's own two palette lookups are widened by WidenDPEShinyWindow in scripts/make.py, since DPE's code moves
 
 # Vanilla CanBGMChangeOnMap refuses to swap in the bike (0x11A) or surf (0x131) theme on region map
 # sections 0x61, 0x7B and 0x84 - Kanto's Indigo Plateau, Route 23 and Viridian Forest, which in

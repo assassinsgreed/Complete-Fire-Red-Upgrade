@@ -35,7 +35,7 @@ extern struct ShopData gShopData;
 
 extern u16 (*gShopTilemapBuffer1)[0x400];
 
-void CreatePokemartMenu(const u16 *);
+void __attribute__((long_call)) CreatePokemartMenu(const u16 *);
 void CreateDecorationShop1Menu(const u16 *);
 void CreateDecorationShop2Menu(const u16 *);
 void __attribute__((long_call)) BuyMenuReturnToItemList(u8 taskId);

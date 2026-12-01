@@ -198,6 +198,31 @@ def SyncDPEHookedFunctions():
         WriteLinkerSymbol(linkerSymbol, int.from_bytes(romData[offset + 4:offset + 8], byteorder='little'))
 
 
+# BPRE.ld symbol -> offset of the DPE function's `cmp r2, #7` shiny-window check. bytereplacement
+# can't hold these: the functions move whenever the DPE data before them grows.
+DPE_SHINY_COMPARES = {
+    "DPE_GetMonSpritePalStructFromOtIdPersonality": 0x22,
+    "DPE_GetFrontSpritePalFromSpeciesAndPersonality": 0x2E,
+}
+NARROW_SHINY_COMPARE = bytes([0x07, 0x2A])  # cmp r2, #7: DPE's 1/8192 window
+WIDE_SHINY_COMPARE = bytes([0x0F, 0x2A])  # cmp r2, #15: the 1/4096 window bytereplacement gives the vanilla checks
+
+
+def WidenDPEShinyWindow():
+    """Match DPE's shiny palette lookups to the widened window, or shinies 8-15 get the normal palette."""
+    with open(ROM_NAME_OUT, 'rb+') as rom:
+        for symbol, compareAt in sorted(DPE_SHINY_COMPARES.items()):
+            offset = (ReadLinkerSymbol(symbol) & ~1) - 0x08000000 + compareAt
+            rom.seek(offset)
+            if rom.read(2) not in (NARROW_SHINY_COMPARE, WIDE_SHINY_COMPARE):
+                print('Error: ' + symbol + ' no longer has its shiny check at +' + hex(compareAt) + '.')
+                print("Find the `cmp r2, #7` in DPE's rebuilt function and update DPE_SHINY_COMPARES.")
+                sys.exit(1)
+
+            rom.seek(offset)
+            rom.write(WIDE_SHINY_COMPARE)
+
+
 def BuildCode():
     if shutil.which('python3') is not None:
         result = os.system("python3 scripts/build.py")
@@ -285,6 +310,7 @@ def main():
             SyncDPEHookedFunctions()
             BuildCode()
             InsertCode()
+            WidenDPEShinyWindow()
             ApplyCustomHacks()
             InjectWildEncounters()
             PadRomToCartSize()  # Must stay last; everything above assumes the base ROM's length

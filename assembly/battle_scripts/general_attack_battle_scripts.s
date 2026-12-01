@@ -3089,6 +3089,7 @@ BS_150_Splinters:
 
 .global BS_151_Solarbeam
 BS_151_Solarbeam:
+	callasm TryMegaSolSolarbeam @;Jumps to BattleScript_SolarbeamOnFirstTurn - Mega Sol ignores Cloud Nine
 	jumpifabilitypresent ABILITY_CLOUDNINE, BSSolarbeamDecideTurn
 	@;jumpifabilitypresent ABILITY_AIRLOCK, BSSolarbeamDecideTurn
 	jumpifhelditemeffect BANK_ATTACKER, ITEM_EFFECT_UTILITY_UMBRELLA, BSSolarbeamDecideTurn
@@ -3102,6 +3103,8 @@ BSSolarbeamDecideTurn:
 	call BattleScript_CheckPowerHerb
 	goto BS_MOVE_END
 
+.global BattleScript_SolarbeamOnFirstTurn
+BattleScript_SolarbeamOnFirstTurn:
 BSSolarbeamOnFirstTurn:
 	orword HIT_MARKER HITMARKER_CHARGING
 	setmoveeffect MOVE_EFFECT_CHARGING | MOVE_EFFECT_AFFECTS_USER

@@ -875,6 +875,12 @@ u16 GetAmountToRecoverBy(u8 bankAtk, u8 bankDef, u16 move)
 			break;
 
 		case EFFECT_MORNING_SUN:
+			if (move != MOVE_SHOREUP && IsMegaSolActive(bankAtk))
+			{
+				amountToRecover = maxHp; // Same scale as harsh sunlight below
+				break;
+			}
+
 			if (gBattleWeather == 0 || gBattleWeather & WEATHER_AIR_CURRENT_PRIMAL || !WEATHER_HAS_EFFECT)
 			{
 				amountToRecover = MathMax(1, maxHp / 2);

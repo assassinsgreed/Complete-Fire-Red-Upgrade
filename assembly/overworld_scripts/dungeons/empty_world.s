@@ -647,6 +647,11 @@ EventScript_EmptyWorld_Route11South_RefinersHouse_MegaStoneRefiner:
     npcchat gText_EmptyWorld_Route11South_RefinersHouse_MegaStoneRefiner
     end
 
+.global EventScript_EmptyWorld_Route11South_RefinersHouse_MegaStoneRefinerApprentice
+EventScript_EmptyWorld_Route11South_RefinersHouse_MegaStoneRefinerApprentice:
+    npcchat gText_EmptyWorld_Route11South_RefinersHouse_MegaStoneRefinerApprentice
+    end
+
 .global EventScript_EmptyWorld_Route10_Psychic
 EventScript_EmptyWorld_Route10_Psychic:
     npcchatwithmovement gText_EmptyWorld_Route10_Psychic m_LookUp
