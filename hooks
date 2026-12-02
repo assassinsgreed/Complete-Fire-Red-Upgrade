@@ -866,3 +866,8 @@ BWNamingScreen_LoadTemplateHook 08F80E20 3
 BWNamingScreen_PrintTitleHook 08F811C4 3
 BWNamingScreen_SentToPcHook 08F81494 3
 NamingScreen_RefreshTabPalettes 08F8014C 3
+
+##BW map name pop-up (src/bw_map_popup.c) - replaces the vanilla pop-up functions outright
+ShowMapNamePopup_BW 8098110 3
+DismissMapNamePopup_BW 80982EC 3
+IsMapNamePopupTaskActive_BW 8098320 3
