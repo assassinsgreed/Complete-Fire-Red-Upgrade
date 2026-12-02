@@ -220,9 +220,6 @@ ItemUseCB_EvolutionStone 080A1768
 FieldUseFunc_EvolutionStone 8734C6C
 FieldUseFunc_EvolutionStone 8734C98
 
-##Nicknaming
-KeyboardKeyHandler_Character 083E23D0
-
 ##PSS Icons
 PhysicalSpecialSplitIconRoutine 0813A1A0
 
@@ -354,3 +351,6 @@ FieldUseFunc_BlackWhiteFlute 872E28C
 
 ## Item Finder 8-Directional Indicator (Dousing Machine Style)
 ItemUseCB_DowserToggle 080A145C
+
+##B2W2 Naming Screen patch: the page-swap task step that loads the next keyboard
+NamingScreen_SwapTask_LoadNextKeyboard 08F833A8

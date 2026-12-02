@@ -15,6 +15,7 @@ extern const u16 gTextWindowFrame1_Pal[];
 
 void __attribute__((long_call)) LoadWindowGfx(u8 windowId, u8 frameId, u16 destOffset, u8 palOffset);
 void __attribute__((long_call)) TextWindow_SetUserSelectedFrame(u8 windowId, u16 destOffset, u8 palOffset);
+void __attribute__((long_call)) LoadMessageBoxGfx(u8 windowId, u16 destOffset, u8 palOffset);
 void __attribute__((long_call)) DrawTextBorderOuter(u8 windowId, u16 tileNum, u8 palNum);
 void __attribute__((long_call)) DrawTextBorderInner(u8 windowId, u16 tileNum, u8 palNum);
 const struct TilesPal* __attribute__((long_call)) GetWindowFrameTilesPal(u8 id);

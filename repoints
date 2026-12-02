@@ -203,9 +203,10 @@ sScriptStringVars 0806bf38
 
 CheckHasSpeciesJump 0803FDEC
 
-##New Naming Screen
-sNamingScreenTemplates 0809DB58
-sNamingScreenTitlePrintingFuncs 0809F588
+##B2W2 Naming Screen patch: its state jump-table entries (states 2, 4, 7); mov pc needs the even address
+BWNamingScreen_HandleInputState 08F83380
+BWNamingScreen_StartPageSwapState 08F83388
+BWNamingScreen_WaitSentToPcState 08F83394
 
 ##New Field Moves
 gPartyMenu_ItemMenuActions 0845A74C

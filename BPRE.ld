@@ -1618,6 +1618,7 @@ GetUserFrameGraphicsInfo = 0x8069788 | 1;
 DoScheduledBgTilemapCopiesToVram = 0x80F67B8 | 1;
 LoadStdWindowFrameGfx = 0x80F6E9C | 1;
 DrawDialogueFrame = 0x80F6EE4 | 1;
+DrawDialogFrameWithCustomTileAndPalette = 0x810EDC4 | 1;
 DrawStdWindowFrame = 0x80F6F1C | 1;
 ClearDialogWindowAndFrame = 0x80F6F54 | 1;
 ClearStdWindowAndFrame = 0x80F6F9C | 1;
@@ -1632,6 +1633,7 @@ SetWindowTemplateFields = 0x810FE50 | 1;
 CreateWindowTemplate = 0x810FF04 | 1;
 WindowPrint = 0x812E51C | 1;
 TextWindow_SetStdFrame0_WithPal = 0x814FF2C | 1;
+LoadMessageBoxGfx = 0x814FEAC | 1; /* (windowId, tileStart, palOffset): the field message box frame and its text palette, as LoadStdWindowFrameGfx loads them */
 
 /* Text Input Functions */
 DoNamingScreen = 0x809D954 | 1;

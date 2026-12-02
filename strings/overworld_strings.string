@@ -304,6 +304,9 @@ Enter Password
 #org @gText_EnterSpeciesName
 Enter a Species
 
+#org @gText_NamingScreen_MonsNickname
+'s Nickname?
+
 #org @gText_Purchased
 Purchased
 

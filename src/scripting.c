@@ -80,10 +80,6 @@ extern const struct SwarmData gSwarmTable[];
 extern const struct SwarmData gDivergentSwarmTable[];
 extern const species_t gSkyBattleBannedSpeciesList[];
 
-#ifdef AUTO_NAMING_SCREEN_SWAP
-static u8 GetTextCaretPosition(void);
-#endif
-
 //Pokemon Specials//
 ///////////////////////////////////////////////////////////////////////////////////
 
@@ -2263,72 +2259,7 @@ bool8 ScrCmd_fadescreenswapbuffers(struct ScriptContext *ctx)
 	return TRUE;
 }
 
-//Naming Screen Special////////////////////////////////////////////////////////////////////////////
-//Pointer+1 at 083E23D0, orig func at 0809F11C
-bool8 KeyboardKeyHandler_Character(u8 event)
-{
-	NamingScreen_TryStartButtonFlash(3, 0, 0);
-
-	if (event == KBEVENT_PRESSED_A)
-	{
-		if (gNamingScreenData->templateNum == NAMING_SCREEN_CHOOSE_NUMBER)
-		{
-			u8 character;
-			s16 x, y;
-
-			NamingScreen_GetCursorPos(&x, &y);
-			character = NamingScreen_GetCharAtKeyboardPos(x, y);
-
-			if (character < PC_0 || character > PC_9)
-			{
-				PlaySE(SE_ERROR);
-				return FALSE; //Only can select numbers
-			}
-		}
-
-		bool8 atMaxChars = NameChooserSelectLetter();
-
-		#ifdef AUTO_NAMING_SCREEN_SWAP
-		if (gNamingScreenData->currentPage == PAGE_UPPER && GetTextCaretPosition() == 1
-		&& gNamingScreenData->templateNum != NAMING_SCREEN_CHOOSE_NUMBER
-		&& gNamingScreenData->templateNum != NAMING_SCREEN_ENTER_PHRASE
-		&& gNamingScreenData->templateNum != NAMING_SCREEN_ENTER_PASSWORD
-		&& gNamingScreenData->templateNum != NAMING_SCREEN_ENTER_5_CHAR_PASSWORD)
-			gNamingScreenData->state = MAIN_STATE_START_PAGE_SWAP;
-		#endif
-
-		NamingScreen_SquishCursor();
-		if (atMaxChars)
-		{
-			SetInputState(INPUT_STATE_DISABLED); //In Emerald it's INPUT_STATE_2 for some reason
-			gNamingScreenData->state = MAIN_STATE_MOVE_TO_OK_BUTTON;
-		}
-	}
-
-	if (gNamingScreenData->templateNum == NAMING_SCREEN_CHOOSE_NUMBER && gNamingScreenData->currentPage != PAGE_OTHERS)
-		gNamingScreenData->state = MAIN_STATE_START_PAGE_SWAP; //Jump immediately to numbers page
-
-	return FALSE;
-}
-
-#ifdef AUTO_NAMING_SCREEN_SWAP
-static u8 GetTextCaretPosition(void)
-{
-	u8 i;
-	for (i = 0; i < gNamingScreenData->template->maxChars; i++)
-	{
-		if (gNamingScreenData->textBuffer[i] == EOS)
-			return i;
-	}
-	return gNamingScreenData->template->maxChars - 1;
-}
-#endif
-
-#define sPlayerNamingScreenTemplate (const struct NamingScreenTemplate*) 0x83E245C
-#define sPCBoxNamingTemplate (const struct NamingScreenTemplate*) 0x83E2468
-#define sMonNamingScreenTemplate (const struct NamingScreenTemplate*) 0x83E2474
-#define sRivalNamingScreenTemplate (const struct NamingScreenTemplate*) 0x83E2480
-
+//Naming Screen Specials////////////////////////////////////////////////////////////////////////////
 static void ConvertNumberEntryToInteger(void)
 {
 	u8 numDigits = StringLength(gStringVar1);
@@ -2409,93 +2340,6 @@ void sp12D_CompareEnteredPhrase(void)
 {
 	gSpecialVar_LastResult = StringCompare(gLoadPointer, gStringVar1);
 }
-
-extern const u8 gText_EnterNumber[];
-static const struct NamingScreenTemplate sChooseNumberNamingScreenTemplate =
-{
-	.copyExistingString = 0,
-	.maxChars = 4, //Max 9999 - should be preloaded
-	.iconFunction = 0,
-	.addGenderIcon = 0,
-	.initialPage = 1,
-	.unused = 35,
-	.title = gText_EnterNumber,
-};
-
-extern const u8 gText_EnterPhrase[];
-static const struct NamingScreenTemplate sEnterPhraseNamingScreenTemplate =
-{
-	.copyExistingString = 0,
-	.maxChars = 12,
-	.iconFunction = 0,
-	.addGenderIcon = 0,
-	.initialPage = 1,
-	.unused = 35,
-	.title = gText_EnterPhrase,
-};
-
-extern const u8 gText_EnterPassword[];
-static const struct NamingScreenTemplate sEnterPasswordNamingScreenTemplate =
-{
-	.copyExistingString = 0,
-	.maxChars = 12,
-	.iconFunction = 0,
-	.addGenderIcon = 0,
-	.initialPage = 1,
-	.unused = 35,
-	.title = gText_EnterPassword,
-};
-
-static const struct NamingScreenTemplate sEnter5CharPasswordNamingScreenTemplate =
-{
-	.copyExistingString = 0,
-	.maxChars = 5,
-	.iconFunction = 2,
-	.addGenderIcon = 0,
-	.initialPage = 1,
-	.unused = 35,
-	.title = gText_EnterPassword,
-};
-
-extern const u8 gText_EnterSpeciesName[];
-static const struct NamingScreenTemplate sEnterSpeciesNamingScreenTemplate =
-{
-	.copyExistingString = 0,
-	.maxChars = 13,
-	.iconFunction = 0,
-	.addGenderIcon = 0,
-	.initialPage = 1,
-	.unused = 35,
-	.title = gText_EnterSpeciesName,
-};
-
-const struct NamingScreenTemplate* const sNamingScreenTemplates[] =
-{
-	sPlayerNamingScreenTemplate,
-	sPCBoxNamingTemplate,
-	sMonNamingScreenTemplate,
-	sMonNamingScreenTemplate,
-	sRivalNamingScreenTemplate,
-	&sChooseNumberNamingScreenTemplate,
-	&sEnterPhraseNamingScreenTemplate,
-	&sEnterPasswordNamingScreenTemplate,
-	&sEnter5CharPasswordNamingScreenTemplate,
-	&sEnterSpeciesNamingScreenTemplate,
-};
-
-void (*const sNamingScreenTitlePrintingFuncs[])(void) = //Must be the same length as sNamingScreenTemplates!
-{
-	(void*) (0x809F49C | 1),
-	(void*) (0x809F49C | 1),
-	(void*) (0x809F4F0 | 1),
-	(void*) (0x809F4F0 | 1),
-	(void*) (0x809F49C | 1),
-	(void*) (0x809F49C | 1),
-	(void*) (0x809F49C | 1),
-	(void*) (0x809F49C | 1),
-	(void*) (0x809F49C | 1),
-	(void*) (0x809F49C | 1),
-};
 
 
 //Item Find Show Picture Special (Really Callasm)

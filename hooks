@@ -859,3 +859,10 @@ VsSeeker_GetTrainerIdFromScript 810D074 3
 ##BW-style low HP music: replace the low HP beep handlers so the track takes over the BGM player
 HandleLowHpMusicChange_BW 8035244 3
 BattleStopLowHpSound_BW 8035314 3
+
+##B2W2 Naming Screen patch 8 - see assembly/hooks/bw_naming_screen_hooks.s
+BWNamingScreen_DoNamingScreenHook 0809D95C 4
+BWNamingScreen_LoadTemplateHook 08F80E20 3
+BWNamingScreen_PrintTitleHook 08F811C4 3
+BWNamingScreen_SentToPcHook 08F81494 3
+NamingScreen_RefreshTabPalettes 08F8014C 3
