@@ -12,6 +12,7 @@
 #include "../include/gpu_regs.h"
 #include "../include/international_string_util.h"
 #include "../include/item_menu.h"
+#include "../include/item_use.h"
 #include "../include/map_name_popup.h"
 #include "../include/menu.h"
 #include "../include/m4a.h"
@@ -3651,7 +3652,10 @@ static void Task_DexNavFadeOutToStartMenu(u8 taskId)
 {
 	if (!gPaletteFade->active)
 	{
-		SetMainCallback2(CB2_ReturnToFieldWithOpenMenu);
+		if (sDexNavGUIPtr->openedFromItem)
+			SetMainCallback2(CB2_ReturnToFieldFromDiploma); // Needed so followers don't get messed up
+		else
+			SetMainCallback2(CB2_ReturnToFieldWithOpenMenu);
 		FreeAndCloseDexNav(taskId);
 	}
 }
@@ -4051,7 +4055,7 @@ static void CB2_DexNav(void)
 	}
 }
 
-bool8 StartMenuDexNavCallback(void)
+static bool8 TryOpenDexNav(bool8 fromItem)
 {
 	if (!gPaletteFade->active)
 	{
@@ -4060,11 +4064,35 @@ bool8 StartMenuDexNavCallback(void)
 		CleanupOverworldWindowsAndTilemaps();
 		sDexNavGUIPtr = Calloc(sizeof(struct DexNavGUIData));
 		sDexNavGUIPtr->waterScrollArrowTaskId = 0xFF;
+		sDexNavGUIPtr->openedFromItem = fromItem;
 		SetMainCallback2(CB2_DexNav);
 		return TRUE;
 	}
 
 	return FALSE;
+}
+
+bool8 StartMenuDexNavCallback(void)
+{
+	return TryOpenDexNav(FALSE);
+}
+
+static void Task_OpenDexNavFromItem(u8 taskId)
+{
+	if (TryOpenDexNav(TRUE))
+		DestroyTask(taskId);
+}
+
+static void Task_FadeOutToDexNavFromItem(u8 taskId)
+{
+	FadeScreen(FADE_TO_BLACK, 0);
+	gTasks[taskId].func = Task_OpenDexNavFromItem;
+}
+
+void FieldUseFunc_DexNav(u8 taskId)
+{
+	sItemUseOnFieldCB = Task_FadeOutToDexNavFromItem;
+	SetUpItemUseOnFieldCallback(taskId);
 }
 
 // 1:1 rip of the same function in wild_encounter.c.

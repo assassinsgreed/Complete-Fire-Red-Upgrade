@@ -3213,7 +3213,6 @@ void FieldUseFunc_Honey(u8 taskId)
 
 extern const u8 gText_ExpShareTurnedOff[];
 extern const u8 gText_ExpShareTurnedOn[];
-extern const u8 gText_PokeTool_FromKeyItems[];
 extern const u8 gText_LevelCapLock[];
 
 void FieldUseFunc_ExpShare(u8 taskId)
@@ -3238,28 +3237,42 @@ void FieldUseFunc_ExpShare(u8 taskId)
 	}
 }
 
-void FieldUseFunc_PokeTool(u8 taskId)
-{
-	if (gBagMenuState.bagOpen)
-		DisplayItemMessageInBag(taskId, 2, gText_PokeTool_FromKeyItems, Task_ReturnToBagFromContextMenu);
-	else
-		DisplayItemMessageInCurrentContext(taskId, TRUE, 2, gText_PokeTool_FromKeyItems);
-}
-
+extern const u8 EventScript_Common_PocketPC[];
+extern const u8 EventScript_Common_PokeVial[];
+extern const u8 EventScript_Common_InfiniteRepel[];
 extern const u8 EventScript_UseTimeTuner[];
 
-static void Task_UseTimeTuner(u8 taskId)
+static void Task_UsePokeTool(u8 taskId)
 {
+	const u8* script;
+
+	switch (Var800E) // Survives the Bag closing, and is set for registered use too
+	{
+		case ITEM_PORTA_PC:
+			script = EventScript_Common_PocketPC;
+			break;
+		case ITEM_POKE_VIAL:
+			script = EventScript_Common_PokeVial;
+			break;
+		case ITEM_INFINITE_REPEL:
+			script = EventScript_Common_InfiniteRepel;
+			break;
+		default:
+			script = EventScript_UseTimeTuner;
+			break;
+	}
+
 	ScriptContext2_Enable();
-	ScriptContext1_SetupScript(EventScript_UseTimeTuner);
+	ScriptContext1_SetupScript(script);
 	DestroyTask(taskId);
 }
 
-// The choice menu runs as a field script, so the Bag closes first in both the
-// Bag and registered-item contexts (SetUpItemUseOnFieldCallback handles data[3]).
-void FieldUseFunc_TimeTuner(u8 taskId)
+// The tools run as field scripts, so the Bag closes first. SetUpItemUseOnFieldCallback handles
+// both the Bag and registered-item (data[3]) contexts. From the Bag this needs item type 2,
+// which bytereplacement sets.
+void FieldUseFunc_PokeTool(u8 taskId)
 {
-	sItemUseOnFieldCB = Task_UseTimeTuner;
+	sItemUseOnFieldCB = Task_UsePokeTool;
 	SetUpItemUseOnFieldCallback(taskId);
 }
 

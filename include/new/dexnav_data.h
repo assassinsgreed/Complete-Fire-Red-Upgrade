@@ -170,6 +170,7 @@ struct DexNavGUIData
 	u16 waterRowScroll;
 	u16 waterRowsAbove;
 	u8* tilemapPtr;
+	bool8 openedFromItem; // Bag or registered button, so closing returns to the plain field
 };
 
 enum DexNavMessages

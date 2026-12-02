@@ -315,13 +315,12 @@ FieldUseFunc_EVReducingBerry 872F624
 FieldUseFunc_EVReducingBerry 872F650
 
 ## Poke Tools (Can use from Start -> Right or from the key items pocket)
-# In Order: PortaPC, PokeVial, Infinite Repel
+# In Order: PortaPC, PokeVial, Infinite Repel, Time Tuner, DexNav
 FieldUseFunc_PokeTool 8731B44
 FieldUseFunc_PokeTool 8731B70
 FieldUseFunc_PokeTool 8730964
-
-## Time Tuner (0x10E)
-FieldUseFunc_TimeTuner 8730990
+FieldUseFunc_PokeTool 8730990
+FieldUseFunc_DexNav 8731B18
 
 ## Zeromin - wipes every EV on the chosen mon
 FieldUseFunc_EVEraser 873064C
