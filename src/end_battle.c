@@ -406,6 +406,23 @@ void HandleEndTurn_RanFromBattle(void)
 	gBattleMainFunc = HandleEndTurn_FinishBattle;
 }
 
+// Outcome is a plain loss, so the overworld treats it exactly like losing this battle:
+// a white out, or the story continuing for battles that continue on a loss
+void HandleEndTurn_ForfeitedTrainerBattle(void)
+{
+	gCurrentActionFuncId = 0;
+	gBattleOutcome = B_OUTCOME_LOST;
+	gBankAttacker = GetBattlerAtPosition(B_POSITION_OPPONENT_LEFT);
+
+	if (sTrainerBattleMode == TRAINER_BATTLE_OAK_TUTORIAL)
+		gBattlescriptCurrInstr = BattleScript_ForfeitTutorialBattle;
+	else
+		gBattlescriptCurrInstr = BattleScript_ForfeitTrainerBattle;
+
+	gSpecialVar_LastResult = 1;
+	gBattleMainFunc = HandleEndTurn_FinishBattle;
+}
+
 #define STATE_BEFORE_ACTION_CHOSEN 0
 
 bool8 HandleRunActionFrontier(void)
@@ -414,7 +431,9 @@ bool8 HandleRunActionFrontier(void)
 	{
 		if (gBattleTypeFlags & BATTLE_TYPE_TRAINER)
 		{
-			if (gBattleTypeFlags & BATTLE_TYPE_FRONTIER)
+			if (gBattleTypeFlags & BATTLE_TYPE_FRONTIER
+			|| (!(gBattleTypeFlags & (BATTLE_TYPE_LINK | BATTLE_TYPE_TRAINER_TOWER | BATTLE_TYPE_EREADER_TRAINER))
+			 && !AreAllKindsOfRunningPrevented()))
 			{
 				BattleScriptExecute(BattleScript_AskIfWantsToForfeitMatch);
 				gBattleCommunication[gActiveBattler] = STATE_BEFORE_ACTION_CHOSEN;

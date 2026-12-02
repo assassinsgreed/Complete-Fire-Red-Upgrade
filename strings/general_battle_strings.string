@@ -338,13 +338,16 @@ You can't throw a Pok\e Ball yet![FC][09]
 It's no good!\nThe Pok\emon can't be caught![FC][09]
 
 #org @sText_QuestionForfeitMatch
-Would you like to forfeit the match\nand quit now?
+Would you like to forfeit the match?
 
 #org @sText_ConfirmRunAway
 Are you sure you want to run away?
 
 #org @sText_PlayerForfeitedMatch
 [PLAYER_NAME] forfeited the match!
+
+#org @gText_ForfeitedTrainerBattle
+You forfeited the match!\p
 
 #org @gText_BlackPlayerPrefix
 Black 

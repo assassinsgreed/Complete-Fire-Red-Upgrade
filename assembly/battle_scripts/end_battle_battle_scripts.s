@@ -16,6 +16,8 @@ end_battle_battle_scripts.s
 .global BattleScript_LostMultiBattleTower
 .global BattleScript_AskIfWantsToForfeitMatch
 .global BattleScript_ConfirmRunAway
+.global BattleScript_ForfeitTrainerBattle
+.global BattleScript_ForfeitTutorialBattle
 .global BattleScript_LoseRaidBattle
 .global BattleScript_LoseFrontierRaidBattle
 .global BattleScript_RaidMonRanAway
@@ -150,6 +152,35 @@ BattleScript_ConfirmRunAway:
 	printstring 0x184
 	callasm DisplayForfeitYesNoBox
 	callasm HandleForfeitYesNoBox
+	end2
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+
+@;The tail of the base ROM's trainer loss script (0x81D885D), minus its "no more Pokemon that can fight" line
+BattleScript_ForfeitTrainerBattle:
+	setword BATTLE_STRING_LOADER gText_ForfeitedTrainerBattle
+	printstring 0x184
+	waitmessage DELAY_1SECOND
+	getmoneyreward 0x81D886F @;No money to lose
+	printstring 0x16E @;Paid prize money + overwhelmed by defeat
+	waitmessage DELAY_1SECOND
+	end2
+
+@;The base ROM's rival loss script (0x81D8876), minus its trailing "no more Pokemon that can fight" line
+BattleScript_ForfeitTutorialBattle:
+	setword BATTLE_STRING_LOADER gText_ForfeitedTrainerBattle
+	printstring 0x184
+	waitmessage DELAY_1SECOND
+	jumpiffainted BANK_ATTACKER BattleScript_ForfeitTutorialBattleSlideIn
+	printstring 0x17E
+	waitmessage DELAY_1SECOND
+	returnatktoball
+	waitstateatk
+BattleScript_ForfeitTutorialBattleSlideIn:
+	trainerslidein BANK_ATTACKER
+	waitstateatk
+	printstring 0x17F @;Trainer's win text
+	waitmessage DELAY_1SECOND
 	end2
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@

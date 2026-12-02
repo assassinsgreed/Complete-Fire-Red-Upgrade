@@ -17,6 +17,7 @@ void HandleEndTurn_BattleWon(void);
 void HandleEndTurn_BattleLost(void);
 void HandleEndTurn_RanFromBattle(void);
 bool8 HandleRunActionFrontier(void);
+void HandleEndTurn_ForfeitedTrainerBattle(void);
 u8 IsRunningFromBattleImpossible(void);
 bool8 TryRunFromBattle(u8 bank);
 void EndOfBattleThings(void);

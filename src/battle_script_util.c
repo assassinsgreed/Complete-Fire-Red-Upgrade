@@ -1822,7 +1822,12 @@ void HandleForfeitYesNoBox(void)
 	{
 		PlaySE(SE_SELECT);
 
-		if (gBattleCommunication[CURSOR_POSITION] == 0)
+		if (gBattleCommunication[CURSOR_POSITION] == 0
+		&& (gBattleTypeFlags & (BATTLE_TYPE_TRAINER | BATTLE_TYPE_FRONTIER)) == BATTLE_TYPE_TRAINER)
+		{
+			gBattleMainFunc = HandleEndTurn_ForfeitedTrainerBattle;
+		}
+		else if (gBattleCommunication[CURSOR_POSITION] == 0)
 		{
 			if (!(gBattleTypeFlags & BATTLE_TYPE_TRAINER))
 				gBattleOutcome = B_OUTCOME_RAN;
