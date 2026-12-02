@@ -68,6 +68,7 @@ extern const u8 StatusGfx_PartyMenu_CustomTiles[];
 extern const u8 RaidBattleCursorTiles[];
 extern const u8 RaidBattleCursorPal[];
 extern const struct MoveMenuInfoIcon gMoveMenuInfoIcons[];
+extern const struct SpritePalette gHealthbarPals[]; //[1] is the battle HP bar's (tag 0xD704)
 
 extern const u8 gText_EmptyString[];
 extern const u8 gText_TeamPreviewLv[];
@@ -1996,14 +1997,20 @@ static const u8 sTeamPreviewTextColours[] = {TEXTBOX_BG_COLOUR, 1, 6}; //Same as
 #define TEAM_PREVIEW_DETAILS_MAX_X (28 * 8 - 2) //Window 0's width
 #define TEAM_PREVIEW_ITEM_TEXT_X (TEAM_PREVIEW_DETAILS_X + 8 + 2) //Past the 8x8 held item icon
 
-//Colours from the type plates' palette (SwSh_Type_IconsPal), so the HP bar costs no extra palette
-#define HP_BAR_GREEN 5
+//The type plates fill all 16 colours of palette 6, so the HP bar's tiles are switched to their own BG palette.
+//Nothing else in battle uses BG palette 7 (textbox 0-1, terrain 2-4, windows 0/5/6, move anims 8-9).
+//It is built from the battle healthbar's palette so the two bars match; 14 and 15 mirror palette 6's
+//background and white so the label and empty space print the same in either palette
+#define HP_BAR_BG_PALETTE 7
+#define HP_BAR_OUTLINE 1
+#define HP_BAR_GREEN 2 //Each fill colour's shade is the next index
 #define HP_BAR_YELLOW 4
-#define HP_BAR_RED 1
-#define HP_BAR_OUTLINE 10
+#define HP_BAR_RED 6
+#define HP_BAR_EMPTY 8
+#define HP_BAR_SHADE(colour) ((colour) + 1)
 #define HP_LABEL_X 1 //Label and bar sit at a fixed spot in the type window so they don't shift as the type count changes
-#define HP_LABEL_Y 2
-#define HP_BAR_Y 5 //Centred on the plates
+#define HP_LABEL_Y 1 //Font 0's glyphs start 4 rows down, so this centres the 7 px label on the bar
+#define HP_BAR_Y 6 //Centred on the plates
 //The status symbol sits between the HP bar and the plates. Two plates start at 64, three at 32.
 //The left edge can't move: the name and level need everything left of the type window
 #define STATUS_BADGE_ART_WIDTH 10
@@ -2011,7 +2018,7 @@ static const u8 sTeamPreviewTextColours[] = {TEXTBOX_BG_COLOUR, 1, 6}; //Same as
 #define HP_BAR_END_X (STATUS_BADGE_X - 4) //One past the bar's outline
 #define STATUS_BADGE_X_THREE_TYPES (32 - 2 - STATUS_BADGE_ART_WIDTH) //Three plates leave no room to spare
 #define HP_BAR_END_X_THREE_TYPES (STATUS_BADGE_X_THREE_TYPES - 2) //And none for the label either
-#define HP_BAR_HEIGHT 7
+#define HP_BAR_HEIGHT 5 //Outline, shade, colour, shade, outline - same as the healthbox's
 #define TEAM_PREVIEW_TYPE_WINDOW_WIDTH (16 * 8)
 
 static const u8 sTeamPreviewTypeWindowTextColours[] = {TYPE_PLATE_BG_COLOUR, 15, TYPE_PLATE_BG_COLOUR}; //White and unshadowed, like the plates' labels
@@ -2138,13 +2145,48 @@ static u16 GetTeamPreviewHeldItem(u8 slot)
 	return GetMonData(&gEnemyParty[slot], MON_DATA_HELD_ITEM, NULL);
 }
 
-//How far each row of the pill-shaped bar is pulled in from both ends, which rounds them off
-static const u8 sHPBarRowInsets[HP_BAR_HEIGHT] = {2, 1, 0, 0, 0, 1, 2};
+static void LoadTeamPreviewHPBarPalette(void)
+{
+	const u16* healthbarPal = gHealthbarPals[1].data;
+	u16 pal[16] = {0};
+
+	pal[HP_BAR_OUTLINE] = healthbarPal[1];
+	pal[HP_BAR_GREEN] = healthbarPal[10];
+	pal[HP_BAR_SHADE(HP_BAR_GREEN)] = healthbarPal[11];
+	pal[HP_BAR_YELLOW] = healthbarPal[12];
+	pal[HP_BAR_SHADE(HP_BAR_YELLOW)] = healthbarPal[13];
+	pal[HP_BAR_RED] = healthbarPal[14];
+	pal[HP_BAR_SHADE(HP_BAR_RED)] = healthbarPal[15];
+	pal[HP_BAR_EMPTY] = healthbarPal[2];
+	pal[HP_BAR_SHADE(HP_BAR_EMPTY)] = healthbarPal[5];
+	pal[TYPE_PLATE_BG_COLOUR] = gPlttBufferUnfaded[TEXTBOX_BG_COLOUR];
+	pal[15] = gPlttBufferUnfaded[6 * 0x10 + 15]; //Palette 6's white, for the label
+
+	LoadPalette(pal, HP_BAR_BG_PALETTE * 0x10, sizeof(pal));
+}
+
+//Run after PutWindowTilemap, which resets every cell to the window's palette
+static void SwitchHPBarTilesPalette(u8 barEndX)
+{
+	u32 x, y;
+	u16* tilemap = GetBgTilemapBuffer(sTeamPreviewTypeWindowTemplate.bg);
+
+	for (y = 0; y < sTeamPreviewTypeWindowTemplate.height; ++y)
+	{
+		for (x = 0; x < (barEndX + 7) / 8U; ++x) //The bar's tiles never share pixels with a plate
+		{
+			u16* cell = &tilemap[(sTeamPreviewTypeWindowTemplate.tilemapTop + y) * 32 + sTeamPreviewTypeWindowTemplate.tilemapLeft + x];
+			*cell = (*cell & 0x0FFF) | (HP_BAR_BG_PALETTE << 12);
+		}
+	}
+}
 
 static void FillHPBarRow(u8 windowId, u8 colour, s32 left, s32 right, u8 y)
 {
+	//A bare index, not PIXEL_FILL: FillBitmapRect4Bit ORs the whole byte into an even pixel's, so a doubled
+	//nibble bleeds into the odd pixel beside it wherever a span ends on an even x
 	if (right >= left)
-		FillWindowPixelRect(windowId, PIXEL_FILL(colour), left, y, right - left + 1, 1);
+		FillWindowPixelRect(windowId, colour, left, y, right - left + 1, 1);
 }
 
 static void DrawTeamPreviewHPBar(u8 windowId, u16 hp, u16 maxHP, u8 barEndX, bool8 showLabel)
@@ -2177,18 +2219,14 @@ static void DrawTeamPreviewHPBar(u8 windowId, u16 hp, u16 maxHP, u8 barEndX, boo
 	for (row = 0; row < HP_BAR_HEIGHT; ++row)
 	{
 		u8 y = HP_BAR_Y + row;
-		s32 left = barLeft + sHPBarRowInsets[row];
-		s32 right = barRight - sHPBarRowInsets[row];
+		bool8 middleRow = (row == HP_BAR_HEIGHT / 2);
 
-		FillHPBarRow(windowId, HP_BAR_OUTLINE, left, right, y);
-
+		FillHPBarRow(windowId, HP_BAR_OUTLINE, barLeft, barRight, y);
 		if (row == 0 || row == HP_BAR_HEIGHT - 1)
-			continue; //Outline only
+			continue;
 
-		//The fill's leading edge is rounded like the bar's ends. A straight edge leaves a gap only in the middle
-		//rows when the bar is nearly full, which reads as a bracket
-		FillHPBarRow(windowId, TYPE_PLATE_BG_COLOUR, left + 1, right - 1, y);
-		FillHPBarRow(windowId, colour, left + 1, min(right - 1, fillRight - sHPBarRowInsets[row]), y);
+		FillHPBarRow(windowId, middleRow ? HP_BAR_EMPTY : HP_BAR_SHADE(HP_BAR_EMPTY), barLeft + 1, barRight - 1, y);
+		FillHPBarRow(windowId, middleRow ? colour : HP_BAR_SHADE(colour), barLeft + 1, min(barRight - 1, fillRight), y);
 	}
 }
 
@@ -2427,15 +2465,13 @@ static void DrawTeamPreviewTypeWindow(const u8* types, u8 typeCount, bool8 showH
 		                                   x, TEAM_PREVIEW_LINE_1_Y, icon->width, icon->height, 0);
 	}
 
+	u8 barEndX = (typeCount >= 3) ? HP_BAR_END_X_THREE_TYPES : HP_BAR_END_X;
 	if (showHPBar)
-	{
-		if (typeCount >= 3)
-			DrawTeamPreviewHPBar(windowId, hp, maxHP, HP_BAR_END_X_THREE_TYPES, FALSE);
-		else
-			DrawTeamPreviewHPBar(windowId, hp, maxHP, HP_BAR_END_X, TRUE);
-	}
+		DrawTeamPreviewHPBar(windowId, hp, maxHP, barEndX, typeCount < 3);
 
 	PutWindowTilemap(windowId); //After window 0's, which covers the same cells
+	if (showHPBar)
+		SwitchHPBarTilesPalette(barEndX);
 	CopyWindowToVram(windowId, COPYWIN_BOTH);
 }
 
@@ -2742,6 +2778,7 @@ static void Task_DisplayInBattleTeamPreview(u8 taskId)
 	//so the window blends in; the move menu reloads the palette whenever it opens
 	LoadMenuElementsPalette(6 * 0x10, 1);
 	LoadPalette(&gPlttBufferUnfaded[TEXTBOX_BG_COLOUR], 6 * 0x10 + TYPE_PLATE_BG_COLOUR, sizeof(u16));
+	LoadTeamPreviewHPBarPalette();
 	gNewBS->teamPreview.typeWindowId = AddWindow(&sTeamPreviewTypeWindowTemplate);
 
 	gNewBS->teamPreview.cursor = GetInitialTeamPreviewSlot();
