@@ -554,7 +554,8 @@ static void SaveStringVar1(void)
 {
 	u8 taskId = CreateTask(Task_HoldStringVar1, 0xFF);
 
-	if (taskId != 0xFF)
+	//CreateTask returns 0 rather than a failure value when every slot is taken
+	if (gTasks[taskId].func == Task_HoldStringVar1)
 		memcpy(gTasks[taskId].data, gStringVar1, sizeof(gTasks[taskId].data));
 }
 

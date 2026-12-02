@@ -204,6 +204,7 @@ FollowerPositionFixScript:
 	callasm FollowerTrainerSightingPositionFix
 	compare LASTRESULT 0xFFFF
 	if equal _goto FollowerPositionFixScriptReturn
+	setvar 0x8005 FOLLOWER @ A two-opponent sighting leaves the second trainer's localId here
 	call WalkCall
 	setvar 0x8000 0x1
 	callasm FollowerTrainerSightingPositionFix
