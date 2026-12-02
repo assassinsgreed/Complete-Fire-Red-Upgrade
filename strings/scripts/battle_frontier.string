@@ -325,7 +325,7 @@ Battle Sands\nPok\emon battle independently!
 Battle Isle\nNo items/abilities, classic moves!
 
 #org @gText_BattleFrontier_BattleMazeSign
-Battle Maze\nA new, random team each battle!
+Battle Maze\nPick your path with a random team!
 
 #org @gText_BattleFrontier_SE_BattleSimSign
 Battle Sim\nEach battle has random effects!
@@ -553,7 +553,10 @@ In the Battle Quarry, the rock face\nshifts before every turn.\pIt seals off two
 The Battle Sim runs every battle as\na simulation, and no two are alike.\pBefore each one, the machines roll a\nnew set of conditions for the field.\pThe longer your streak, the more\nconditions they will stack on.
 
 #org @gText_BattleFrontier_MazeRules
-In the Battle Maze, you're handed a\nrandom team to battle with.\pThis team is built from the same pool\nyour opponents may have.\pYour team is changed after every\nbattle.\pThere is nothing to prepare for this\nfacility - just do your best!
+In the Battle Maze, you're dealt a\nrandom team before every battle.\pBefore each battle, you'll be\npresented with three paths.\pEvery path gives you information\nabout your next opponent, as\lwell as boons you may receive.\pRisky paths lead to tougher\ntrainers, but pay more Pok\eChips.\pDark paths contain the strongest\ntrainers, but the highest rewards.\pRead the team you're dealt, and\npick the fight it can win!
+
+#org @gText_BattleFrontier_MazeChoosePath
+Your team for this battle is ready.\pPlease choose the path you will\ntake.
 
 #org @gText_BattleFrontier_FactoryRules
 At the Battle Factory, you rent a\nteam to battle with from us.\pI'll lay out six Pok\emon, drawn from\nthe same pool as your opponents.\pYou choose which of them to enter,\nand they are yours for the run.\pAfter every win, you may trade one\nof yours for one you just faced.\pIf you choose to rest, the team you\nwere using is used when you return.
@@ -677,6 +680,344 @@ The next battle will take place\n[BUFFER][0C]
 
 #org @gText_BattleFrontier_CallingOpponent
 We'll call your next opponent in\nnow.
+
+//------------------------------------------------------------------
+// Battle Maze
+//------------------------------------------------------------------
+
+// Forked paths
+#org @gText_MazeScreen_Title
+Battle Maze
+
+#org @gText_MazeScreen_Round
+Round
+
+#org @gText_MazeScreen_Hint
+[DPAD_LEFT_RIGHT] Path  [A_BUTTON] Take  [L_BUTTON] Boons  [R_BUTTON] Team
+
+#org @gText_MazeScreen_InfoHint
+[L_BUTTON] Close
+
+#org @gText_MazeScreen_FoeBoonPrefix
+Foe:
+
+#org @gText_MazeScreen_ConfirmHint
+Take this path?   [A_BUTTON] Yes   [B_BUTTON] No
+
+#org @gText_MazeScreen_MilestoneHint
+[A_BUTTON] Onward   [R_BUTTON] Team
+
+#org @gText_MazeDanger_Safe
+Safe
+
+#org @gText_MazeDanger_Risky
+Risky
+
+#org @gText_MazeDanger_Dark
+Dark
+
+#org @gText_MazeDanger_Ace
+Ace Trainer
+
+#org @gText_MazeDanger_Brain
+Frontier Brain
+
+#org @gText_MazeScreen_OpponentLabel
+Foe
+
+#org @gText_MazeScreen_BoonLabel
+Boon
+
+#org @gText_MazeScreen_FoeBoonLabel
+Foe boon
+
+#org @gText_MazeScreen_ChipsSuffix
+ Chips
+
+#org @gText_MazeScreen_Unknown
+???
+
+#org @gText_MazeScreen_None
+None
+
+#org @gText_MazeScreen_Any
+Anyone
+
+#org @gText_MazeScreen_TypeSuffix
+ types only
+
+#org @gText_MazeScreen_LeadPrefix
+Leads with
+
+#org @gText_MazeScreen_RiskyChips
+ (x1.5)
+
+#org @gText_MazeScreen_DarkChips
+ (x2)
+
+#org @gText_MazeScreen_AceDetail
+A powerful trainer blocks the way.\nNo boons, no clues - just battle!
+
+#org @gText_MazeScreen_BrainDetail
+The Frontier Brain awaits at the\nheart of the maze. Good luck!
+
+// Full type names: the shared gTypeNames table is cut to 6 letters
+#org @gText_MazeType_Normal
+Normal
+
+#org @gText_MazeType_Fighting
+Fighting
+
+#org @gText_MazeType_Flying
+Flying
+
+#org @gText_MazeType_Poison
+Poison
+
+#org @gText_MazeType_Ground
+Ground
+
+#org @gText_MazeType_Rock
+Rock
+
+#org @gText_MazeType_Bug
+Bug
+
+#org @gText_MazeType_Ghost
+Ghost
+
+#org @gText_MazeType_Steel
+Steel
+
+#org @gText_MazeType_Fire
+Fire
+
+#org @gText_MazeType_Water
+Water
+
+#org @gText_MazeType_Grass
+Grass
+
+#org @gText_MazeType_Electric
+Electric
+
+#org @gText_MazeType_Psychic
+Psychic
+
+#org @gText_MazeType_Ice
+Ice
+
+#org @gText_MazeType_Dragon
+Dragon
+
+#org @gText_MazeType_Dark
+Dark
+
+#org @gText_MazeType_Fairy
+Fairy
+
+// Boons: Names for the window and descriptions for the L popup
+#org @gText_MazeBoonName_SpeedUp
+Leads Speed +1
+
+#org @gText_MazeBoonDesc_SpeedUp
+This team's leads start the battle\nwith their Speed raised by 1.
+
+#org @gText_MazeBoonName_DefUp
+Leads Defense +1
+
+#org @gText_MazeBoonDesc_DefUp
+This team's leads start the battle\nwith their Defense raised by 1.
+
+#org @gText_MazeBoonName_SpDefUp
+Leads Sp. Def +1
+
+#org @gText_MazeBoonDesc_SpDefUp
+This team's leads start the battle\nwith their Sp. Def raised by 1.
+
+#org @gText_MazeBoonName_Safeguard
+Safeguard
+
+#org @gText_MazeBoonDesc_Safeguard
+This team starts under Safeguard,\nblocking status for 5 turns.
+
+#org @gText_MazeBoonName_Mist
+Mist
+
+#org @gText_MazeBoonDesc_Mist
+This team starts in a Mist that stops\nits stats being lowered for 5 turns.
+
+#org @gText_MazeBoonName_FocusEnergy
+Focus Energy
+
+#org @gText_MazeBoonDesc_FocusEnergy
+This team's leads start pumped up,\nlanding critical hits more often.
+
+#org @gText_MazeBoonName_AtkUp
+Leads Attack +1
+
+#org @gText_MazeBoonDesc_AtkUp
+This team's leads start the battle\nwith their Attack raised by 1.
+
+#org @gText_MazeBoonName_SpAtkUp
+Leads Sp. Atk +1
+
+#org @gText_MazeBoonDesc_SpAtkUp
+This team's leads start the battle\nwith their Sp. Atk raised by 1.
+
+#org @gText_MazeBoonName_Tailwind
+Tailwind
+
+#org @gText_MazeBoonDesc_Tailwind
+A Tailwind doubles this team's Speed\nfor the first 4 turns.
+
+#org @gText_MazeBoonName_Reflect
+Reflect
+
+#org @gText_MazeBoonDesc_Reflect
+This team starts behind a Reflect,\nhalving physical damage for 5 turns.
+
+#org @gText_MazeBoonName_LightScreen
+Light Screen
+
+#org @gText_MazeBoonDesc_LightScreen
+This team starts behind a Light Screen,\nhalving special damage for 5 turns.
+
+#org @gText_MazeBoonName_Taunt
+Taunting Start
+
+#org @gText_MazeBoonDesc_Taunt
+The other team's leads start Taunted,\nand is unable to use status moves.
+
+#org @gText_MazeBoonName_StealthRock
+Stealth Rock
+
+#org @gText_MazeBoonDesc_StealthRock
+Stealth Rock is set on the other\nteam's side before the battle.
+
+#org @gText_MazeBoonName_SwiftStrikes
+Swift Strikes
+
+#org @gText_MazeBoonDesc_SwiftStrikes
+A Pok\emon's moves get +1 priority\non the turn it comes into battle.
+
+#org @gText_MazeBoonName_Revenge
+Revenge
+
+#org @gText_MazeBoonDesc_Revenge
+A Pok\emon replacing a fainted ally\nenters with Attack and Sp. Atk +1.
+
+#org @gText_MazeBoonName_LastStand
+Last Stand
+
+#org @gText_MazeBoonDesc_LastStand
+When this team sends out its last\nPok\emon, all of its stats rise by 1.
+
+#org @gText_MazeBoonName_LongOdds
+Long Odds
+
+#org @gText_MazeBoonDesc_LongOdds
+This team's moves never miss, but\nall of its PP is halved.
+
+#org @gText_MazeBoonName_SecondWind
+Second Wind
+
+#org @gText_MazeBoonDesc_SecondWind
+This team's Pok\emon restore 1/3 of\ntheir HP when they switch out.
+
+#org @gText_MazeBoonName_Thorns
+Thorns
+
+#org @gText_MazeBoonDesc_Thorns
+Foes lose 1/8 of their HP when they\nhit this team with a contact move.
+
+#org @gText_MazeBoonName_SereneGrace
+Serene Grace
+
+#org @gText_MazeBoonDesc_SereneGrace
+The added effects of this team's\nmoves are twice as likely to happen.
+
+#org @gText_MazeBoonName_Momentum
+Momentum
+
+#org @gText_MazeBoonDesc_Momentum
+Knocking out a foe raises the\nattacker's highest stat by 1.
+
+#org @gText_MazeBoonName_SturdyHearts
+Sturdy Hearts
+
+#org @gText_MazeBoonDesc_SturdyHearts
+Each Pok\emon survives the first hit\nthat would knock it out, at 1 HP.
+
+#org @gText_MazeBoonName_Adaptability
+Adaptability
+
+#org @gText_MazeBoonDesc_Adaptability
+This team's moves of its own type\ndeal 2x damage, up from 1.5x.
+
+#org @gText_MazeBoonName_Lifesteal
+Lifesteal
+
+#org @gText_MazeBoonDesc_Lifesteal
+This team's attacks restore 1/4 of\nthe damage they deal as HP.
+
+#org @gText_MazeBoonName_Filter
+Filter
+
+#org @gText_MazeBoonDesc_Filter
+Super-effective hits on this team\ndeal 25% less damage.
+
+#org @gText_MazeBoonName_Multiscale
+Multiscale
+
+#org @gText_MazeBoonDesc_Multiscale
+Hits on this team's Pok\emon deal\nhalf damage while they're at full HP.
+
+// Boons, as the battle announces them
+#org @gText_MazeRuleGranted
+The maze blessed [SCRIPTING_BANK]'s\nside with [BUFFER1]!
+
+#org @gText_MazeBoonStatRaise
+The maze's blessing raised\n[SCRIPTING_BANK]'s [BUFFER][00]!
+
+#org @gText_MazeMomentumRaise
+[SCRIPTING_BANK] rode the momentum!\nIts [BUFFER][00] rose!
+
+#org @gText_MazeThornsHurt
+[ATTACKER] was hurt by\nthe maze's thorns!
+
+#org @gText_MazeLifestealHeal
+[ATTACKER] drained some HP\nwith its attack!
+
+#org @gText_MazeRevenge
+[SCRIPTING_BANK] is out for revenge!\nIts Attack and Sp. Atk rose!
+
+#org @gText_MazeLastStand
+[SCRIPTING_BANK] makes its last stand!\nAll of its stats rose!
+
+#org @gText_MazeBoonMsg_Safeguard
+A veil from the maze cloaks\n[SCRIPTING_BANK]'s side!
+
+#org @gText_MazeBoonMsg_Mist
+A mist from the maze shrouds\n[SCRIPTING_BANK]'s side!
+
+#org @gText_MazeBoonMsg_FocusEnergy
+The maze has [SCRIPTING_BANK]\ngetting pumped!
+
+#org @gText_MazeBoonMsg_Tailwind
+A tailwind from the maze blows\nbehind [SCRIPTING_BANK]'s side!
+
+#org @gText_MazeBoonMsg_Reflect
+The maze raised a Reflect for\n[SCRIPTING_BANK]'s side!
+
+#org @gText_MazeBoonMsg_LightScreen
+The maze raised a Light Screen\nfor [SCRIPTING_BANK]'s side!
+
+#org @gText_MazeBoonMsg_Taunt
+[SCRIPTING_BANK] fell for the\nmaze's taunt!
+
+#org @gText_MazeBoonMsg_StealthRock
+Pointed stones from the maze float\naround [SCRIPTING_BANK]'s side!
 
 //------------------------------------------------------------------
 // Battles

@@ -56,6 +56,7 @@ enum SwitchInStates
 	SwitchIn_TotemPokemon,
 	SwitchIn_MagnetRiseBattle,
 	SwitchIn_PixieBoost,
+	SwitchIn_MazeRules,
 	SwitchIn_LastPokemonMusic,
 	SwitchIn_TrainerMessage,
 	SwitchIn_PreEnd,
@@ -117,17 +118,30 @@ void atkE2_switchoutabilities(void)
 			++gNewBS->switchOutAbilitiesState;
 			break;
 
-		case 3: //Form reversion
+		case 3: //Battle Maze's Second Wind - Regenerator for the side, which doesn't stack with the real one
+			if (HasMazeRule(gActiveBattler, MAZE_BOON_SECOND_WIND)
+			&& ABILITY(gActiveBattler) != ABILITY_REGENERATOR
+			&& BATTLER_ALIVE(gActiveBattler)
+			&& !IsHealBlocked(gActiveBattler))
+			{
+				gBattleMons[gActiveBattler].hp = MathMin(gBattleMons[gActiveBattler].maxHP, gBattleMons[gActiveBattler].hp + (gBattleMons[gActiveBattler].maxHP / 3));
+				EmitSetMonData(0, REQUEST_HP_BATTLE, gBitTable[gBattleStruct->switchoutPartyIndex[gActiveBattler]], 4, &gBattleMons[gActiveBattler].hp);
+				MarkBufferBankForExecution(gActiveBattler);
+			}
+			++gNewBS->switchOutAbilitiesState;
+			break;
+
+		case 4: //Form reversion
 			SwitchOutFormsRevert(gActiveBattler);
 			++gNewBS->switchOutAbilitiesState;
 			break;
 
-		case 4: //Gigantamax reversion
+		case 5: //Gigantamax reversion
 			TryRevertBankGigantamax(gActiveBattler);
 			++gNewBS->switchOutAbilitiesState;
 			break;
 
-		case 5: //Done
+		case 6: //Done
 			gNewBS->switchOutAbilitiesState = 0; //Reset for next time
 			gBattlescriptCurrInstr += 2;
 	}
@@ -534,6 +548,8 @@ void atk52_switchineffects(void)
 	
 	gActiveBattler = GetBankForBattleScript(arg);
 	UpdateSentPokesToOpponentValue(gActiveBattler);
+	if (gHitMarker & HITMARKER_FAINTED(gActiveBattler))
+		gNewBS->mazeReplacedFainted |= gBitTable[gActiveBattler]; //For the Battle Maze's Revenge, read in SwitchIn_MazeRules
 	gHitMarker &= ~(HITMARKER_FAINTED(gActiveBattler));
 	gSpecialStatuses[gActiveBattler].flag40 = 0;
 	u8 ability = ABILITY(gActiveBattler);
@@ -963,6 +979,12 @@ void atk52_switchineffects(void)
 					return;
 				}
 			}
+			++gNewBS->switchInEffectsState;
+		__attribute__ ((fallthrough));
+
+		case SwitchIn_MazeRules:
+			if (TryApplyMazeSwitchInRules(gActiveBattler))
+				return; //Comes back here, for the other rule
 			++gNewBS->switchInEffectsState;
 		__attribute__ ((fallthrough));
 

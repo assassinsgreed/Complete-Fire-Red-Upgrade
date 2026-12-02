@@ -48,6 +48,8 @@ bool8 IsBenjaminButterfreeBattle(void);
 bool8 AreMegasZMovesBannedInTier(u8 tier);
 bool8 IsMegaZMoveBannedBattle(void);
 bool8 IsBattleObservatoryBattle(void);
+bool8 IsBattleMazeBattle(void);
+bool8 IsInBattleMaze(void);
 bool8 PokemonTierBan(const u16 species, const u16 item, const struct BattleTowerSpread* const spread, const struct Pokemon* const mon, const u8 tier, const u8 checkFromLocationType);
 bool8 IsMonBannedInTier(struct Pokemon* mon, u8 tier);
 bool8 IsSpeciesBannedInTier(u16 species, u16 tier, u16 battleFormat);
@@ -395,6 +397,99 @@ extern struct Pokemon gFrontierRentalPool[PARTY_SIZE]; //0x2026BC0
 // as well as which slots were sent out. See the Battle Observatory section of frontier_challenge.c.
 extern struct Pokemon gObservatoryEnteredTeam[MAX_FRONTIER_TEAM_SIZE]; // 0x2026E18
 extern u8 gObservatoryChosenSlots[2]; // 0x2026FA8
+
+// The Battle Maze's paths. See the Battle Maze section of frontier_challenge.c.
+#define MAZE_NUM_FORKS 3
+#define MAZE_NO_FORK 0xFF
+#define MAZE_NO_TYPE 0xFF
+#define MAZE_RISKY_STREAK_BONUS 10
+
+enum MazeDangers
+{
+	MAZE_DANGER_SAFE,
+	MAZE_DANGER_RISKY,
+	MAZE_DANGER_DARK,
+	MAZE_DANGER_MILESTONE, // Ace/Brain battles: one card, no clue or boons, normal payout
+};
+
+enum MazeClues
+{
+	MAZE_CLUE_NONE,
+	MAZE_CLUE_TYPE,
+	MAZE_CLUE_LEAD,
+};
+
+// Tiers live in sMazeBoons (frontier_challenge.c); rule boons are the ones that change how the battle plays
+enum MazeBoons
+{
+	MAZE_BOON_NONE,
+	MAZE_BOON_SPEED_UP,
+	MAZE_BOON_DEF_UP,
+	MAZE_BOON_SPDEF_UP,
+	MAZE_BOON_SAFEGUARD,
+	MAZE_BOON_MIST,
+	MAZE_BOON_FOCUS_ENERGY,
+	MAZE_BOON_ATK_UP,
+	MAZE_BOON_SPATK_UP,
+	MAZE_BOON_TAILWIND,
+	MAZE_BOON_REFLECT,
+	MAZE_BOON_LIGHT_SCREEN,
+	MAZE_BOON_TAUNT,
+	MAZE_BOON_STEALTH_ROCK,
+	MAZE_BOON_SWIFT_STRIKES,
+	MAZE_BOON_REVENGE,
+	MAZE_BOON_LAST_STAND,
+	MAZE_BOON_LONG_ODDS,
+	MAZE_BOON_SECOND_WIND,
+	MAZE_BOON_THORNS,
+	MAZE_BOON_SERENE_GRACE,
+	MAZE_BOON_MOMENTUM,
+	MAZE_BOON_STURDY_HEARTS,
+	MAZE_BOON_ADAPTABILITY,
+	MAZE_BOON_LIFESTEAL,
+	MAZE_BOON_FILTER,
+	MAZE_BOON_MULTISCALE,
+	NUM_MAZE_BOONS,
+};
+
+#define FIRST_RULE_MAZE_BOON MAZE_BOON_SWIFT_STRIKES
+
+struct MazeFork
+{
+	u8 danger;
+	u8 clue;
+	u8 clueType;
+	u8 playerBoons[2];
+	u8 foeBoon;
+	u16 leadSpread; // Index into gFrontierSpreads for MAZE_CLUE_LEAD
+}; /*SIZE = 0x8*/
+
+struct MazeState
+{
+	struct MazeFork forks[MAZE_NUM_FORKS];
+	u8 numForks;
+	u8 chosen;			// MAZE_NO_FORK outside of a battle reached through the fork screen
+	u8 streakBonus;		// Added to the opponent streak ramp while a Maze opponent is being built
+	u8 unused;
+}; /*SIZE = 0x1C*/
+
+extern struct MazeState gMazeState; // 0x2026FAC
+const struct MazeFork* GetChosenMazeFork(void);
+const u8* GetMazeBoonName(u8 boon);
+const u8* GetMazeBoonDescription(u8 boon);
+bool8 HasMazeRule(u8 bank, u8 boon);
+void SetUpMazeRules(void);
+bool8 TryApplyMazeSwitchInRules(u8 bank);
+bool8 TryMazeSturdyHearts(u8 bankDef);
+u8 GetMazeMomentumStat(u8 bank);
+u8 GetMazeStatRaise(u8 bank, u8 stat);
+extern const u8 BattleScript_MazeThorns[];
+extern const u8 BattleScript_MazeMomentum[];
+extern const u8 BattleScript_MazeLifesteal[];
+u16 ApplyMazeChipMultiplier(u16 chips);
+u16 GetMazeForkChips(u8 forkId);
+u16 GetRegularWinChips(u16 streakLength);
+bool8 TryApplyNextMazeBoon(u8* counter);
 
 extern const u8* const gBattleFrontierTierNames[NUM_TIERS];
 extern const u8* const gBattleFacilityNames[NUM_BATTLE_FACILITIES];

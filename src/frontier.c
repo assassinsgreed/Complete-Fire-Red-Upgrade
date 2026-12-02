@@ -743,6 +743,17 @@ bool8 IsBattleObservatoryBattle(void)
 		&& BATTLE_FACILITY_NUM == IN_BATTLE_OBSERVATORY;
 }
 
+bool8 IsBattleMazeBattle(void)
+{
+	return (gBattleTypeFlags & BATTLE_TYPE_BATTLE_TOWER) && IsInBattleMaze();
+}
+
+// Safe to call from overworld scripts, unlike IsBattleMazeBattle: gBattleTypeFlags keeps the last battle's value out there
+bool8 IsInBattleMaze(void)
+{
+	return FlagGet(FLAG_BATTLE_FACILITY) && BATTLE_FACILITY_NUM == IN_BATTLE_MAZE;
+}
+
 #define LOAD_TIER_CHECKING_ABILITY										\
 {																		\
 	if (spread->ability == 0 && gBaseStats[species].hiddenAbility != 0)	\
@@ -1475,6 +1486,12 @@ void sp055_UpdateBattleFacilityStreak(void)
 	}
 }
 
+// What a regular (non-milestone) win pays, before the bag cap. streakLength counts the win itself.
+u16 GetRegularWinChips(u16 streakLength)
+{
+	return 2 + (streakLength / 10); //Win 9 -> 2, win 10 -> 3, win 20 -> 4, ...
+}
+
 //@Details: Determines how many PokeChips to award for the win that just happened (BP is not a currency in Amethyst)
 //@Returns: The number of PokeChips to give, trimmed to what the player can still hold.
 u16 sp056_DetermineChipsToGive(void)
@@ -1489,7 +1506,7 @@ u16 sp056_DetermineChipsToGive(void)
 	else if (streakLength == FRONTIER_SECOND_MILESTONE_STREAK)
 		toGive = FRONTIER_SECOND_MILESTONE_STREAK;
 	else
-		toGive = 2 + (streakLength / 10); //Win 9 -> 2, win 10 -> 3, win 20 -> 4, ...
+		toGive = ApplyMazeChipMultiplier(GetRegularWinChips(streakLength));
 
 	if (held >= 999)
 		return 0;
@@ -1655,7 +1672,7 @@ void sp072_LoadBattleSimEffects(void)
 void sp073_ModifyTeamForBattleTower(void)
 {
 	// Skip modifying the player's team for any facilities that use borrowed Pokemon (Maze & Factory)
-	if (IsRandomBattleTowerBattle())
+	if (IsRandomBattleTowerBattle() || IsInBattleMaze())
 		return;
 
 	//Scales in both directions. gPlayerParty is replaced with the entered copies, so nothing

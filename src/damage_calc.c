@@ -823,7 +823,7 @@ void atk06_typecalc(void)
 			//Check Stab
 			if (atkType1 == moveType || atkType2 == moveType || atkType3 == moveType)
 			{
-				if (atkAbility == ABILITY_ADAPTABILITY)
+				if (atkAbility == ABILITY_ADAPTABILITY || HasMazeRule(gBankAttacker, MAZE_BOON_ADAPTABILITY))
 					gBattleMoveDamage *= 2;
 				else
 					gBattleMoveDamage = (gBattleMoveDamage * 15) / 10;
@@ -1073,7 +1073,7 @@ u8 TypeCalc(u16 move, u8 bankAtk, u8 bankDef, struct Pokemon* monAtk)
 	if (atkType1 == moveType || atkType2 == moveType || atkType3 == moveType
 	|| atkAbility == ABILITY_PROTEAN) //Will change type to get STAB
 	{
-		if (atkAbility == ABILITY_ADAPTABILITY)
+		if (atkAbility == ABILITY_ADAPTABILITY || HasMazeRule(bankAtk, MAZE_BOON_ADAPTABILITY))
 			gBattleMoveDamage *= 2;
 		else
 			gBattleMoveDamage = udivsi(gBattleMoveDamage * 15, 10);
@@ -1156,7 +1156,7 @@ u8 AI_TypeCalc(u16 move, u8 bankAtk, u8 bankDef, struct Pokemon* monDef) //bankD
 	if (atkType1 == moveType || atkType2 == moveType || atkType3 == moveType
 	|| atkAbility == ABILITY_PROTEAN) //Will change type to get STAB
 	{
-		if (atkAbility == ABILITY_ADAPTABILITY)
+		if (atkAbility == ABILITY_ADAPTABILITY || HasMazeRule(bankAtk, MAZE_BOON_ADAPTABILITY))
 			gBattleMoveDamage *= 2;
 		else
 			gBattleMoveDamage = udivsi(gBattleMoveDamage * 15, 10);
@@ -1239,7 +1239,7 @@ u8 AI_SpecialTypeCalc(u16 move, u8 bankAtk, u8 bankDef)
 	if (atkType1 == moveType || atkType2 == moveType || atkType3 == moveType
 	|| atkAbility == ABILITY_PROTEAN) //Will change type to get STAB
 	{
-		if (atkAbility == ABILITY_ADAPTABILITY)
+		if (atkAbility == ABILITY_ADAPTABILITY || HasMazeRule(bankAtk, MAZE_BOON_ADAPTABILITY))
 			gBattleMoveDamage *= 2;
 		else
 			gBattleMoveDamage = (gBattleMoveDamage * 15) / 10;
@@ -2107,6 +2107,13 @@ void AdjustDamage(bool8 checkFalseSwipe)
 		{
 			RecordItemEffectBattle(bankDef, itemEffect);
 			gSpecialStatuses[bankDef].focusBanded = TRUE;
+		}
+		else if (gBattleMons[bankDef].hp <= damage && TryMazeSturdyHearts(bankDef))
+		{
+			// Not .endured, which is the move Endure's and lasts the whole turn. This flag is cleared after the
+			// hit, and leaving EnduranceHelper off ENDURE_STURDY prints "endured the hit" without a Sturdy pop-up.
+			gProtectStructs[bankDef].enduredSturdy = TRUE;
+			gNewBS->EnduranceHelper[bankDef] = ENUDRE_REG;
 		}
 
 		if (checkFalseSwipe)
@@ -3143,6 +3150,20 @@ static s32 CalculateBaseDamage(struct DamageCalc* data)
 				damage = (damage * 12) / 10;
 			break;
 	}
+
+	//Battle Maze rule boons that stand in for defensive abilities; they don't stack with the real ones
+	if (HasMazeRule(data->bankDef, MAZE_BOON_FILTER)
+	&& data->defAbility != ABILITY_FILTER && data->defAbility != ABILITY_PRISMARMOR
+	#ifdef ABILITY_SOLIDROCK
+	&& data->defAbility != ABILITY_SOLIDROCK
+	#endif
+	&& data->resultFlags & MOVE_RESULT_SUPER_EFFECTIVE)
+		damage = (damage * 75) / 100;
+
+	if (HasMazeRule(data->bankDef, MAZE_BOON_MULTISCALE)
+	&& data->defAbility != ABILITY_MULTISCALE && data->defAbility != ABILITY_SHADOWSHIELD
+	&& data->defHP >= data->defMaxHP)
+		damage /= 2;
 
 	//Second Target Ability Checks
 	switch (data->defAbility) {

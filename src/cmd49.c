@@ -22,6 +22,7 @@
 #include "../include/new/move_tables.h"
 #include "../include/new/set_effect.h"
 #include "../include/new/util.h"
+#include "../include/new/frontier.h"
 
 /*
 cmd49.c
@@ -46,6 +47,7 @@ enum
 	ATK49_BEAK_BLAST_BURN,
 	ATK49_SYNCHRONIZE_ATTACKER,
 	ATK49_MOVE_END_ABILITIES,
+	ATK49_MAZE_THORNS,
 	ATK49_SYNCHRONIZE_ATTACKER_2,
 	ATK49_ITEM_EFFECTS_CONTACT_TARGET,
 
@@ -72,6 +74,7 @@ enum
 	ATK49_DEFROST,
 	ATK49_SECOND_MOVE_EFFECT,
 	ATK49_MAGICIAN_MOXIE_BATTLEBOND,
+	ATK49_MAZE_MOMENTUM,
 	ATK49_FATIGUE,
 	ATK49_ITEM_EFFECTS_END_TURN_ATTACKER_2,
 	ATK49_NEXT_TARGET,
@@ -81,6 +84,7 @@ enum
 	ATK49_RED_CARD,
 	ATK49_EJECT_PACK,
 	ATK49_SHELL_BELL_LIFE_ORB_RECOIL,
+	ATK49_MAZE_LIFESTEAL,
 	ATK49_SWITCH_OUT_ABILITIES,
 	ATK49_RESTORE_ABILITIES,
 	ATK49_PICKPOCKET,
@@ -320,6 +324,28 @@ void atk49_moveend(void) //All the effects that happen after a move is used
 		case ATK49_MOVE_END_ABILITIES: // Such as abilities activating on contact(Poison Spore, Rough Skin, etc.).
 			if (AbilityBattleEffects(ABILITYEFFECT_CONTACT, gBankTarget, 0, 0, 0))
 				effect = TRUE;
+			gBattleScripting.atk49_state++;
+			break;
+
+		case ATK49_MAZE_THORNS: //Battle Maze: a Rough Skin for the side. Its own state so the target's real on-hit ability still gets its turn.
+			if (HasMazeRule(gBankTarget, MAZE_BOON_THORNS)
+			&& ABILITY(gBankTarget) != ABILITY_ROUGHSKIN
+			#ifdef ABILITY_IRONBARBS
+			&& ABILITY(gBankTarget) != ABILITY_IRONBARBS
+			#endif
+			&& MOVE_HAD_EFFECT
+			&& TOOK_DAMAGE(gBankTarget)
+			&& BATTLER_ALIVE(gBankAttacker)
+			&& gBankAttacker != gBankTarget
+			&& ABILITY(gBankAttacker) != ABILITY_MAGICGUARD
+			&& CheckContact(gCurrentMove, gBankAttacker, gBankTarget))
+			{
+				gBattleScripting.bank = gBankTarget;
+				gBattleMoveDamage = MathMax(1, GetBaseMaxHP(gBankAttacker) / 8);
+				BattleScriptPushCursor();
+				gBattlescriptCurrInstr = BattleScript_MazeThorns;
+				effect = TRUE;
+			}
 			gBattleScripting.atk49_state++;
 			break;
 
@@ -964,6 +990,33 @@ void atk49_moveend(void) //All the effects that happen after a move is used
 			gBattleScripting.atk49_state++;
 			break;
 
+		case ATK49_MAZE_MOMENTUM: //Battle Maze: a Moxie for the side that raises the highest stat instead
+			if (arg1 != ARG_IN_FUTURE_ATTACK
+			&& HasMazeRule(gBankAttacker, MAZE_BOON_MOMENTUM)
+			&& gBattleMons[bankDef].hp == 0
+			&& BATTLER_ALIVE(gBankAttacker)
+			&& TOOK_DAMAGE(bankDef)
+			&& MOVE_HAD_EFFECT
+			&& ViableMonCountFromBank(FOE(gBankAttacker)) > 0) //Use FOE so as to not get boost when KOing partner last after enemy has no mons left
+			{
+				u8 stat = GetMazeMomentumStat(gBankAttacker);
+
+				if (STAT_STAGE(gBankAttacker, stat) < STAT_STAGE_MAX) //Always a rise, even with Contrary
+				{
+					PREPARE_STAT_BUFFER(gBattleTextBuff1, stat);
+					gEffectBank = gBankAttacker;
+					gBattleScripting.bank = gBankAttacker;
+					gBattleScripting.statChanger = GetMazeStatRaise(gBankAttacker, stat);
+					gBattleScripting.animArg1 = 0xE + stat;
+					gBattleScripting.animArg2 = 0;
+					BattleScriptPushCursor();
+					gBattlescriptCurrInstr = BattleScript_MazeMomentum;
+					effect = 1;
+				}
+			}
+			gBattleScripting.atk49_state++;
+			break;
+
 		case ATK49_FATIGUE:
 			if (gBattleMons[gBankAttacker].status2 & STATUS2_LOCK_CONFUSE
 			&& BATTLER_ALIVE(gBankAttacker)
@@ -1328,6 +1381,26 @@ void atk49_moveend(void) //All the effects that happen after a move is used
 			{
 				if (ItemBattleEffects(ItemEffects_ContactAttacker, gBankAttacker, TRUE, FALSE))
 					effect = TRUE;
+			}
+			gBattleScripting.atk49_state++;
+			break;
+
+		case ATK49_MAZE_LIFESTEAL: //Battle Maze: a Shell Bell for the side, at a quarter of the damage dealt
+			if (arg1 != ARG_IN_FUTURE_ATTACK
+			&& arg1 != ARG_PARTING_SHOT
+			&& !(gHitMarker & HITMARKER_UNABLE_TO_USE_MOVE)
+			&& HasMazeRule(gBankAttacker, MAZE_BOON_LIFESTEAL)
+			&& gNewBS->totalDamageGiven > 0
+			&& BATTLER_ALIVE(gBankAttacker)
+			&& !BATTLER_MAX_HP(gBankAttacker)
+			&& !IsHealBlocked(gBankAttacker)
+			&& !SheerForceCheck())
+			{
+				gBattleScripting.bank = gBankAttacker;
+				gBattleMoveDamage = MathMax(1, gNewBS->totalDamageGiven / 4) * -1;
+				BattleScriptPushCursor();
+				gBattlescriptCurrInstr = BattleScript_MazeLifesteal;
+				effect = 1;
 			}
 			gBattleScripting.atk49_state++;
 			break;

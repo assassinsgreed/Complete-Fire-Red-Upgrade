@@ -1380,7 +1380,7 @@ BattleFrontier_Common_EnterBattlePosition:
     return
 
 @ Before every battle. Sim randomizes its field effects here (special 0x72), Factory swaps the team.
-@ The Maze picks a random team via BuildTrainerPartySetup every time.
+@ The Maze deals a new team and has the player choose a path.
 BattleFrontier_Common_PerBattleSetup:
     switch VAR_BATTLE_FACILITY_NUM
     case IN_BATTLE_TOWER, BattleFrontier_Tower_PerBattleSetup, _call
@@ -1410,6 +1410,7 @@ BattleFrontier_Common_OpponentArrives:
 BattleFrontier_Common_PreBattlePrompt:
     switch VAR_BATTLE_FACILITY_NUM
     case IN_BATTLE_OBSERVATORY, BattleFrontier_Observatory_PreBattlePrompt, _call
+    case IN_BATTLE_MAZE, BattleFrontier_Maze_PreBattlePrompt, _call
     return
 
 BattleFrontier_Common_PostBattleReset:
@@ -1830,9 +1831,19 @@ BattleFrontier_Maze_EnterBattlePositionCamera:
     special CAMERA_END
     return
 
+@ Pick a team before showing routes so players can make informed decisions
 BattleFrontier_Maze_PerBattleSetup:
+    callasm FrontierChallenge_RollMazeForks
+    msgbox gText_BattleFrontier_MazeChoosePath MSG_KEEPOPEN
+    callasm OpenMazeForkScreen
+    waitstate
     applymovement PLAYER m_LookRight
     applymovement BATTLE_MAZE_ATTENDANT m_LookRight
+    return
+
+@ After sp052 has picked the trainer, which the team builder reads
+BattleFrontier_Maze_PreBattlePrompt:
+    callasm FrontierChallenge_BuildMazeOpponent
     return
 
 BattleFrontier_Maze_OpponentArrives:

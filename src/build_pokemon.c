@@ -117,6 +117,7 @@ struct TeamBuilder
 	const struct BattleTowerSpread* spreads[PARTY_SIZE];
 	u8 spreadClasses[PARTY_SIZE];
 	u8 partyIndex[NUM_INDEX_CHECKS];
+	u8 themeType; // MAZE_NO_TYPE unless every Pokemon must share this type (a Battle Maze clue)
 	u8 tier;
 	u8 battleType;
 	u8 monsCount;
@@ -198,6 +199,8 @@ static bool8 BaseStatsTotalGEAlreadyOnTeam(const u16 toCheck, const u8 partySize
 static bool8 SpeciesAlreadyOnTeam(const u16 species, const u8 partySize, const species_t* const speciesArray);
 static bool8 ItemAlreadyOnTeam(const u16 item, const u8 partySize, const item_t* const itemArray);
 static void AdjustTypesForMegas(const u16 species, const u16 item, u8* const type1, u8* const type2);
+static bool8 SpeciesHasTypeWithItem(u16 species, u16 item, u8 type);
+static const struct BattleTowerSpread* FindSpreadOfType(const struct BattleTowerSpread* spread, u8 type, u8 battleType);
 static bool8 TeamNotAllSameType(const u16 species, const u16 item, const u8 partySize, const species_t* const speciesArray, const item_t* const itemArray);
 static bool8 TooManyLegendariesOnGSCupTeam(const u16 species, const u8 partySize, const species_t* const speciesArray);
 static bool8 IsPokemonBannedBasedOnStreak(u16 species, u16 item, u16* speciesArray, u8 monsCount, u16 trainerId, u8 tier, bool8 forPlayer, bool8 relaxBstRamp);
@@ -258,6 +261,7 @@ void BuildTrainerPartySetup(void)
 	else if (gBattleTypeFlags & BATTLE_TYPE_FRONTIER)
 	{
 		if (!IsBattleObservatoryBattle()
+		&& !IsBattleMazeBattle()
 		#ifdef FLAG_PRESET_FRONTIER_OPPONENT_TEAM
 		&& !FlagGet(FLAG_PRESET_FRONTIER_OPPONENT_TEAM)
 		#endif
@@ -507,6 +511,98 @@ void BuildBattleFactoryRentalPool(void)
 {
 	BuildFrontierParty(gPlayerParty, 0, VarGet(VAR_BATTLE_FACILITY_TIER), TRUE, FOR_PLAYER_RENTAL_POOL, B_SIDE_PLAYER);
 	CalculatePlayerPartyCount();
+}
+
+// Fills gPlayerParty with the team for the next Battle Maze battle.
+// Overwrites the party, so callers must back up the player party first!
+void BuildBattleMazeTeam(void)
+{
+	BuildFrontierParty(gPlayerParty, 0, VarGet(VAR_BATTLE_FACILITY_TIER), TRUE, FOR_PLAYER_RENTAL, B_SIDE_PLAYER);
+	CalculatePlayerPartyCount();
+}
+
+static bool8 SpreadFitsFormat(const struct BattleTowerSpread* spread, u8 battleType)
+{
+	return IsFrontierSingles(battleType) ? spread->forSingles : spread->forDoubles;
+}
+
+// A spread a regular Battle Maze opponent could field, for a fork's clue. The clue is rolled before
+// the opponent is built, so this has to apply the same gates the builder will, at the same streak
+// ramp the path will build at - a promised lead the builder would never pick is still fielded.
+// Returns: an index into gFrontierSpreads.
+u16 PickMazeOpponentSpread(u8 streakBonus)
+{
+	u32 tries;
+	u16 index = 0;
+	u8 tier = VarGet(VAR_BATTLE_FACILITY_TIER);
+	u8 battleType = VarGet(VAR_BATTLE_FACILITY_BATTLE_TYPE);
+
+	gMazeState.streakBonus = streakBonus;
+
+	for (tries = 0; tries < MAX_SPREAD_ROLLS; ++tries)
+	{
+		const struct BattleTowerSpread* spread;
+
+		index = Random() % TOTAL_SPREADS;
+		spread = &gFrontierSpreads[index];
+
+		if (!SpreadFitsFormat(spread, battleType)
+		|| ConvertFrontierAbilityNumToAbility(spread->ability, spread->species) == ABILITY_WONDERGUARD
+		|| IsPokemonBannedBasedOnStreak(spread->species, spread->item, NULL, 0, BATTLE_TOWER_TID, tier, FALSE, FALSE)
+		|| PokemonTierBan(spread->species, spread->item, spread, NULL, tier, CHECK_BATTLE_TOWER_SPREADS))
+			continue;
+
+		#ifdef FLAG_GEN_8_PLACED_IN_GAME
+		if (spread->species >= SPECIES_GROOKEY && spread->species < NUM_SPECIES_GEN_8
+		&& !FlagGet(FLAG_GEN_8_PLACED_IN_GAME))
+			continue;
+		#endif
+
+		break;
+	}
+
+	gMazeState.streakBonus = 0;
+	return index;
+}
+
+// One of the types of a spread PickMazeOpponentSpread would allow, so a type clue is always one a whole team can be built from.
+u8 PickMazeOpponentType(u8 streakBonus)
+{
+	u16 index = PickMazeOpponentSpread(streakBonus);
+	u16 species = gFrontierSpreads[index].species;
+	u8 type1 = gBaseStats[species].type1;
+	u8 type2 = gBaseStats[species].type2;
+
+	return (type1 != type2 && (Random() & 1)) ? type2 : type1;
+}
+
+u16 GetMazeSpreadSpecies(u16 spreadIndex)
+{
+	return (spreadIndex < TOTAL_SPREADS) ? gFrontierSpreads[spreadIndex].species : SPECIES_NONE;
+}
+
+static bool8 SpeciesHasTypeWithItem(u16 species, u16 item, u8 type)
+{
+	u8 type1 = gBaseStats[species].type1;
+	u8 type2 = gBaseStats[species].type2;
+
+	AdjustTypesForMegas(species, item, &type1, &type2);
+	return type1 == type || type2 == type;
+}
+
+static const struct BattleTowerSpread* FindSpreadOfType(const struct BattleTowerSpread* spread, u8 type, u8 battleType)
+{
+	u32 tries;
+
+	for (tries = 0; tries < 400 && !SpeciesHasTypeWithItem(spread->species, spread->item, type); ++tries)
+	{
+		const struct BattleTowerSpread* candidate = &gFrontierSpreads[Random() % TOTAL_SPREADS];
+
+		if (SpreadFitsFormat(candidate, battleType))
+			spread = TryAdjustSpreadForSpecies(candidate);
+	}
+
+	return spread;
 }
 
 extern void SortItemsInBag(u8 pocket, u8 type);
@@ -1912,8 +2008,14 @@ static u8 BuildFrontierParty(struct Pokemon* const party, const u16 trainerId, c
 	builder->monsCount = monsCount;
 	builder->trainerId = trainerId;
 	//Rentals are always allowed to draw legendaries; only opponents mirror the player.
-	builder->allowLegendaries = forPlayer || (!IsRandomBattleTowerBattle() && PlayerTeamHasLegendary());
+	//Maze opponents never do: a legendary in the dealt team is the player's luck, not a reason to escalate.
+	builder->allowLegendaries = forPlayer || (!IsRandomBattleTowerBattle() && !IsInBattleMaze() && PlayerTeamHasLegendary());
 	Memset(builder->partyIndex, 0xFF, sizeof(builder->partyIndex));
+
+	//A regular Battle Maze opponent has to match the clue on the path the player took
+	const struct MazeFork* mazeFork = (!forPlayer && trainerId == BATTLE_TOWER_TID && IsInBattleMaze()) ? GetChosenMazeFork() : NULL;
+	builder->themeType = (mazeFork != NULL && mazeFork->clue == MAZE_CLUE_TYPE) ? mazeFork->clueType : MAZE_NO_TYPE;
+	u16 promisedLead = SPECIES_NONE;
 
 	if (!forPlayer
 	&& !IsRandomBattleTowerBattle() //Player has a random team so ignore it
@@ -1929,7 +2031,18 @@ static u8 BuildFrontierParty(struct Pokemon* const party, const u16 trainerId, c
 		u8 ability, itemEffect;
 		const struct BattleTowerSpread* spread = NULL;
 
-		do
+		if (i == 0 && mazeFork != NULL && mazeFork->clue == MAZE_CLUE_LEAD && mazeFork->leadSpread < TOTAL_SPREADS)
+		{
+			//Already vetted when the clue was rolled, and the player was promised exactly this Pokemon
+			spread = TryAdjustSpreadForSpecies(&gFrontierSpreads[mazeFork->leadSpread]);
+			species = spread->species;
+			promisedLead = species;
+			dexNum = SpeciesToNationalPokedexNum(species);
+			item = spread->item;
+			ability = ConvertFrontierAbilityNumToAbility(spread->ability, species);
+			itemEffect = (ability == ABILITY_KLUTZ) ? 0 : ItemId_GetHoldEffect(item);
+		}
+		else do
 		{
 			switch (trainerId) {
 				case BATTLE_TOWER_SPECIAL_TID:
@@ -2322,6 +2435,9 @@ static u8 BuildFrontierParty(struct Pokemon* const party, const u16 trainerId, c
 					}
 			}
 
+			if (builder->themeType != MAZE_NO_TYPE)
+				spread = FindSpreadOfType(spread, builder->themeType, battleType); //Rare types would rarely come up in MAX_SPREAD_ROLLS of random spreads
+
 			species = spread->species;
 			dexNum = SpeciesToNationalPokedexNum(species);
 			item = spread->item;
@@ -2380,7 +2496,7 @@ static u8 BuildFrontierParty(struct Pokemon* const party, const u16 trainerId, c
 				}
 			}
 
-			if (ability == ABILITY_WONDERGUARD && IsRandomBattleTowerBattle())
+			if (ability == ABILITY_WONDERGUARD && (IsRandomBattleTowerBattle() || IsInBattleMaze()))
 				continue; //Don't allow Wonder Guard to appear when you have no control over the Pokemon you get
 
 			#ifdef FLAG_GEN_8_PLACED_IN_GAME
@@ -2398,6 +2514,7 @@ static u8 BuildFrontierParty(struct Pokemon* const party, const u16 trainerId, c
 			&& ((itemEffect != ITEM_EFFECT_Z_CRYSTAL && item != ITEM_ULTRANECROZIUM_Z) || !builder->itemEffectOnTeam[ITEM_EFFECT_Z_CRYSTAL])
 			&& !PokemonTierBan(species, item, spread, NULL, tier, CHECK_BATTLE_TOWER_SPREADS)
 			&& !(tier == BATTLE_FACILITY_MONOTYPE && TeamNotAllSameType(species, item, monsCount, builder->speciesArray, builder->itemArray))
+			&& !(builder->themeType != MAZE_NO_TYPE && !SpeciesHasTypeWithItem(species, item, builder->themeType))
 			&& !(tier == BATTLE_FACILITY_GS_CUP && !IsFrontierSingles(battleType) && TooManyLegendariesOnGSCupTeam(species, monsCount, builder->speciesArray))
 			&& !((trainerId == BATTLE_TOWER_TID || forPlayer || (trainerId == BATTLE_FACILITY_MULTI_TRAINER_TID && IsRandomBattleTowerBattle())) && TeamDoesntHaveSynergy(spread, builder, forPlayer)))
 			{
@@ -2413,6 +2530,19 @@ static u8 BuildFrontierParty(struct Pokemon* const party, const u16 trainerId, c
 
 	PostProcessTeam(party, builder);
 	Free(builder);
+
+	if (promisedLead != SPECIES_NONE) //PostProcessTeam moves hazard setters, weather setters etc. up front
+	{
+		for (i = 0; i < monsCount; ++i)
+		{
+			//By dex number, because CreateFrontierMon can swap in a cosmetic form
+			if (SpeciesToNationalPokedexNum(GetMonData(&party[i], MON_DATA_SPECIES, NULL)) == SpeciesToNationalPokedexNum(promisedLead))
+			{
+				SwapMons(party, 0, i);
+				break;
+			}
+		}
+	}
 
 	if (!forPlayer) //Probably best to put these checks somewhere else
 	{
@@ -3008,7 +3138,12 @@ static bool8 IsPokemonBannedBasedOnStreak(u16 species, u16 item, u16* speciesArr
 		return FALSE; //There are no streaks outside of the Frontier
 
 	u16 streak = GetCurrentBattleFacilityStreak();
-	bool8 megasZMovesBannedInTier = AreMegasZMovesBannedInTier(tier)
+	bool8 megasZMovesBannedInTier;
+
+	if (!forPlayer && IsInBattleMaze())
+		streak += gMazeState.streakBonus; // Risky/Dark paths build their opponent as if further into the run
+
+	megasZMovesBannedInTier = AreMegasZMovesBannedInTier(tier)
 								 || BATTLE_FACILITY_NUM == IN_BATTLE_OBSERVATORY
 								 || BATTLE_FACILITY_NUM == IN_BATTLE_ISLE;
 
@@ -3332,6 +3467,7 @@ static bool8 TeamDoesntHaveSynergy(const struct BattleTowerSpread* const spread,
 
 	//Confirm not too many weaknesses
 	if (CareAboutTeamWeaknessesInTier(builder->tier)
+	&& builder->themeType == MAZE_NO_TYPE //A one-type team shares its weaknesses by design
 	&& itemEffect != ITEM_EFFECT_WEAKNESS_POLICY) //Good to have more weaknesses for this item
 	{
 		u8 moveType;

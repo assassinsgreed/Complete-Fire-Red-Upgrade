@@ -12,7 +12,9 @@
 #include "../include/pokemon.h"
 
 #include "../include/new/battle_start_turn_start.h"
+#include "../include/new/ability_battle_scripts.h"
 #include "../include/new/build_pokemon.h"
+#include "../include/new/move_battle_scripts.h"
 #include "../include/new/damage_calc.h"
 #include "../include/new/frontier.h"
 #include "../include/new/new_game_plus.h"
@@ -311,6 +313,7 @@ static void RestoreGameModifiers(void)
 
 static void ClearRentalTeam(u8 format);
 static void ClearObservatoryTeam(void);
+static void ClearMazeState(void);
 static u8 NumObservatoryPicks(void);
 
 static u8 SanitizeFacility(u8 facility)
@@ -381,18 +384,16 @@ static bool8 FacilityRollsItsOwnTeams(u8 facility)
 	return facility == IN_BATTLE_MAZE;
 }
 
-// The Battle Factory rents a team once and keeps it for the whole run, so unlike the Maze it stays on the
-// non-random battle types - that is what stops BuildTrainerPartySetup re-rolling gPlayerParty before every battle.
 static bool8 FacilityRentsItsTeam(u8 facility)
 {
 	return facility == IN_BATTLE_FACTORY;
 }
 
-static u8 BattleTypeForFormat(u8 facility, u8 format)
+// No facility uses the *_RANDOM battle types: those make BuildTrainerPartySetup re-roll gPlayerParty at battle
+// start, after the opponent is built. The Maze rolls its team itself, before the forks, so the player can read
+// the clues against it and the opponent can counter it.
+static u8 BattleTypeForFormat(unusedArg u8 facility, u8 format)
 {
-	if (FacilityRollsItsOwnTeams(facility))
-		return (format == FRONTIER_FORMAT_DOUBLES) ? BATTLE_FACILITY_DOUBLE_RANDOM : BATTLE_FACILITY_SINGLE_RANDOM;
-
 	return (format == FRONTIER_FORMAT_DOUBLES) ? BATTLE_FACILITY_DOUBLE : BATTLE_FACILITY_SINGLE;
 }
 
@@ -442,6 +443,7 @@ void FrontierChallenge_ResetData(void)
 	Memset(&gFrontierModifierBackup, 0, sizeof(gFrontierModifierBackup));
 	Memset(&gFrontierBackground, 0, sizeof(gFrontierBackground));
 	Memset(gFrontierRentalTeams, 0, sizeof(gFrontierRentalTeams));
+	ClearMazeState();
 	FlagSet(FLAG_FRONTIER_DATA_INITIALISED);
 }
 
@@ -477,6 +479,9 @@ void FrontierChallenge_InitDataIfNeeded(void)
 
 				if (facility == IN_BATTLE_OBSERVATORY)
 					ClearObservatoryTeam(); // Not per format - only one run is ever mid-battle
+
+				if (facility == IN_BATTLE_MAZE)
+					ClearMazeState();
 			}
 		}
 	}
@@ -541,6 +546,9 @@ void FrontierChallenge_SetResting(void)
 {
 	*GetSelectedRunState() = FRONTIER_RESTING;
 
+	if (SanitizeFacility(BATTLE_FACILITY_NUM) == IN_BATTLE_MAZE)
+		ClearMazeState(); // A rested run is dealt a new team and new paths when it is picked back up
+
 	RestoreGameModifiers();
 }
 
@@ -557,6 +565,9 @@ void FrontierChallenge_End(void)
 
 	if (SanitizeFacility(BATTLE_FACILITY_NUM) == IN_BATTLE_OBSERVATORY)
 		ClearObservatoryTeam();
+
+	if (SanitizeFacility(BATTLE_FACILITY_NUM) == IN_BATTLE_MAZE)
+		ClearMazeState();
 
 	RestoreGameModifiers();
 }
@@ -1351,4 +1362,681 @@ void FrontierChallenge_ChooseObservatoryOpponentMons(void)
 
 	GetSpeciesName(gStringVar1, GetMonData(&gEnemyParty[0], MON_DATA_SPECIES, NULL));
 	GetSpeciesName(gStringVar2, GetMonData(&gEnemyParty[1], MON_DATA_SPECIES, NULL));
+}
+
+/* ============================================================================
+ * Battle Maze specific functionality
+ * ============================================================================
+ *
+ * Before every battle the player is dealt a random team, then picks one of three paths (forks). Each
+ * fork shows a clue about the opponent, a one-battle boon, and a danger level: Safe, Risky (an opponent
+ * built further up the streak ramp, x1.5 chips) or Dark (Risky strength, no clue, a hidden boon for the
+ * opponent, x2 chips). The team is rolled before the forks so the clues can be read against it.
+ *
+ * gMazeState rides the save file only because it has to outlive gNewBS: the chosen fork is read at
+ * battle start for the boons and after the battle for the chips. Nothing in it survives a Rest.
+ */
+
+enum
+{
+	MAZE_TIER_MODEST,
+	MAZE_TIER_STRONG,
+};
+
+struct MazeBoon
+{
+	const u8* name;				// One line on the fork screen; side-neutral, since foes draw from the same pool
+	const u8* description;		// The L popup, written about "this team"
+	const u8* battleMessage;	// Side boons only. Stat boosts print through BattleScript_MazeBoonStatRaise,
+								// and rule boons through gText_MazeRuleGranted with their name.
+	u8 statStage;				// STAT_STAGE_* raised by 1, or 0
+	u8 tier;
+	bool8 targetsOpposingSide;	// Taunt and Stealth Rock land on the other side
+	bool8 perBattler;			// Applies to each lead rather than once to the side
+};
+
+extern const u8 gText_MazeBoonName_SpeedUp[], gText_MazeBoonDesc_SpeedUp[];
+extern const u8 gText_MazeBoonName_DefUp[], gText_MazeBoonDesc_DefUp[];
+extern const u8 gText_MazeBoonName_SpDefUp[], gText_MazeBoonDesc_SpDefUp[];
+extern const u8 gText_MazeBoonName_Safeguard[], gText_MazeBoonDesc_Safeguard[];
+extern const u8 gText_MazeBoonName_Mist[], gText_MazeBoonDesc_Mist[];
+extern const u8 gText_MazeBoonName_FocusEnergy[], gText_MazeBoonDesc_FocusEnergy[];
+extern const u8 gText_MazeBoonName_AtkUp[], gText_MazeBoonDesc_AtkUp[];
+extern const u8 gText_MazeBoonName_SpAtkUp[], gText_MazeBoonDesc_SpAtkUp[];
+extern const u8 gText_MazeBoonName_Tailwind[], gText_MazeBoonDesc_Tailwind[];
+extern const u8 gText_MazeBoonName_Reflect[], gText_MazeBoonDesc_Reflect[];
+extern const u8 gText_MazeBoonName_LightScreen[], gText_MazeBoonDesc_LightScreen[];
+extern const u8 gText_MazeBoonName_Taunt[], gText_MazeBoonDesc_Taunt[];
+extern const u8 gText_MazeBoonName_StealthRock[], gText_MazeBoonDesc_StealthRock[];
+extern const u8 gText_MazeBoonName_SwiftStrikes[], gText_MazeBoonDesc_SwiftStrikes[];
+extern const u8 gText_MazeBoonName_Revenge[], gText_MazeBoonDesc_Revenge[];
+extern const u8 gText_MazeBoonName_LastStand[], gText_MazeBoonDesc_LastStand[];
+extern const u8 gText_MazeBoonName_LongOdds[], gText_MazeBoonDesc_LongOdds[];
+extern const u8 gText_MazeBoonName_SecondWind[], gText_MazeBoonDesc_SecondWind[];
+extern const u8 gText_MazeBoonName_Thorns[], gText_MazeBoonDesc_Thorns[];
+extern const u8 gText_MazeBoonName_SereneGrace[], gText_MazeBoonDesc_SereneGrace[];
+extern const u8 gText_MazeBoonName_Momentum[], gText_MazeBoonDesc_Momentum[];
+extern const u8 gText_MazeBoonName_SturdyHearts[], gText_MazeBoonDesc_SturdyHearts[];
+extern const u8 gText_MazeBoonName_Adaptability[], gText_MazeBoonDesc_Adaptability[];
+extern const u8 gText_MazeBoonName_Lifesteal[], gText_MazeBoonDesc_Lifesteal[];
+extern const u8 gText_MazeBoonName_Filter[], gText_MazeBoonDesc_Filter[];
+extern const u8 gText_MazeBoonName_Multiscale[], gText_MazeBoonDesc_Multiscale[];
+extern const u8 gText_MazeBoonMsg_Safeguard[];
+extern const u8 gText_MazeBoonMsg_Mist[];
+extern const u8 gText_MazeBoonMsg_FocusEnergy[];
+extern const u8 gText_MazeBoonMsg_Tailwind[];
+extern const u8 gText_MazeBoonMsg_Reflect[];
+extern const u8 gText_MazeBoonMsg_LightScreen[];
+extern const u8 gText_MazeBoonMsg_Taunt[];
+extern const u8 gText_MazeBoonMsg_StealthRock[];
+extern const u8 gText_MazeRuleGranted[];
+extern const u8 BattleScript_MazeBoonStatRaise[];
+
+#define STAT_BOON(n, stat, tier) {gText_MazeBoonName_##n, gText_MazeBoonDesc_##n, NULL, stat, tier, FALSE, TRUE}
+#define SIDE_BOON(n, tier, opposing, perBattler) {gText_MazeBoonName_##n, gText_MazeBoonDesc_##n, gText_MazeBoonMsg_##n, 0, tier, opposing, perBattler}
+#define RULE_BOON(n, tier) {gText_MazeBoonName_##n, gText_MazeBoonDesc_##n, NULL, 0, tier, FALSE, FALSE}
+
+static const struct MazeBoon sMazeBoons[NUM_MAZE_BOONS] =
+{
+	[MAZE_BOON_SPEED_UP] = STAT_BOON(SpeedUp, STAT_STAGE_SPEED, MAZE_TIER_MODEST),
+	[MAZE_BOON_DEF_UP] = STAT_BOON(DefUp, STAT_STAGE_DEF, MAZE_TIER_MODEST),
+	[MAZE_BOON_SPDEF_UP] = STAT_BOON(SpDefUp, STAT_STAGE_SPDEF, MAZE_TIER_MODEST),
+	[MAZE_BOON_SAFEGUARD] = SIDE_BOON(Safeguard, MAZE_TIER_MODEST, FALSE, FALSE),
+	[MAZE_BOON_MIST] = SIDE_BOON(Mist, MAZE_TIER_MODEST, FALSE, FALSE),
+	[MAZE_BOON_FOCUS_ENERGY] = SIDE_BOON(FocusEnergy, MAZE_TIER_MODEST, FALSE, TRUE),
+	[MAZE_BOON_ATK_UP] = STAT_BOON(AtkUp, STAT_STAGE_ATK, MAZE_TIER_STRONG),
+	[MAZE_BOON_SPATK_UP] = STAT_BOON(SpAtkUp, STAT_STAGE_SPATK, MAZE_TIER_STRONG),
+	[MAZE_BOON_TAILWIND] = SIDE_BOON(Tailwind, MAZE_TIER_STRONG, FALSE, FALSE),
+	[MAZE_BOON_REFLECT] = SIDE_BOON(Reflect, MAZE_TIER_STRONG, FALSE, FALSE),
+	[MAZE_BOON_LIGHT_SCREEN] = SIDE_BOON(LightScreen, MAZE_TIER_STRONG, FALSE, FALSE),
+	[MAZE_BOON_TAUNT] = SIDE_BOON(Taunt, MAZE_TIER_STRONG, TRUE, TRUE),
+	[MAZE_BOON_STEALTH_ROCK] = SIDE_BOON(StealthRock, MAZE_TIER_STRONG, TRUE, FALSE),
+	[MAZE_BOON_SWIFT_STRIKES] = RULE_BOON(SwiftStrikes, MAZE_TIER_MODEST),
+	[MAZE_BOON_REVENGE] = RULE_BOON(Revenge, MAZE_TIER_MODEST),
+	[MAZE_BOON_LAST_STAND] = RULE_BOON(LastStand, MAZE_TIER_MODEST),
+	[MAZE_BOON_LONG_ODDS] = RULE_BOON(LongOdds, MAZE_TIER_MODEST),
+	[MAZE_BOON_SECOND_WIND] = RULE_BOON(SecondWind, MAZE_TIER_MODEST),
+	[MAZE_BOON_THORNS] = RULE_BOON(Thorns, MAZE_TIER_MODEST),
+	[MAZE_BOON_SERENE_GRACE] = RULE_BOON(SereneGrace, MAZE_TIER_MODEST),
+	[MAZE_BOON_MOMENTUM] = RULE_BOON(Momentum, MAZE_TIER_STRONG),
+	[MAZE_BOON_STURDY_HEARTS] = RULE_BOON(SturdyHearts, MAZE_TIER_STRONG),
+	[MAZE_BOON_ADAPTABILITY] = RULE_BOON(Adaptability, MAZE_TIER_STRONG),
+	[MAZE_BOON_LIFESTEAL] = RULE_BOON(Lifesteal, MAZE_TIER_STRONG),
+	[MAZE_BOON_FILTER] = RULE_BOON(Filter, MAZE_TIER_STRONG),
+	[MAZE_BOON_MULTISCALE] = RULE_BOON(Multiscale, MAZE_TIER_STRONG),
+};
+
+#define MAZE_RULE_BOON_CHANCE 70 // Percent of draws that come from the rule boons; they're the exciting ones
+
+static bool8 IsValidMazeBoon(u8 boon)
+{
+	return boon != MAZE_BOON_NONE && boon < NUM_MAZE_BOONS;
+}
+
+static bool8 IsMazeRuleBoon(u8 boon)
+{
+	return boon >= FIRST_RULE_MAZE_BOON && boon < NUM_MAZE_BOONS;
+}
+
+const u8* GetMazeBoonName(u8 boon)
+{
+	return IsValidMazeBoon(boon) ? sMazeBoons[boon].name : NULL;
+}
+
+const u8* GetMazeBoonDescription(u8 boon)
+{
+	return IsValidMazeBoon(boon) ? sMazeBoons[boon].description : NULL;
+}
+
+const struct MazeFork* GetChosenMazeFork(void)
+{
+	if (!IsInBattleMaze()
+	|| gMazeState.chosen >= gMazeState.numForks
+	|| gMazeState.numForks > MAZE_NUM_FORKS)
+		return NULL;
+
+	return &gMazeState.forks[gMazeState.chosen];
+}
+
+static void ClearMazeState(void)
+{
+	Memset(&gMazeState, 0, sizeof(gMazeState));
+	gMazeState.chosen = MAZE_NO_FORK;
+}
+
+static bool8 IsDangerousPath(u8 danger)
+{
+	return danger == MAZE_DANGER_RISKY || danger == MAZE_DANGER_DARK;
+}
+
+// Mirrors the opponent bands in IsPokemonBannedBasedOnStreak (build_pokemon.c). Change both together.
+static u8 GetOpponentRampBand(u16 streak)
+{
+	if (streak < 10)
+		return 0;
+	if (streak < 20)
+		return 1;
+	if (streak < 30)
+		return 2;
+	if (streak < 50)
+		return 3;
+	return 4;
+}
+
+// From the 30-49 band on, the streak bonus barely changes the opponent: the bands only differ in how many
+// 570+ BST Pokemon a team may have. A Risky path would be a Safe one that pays more, so from there on the
+// opponent also gets a boon the player can see.
+#define MAZE_FOE_BOON_RAMP_BAND 3
+
+static bool8 RiskyPathNeedsFoeBoon(void)
+{
+	return GetOpponentRampBand(GetCurrentBattleFacilityStreak()) >= MAZE_FOE_BOON_RAMP_BAND;
+}
+
+static u8 RandomMazeBoon(u8 tier)
+{
+	u32 boon;
+	u8 count = 0;
+	bool8 wantRule = (Random() % 100) < MAZE_RULE_BOON_CHANCE;
+	u8 pick;
+
+	for (boon = MAZE_BOON_NONE + 1; boon < NUM_MAZE_BOONS; ++boon)
+	{
+		if (sMazeBoons[boon].tier == tier && IsMazeRuleBoon(boon) == wantRule)
+			++count;
+	}
+
+	pick = Random() % count; // Every tier has both kinds
+
+	for (boon = MAZE_BOON_NONE + 1; boon < NUM_MAZE_BOONS; ++boon)
+	{
+		if (sMazeBoons[boon].tier == tier && IsMazeRuleBoon(boon) == wantRule && pick-- == 0)
+			break;
+	}
+
+	return boon;
+}
+
+static u8 RandomModestMazeBoon(void)
+{
+	return RandomMazeBoon(MAZE_TIER_MODEST);
+}
+
+static u8 RandomStrongMazeBoon(void)
+{
+	return RandomMazeBoon(MAZE_TIER_STRONG);
+}
+
+#define MAZE_FORK_REROLLS 8 // Only for variety between paths, so it gives up rather than loop
+
+static bool8 IsMazeClueTaken(const struct MazeFork* fork, u8 forkId)
+{
+	u32 i;
+
+	for (i = 0; i < forkId; ++i)
+	{
+		const struct MazeFork* other = &gMazeState.forks[i];
+
+		if (other->clue != fork->clue)
+			continue;
+
+		if (fork->clue == MAZE_CLUE_TYPE && other->clueType == fork->clueType)
+			return TRUE;
+
+		if (fork->clue == MAZE_CLUE_LEAD && GetMazeSpreadSpecies(other->leadSpread) == GetMazeSpreadSpecies(fork->leadSpread))
+			return TRUE;
+	}
+
+	return FALSE;
+}
+
+static bool8 IsMazeBoonTaken(u8 boon, u8 forkId)
+{
+	u32 i;
+
+	for (i = 0; i < forkId; ++i)
+	{
+		if (gMazeState.forks[i].playerBoons[0] == boon || gMazeState.forks[i].playerBoons[1] == boon)
+			return TRUE;
+	}
+
+	return FALSE;
+}
+
+static void RollMazeFork(u8 forkId, u8 danger)
+{
+	u32 tries;
+	struct MazeFork* fork = &gMazeState.forks[forkId];
+	u8 streakBonus = IsDangerousPath(danger) ? MAZE_RISKY_STREAK_BONUS : 0;
+
+	fork->danger = danger;
+
+	if (danger == MAZE_DANGER_DARK)
+		fork->clue = MAZE_CLUE_NONE;
+	else
+	{
+		fork->clue = (Random() & 1) ? MAZE_CLUE_TYPE : MAZE_CLUE_LEAD;
+
+		for (tries = 0; tries < MAZE_FORK_REROLLS; ++tries)
+		{
+			if (fork->clue == MAZE_CLUE_TYPE)
+				fork->clueType = PickMazeOpponentType(streakBonus);
+			else
+				fork->leadSpread = PickMazeOpponentSpread(streakBonus);
+
+			if (!IsMazeClueTaken(fork, forkId))
+				break;
+		}
+	}
+
+	for (tries = 0; tries < MAZE_FORK_REROLLS; ++tries)
+	{
+		fork->playerBoons[0] = (danger == MAZE_DANGER_SAFE) ? RandomModestMazeBoon() : RandomStrongMazeBoon();
+
+		if (!IsMazeBoonTaken(fork->playerBoons[0], forkId))
+			break;
+	}
+
+	if (danger == MAZE_DANGER_DARK)
+	{
+		fork->playerBoons[1] = RandomModestMazeBoon(); // Modest and strong boons never overlap
+		fork->foeBoon = RandomStrongMazeBoon();
+	}
+	else if (danger == MAZE_DANGER_RISKY && RiskyPathNeedsFoeBoon())
+		fork->foeBoon = RandomModestMazeBoon();
+}
+
+// Deals the team for the next battle and lays out the paths to it.
+// The real party must already be backed up, as it is for the whole of a run.
+void FrontierChallenge_RollMazeForks(void)
+{
+	u32 i;
+	u8 dangers[MAZE_NUM_FORKS];
+
+	ClearMazeState();
+	BuildBattleMazeTeam();
+
+	if (GetNextOpponentKind() != FRONTIER_OPPONENT_REGULAR)
+	{
+		gMazeState.numForks = 1;
+		gMazeState.forks[0].danger = MAZE_DANGER_MILESTONE;
+		return;
+	}
+
+	// Always at least one Safe path, and never more than one Dark one
+	dangers[0] = MAZE_DANGER_SAFE;
+	dangers[1] = (Random() & 1) ? MAZE_DANGER_RISKY : MAZE_DANGER_SAFE;
+	dangers[2] = (Random() % 100 < 40) ? MAZE_DANGER_DARK : MAZE_DANGER_RISKY;
+
+	for (i = MAZE_NUM_FORKS - 1; i > 0; --i)
+	{
+		u8 j = Random() % (i + 1);
+		u8 temp = dangers[i];
+		dangers[i] = dangers[j];
+		dangers[j] = temp;
+	}
+
+	gMazeState.numForks = MAZE_NUM_FORKS;
+
+	for (i = 0; i < MAZE_NUM_FORKS; ++i)
+		RollMazeFork(i, dangers[i]);
+}
+
+// Builds the opponent for the path the player took, once sp052 has picked who they are.
+// gPlayerParty must hold the Maze team - the builder counters it.
+void FrontierChallenge_BuildMazeOpponent(void)
+{
+	u8 kind = GetNextOpponentKind();
+	const struct MazeFork* fork = GetChosenMazeFork();
+	u16 trainerId = (kind == FRONTIER_OPPONENT_BRAIN) ? FRONTIER_BRAIN_TID
+				  : (kind == FRONTIER_OPPONENT_ACE) ? BATTLE_TOWER_SPECIAL_TID
+				  : BATTLE_TOWER_TID;
+
+	gMazeState.streakBonus = (fork != NULL && IsDangerousPath(fork->danger)) ? MAZE_RISKY_STREAK_BONUS : 0;
+	ZeroEnemyPartyMons();
+	BuildFrontierOpponentTeam(trainerId);
+	gMazeState.streakBonus = 0;
+}
+
+// Risky rounds up, so a base of 3 pays 5
+static u16 MultiplyChipsForDanger(u8 danger, u16 chips)
+{
+	switch (danger)
+	{
+		case MAZE_DANGER_RISKY:
+			return (chips * 3 + 1) / 2;
+		case MAZE_DANGER_DARK:
+			return chips * 2;
+		default:
+			return chips;
+	}
+}
+
+u16 ApplyMazeChipMultiplier(u16 chips)
+{
+	const struct MazeFork* fork = GetChosenMazeFork();
+
+	return (fork == NULL) ? chips : MultiplyChipsForDanger(fork->danger, chips);
+}
+
+// What winning down this path would pay, for the fork screen. Milestones pay their streak, as anywhere else.
+u16 GetMazeForkChips(u8 forkId)
+{
+	u16 nextWin = GetCurrentBattleFacilityStreak() + 1;
+	u8 danger = gMazeState.forks[forkId].danger;
+
+	if (danger == MAZE_DANGER_MILESTONE)
+		return nextWin;
+
+	return MultiplyChipsForDanger(danger, GetRegularWinChips(nextWin));
+}
+
+static u8 GetFirstAliveBattlerOnSide(u8 side)
+{
+	u32 bank;
+
+	for (bank = 0; bank < gBattlersCount; ++bank)
+	{
+		if (SIDE(bank) == side && BATTLER_ALIVE(bank))
+			return bank;
+	}
+
+	return gBattlersCount;
+}
+
+static void ApplyMazeBoonEffect(u8 boon, u8 bank)
+{
+	u8 side = SIDE(bank);
+
+	switch (boon)
+	{
+		case MAZE_BOON_SAFEGUARD:
+			gSideStatuses[side] |= SIDE_STATUS_SAFEGUARD;
+			gSideTimers[side].safeguardTimer = 5;
+			gSideTimers[side].safeguardBank = bank;
+			break;
+		case MAZE_BOON_MIST:
+			gSideStatuses[side] |= SIDE_STATUS_MIST;
+			gSideTimers[side].mistTimer = 5;
+			gSideTimers[side].mistBank = bank;
+			break;
+		case MAZE_BOON_FOCUS_ENERGY:
+			gBattleMons[bank].status2 |= STATUS2_FOCUS_ENERGY;
+			break;
+		case MAZE_BOON_TAILWIND:
+			gNewBS->TailwindTimers[side] = 4; // Same as the move, which counts the turn it is used on
+			break;
+		case MAZE_BOON_REFLECT:
+			gSideStatuses[side] |= SIDE_STATUS_REFLECT;
+			gSideTimers[side].reflectTimer = 5;
+			gSideTimers[side].reflectBank = bank;
+			break;
+		case MAZE_BOON_LIGHT_SCREEN:
+			gSideStatuses[side] |= SIDE_STATUS_LIGHTSCREEN;
+			gSideTimers[side].lightscreenTimer = 5;
+			gSideTimers[side].lightscreenBank = bank;
+			break;
+		case MAZE_BOON_TAUNT:
+			gDisableStructs[bank].tauntTimer = 4;
+			gDisableStructs[bank].tauntTimer2 = 4;
+			break;
+		case MAZE_BOON_STEALTH_ROCK:
+			gSideStatuses[side] |= SIDE_STATUS_SPIKES;
+			gSideTimers[side].srAmount = 1;
+			break;
+	}
+}
+
+#define MAZE_BOON_SLOTS 3 // Two for the player, one for the opponent
+
+// Applies the boons on the path taken, one message at a time. Called every frame from the battle start
+// state machine until it returns FALSE; counter walks (boon slot x battler) and must start at 0.
+// Returns: TRUE if a battle script was pushed, and the caller must return to let it run.
+bool8 TryApplyNextMazeBoon(u8* counter)
+{
+	const struct MazeFork* fork;
+
+	if (!IsBattleMazeBattle() || (fork = GetChosenMazeFork()) == NULL)
+		return FALSE;
+
+	while (*counter < MAZE_BOON_SLOTS * MAX_BATTLERS_COUNT)
+	{
+		u8 slot = *counter / MAX_BATTLERS_COUNT;
+		u8 bank = *counter % MAX_BATTLERS_COUNT;
+		u8 boon = (slot < 2) ? fork->playerBoons[slot] : fork->foeBoon;
+		u8 ownerSide = (slot < 2) ? B_SIDE_PLAYER : B_SIDE_OPPONENT;
+		const struct MazeBoon* data;
+		u8 targetSide;
+
+		++*counter;
+
+		if (boon == MAZE_BOON_NONE || boon >= NUM_MAZE_BOONS)
+			continue;
+
+		data = &sMazeBoons[boon];
+		targetSide = data->targetsOpposingSide ? (ownerSide ^ 1) : ownerSide;
+
+		if (bank >= gBattlersCount || SIDE(bank) != targetSide || !BATTLER_ALIVE(bank))
+			continue;
+
+		if (!data->perBattler && bank != GetFirstAliveBattlerOnSide(targetSide))
+			continue;
+
+		gBankAttacker = gBattleScripting.bank = bank;
+
+		if (data->statStage != 0)
+		{
+			gBattleScripting.statChanger = GetMazeStatRaise(bank, data->statStage);
+			gBattleScripting.animArg1 = 0xE + data->statStage; // Always the rise animation, Contrary or not
+			gBattleScripting.animArg2 = 0;
+			BattleScriptPushCursorAndCallback(BattleScript_MazeBoonStatRaise);
+		}
+		else if (IsMazeRuleBoon(boon))
+		{
+			StringCopy(gStringVar1, data->name); // The rule itself is live from SetUpMazeRules; this only announces it
+			gBattleStringLoader = gText_MazeRuleGranted;
+			BattleScriptPushCursorAndCallback(BattleScript_PrintCustomStringEnd3);
+		}
+		else
+		{
+			ApplyMazeBoonEffect(boon, bank);
+			gBattleStringLoader = data->battleMessage;
+			BattleScriptPushCursorAndCallback(BattleScript_PrintCustomStringEnd3);
+		}
+
+		return TRUE;
+	}
+
+	return FALSE;
+}
+
+/*
+ * Rule boons
+ * ----------
+ * Rule boons change how the battle plays for one side rather than handing out a one-off effect. They are cached
+ * in gNewBS->mazeRules at battle start, and the engine asks HasMazeRule at each place a rule hooks in - mostly
+ * beside the ability it imitates (Moxie, Regenerator, Adaptability...), never stacking with the real ability.
+ */
+
+static void AddMazeRule(u8 side, u8 boon)
+{
+	if (IsMazeRuleBoon(boon))
+		gNewBS->mazeRules[side] |= 1 << (boon - FIRST_RULE_MAZE_BOON);
+}
+
+static bool8 SideHasMazeRule(u8 side, u8 boon)
+{
+	return (gNewBS->mazeRules[side] & (1 << (boon - FIRST_RULE_MAZE_BOON))) != 0;
+}
+
+// Safe anywhere: damage and accuracy code also runs outside battle (AI scoring, the Observatory), where gNewBS
+// is either NULL or something else entirely
+bool8 HasMazeRule(u8 bank, u8 boon)
+{
+	return gMain.inBattle
+		&& gNewBS != NULL
+		&& IsMazeRuleBoon(boon)
+		&& bank < MAX_BATTLERS_COUNT
+		&& SideHasMazeRule(SIDE(bank), boon);
+}
+
+static void HalveMazePP(u8 side)
+{
+	u32 i, j;
+	struct Pokemon* party = (side == B_SIDE_PLAYER) ? gPlayerParty : gEnemyParty;
+
+	for (i = 0; i < PARTY_SIZE; ++i)
+	{
+		for (j = 0; j < MAX_MON_MOVES; ++j)
+		{
+			u8 pp = GetMonData(&party[i], MON_DATA_PP1 + j, NULL);
+
+			pp = (pp + 1) / 2;
+			SetMonData(&party[i], MON_DATA_PP1 + j, &pp);
+		}
+	}
+
+	for (i = 0; i < gBattlersCount; ++i) // The leads were copied out of the party before this runs
+	{
+		if (SIDE(i) == side)
+		{
+			for (j = 0; j < MAX_MON_MOVES; ++j)
+				gBattleMons[i].pp[j] = (gBattleMons[i].pp[j] + 1) / 2;
+		}
+	}
+}
+
+// Battle start, before any boon is announced
+void SetUpMazeRules(void)
+{
+	u32 side;
+	const struct MazeFork* fork;
+
+	if (!IsBattleMazeBattle() || (fork = GetChosenMazeFork()) == NULL)
+		return;
+
+	AddMazeRule(B_SIDE_PLAYER, fork->playerBoons[0]);
+	AddMazeRule(B_SIDE_PLAYER, fork->playerBoons[1]);
+	AddMazeRule(B_SIDE_OPPONENT, fork->foeBoon);
+
+	for (side = 0; side < NUM_BATTLE_SIDES; ++side)
+	{
+		if (SideHasMazeRule(side, MAZE_BOON_LONG_ODDS))
+			HalveMazePP(side);
+	}
+}
+
+// Whether bank is the last of its side's reserves to come in - nobody left in the party to send out after it
+static bool8 IsLastMazeReserve(u8 bank)
+{
+	u32 i;
+	struct Pokemon* party = (SIDE(bank) == B_SIDE_PLAYER) ? gPlayerParty : gEnemyParty;
+	u8 partner = IS_DOUBLE_BATTLE ? PARTNER(bank) : bank;
+
+	for (i = 0; i < PARTY_SIZE; ++i)
+	{
+		if (i == gBattlerPartyIndexes[bank] || i == gBattlerPartyIndexes[partner])
+			continue;
+
+		if (GetMonData(&party[i], MON_DATA_SPECIES, NULL) != SPECIES_NONE
+		&& !GetMonData(&party[i], MON_DATA_IS_EGG, NULL)
+		&& GetMonData(&party[i], MON_DATA_HP, NULL) > 0)
+			return FALSE;
+	}
+
+	return TRUE;
+}
+
+// A +1 statChanger that Contrary can't flip. Contrary turns decreases into rises (ChangeStatBuffs), so a
+// Contrary Pokemon is handed a decrease; the rise keeps the magnitude. Same trick as the Battle Sands totem boost.
+u8 GetMazeStatRaise(u8 bank, u8 stat)
+{
+	return stat | INCREASE_1 | ((ABILITY(bank) == ABILITY_CONTRARY) ? STAT_BUFF_NEGATIVE : 0);
+}
+
+static bool8 RaiseMazeStat(u8 bank, u8 stat)
+{
+	if (gBattleMons[bank].statStages[stat] >= STAT_STAGE_MAX)
+		return FALSE;
+
+	++gBattleMons[bank].statStages[stat];
+	return TRUE;
+}
+
+extern const u8 gText_MazeRevenge[];
+extern const u8 gText_MazeLastStand[];
+
+// Revenge and Last Stand, from the switch-in effects. Called again after each message until it returns FALSE.
+bool8 TryApplyMazeSwitchInRules(u8 bank)
+{
+	u8 side = SIDE(bank);
+	bool8 replacedFainted = (gNewBS->mazeReplacedFainted & gBitTable[bank]) != 0;
+
+	gNewBS->mazeReplacedFainted &= ~gBitTable[bank];
+
+	if (replacedFainted && HasMazeRule(bank, MAZE_BOON_REVENGE))
+	{
+		bool8 rose = RaiseMazeStat(bank, STAT_STAGE_ATK);
+
+		if (RaiseMazeStat(bank, STAT_STAGE_SPATK) || rose)
+		{
+			gBattleScripting.bank = bank;
+			gBattleStringLoader = gText_MazeRevenge;
+			BattleScriptPushCursor();
+			gBattlescriptCurrInstr = BattleScript_PrintCustomString;
+			return TRUE;
+		}
+	}
+
+	if (HasMazeRule(bank, MAZE_BOON_LAST_STAND) && !gNewBS->mazeLastStandDone[side] && IsLastMazeReserve(bank))
+	{
+		u32 stat;
+		bool8 rose = FALSE;
+
+		gNewBS->mazeLastStandDone[side] = TRUE;
+
+		for (stat = STAT_STAGE_ATK; stat <= STAT_STAGE_SPDEF; ++stat)
+			rose |= RaiseMazeStat(bank, stat);
+
+		if (rose)
+		{
+			gBattleScripting.bank = bank;
+			gBattleStringLoader = gText_MazeLastStand;
+			BattleScriptPushCursor();
+			gBattlescriptCurrInstr = BattleScript_PrintCustomString;
+			return TRUE;
+		}
+	}
+
+	return FALSE;
+}
+
+// Once per Pokemon, at any HP. The caller has already checked the hit is lethal.
+bool8 TryMazeSturdyHearts(u8 bankDef)
+{
+	u8 side = SIDE(bankDef);
+	u8 slotBit = gBitTable[gBattlerPartyIndexes[bankDef]];
+
+	if (!HasMazeRule(bankDef, MAZE_BOON_STURDY_HEARTS) || (gNewBS->mazeSturdyUsed[side] & slotBit))
+		return FALSE;
+
+	gNewBS->mazeSturdyUsed[side] |= slotBit;
+	return TRUE;
+}
+
+// The stat Momentum raises: whichever of the five is highest right now
+u8 GetMazeMomentumStat(u8 bank)
+{
+	u32 i;
+	u8 best = STAT_STAGE_ATK;
+	u16 stats[] = {gBattleMons[bank].attack, gBattleMons[bank].defense, gBattleMons[bank].speed,
+				   gBattleMons[bank].spAttack, gBattleMons[bank].spDefense};
+
+	for (i = 1; i < NELEMS(stats); ++i)
+	{
+		if (stats[i] > stats[best - STAT_STAGE_ATK])
+			best = STAT_STAGE_ATK + i;
+	}
+
+	return best;
 }

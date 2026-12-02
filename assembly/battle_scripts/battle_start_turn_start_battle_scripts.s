@@ -192,6 +192,56 @@ BattleScript_PixieBoostRet:
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
+.global BattleScript_MazeBoonStatRaise
+BattleScript_MazeBoonStatRaise:
+	call BattleScript_MazeBoonStatRaiseRet
+	end3
+
+@ animArg1 is set in C: statChanger is a decrease for Contrary Pokemon, which setgraphicalstatchangevalues would animate as a fall
+BattleScript_MazeBoonStatRaiseRet:
+	statbuffchange STAT_ATTACKER | STAT_BS_PTR .LReturn
+	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x2 .LReturn
+	playanimation BANK_ATTACKER ANIM_STAT_BUFF ANIM_ARG_1
+	setword BATTLE_STRING_LOADER gText_MazeBoonStatRaise
+	printstring 0x184
+	waitmessage DELAY_1SECOND
+	return
+
+@ Battle Maze rule boons that fire mid-battle. Each is called, so it ends in return.
+
+.global BattleScript_MazeThorns
+BattleScript_MazeThorns:
+	orword HIT_MARKER, HITMARKER_IGNORE_SUBSTITUTE | HITMARKER_NON_ATTACK_DMG
+	healthbarupdate BANK_ATTACKER
+	datahpupdate BANK_ATTACKER
+	setword BATTLE_STRING_LOADER gText_MazeThornsHurt
+	printstring 0x184
+	waitmessage DELAY_1SECOND
+	faintpokemon BANK_ATTACKER 0x0 0x0
+	return
+
+.global BattleScript_MazeMomentum
+BattleScript_MazeMomentum:
+	statbuffchange STAT_ATTACKER | STAT_BS_PTR .LReturn
+	jumpifbyte EQUALS MULTISTRING_CHOOSER 0x2 .LReturn
+	playanimation BANK_ATTACKER ANIM_STAT_BUFF ANIM_ARG_1
+	setword BATTLE_STRING_LOADER gText_MazeMomentumRaise
+	printstring 0x184
+	waitmessage DELAY_1SECOND
+	return
+
+.global BattleScript_MazeLifesteal
+BattleScript_MazeLifesteal:
+	orword HIT_MARKER HITMARKER_IGNORE_SUBSTITUTE
+	healthbarupdate BANK_ATTACKER
+	datahpupdate BANK_ATTACKER
+	setword BATTLE_STRING_LOADER gText_MazeLifestealHeal
+	printstring 0x184
+	waitmessage DELAY_1SECOND
+	return
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+
 BattleScript_QuickClaw:
 	setword BATTLE_STRING_LOADER StringNull
 	printstring 0x184

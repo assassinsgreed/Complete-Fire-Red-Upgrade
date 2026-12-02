@@ -11,6 +11,7 @@
 #include "../include/new/util.h"
 #include "../include/new/move_tables.h"
 #include "../include/new/move_battle_scripts.h"
+#include "../include/new/frontier.h"
 /*
 accuracy_calc.c
 	-rewrites how accuracy is calculated, including all relevant abilities, effects, etc.
@@ -358,6 +359,7 @@ static bool8 AccuracyCalcHelper(u16 move, u8 bankDef)
 	//then 0 acc moves
 	if (((gStatuses3[bankDef] & STATUS3_ALWAYS_HITS) && gDisableStructs[bankDef].bankWithSureHit == gBankAttacker)
 	||   (ABILITY(gBankAttacker) == ABILITY_NOGUARD) || (ABILITY(bankDef) == ABILITY_NOGUARD)
+	||   HasMazeRule(gBankAttacker, MAZE_BOON_LONG_ODDS)
 	||   (move == MOVE_TOXIC && IsOfType(gBankAttacker, TYPE_POISON))
 	||   (gSpecialMoveFlags[move].gAlwaysHitWhenMinimizedMoves && gStatuses3[bankDef] & STATUS3_MINIMIZED)
 	||  ((gStatuses3[bankDef] & STATUS3_TELEKINESIS) && gBattleMoves[move].effect != EFFECT_0HKO)

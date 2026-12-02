@@ -1141,6 +1141,12 @@ struct NewBattleStruct
 		bool8 deferredPrintIsStringId; //deferredPrint is a printstringconcurrent, not a printstring/printfromtable
 		bool8 fallbackWaiting; //concurrentprintfallback printed the deferred message and is waiting out its delay
 	} msgMerge;
+
+	//Battle Maze rule boons, per side - see HasMazeRule
+	u16 mazeRules[NUM_BATTLE_SIDES]; //Bit (boon - FIRST_RULE_MAZE_BOON)
+	u8 mazeSturdyUsed[NUM_BATTLE_SIDES]; //Bit per party slot, for Sturdy Hearts
+	bool8 mazeLastStandDone[NUM_BATTLE_SIDES];
+	u8 mazeReplacedFainted; //Bit per battler, set when a switch-in takes a fainted Pokemon's place
 };
 
 extern struct NewBattleStruct* gNewBS; //0x203E038

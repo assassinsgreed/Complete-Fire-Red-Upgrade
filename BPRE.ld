@@ -22,7 +22,9 @@ gFrontierRentalPool = 0x2026BC0;     /* 0x258 bytes */
 /* The Battle Observatory's entered team, stored while the revealed Pokemon fight alone. 4-aligned for struct Pokemon. */
 gObservatoryEnteredTeam = 0x2026E18; /* 0x190 bytes */
 /* Which slots of that team the player revealed and sent out, so they go back to the same slots after battle. */
-gObservatoryChosenSlots = 0x2026FA8; /* 0x2 bytes; next free 0x2026FAA */
+gObservatoryChosenSlots = 0x2026FA8; /* 0x2 bytes */
+/* The Battle Maze's three forks and which one was taken. Read at battle start (boons) and after it (chip multiplier), so it must outlive gNewBS. */
+gMazeState = 0x2026FAC;              /* 0x1C bytes; next free 0x2026FC8 */
 gLastUsedBall = 0x203B774;
 gFollowerState = 0x203B818;
 gDontFadeWhite = 0x203C756;

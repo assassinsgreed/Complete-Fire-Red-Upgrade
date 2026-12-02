@@ -2616,7 +2616,8 @@ bool8 BankHasRainbow(u8 bank)
 bool8 BankSideHasRainbow(u8 bank)
 {
 	return gNewBS->RainbowTimers[SIDE(bank)]
-		|| (IS_BATTLE_SIM && gBattleSimFlags & BATTLE_SIM_RAINBOW);
+		|| (IS_BATTLE_SIM && gBattleSimFlags & BATTLE_SIM_RAINBOW)
+		|| HasMazeRule(bank, MAZE_BOON_SERENE_GRACE); // A Rainbow is what doubles added effect chances, and it never stacks with Serene Grace
 }
 
 bool8 BankSideHasSwamp(u8 bank)

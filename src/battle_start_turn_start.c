@@ -62,6 +62,8 @@ enum BattleBeginStates
 	BTSTART_PIXIE_BATTLE,
 	BTSTART_PIXIE_BATTLE_BUFFS,
 	BTSTART_RAINBOW_BATTLE,
+	BTSTART_MAZE_BOONS_INIT,
+	BTSTART_MAZE_BOONS,
 	BTSTART_NEUTRALIZING_GAS,
 	BTSTART_SWITCH_IN_ABILITIES,
 	BTSTART_SWITCH_IN_ITEMS,
@@ -499,6 +501,20 @@ void BattleBeginFirstTurn(void)
 					BattleScriptPushCursorAndCallback(BattleScript_PrintCustomStringEnd3);
 				}
 				#endif
+				++*state;
+				break;
+
+			case BTSTART_MAZE_BOONS_INIT: // The Pixie buffs leave the counter wherever their loop ended
+				SetUpMazeRules();
+				*bank = 0;
+				++*state;
+				break;
+
+			case BTSTART_MAZE_BOONS:
+				if (TryApplyNextMazeBoon(bank))
+					return;
+
+				*bank = 0;
 				++*state;
 				break;
 
@@ -2195,6 +2211,9 @@ s8 PriorityCalc(u8 bank, u8 action, u16 move)
 		}
 
 		if (move == MOVE_GRASSYGLIDE && gTerrainType == GRASSY_TERRAIN && CheckGrounding(bank))
+			++priority;
+
+		if (gDisableStructs[bank].isFirstTurn && HasMazeRule(bank, MAZE_BOON_SWIFT_STRIKES)) //Same window as Fake Out
 			++priority;
 	}
 
