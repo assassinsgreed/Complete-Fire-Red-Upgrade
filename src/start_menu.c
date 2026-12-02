@@ -8,6 +8,7 @@
 #include "../include/script.h"
 #include "../include/start_menu.h"
 #include "../include/constants/flags.h"
+#include "../include/constants/items.h"
 #include "../include/constants/songs.h"
 #include "../include/field_weather.h"
 
@@ -39,6 +40,7 @@ enum
 	STARTMENU_POCKETPC,
 	STARTMENU_POKEVIAL,
 	STARTMENU_INFINITE_REPEL,
+	STARTMENU_TIME_TUNER,
 	STARTMENU_EXIT_RIGHT,
 	STARTMENU_EXIT_LEFT,
 	MAX_STARTMENU_ITEMS
@@ -63,6 +65,7 @@ extern const u8 gText_MenuDexNav[];
 extern const u8 gText_MenuPocketPC[];
 extern const u8 gText_MenuPokeVial[];
 extern const u8 gText_MenuInfiniteRepel[];
+extern const u8 gText_MenuTimeTuner[];
 extern const u8 gText_MenuBag[];
 extern const u8 gText_MenuCube[];
 extern const u8 gText_Time[];
@@ -83,6 +86,7 @@ extern const u8 gText_DexNavDescription[];
 extern const u8 gText_PocketPCDescription[];
 extern const u8 gText_PokeVialDescription[];
 extern const u8 gText_InfiniteRepelDescription[];
+extern const u8 gText_TimeTunerDescription[];
 
 extern bool8 (*sStartMenuCallback)(void);
 extern u8 sStartMenuCursorPos;
@@ -134,6 +138,7 @@ static bool8 ReloadStartMenuItems(void);
 bool8 StartMenuPocketPCCallback(void);
 bool8 StartMenuPokeVialCallback(void);
 bool8 StartMenuInfiniteRepelCallback(void);
+bool8 StartMenuTimeTunerCallback(void);
 
 const struct MenuAction sStartMenuActionTable[] =
 {
@@ -150,6 +155,7 @@ const struct MenuAction sStartMenuActionTable[] =
 	[STARTMENU_POCKETPC] = {gText_MenuPocketPC, {.u8_void = StartMenuPocketPCCallback}},
 	[STARTMENU_POKEVIAL] = {gText_MenuPokeVial, {.u8_void = StartMenuPokeVialCallback}},
 	[STARTMENU_INFINITE_REPEL] = {gText_MenuInfiniteRepel, {.u8_void = StartMenuInfiniteRepelCallback}},
+	[STARTMENU_TIME_TUNER] = {gText_MenuTimeTuner, {.u8_void = StartMenuTimeTunerCallback}},
 	[STARTMENU_EXIT_RIGHT] = {gText_MenuExitRight, {.u8_void = StartMenuExitCallback}},
 	[STARTMENU_EXIT_LEFT] = {gText_MenuExitLeft, {.u8_void = StartMenuExitCallback}},
 };
@@ -169,6 +175,7 @@ const u8* const sStartMenuDescPointers[] =
 	gText_PocketPCDescription,
 	gText_PokeVialDescription,
 	gText_InfiniteRepelDescription,
+	gText_TimeTunerDescription,
 	// NULL,
 	gText_ExitDescription,
 	gText_ExitDescription,
@@ -183,6 +190,22 @@ static const struct WindowTemplate sTimeBoxWindowTemplate = {
 	.paletteNum = 15,
 	.baseBlock = 0x008
 };
+
+// The padlock makes the tuned text ~124 px; 16 tiles still ends below the help window's base block
+static const struct WindowTemplate sTimeBoxTunedWindowTemplate __attribute__((aligned(4))) = {
+	.bg = 0,
+	.tilemapLeft = 1,
+	.tilemapTop = 1,
+	.width = 16,
+	.height = 2,
+	.paletteNum = 15,
+	.baseBlock = 0x008
+};
+
+static const struct WindowTemplate* GetTimeBoxWindowTemplate(void)
+{
+	return IsTimeTuned() ? &sTimeBoxTunedWindowTemplate : &sTimeBoxWindowTemplate;
+}
 
 static bool8 CanSetUpSecondaryStartMenu(void)
 {
@@ -207,6 +230,9 @@ static bool8 CanSetUpSecondaryStartMenu(void)
 		if (FlagGet(FLAG_SYS_INFINITE_REPEL))
 			return TRUE;
 		#endif
+
+		if (CheckBagHasItem(ITEM_TIME_TUNER, 1))
+			return TRUE;
 	}
 
 	#ifdef FLAG_SYS_QUEST_LOG
@@ -307,6 +333,9 @@ static void BuildPokeToolsMenu(void)
 			AppendToStartMenuItems(STARTMENU_INFINITE_REPEL);
 		#endif
 
+		if (CheckBagHasItem(ITEM_TIME_TUNER, 1))
+			AppendToStartMenuItems(STARTMENU_TIME_TUNER);
+
 		#ifdef FLAG_SYS_QUEST_LOG
 		if (FlagGet(FLAG_SYS_QUEST_LOG))
 			AppendToStartMenuItems(STARTMENU_QUEST_LOG);
@@ -392,14 +421,16 @@ bool8 StartCB_HandleInput(void)
 		if (sStartMenuCallback == StartMenuExitCallback ||
 			sStartMenuCallback == StartMenuPocketPCCallback ||
 		    sStartMenuCallback == StartMenuPokeVialCallback ||
-		    sStartMenuCallback == StartMenuInfiniteRepelCallback
+		    sStartMenuCallback == StartMenuInfiniteRepelCallback ||
+		    sStartMenuCallback == StartMenuTimeTunerCallback
 		)
 		    RemoveTimeBox();
 
 		// Do not fade the screen when using certain tools
 		if(sStartMenuCallback != StartMenuPocketPCCallback &&
 		   sStartMenuCallback != StartMenuPokeVialCallback &&
-		   sStartMenuCallback != StartMenuInfiniteRepelCallback)
+		   sStartMenuCallback != StartMenuInfiniteRepelCallback &&
+		   sStartMenuCallback != StartMenuTimeTunerCallback)
 		{
 			StartMenu_FadeScreenIfLeavingOverworld();    
 		}
@@ -456,6 +487,7 @@ static bool8 ReloadStartMenuItems(void)
 extern u8 EventScript_Common_PocketPC[];
 extern u8 EventScript_Common_PokeVial[];
 extern u8 EventScript_Common_InfiniteRepel[];
+extern u8 EventScript_UseTimeTuner[];
 
 static bool8 StartMenuCommonCallback(const u8* script)
 {
@@ -486,6 +518,11 @@ bool8 StartMenuInfiniteRepelCallback(void)
 	return StartMenuCommonCallback(EventScript_Common_InfiniteRepel);
 }
 
+bool8 StartMenuTimeTunerCallback(void)
+{
+	return StartMenuCommonCallback(EventScript_UseTimeTuner);
+}
+
 // Timebox
 static bool8 IsTimeBoxOnScreen(void)
 {
@@ -493,18 +530,18 @@ static bool8 IsTimeBoxOnScreen(void)
 		return FALSE;
 
 	return GetWindowAttribute(sTimeWindowId, WINDOW_TILE_DATA) != 0
-		&& GetWindowAttribute(sTimeWindowId, WINDOW_BG) == sTimeBoxWindowTemplate.bg
-		&& GetWindowAttribute(sTimeWindowId, WINDOW_TILEMAP_LEFT) == sTimeBoxWindowTemplate.tilemapLeft
-		&& GetWindowAttribute(sTimeWindowId, WINDOW_TILEMAP_TOP) == sTimeBoxWindowTemplate.tilemapTop
-		&& GetWindowAttribute(sTimeWindowId, WINDOW_WIDTH) == sTimeBoxWindowTemplate.width
-		&& GetWindowAttribute(sTimeWindowId, WINDOW_HEIGHT) == sTimeBoxWindowTemplate.height
-		&& GetWindowAttribute(sTimeWindowId, WINDOW_BASE_BLOCK) == sTimeBoxWindowTemplate.baseBlock;
+		&& GetWindowAttribute(sTimeWindowId, WINDOW_BG) == GetTimeBoxWindowTemplate()->bg
+		&& GetWindowAttribute(sTimeWindowId, WINDOW_TILEMAP_LEFT) == GetTimeBoxWindowTemplate()->tilemapLeft
+		&& GetWindowAttribute(sTimeWindowId, WINDOW_TILEMAP_TOP) == GetTimeBoxWindowTemplate()->tilemapTop
+		&& GetWindowAttribute(sTimeWindowId, WINDOW_WIDTH) == GetTimeBoxWindowTemplate()->width
+		&& GetWindowAttribute(sTimeWindowId, WINDOW_HEIGHT) == GetTimeBoxWindowTemplate()->height
+		&& GetWindowAttribute(sTimeWindowId, WINDOW_BASE_BLOCK) == GetTimeBoxWindowTemplate()->baseBlock;
 }
 
 void DrawTime(void)
 {
 	if (!IsTimeBoxOnScreen())
-		sTimeWindowId = AddWindow(&sTimeBoxWindowTemplate);
+		sTimeWindowId = AddWindow(GetTimeBoxWindowTemplate());
 
 	if (sTimeWindowId == 0xFF)
 		return; // Window table is full
@@ -548,19 +585,42 @@ static u8* sDayNames[] =
     gText_StartMenu_Saturday,
 };
 
+extern u8 gText_StartMenu_MorningTuned[];
+extern u8 gText_StartMenu_DayTuned[];
+extern u8 gText_StartMenu_EveningTuned[];
+extern u8 gText_StartMenu_NightTuned[];
+extern u8 gText_StartMenu_TunedOpenBracket[];
+
+// 8x8 4bpp padlock in the std window's text colours (1 = background, 2 = text)
+static const u8 sTimeTunerLockIcon[32] =
+{
+	0x11, 0x22, 0x12, 0x11,
+	0x21, 0x11, 0x21, 0x11,
+	0x21, 0x11, 0x21, 0x11,
+	0x22, 0x22, 0x22, 0x12,
+	0x22, 0x12, 0x22, 0x12,
+	0x22, 0x12, 0x22, 0x12,
+	0x22, 0x22, 0x22, 0x12,
+	0x11, 0x11, 0x11, 0x11,
+};
+
+#define TIME_TEXT_X 4
+#define TIME_TEXT_Y 3
+
 static void UpdateTimeText()
 {
-	//Prepare string: "DOW. HH:MM AM (TimeOfDay)"
+	//Prepare string: "DOW. HH:MM AM (TimeOfDay)", or "DOW. HH:MM AM (<lock>TimeOfDay)" when tuned
+	bool8 tuned = IsTimeTuned();
 	const u8* amPMString = (gClock.hour >= 12) ? gText_StartMenu_PM : gText_StartMenu_AM;
-	const u8* timeOfDayString = gText_StartMenu_Day;
+	const u8* timeOfDayString = tuned ? gText_StartMenu_DayTuned : gText_StartMenu_Day;
 	if (IsMorning())
-		timeOfDayString = gText_StartMenu_Morning;
+		timeOfDayString = tuned ? gText_StartMenu_MorningTuned : gText_StartMenu_Morning;
 	else if (IsEvening())
-		timeOfDayString = gText_StartMenu_Evening;
+		timeOfDayString = tuned ? gText_StartMenu_EveningTuned : gText_StartMenu_Evening;
 	else if (IsNightTime())
-		timeOfDayString = gText_StartMenu_Night;
+		timeOfDayString = tuned ? gText_StartMenu_NightTuned : gText_StartMenu_Night;
 	StringCopy(gStringVar3, amPMString);
-	StringAppend(gStringVar3, timeOfDayString);
+	StringAppend(gStringVar3, tuned ? gText_StartMenu_TunedOpenBracket : timeOfDayString);
 
 	// HH:MM
 	ConvertIntToDecimalStringN(gStringVar1, (gClock.hour == 0) ? 12 : (gClock.hour > 12) ? gClock.hour - 12 : gClock.hour, STR_CONV_MODE_RIGHT_ALIGN, 2); //Hour - 12hr format
@@ -568,7 +628,15 @@ static void UpdateTimeText()
 	StringCopy(gStringVarC, (gClock.dayOfWeek >= 7) ? gText_StartMenu_Error : sDayNames[gClock.dayOfWeek]); //Day of Week
 	StringExpandPlaceholders(gStringVar4, gText_StartMenu_TimeBase_12Hr);
 
-	AddTextPrinterParameterized(sTimeWindowId, 2, gStringVar4, 4, 3, 0xFF, NULL);
+	AddTextPrinterParameterized(sTimeWindowId, 2, gStringVar4, TIME_TEXT_X, TIME_TEXT_Y, 0xFF, NULL);
+
+	if (tuned)
+	{
+		u32 x = TIME_TEXT_X + GetStringWidth(2, gStringVar4, 0) + 1;
+		BlitBitmapToWindow(sTimeWindowId, sTimeTunerLockIcon, x, TIME_TEXT_Y + 3, 8, 8);
+		AddTextPrinterParameterized(sTimeWindowId, 2, timeOfDayString, x + 9, TIME_TEXT_Y, 0xFF, NULL);
+	}
+
 	CopyWindowToVram(sTimeWindowId, COPYWIN_GFX);
 }
 

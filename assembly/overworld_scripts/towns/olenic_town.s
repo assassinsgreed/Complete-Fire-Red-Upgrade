@@ -289,13 +289,15 @@ PromptForTool:
     multichoiceoption gText_OlenicLab_ToolDeveloper_PokeVialChoice 0
 	multichoiceoption gText_OlenicLab_ToolDeveloper_InfiniteRepelChoice 1
 	multichoiceoption gText_OlenicLab_ToolDeveloper_ADMChoice 2
-	multichoiceoption gText_OlenicLab_ToolDeveloper_ExitChoice 3
-	multichoice 0x0 0x0 FOUR_MULTICHOICE_OPTIONS FALSE
+	multichoiceoption gText_OlenicLab_ToolDeveloper_TimeTunerChoice 3
+	multichoiceoption gText_OlenicLab_ToolDeveloper_ExitChoice 4
+	multichoice 0x0 0x0 FIVE_MULTICHOICE_OPTIONS FALSE
 	switch LASTRESULT
     case 0, ToolDeveloper_PokeVial _goto
     case 1, ToolDeveloper_InfiniteRepel _goto
     case 2, ToolDeveloper_ADM _goto
-    case 3, ToolDeveloper_Exit _goto
+    case 3, ToolDeveloper_TimeTuner _goto
+    case 4, ToolDeveloper_Exit _goto
     goto ToolDeveloper_Exit @ If player presses B
 
 ToolsDeveloper_NotChampion:
@@ -358,6 +360,17 @@ ToolDeveloper_ADM:
     fanfare 0x101 @ Got Item / Level up
     obtainitem ITEM_ADM 0x1
     waitfanfare
+    msgbox gText_OlenicLab_ToolDeveloper_CommentingOnToolCreation MSG_NORMAL
+    goto PromptForTool
+
+ToolDeveloper_TimeTuner:
+    msgbox gText_OlenicLab_ToolDeveloper_TimeTunerDescription MSG_NORMAL
+    checkitem ITEM_TIME_TUNER 0x1
+    compare LASTRESULT TRUE
+    if equal _goto PromptForTool
+    call ToolsDeveloper_PurchaseTool
+    msgbox gText_OlenicLab_ToolDeveloper_ToolPurchaseComplete MSG_NORMAL
+    obtainitem ITEM_TIME_TUNER 0x1
     msgbox gText_OlenicLab_ToolDeveloper_CommentingOnToolCreation MSG_NORMAL
     goto PromptForTool
 

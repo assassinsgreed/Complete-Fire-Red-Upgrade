@@ -17,6 +17,8 @@ bool8 IsOnlyDayTime(void);
 bool8 IsNightTime(void);
 bool8 IsMorning(void);
 bool8 IsEvening(void);
+bool8 IsTimeTuned(void);
+u8 GetTimeOfDayHour(void);
 u32 GetMinuteDifference(u32 startYear, u8 startMonth, u8 startDay, u8 startHour, u8 startMin, u32 endYear, u8 endMonth, u8 endDay, u8 endHour, u8 endMin);
 u32 GetHourDifference(u32 startYear, u8 startMonth, u8 startDay, u8 startHour, u32 endYear, u8 endMonth, u8 endDay, u8 endHour);
 u32 GetDayDifference(u32 startYear, u8 startMonth, u8 startDay, u32 endYear, u8 endMonth, u8 endDay);
@@ -55,6 +57,17 @@ struct SpecificTilesetFade
 };
 
 //Exported Constants
+// VAR_TIME_TUNER values. The Time Tuner script sets these as raw numbers.
+enum
+{
+	TIME_TUNER_OFF,
+	TIME_TUNER_MORNING,
+	TIME_TUNER_DAY,
+	TIME_TUNER_EVENING,
+	TIME_TUNER_NIGHT,
+	TIME_TUNER_COUNT,
+};
+
 enum
 {
 	SUNDAY,

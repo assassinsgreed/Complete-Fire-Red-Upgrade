@@ -63,10 +63,40 @@ void TransferPlttBuffer(void)
 	}
 }
 
+// Evening must stay inside Lycanroc Dusk's TIME_RANGE(17, 20) or a tuned evening evolves Midnight instead.
+static const u8 sTimeTunerHours[TIME_TUNER_COUNT] =
+{
+	[TIME_TUNER_MORNING] = 6,
+	[TIME_TUNER_DAY] = 12,
+	[TIME_TUNER_EVENING] = 18,
+	[TIME_TUNER_NIGHT] = 0,
+};
+
+bool8 IsTimeTuned(void)
+{
+	u16 setting = VarGet(VAR_TIME_TUNER);
+	return setting != TIME_TUNER_OFF && setting < TIME_TUNER_COUNT;
+}
+
+// The tuned stand-in hour, or the real one. Only time-of-day logic may use this: the
+// calendar (daily events, swarms) must keep reading gClock so days still roll over.
+u8 GetTimeOfDayHour(void)
+{
+	if (IsTimeTuned())
+		return sTimeTunerHours[VarGet(VAR_TIME_TUNER)];
+
+	return gClock.hour;
+}
+
+static u8 GetTimeOfDayMinute(void)
+{
+	return IsTimeTuned() ? 0 : gClock.minute;
+}
+
 #ifdef TIME_ENABLED
 u8 GetDNSHour(void)
 {
-	u32 hour = gClock.hour;
+	u32 hour = GetTimeOfDayHour();
 	// Ultra space DNS is the inverse of the main world
 	if (GetCurrentRegionMapSectionId() == MAPSEC_ULTRA_SPACE)
 	{
@@ -99,8 +129,8 @@ static void FadeDayNightPalettes(void)
 			if (fadePalettes)
 			{
 				u32 hour = DNSHourIndex(GetDNSHour());
-				u32 minute = DNSMinuteIndex(gClock.minute);
-				u16 r = gDNSNightFadingByTime[hour][minute].r;
+				u32 minute = DNSMinuteIndex(GetTimeOfDayMinute());
+				u16 r =gDNSNightFadingByTime[hour][minute].r;
 				u16 g = gDNSNightFadingByTime[hour][minute].g;
 				u16 b = gDNSNightFadingByTime[hour][minute].b;
 				u16 colour;
@@ -391,8 +421,8 @@ void TryLoadTileset2OnCameraTransition(struct MapLayout* oldMapLayout)
 void DNSBattleBGPalFade(void)
 {
 	u16 i, palOffset;
-	u32 hour = DNSHourIndex(gClock.hour);
-	u32 minute = DNSMinuteIndex(gClock.minute);
+	u32 hour = DNSHourIndex(GetTimeOfDayHour());
+	u32 minute = DNSMinuteIndex(GetTimeOfDayMinute());
 	u8 coeff = gDNSNightFadingByTime[hour][minute].amount;
 	u32 blendColor = RGB(
 		gDNSNightFadingByTime[hour][minute].r,

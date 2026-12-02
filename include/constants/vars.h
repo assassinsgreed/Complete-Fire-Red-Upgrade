@@ -227,7 +227,7 @@
 #define VAR_0x40B3                 0x40B3
 #define VAR_PORTHOLE               0x40B4
 #define VAR_EVENT_PICHU_SLOT       0x40B5
-#define VAR_0x40B6                 0x40B6
+#define VAR_TIME_TUNER             0x40B6 // TIME_TUNER_* setting; 0 uses the real clock
 #define VAR_0x40B7                 0x40B7
 #define VAR_0x40B8                 0x40B8
 #define VAR_0x40B9                 0x40B9

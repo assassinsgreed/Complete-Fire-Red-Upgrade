@@ -19,6 +19,12 @@ InfRepel
 #org @gText_InfiniteRepelDescription
 Apply or remove a mystical spray\nthat repels all Wild Pok\emon.
 
+#org @gText_MenuTimeTuner
+T.Tuner
+
+#org @gText_TimeTunerDescription
+Lock the time of day at a specific\npoint, or free it to flow normally.
+
 #org @gText_StartMenu_MissionLog
 Mission Log
 
@@ -69,6 +75,21 @@ PM
 
 #org @gText_StartMenu_Night
  (NGT)
+
+#org @gText_StartMenu_TunedOpenBracket
+ (
+
+#org @gText_StartMenu_MorningTuned
+MRN)
+
+#org @gText_StartMenu_DayTuned
+DAY)
+
+#org @gText_StartMenu_EveningTuned
+EVE)
+
+#org @gText_StartMenu_NightTuned
+NGT)
 
 #org @gText_StartMenu_RedText
 [MAIN_COLOUR][0C][SHADOW_COLOUR][0D]

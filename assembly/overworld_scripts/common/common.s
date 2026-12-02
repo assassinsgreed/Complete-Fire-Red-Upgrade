@@ -1474,6 +1474,7 @@ GiveQoLItemsFromStart:
     additem ITEM_POKE_VIAL 0x1
     additem ITEM_INFINITE_REPEL 0x1
     additem ITEM_ADM 0x1
+    additem ITEM_TIME_TUNER 0x1
     additem ITEM_MACH_BIKE 0x1
     additem ITEM_ITEMFINDER 0x1
     additem ITEM_POKE_CHIP_CHARM 0x1

@@ -82,6 +82,61 @@ SystemScript_DisableSurfTurboBoost:
 
 @;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 
+.equ VAR_TIME_TUNER, 0x40B6 @ 0 = real clock, 1-4 = Morning/Day/Evening/Night (TIME_TUNER_* in dns.h)
+.global EventScript_UseTimeTuner
+EventScript_UseTimeTuner:
+	lockall
+	compare VAR_TIME_TUNER 0x0
+	if notequal _goto TimeTuner_TurnOff
+	msgbox gText_TimeTuner_ChooseTime MSG_KEEPOPEN
+	multichoiceoption gText_TimeTuner_Morning 0
+	multichoiceoption gText_TimeTuner_Day 1
+	multichoiceoption gText_TimeTuner_Evening 2
+	multichoiceoption gText_TimeTuner_Night 3
+	multichoiceoption gText_TimeTuner_Cancel 4
+	multichoice 0x0 0x0 FIVE_MULTICHOICE_OPTIONS 0x0
+	switch LASTRESULT
+	case 0, TimeTuner_SetMorning
+	case 1, TimeTuner_SetDay
+	case 2, TimeTuner_SetEvening
+	case 3, TimeTuner_SetNight
+	closeonkeypress @ Cancel or B: 0x68 closes the open prompt immediately
+	goto TimeTuner_Release
+
+TimeTuner_SetMorning:
+	setvar VAR_TIME_TUNER 0x1
+	sound 0x4 @ SE_PC_ON
+	msgbox gText_TimeTuner_SetMorning MSG_NORMAL
+	goto TimeTuner_Release
+
+TimeTuner_SetDay:
+	setvar VAR_TIME_TUNER 0x2
+	sound 0x4 @ SE_PC_ON
+	msgbox gText_TimeTuner_SetDay MSG_NORMAL
+	goto TimeTuner_Release
+
+TimeTuner_SetEvening:
+	setvar VAR_TIME_TUNER 0x3
+	sound 0x4 @ SE_PC_ON
+	msgbox gText_TimeTuner_SetEvening MSG_NORMAL
+	goto TimeTuner_Release
+
+TimeTuner_SetNight:
+	setvar VAR_TIME_TUNER 0x4
+	sound 0x4 @ SE_PC_ON
+	msgbox gText_TimeTuner_SetNight MSG_NORMAL
+	goto TimeTuner_Release
+
+TimeTuner_TurnOff:
+	setvar VAR_TIME_TUNER 0x0
+	sound 0x3 @ SE_PC_OFF
+	msgbox gText_TimeTuner_TurnedOff MSG_NORMAL
+TimeTuner_Release:
+	releaseall
+	end
+
+@;@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+
 .global SystemScript_PartyMenuFromField
 SystemScript_PartyMenuFromField:
 	lockall

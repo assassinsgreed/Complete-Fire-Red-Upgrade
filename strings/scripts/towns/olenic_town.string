@@ -179,6 +179,9 @@ Infinite Repel
 #org @gText_OlenicLab_ToolDeveloper_ADMChoice
 ADM
 
+#org @gText_OlenicLab_ToolDeveloper_TimeTunerChoice
+Time Tuner
+
 #org @gText_OlenicLab_ToolDeveloper_ExitChoice
 Nothing for now
 
@@ -190,6 +193,9 @@ The Infinite Repel!\nYes, an amazing tool, indeed.\pThis tool behaves like any o
 
 #org @gText_OlenicLab_ToolDeveloper_ADMDescription
 The ADM!\nYes, an amazing tool, indeed.\pThe ADM, or Advanced Digging n'\nDiving Machine, was founded in the\lBorrius Region.\pQuite a mouthful, yes?\nLet's stick with ADM.\pThe ADM is an explorer's best\nfriend.\pBy leveraging inflatable Pok\emon, it\ncan replicate a Pok\emon's ability\lto use HM moves in the field.\pWhat does this mean for you?\pYou can use an HM without needing a\ncompatible Pok\emon, of course!\pThere is a catch, however. You must\nhave an HM in order to use it.
+
+#org @gText_OlenicLab_ToolDeveloper_TimeTunerDescription
+The Time Tuner!\nYes, an amazing tool, indeed.\pSome Pok\emon only appear, or only\nevolve, at certain times of day.\pWith this tool, you can change the\ntime of day to anything you\lchoose.\pUse it again to let time flow\nnormally once more.\pDon't worry - daily events continue\nto reset as usual when time is\llocked.
 
 #org @gText_OlenicLab_ToolDeveloper_CommentingOnToolCreation
 It feels so good to craft such a\nbeautiful tool.\pI have the urge to create even\nmore, in fact!

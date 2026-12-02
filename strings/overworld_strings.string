@@ -318,3 +318,36 @@ It won't work underwater.
 
 #org @gText_DowserTooDark
 It's too dark to read the display.
+
+#org @gText_TimeTuner_ChooseTime
+What would you like to lock the time\nof day to?
+
+#org @gText_TimeTuner_Morning
+Morning
+
+#org @gText_TimeTuner_Day
+Day
+
+#org @gText_TimeTuner_Evening
+Evening
+
+#org @gText_TimeTuner_Night
+Night
+
+#org @gText_TimeTuner_Cancel
+Cancel
+
+#org @gText_TimeTuner_SetMorning
+Time has been locked at morning.
+
+#org @gText_TimeTuner_SetDay
+Time has been locked at day.
+
+#org @gText_TimeTuner_SetEvening
+Time has been locked at evening.
+
+#org @gText_TimeTuner_SetNight
+Time has been locked at night.
+
+#org @gText_TimeTuner_TurnedOff
+The Time Tuner was switched off.\pTime is flowing normally again.

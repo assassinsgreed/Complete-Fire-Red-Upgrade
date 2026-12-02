@@ -3246,6 +3246,23 @@ void FieldUseFunc_PokeTool(u8 taskId)
 		DisplayItemMessageInCurrentContext(taskId, TRUE, 2, gText_PokeTool_FromKeyItems);
 }
 
+extern const u8 EventScript_UseTimeTuner[];
+
+static void Task_UseTimeTuner(u8 taskId)
+{
+	ScriptContext2_Enable();
+	ScriptContext1_SetupScript(EventScript_UseTimeTuner);
+	DestroyTask(taskId);
+}
+
+// The choice menu runs as a field script, so the Bag closes first in both the
+// Bag and registered-item contexts (SetUpItemUseOnFieldCallback handles data[3]).
+void FieldUseFunc_TimeTuner(u8 taskId)
+{
+	sItemUseOnFieldCB = Task_UseTimeTuner;
+	SetUpItemUseOnFieldCallback(taskId);
+}
+
 extern const u8 gText_UsedVar2WildStronger[];
 extern const u8 gText_UsedVar2WildWeaker[];
 static void Task_UseBlackWhiteFlute(u8 taskId);
