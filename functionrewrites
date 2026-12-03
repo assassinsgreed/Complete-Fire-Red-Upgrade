@@ -10,5 +10,8 @@ NewInitMovementNormal 0x080646FC 4 0
 NewStartRunningAnim 0x08064758 3 0
 NewUpdateMovementNormal 0x08064788 2 1
 
+##Following Pokemon draws on the player's layer while it's on stairs between floors
+NewEventObjectUpdateSubpriority 0x08068340 2 0
+
 ##Summary screen EV/IV Viewer Details button, when flag is enabled
 SummaryDrawBottomBarPrompt 0x08136DF0 1 0

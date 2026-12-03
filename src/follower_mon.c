@@ -65,6 +65,7 @@ extern void sp0AF_DismountBicyle(void);
 #define gEventObjectBaseOam_64x64 ((const struct OamData*) 0x83A3720)
 #define gEventObjectSpriteOamTables_32x32 ((const struct SubspriteTable*) 0x83A37F0)
 #define gEventObjectSpriteOamTables_64x64 ((const struct SubspriteTable*) 0x83A38D0)
+#define sElevationToSubspriteTableNum ((const u8*) 0x83A708C)
 
 //This file's functions:
 static struct Pokemon* GetFollowerMon(void);
@@ -535,6 +536,28 @@ void sp0AF_DismountBicycleAndRecallFollower(void)
 {
 	sp0AF_DismountBicyle();
 	MonFollower_Stow();
+}
+
+//Replaces the vanilla EventObjectUpdateSubpriority (0x8068340), which every object's sprite callback runs each frame.
+//Elevation 0 tiles (stairs between floors) keep an object's old elevation, so a follower a step behind on the
+//stairs stays on the old floor's OAM priority while the player is already on the new one. A 64x64 follower
+//overlaps the player, so it got drawn on the wrong side. On those tiles it borrows the player's elevation.
+void NewEventObjectUpdateSubpriority(struct EventObject* eventObj, struct Sprite* sprite)
+{
+	u8 elevation;
+
+	if (eventObj->fixedPriority)
+		return;
+
+	elevation = eventObj->previousElevation;
+	if (eventObj->currentElevation == 0 && IsMonFollowerActive() && eventObj == &gEventObjects[gFollowerState.objId])
+	{
+		elevation = gEventObjects[gPlayerAvatar->eventObjectId].previousElevation;
+		sprite->oam.priority = ZCoordToPriority(elevation);
+		sprite->subspriteTableNum = sElevationToSubspriteTableNum[elevation];
+	}
+
+	SetObjectSubpriorityByZCoord(elevation, sprite, 1);
 }
 
 //Replaces FldEff_UseFly's pointer in the Fly field effect script, which runs once the screen is back from the map
