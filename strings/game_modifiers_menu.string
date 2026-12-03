@@ -142,7 +142,7 @@ Battle Terrain
 Instant Friendship
 
 #org @gText_GameModifiersMenu_Name_PerfectWildIVs
-Perfect Wild IVs
+Perfect Wild & Gift IVs
 
 #org @gText_GameModifiersMenu_Name_EVIVViewer
 EV/IV Viewer
@@ -209,7 +209,7 @@ Battles start with the chosen terrain.\nAbilities can still override it.
 Pok\emon instantly reach max\nfriendship.
 
 #org @gText_GameModifiersMenu_Desc_PerfectWildIVs
-Wild Pok\emon have 31 IVs in every\nstat. Roamers are maxed when caught.
+Wild and gift Pok\emon have 31 IVs in\nevery stat; roamers maxed when caught.
 
 #org @gText_GameModifiersMenu_Desc_EVIVViewer
 Press [A_BUTTON] on a party Pok\emon's\nSummary screen to see its EVs and IVs.

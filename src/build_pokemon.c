@@ -4651,6 +4651,12 @@ u8 ScriptGiveMon(u16 species, u8 level, u16 item, unusedArg u32 unused1, unusedA
 		#endif
 	}
 
+	if (FlagGet(FLAG_PERFECT_WILD_IVS))
+	{
+		GiveMonXPerfectIVs(&mon, NUM_STATS);
+		CalculateMonStats(&mon);
+	}
+
 	HealMon(&mon);
 	sentToPc = GiveMonToPlayer(&mon);
 
