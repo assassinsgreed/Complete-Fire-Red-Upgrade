@@ -157,6 +157,9 @@ Low HP Music
 #org @gText_OptionsMenu_FollowerPokemon
 Following Pokemon
 
+#org @gText_OptionsMenu_InstantHMs
+Instant HMs
+
 #org @gText_OptionMenuBw_Desc_TextSpeed
 Choose how fast text appears in\nmessage boxes.
 
@@ -225,3 +228,6 @@ Play warning music when a Pok\emon\nis low on HP in battle.
 
 #org @gText_OptionMenuBw_Desc_FollowerPokemon
 Your lead Pok\emon follows you in\nthe overworld.
+
+#org @gText_OptionMenuBw_Desc_InstantHMs
+Use HMs in the field without any\nmessages or animations.

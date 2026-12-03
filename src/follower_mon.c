@@ -538,10 +538,15 @@ void sp0AF_DismountBicycleAndRecallFollower(void)
 }
 
 //Replaces FldEff_UseFly's pointer in the Fly field effect script, which runs once the screen is back from the map
+extern void TryMakeFlyOutInstant(void);
 bool8 FldEff_UseFlyAndStowFollower(void)
 {
+	bool8 ret;
+
 	MonFollower_Stow();
-	return FldEff_UseFly();
+	ret = FldEff_UseFly();
+	TryMakeFlyOutInstant();
+	return ret;
 }
 
 //Holds the player's [BUFFER1] while the follower's message borrows it. gStringVar1 is 32 bytes, exactly the

@@ -202,6 +202,9 @@ LinkNpcFix 0805efe4
 ## Following Pokemon - goes back in its ball when fly triggers
 FldEff_UseFlyAndStowFollower 081D98B9
 
+## Instant HMs option - Surf skips the pose and show-mon states
+FldEff_UseSurfInstantHMs 081D9807
+
 ## Copy Player Movement Types (0x35 - 0x38) - fix double step when the player bumps into a wall
 MovementType_CopyPlayer_Step1_Fixed 083A6388
 

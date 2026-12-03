@@ -1069,6 +1069,12 @@ static bool8 RockClimb_FieldMovePose(struct Task *task, struct EventObject *even
 {
 	if (!EventObjectIsMovementOverridden(eventObject) || EventObjectClearHeldMovementIfFinished(eventObject))
 	{
+		if (FlagGet(FLAG_OPTIONS_INSTANT_HMS))
+		{
+			task->tState = STATE_ROCK_CLIMB_JUMP_ON;
+			return TRUE;
+		}
+
 		SetPlayerAvatarFieldMove();
 		EventObjectSetHeldMovement(eventObject, MOVEMENT_ACTION_START_ANIM_IN_DIRECTION);
 		task->tState++;
@@ -1232,6 +1238,86 @@ bool8 IsRockClimbActive(void)
 #undef tDestX
 #undef tDestY
 #undef tMonId
+
+//Instant HMs: the vanilla Surf task is rerouted past its pose and show-mon states, Fly past show-mon only.
+//State numbers come from the FR 1.0 state tables @0x83CC154 (Surf) and @0x83CC178 (Fly).
+#define FldEff_UseSurf ((bool8 (*)(void)) (0x8086944 | 1))
+#define Task_SurfFieldEffect ((TaskFunc) (0x8086990 | 1))
+#define Task_FlyOut ((TaskFunc) (0x8086E40 | 1))
+#define SURF_STATE_POSE 1
+#define SURF_STATE_JUMP_ON_BLOB 3
+#define FLY_STATE_SHOW_MON 1
+#define FLY_STATE_BIRD_LEAVE_BALL 2
+
+static struct EventObject* GetPlayerObject(void)
+{
+	return &gEventObjects[gPlayerAvatar->eventObjectId];
+}
+
+static bool8 PlayerReadyForFieldMove(void)
+{
+	struct EventObject* player = GetPlayerObject();
+	return !EventObjectIsMovementOverridden(player) || EventObjectClearHeldMovementIfFinished(player);
+}
+
+static void Task_SurfInstant(u8 taskId)
+{
+	struct Task* task = &gTasks[taskId];
+
+	if (task->data[0] == SURF_STATE_POSE)
+	{
+		if (!PlayerReadyForFieldMove())
+			return;
+
+		task->data[0] = SURF_STATE_JUMP_ON_BLOB;
+		task->func = Task_SurfFieldEffect;
+	}
+
+	Task_SurfFieldEffect(taskId);
+}
+
+//Replaces FldEff_UseSurf's pointer in the Surf field effect script
+bool8 FldEff_UseSurfInstantHMs(void)
+{
+	bool8 ret = FldEff_UseSurf();
+
+	if (FlagGet(FLAG_OPTIONS_INSTANT_HMS))
+	{
+		u8 taskId = FindTaskIdByFunc(Task_SurfFieldEffect);
+		if (taskId != 0xFF)
+			gTasks[taskId].func = Task_SurfInstant;
+	}
+
+	return ret;
+}
+
+//Fly keeps its raised-ball pose and only skips the show-mon state
+static void Task_FlyOutInstant(u8 taskId)
+{
+	struct Task* task = &gTasks[taskId];
+
+	if (task->data[0] == FLY_STATE_SHOW_MON)
+	{
+		if (!EventObjectClearHeldMovementIfFinished(GetPlayerObject()))
+			return;
+
+		task->data[0] = FLY_STATE_BIRD_LEAVE_BALL;
+		task->func = Task_FlyOut;
+	}
+
+	Task_FlyOut(taskId);
+}
+
+//Called right after FldEff_UseFly has created its task
+void TryMakeFlyOutInstant(void)
+{
+	if (FlagGet(FLAG_OPTIONS_INSTANT_HMS))
+	{
+		u8 taskId = FindTaskIdByFunc(Task_FlyOut);
+		if (taskId != 0xFF)
+			gTasks[taskId].func = Task_FlyOutInstant;
+	}
+}
 
 //Scripts
 

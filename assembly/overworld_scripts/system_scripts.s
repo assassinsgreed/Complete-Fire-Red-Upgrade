@@ -459,6 +459,7 @@ showselectitems 6
 
 .equ FLAG_AUTO_HMS, 0x28 @ For Pokemon Amethyst, when hiding starter pokeballs (i.e. we always want auto HMs)
 .equ FLDEFF_USE_ROCK_CLIMB, 55
+.equ FLAG_OPTIONS_INSTANT_HMS, 0x957
 
 .global EventScript_UseRockClimb
 EventScript_UseRockClimb:
@@ -477,7 +478,10 @@ EventScript_UseRockClimb_Ask:
 	if equal _goto EventScript_RockClimbEnd
 
 EventScript_UseRockClimb_SkipAsk:
+	checkflag FLAG_OPTIONS_INSTANT_HMS
+	if SET _goto EventScript_UseRockClimb_SkipMsg
 	msgbox 0x81BDFD7 MSG_KEEPOPEN @;[BUFFER1] used [BUFFER2]!
+EventScript_UseRockClimb_SkipMsg:
 	setfieldeffectarg 0, 0x8004
 	goto EventScript_RockClimb
 
@@ -711,7 +715,10 @@ EventScript_UseSurf_CheckAnswer:
 	lockall
 
 EventScript_UseSurf_SkipAsk:
+	checkflag FLAG_OPTIONS_INSTANT_HMS
+	if SET _goto EventScript_UseSurf_SkipMsg
 	msgbox 0x81BDFD7 MSG_KEEPOPEN
+EventScript_UseSurf_SkipMsg:
 	lockall
 	setanimation 0x0 0x8004
 	doanimation 0x9

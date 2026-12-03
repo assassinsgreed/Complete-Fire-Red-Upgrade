@@ -56,6 +56,8 @@ EventScript_Common_Cut:
     special 0x10A @ Check if party Pokemon can learn Cut
     compare 0x8004 0x6
     IF equal _goto EventScript_Common_CutFillerText
+    checkflag 0x957 @ Instant HMs option
+    if SET _goto EventScript_Common_CutInstant
     setanimation 0x0 0x8004 @ Show Pokeball raising animation
     bufferpartypokemon 0x0 0x8004 @ Store first Pokemon compatible with Cut
     bufferattack 0x1 0xF @ Store Cut attack name
@@ -63,6 +65,12 @@ EventScript_Common_Cut:
     closeonkeypress
     doanimation 0x2
     waitstate
+    goto EventScript_Common_CutTree
+
+EventScript_Common_CutInstant:
+    sound 0x79 @ SE_CUT, normally played by the field effect
+
+EventScript_Common_CutTree:
     applymovement LASTTALKED m_CutTree
     waitmovement ALLEVENTS
     hidesprite LASTTALKED
@@ -80,6 +88,8 @@ EventScript_Common_RockSmash:
     special 0x10B @ Check if party Pokemon can learn Rock Smash
     compare 0x8004 0x6
     if equal _goto EventScript_Common_RockFillerText
+    checkflag 0x957 @ Instant HMs option
+    if SET _goto EventScript_Common_RockSmashInstant
     setanimation 0x0 0x8004 @ Show Pokeball raising animation
     bufferpartypokemon 0x0 0x8004 @ Store first Pokemon compatible with Rock Smash
     bufferattack 0x1 0xF9 @ Store Rock Smash attack name
@@ -87,6 +97,12 @@ EventScript_Common_RockSmash:
     closeonkeypress
     doanimation 0x25
     waitstate
+    goto EventScript_Common_SmashRock
+
+EventScript_Common_RockSmashInstant:
+    sound 0x7C @ SE_ROCK_SMASH, normally played by the field effect
+
+EventScript_Common_SmashRock:
     applymovement LASTTALKED m_SmashRock
     waitmovement ALLEVENTS
     hidesprite LASTTALKED
@@ -109,6 +125,8 @@ EventScript_Common_Strength:
     special 0x10C @ Check if party Pokemon can learn Strength
     compare 0x8004 0x6
     if equal _goto EventScript_Common_StrengthFillerText
+    checkflag 0x957 @ Instant HMs option
+    if SET _goto EventScript_Common_StrengthInstant
     setanimation 0x0 0x8004 @ Show Pokeball raising animation
     bufferpartypokemon 0x0 0x8004 @ Store first Pokemon compatible with Rock Smash
     bufferattack 0x1 0x46 @ Store Strength attack name
@@ -116,6 +134,12 @@ EventScript_Common_Strength:
     closeonkeypress
     doanimation 0x28
     waitstate
+    goto EventScript_Common_EnableStrength
+
+EventScript_Common_StrengthInstant:
+    sound 0xCF @ The boulder push SE (vanilla plays it at 0x805CE04), so the instant path isn't silent
+
+EventScript_Common_EnableStrength:
     setflag 0x805 @ Can now push boulders while on this map
     goto ReleaseAll
 
