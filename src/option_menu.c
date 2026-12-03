@@ -2,13 +2,17 @@
 #include "defines_battle.h"
 #include "../include/option_menu.h"
 #include "../include/battle_setup.h"
+#include "../include/decompress.h"
 #include "../include/event_data.h"
+#include "../include/gpu_regs.h"
+#include "../include/palette.h"
 #include "../include/pokemon.h"
 #include "../include/pokemon_storage_system.h"
 #include "../include/random.h"
 #include "../include/script.h"
 #include "../include/string_util.h"
 #include "../include/wild_encounter.h"
+#include "../include/window.h"
 #include "../include/constants/event_objects.h"
 #include "../include/constants/items.h"
 #include "../include/constants/maps.h"
@@ -33,6 +37,7 @@
 #include "../include/new/multi.h"
 #include "../include/new/pokemon_storage_system.h"
 #include "../include/new/util2.h"
+#include "../include/new/Vanilla_functions.h"
 #include "../include/text.h"
 #include "../include/overworld.h"
 #include "../include/tm_case.h"
@@ -58,7 +63,7 @@ u8 OptionMenu_ProcessInput(void);
 void BufferOptionMenuString(u8 selection);
 void OptionMenu_PickSwitchCancel(void);
 
-// Menu items
+// Menu items. A and B both save and close, so no page has a Cancel row.
 enum
 {
     MENUITEM_TEXTSPEED = 0,
@@ -67,7 +72,6 @@ enum
     MENUITEM_SOUND,
     MENUITEM_BUTTONMODE,
     MENUITEM_FRAMETYPE,
-    MENUITEM_CANCEL,
     MENUITEM_COUNT,
 };
 
@@ -79,7 +83,6 @@ enum
     MENUITEM_BALL_SHORTCUT,
     MENUITEM_NURSE_HEALING,
     MENUITEM_WILD_ENCOUNTERS,
-    MENUITEM_CANCEL_PAGE_2,
     MENUITEM_PAGE2_COUNT,
 };
 
@@ -91,7 +94,6 @@ enum
     MENUITEM_BATTLE_SPEED,
     MENUITEM_SIGN_BOX,
     MENUITEM_TEXT_COLOURS,
-    MENUITEM_CANCEL_PAGE_3,
     MENUITEM_PAGE3_COUNT,
 };
 
@@ -101,17 +103,70 @@ enum
     MENUITEM_SKIP_BATTLE_INTRO,
     MENUITEM_LOW_HEALTH_MUSIC,
     MENUITEM_FOLLOWER_POKEMON,
-    MENUITEM_CANCEL_PAGE_4,
     MENUITEM_PAGE4_COUNT,
 };
 
 #define OPTION_MENU_PAGE_COUNT 4
 
-// Window Ids
+// The bar tilemap has room for six rows between the header and the description box
+#define OPTION_MENU_MAX_ROWS 6
+
+// Layout, in pixels unless the name says tiles
+#define OPTION_ROW_HEIGHT       16
+#define OPTION_FIRST_ROW_Y      16
+#define OPTION_LABEL_X          8
+#define OPTION_VALUE_X          134
+#define OPTION_VALUE_END        230
+#define OPTION_CHOICE_GAP       10
+#define OPTION_DESC_X           12
+#define OPTION_DESC_Y           120
+#define OPTION_DESC_WIDTH       216
+#define OPTION_DESC_HEIGHT      32
+#define OPTION_FONT             2
+#define OPTION_BAR_SPLIT_TILE   15 // The arrow between the label and value halves; labels run up to ~111 px
+#define OPTION_A_ICON_TILE      22
+#define OPTION_B_ICON_TILE      24
+#define OPTION_SAVE_TEXT_X      208
+
+// BW bar tiles (sOptionMenuBwTiles)
+#define TILE_BLANK              0x00
+#define TILE_HEADER_TOP         0x01
+#define TILE_HEADER_BOTTOM      0x02
+#define TILE_ROW_TOP_LEFT       0x03 // Then light fill, arrow, dark fill, right cap
+#define TILE_ROW_BOTTOM_OFFSET  5    // Each bottom-half tile sits 5 after its top half
+#define TILE_FOOTER_LEFT        0x0D
+#define TILE_FOOTER_MIDDLE      0x0E
+#define TILE_FOOTER_RIGHT       0x0F
+#define TILE_BACKGROUND         0x10
+#define TILE_A_ICON_TOP         0x11
+#define TILE_A_ICON_BOTTOM      0x12
+#define TILE_B_ICON_BOTTOM      0x13
+#define TILE_B_ICON_TOP         0x14
+
+#define PAL_TEXT                5
+#define PAL_BAR                 10
+#define PAL_BAR_SELECTED        11
+#define PAL_FRAME               14
+
+#define FRAME_BASE_TILE         0x1A2
+
+// Text colour indices in PAL_TEXT
+#define TEXT_CYAN               1
+#define TEXT_WHITE              2
+#define TEXT_SHADOW             3
+#define TEXT_GREY               5
+#define TEXT_LIGHT_SHADOW       14
+
 enum
 {
-    WIN_TEXT_OPTION,
-    WIN_OPTIONS
+    BG_TEXT,
+    BG_BARS,
+    BG_FRAME,
+};
+
+enum
+{
+    WIN_TEXT,
 };
 
 struct OptionMenu
@@ -125,19 +180,18 @@ struct OptionMenu
     /*0x??*/ u16 option_secondPage[MENUITEM_PAGE2_COUNT];
     /*0x??*/ u16 option_thirdPage[MENUITEM_PAGE3_COUNT];
     /*0x??*/ u16 option_fourthPage[MENUITEM_PAGE4_COUNT];
+    /*0x??*/ u16 barTilemap[BG_SCREEN_SIZE / 2];
+    /*0x??*/ u16 frameTilemap[BG_SCREEN_SIZE / 2];
 };
 
 extern struct OptionMenu *sOptionMenuPtr;
+
 extern const u8 gText_TextSpeed[];
 extern const u8 gText_BattleScene[];
 extern const u8 gText_BattleStyle[];
 extern const u8 gText_Sound[];
 extern const u8 gText_ButtonMode[];
 extern const u8 gText_Frame[];
-extern const u8 gText_OptionMenuCancel[];
-extern const u8 gText_RButtonMode[];
-extern const u8 gText_BattleMusic[];
-extern const u8 gText_WildLevelScaling[];
 extern const u8 gText_OptionsMenu_AutoSortBag[];
 extern const u8 gText_OptionsMenu_GameDifficulty[];
 extern const u8 gText_OptionsMenu_LevelCaps[];
@@ -163,7 +217,6 @@ static const u8 *const sOptionMenuItemsNames[MENUITEM_COUNT] =
     [MENUITEM_SOUND]       = gText_Sound,
     [MENUITEM_BUTTONMODE]  = gText_ButtonMode,
     [MENUITEM_FRAMETYPE]   = gText_Frame,
-    [MENUITEM_CANCEL]      = gText_OptionMenuCancel,
 };
 static const u8 *const sOptionMenuItemsNames_SecondPage[MENUITEM_PAGE2_COUNT] =
 {
@@ -173,7 +226,6 @@ static const u8 *const sOptionMenuItemsNames_SecondPage[MENUITEM_PAGE2_COUNT] =
     [MENUITEM_BALL_SHORTCUT] = gText_OptionsMenu_BallShortcut,
     [MENUITEM_NURSE_HEALING] = gText_OptionsMenu_NurseHealing,
     [MENUITEM_WILD_ENCOUNTERS] = gText_OptionsMenu_PokemonSelection,
-    [MENUITEM_CANCEL_PAGE_2] = gText_OptionMenuCancel,
 };
 static const u8 *const sOptionMenuItemsNames_ThirdPage[MENUITEM_PAGE3_COUNT] =
 {
@@ -183,7 +235,6 @@ static const u8 *const sOptionMenuItemsNames_ThirdPage[MENUITEM_PAGE3_COUNT] =
     [MENUITEM_BATTLE_SPEED] = gText_OptionsMenu_BattleSpeed,
     [MENUITEM_SIGN_BOX] = gText_OptionsMenu_SignBox,
     [MENUITEM_TEXT_COLOURS] = gText_OptionsMenu_TextColours,
-    [MENUITEM_CANCEL_PAGE_3] = gText_OptionMenuCancel,
 };
 static const u8 *const sOptionMenuItemsNames_FourthPage[MENUITEM_PAGE4_COUNT] =
 {
@@ -191,7 +242,64 @@ static const u8 *const sOptionMenuItemsNames_FourthPage[MENUITEM_PAGE4_COUNT] =
     [MENUITEM_SKIP_BATTLE_INTRO] = gText_OptionsMenu_SkipBattleIntro,
     [MENUITEM_LOW_HEALTH_MUSIC] = gText_OptionsMenu_LowHealthMusic,
     [MENUITEM_FOLLOWER_POKEMON] = gText_OptionsMenu_FollowerPokemon,
-    [MENUITEM_CANCEL_PAGE_4] = gText_OptionMenuCancel,
+};
+
+extern const u8 gText_OptionMenuBw_Desc_TextSpeed[];
+extern const u8 gText_OptionMenuBw_Desc_BattleScene[];
+extern const u8 gText_OptionMenuBw_Desc_BattleStyle[];
+extern const u8 gText_OptionMenuBw_Desc_Sound[];
+extern const u8 gText_OptionMenuBw_Desc_ButtonMode[];
+extern const u8 gText_OptionMenuBw_Desc_Frame[];
+extern const u8 gText_OptionMenuBw_Desc_AutoSortBag[];
+extern const u8 gText_OptionMenuBw_Desc_SkipCutscenes[];
+extern const u8 gText_OptionMenuBw_Desc_SkipNicknaming[];
+extern const u8 gText_OptionMenuBw_Desc_BallShortcut[];
+extern const u8 gText_OptionMenuBw_Desc_NurseHealing[];
+extern const u8 gText_OptionMenuBw_Desc_PokemonSelection[];
+extern const u8 gText_OptionMenuBw_Desc_GameDifficulty[];
+extern const u8 gText_OptionMenuBw_Desc_LevelCaps[];
+extern const u8 gText_OptionMenuBw_Desc_OverworldSpeed[];
+extern const u8 gText_OptionMenuBw_Desc_BattleSpeed[];
+extern const u8 gText_OptionMenuBw_Desc_SignBox[];
+extern const u8 gText_OptionMenuBw_Desc_TextColours[];
+extern const u8 gText_OptionMenuBw_Desc_SpriteTints[];
+extern const u8 gText_OptionMenuBw_Desc_SkipBattleIntro[];
+extern const u8 gText_OptionMenuBw_Desc_LowHealthMusic[];
+extern const u8 gText_OptionMenuBw_Desc_FollowerPokemon[];
+
+static const u8 *const sOptionMenuDescriptions[MENUITEM_COUNT] =
+{
+    [MENUITEM_TEXTSPEED]   = gText_OptionMenuBw_Desc_TextSpeed,
+    [MENUITEM_BATTLESCENE] = gText_OptionMenuBw_Desc_BattleScene,
+    [MENUITEM_BATTLESTYLE] = gText_OptionMenuBw_Desc_BattleStyle,
+    [MENUITEM_SOUND]       = gText_OptionMenuBw_Desc_Sound,
+    [MENUITEM_BUTTONMODE]  = gText_OptionMenuBw_Desc_ButtonMode,
+    [MENUITEM_FRAMETYPE]   = gText_OptionMenuBw_Desc_Frame,
+};
+static const u8 *const sOptionMenuDescriptions_SecondPage[MENUITEM_PAGE2_COUNT] =
+{
+    [MENUITEM_AUTOSORTBAG] = gText_OptionMenuBw_Desc_AutoSortBag,
+    [MENUITEM_SKIP_CUTSCENES] = gText_OptionMenuBw_Desc_SkipCutscenes,
+    [MENUITEM_SKIP_NICKNAMING] = gText_OptionMenuBw_Desc_SkipNicknaming,
+    [MENUITEM_BALL_SHORTCUT] = gText_OptionMenuBw_Desc_BallShortcut,
+    [MENUITEM_NURSE_HEALING] = gText_OptionMenuBw_Desc_NurseHealing,
+    [MENUITEM_WILD_ENCOUNTERS] = gText_OptionMenuBw_Desc_PokemonSelection,
+};
+static const u8 *const sOptionMenuDescriptions_ThirdPage[MENUITEM_PAGE3_COUNT] =
+{
+    [MENUITEM_GAME_DIFFICULTY] = gText_OptionMenuBw_Desc_GameDifficulty,
+    [MENUITEM_LEVEL_CAPS] = gText_OptionMenuBw_Desc_LevelCaps,
+    [MENUITEM_OVERWORLD_SPEED] = gText_OptionMenuBw_Desc_OverworldSpeed,
+    [MENUITEM_BATTLE_SPEED] = gText_OptionMenuBw_Desc_BattleSpeed,
+    [MENUITEM_SIGN_BOX] = gText_OptionMenuBw_Desc_SignBox,
+    [MENUITEM_TEXT_COLOURS] = gText_OptionMenuBw_Desc_TextColours,
+};
+static const u8 *const sOptionMenuDescriptions_FourthPage[MENUITEM_PAGE4_COUNT] =
+{
+    [MENUITEM_SPRITE_TINTS] = gText_OptionMenuBw_Desc_SpriteTints,
+    [MENUITEM_SKIP_BATTLE_INTRO] = gText_OptionMenuBw_Desc_SkipBattleIntro,
+    [MENUITEM_LOW_HEALTH_MUSIC] = gText_OptionMenuBw_Desc_LowHealthMusic,
+    [MENUITEM_FOLLOWER_POKEMON] = gText_OptionMenuBw_Desc_FollowerPokemon,
 };
 
 extern const u8 gText_TextSpeedSlow[];
@@ -203,10 +311,8 @@ extern const u8 gText_BattleStyleShift[];
 extern const u8 gText_BattleStyleSet[];
 extern const u8 gText_SoundMono[];
 extern const u8 gText_SoundStereo[];
-extern const u8 gText_ButtonTypeHelp[];
-extern const u8 gText_ButtonTypeLR[];
+extern const u8 gText_OptionsMenu_ButtonMode_Default[];
 extern const u8 gText_ButtonTypeLEqualsA[];
-extern const u8 gText_MenuOption[];
 extern const u8 gText_FrameType[];
 extern const u8 gText_OptionsMenu_On[];
 extern const u8 gText_OptionsMenu_Off[];
@@ -240,13 +346,13 @@ extern const u8 gText_OptionsMenu_TextColours_BlackOnly[];
 
 static const u8 *const sTextSpeedOptions[] =
 {
-    gText_TextSpeedSlow, 
-    gText_TextSpeedMid, 
+    gText_TextSpeedSlow,
+    gText_TextSpeedMid,
     gText_TextSpeedFast
 };
 static const u8 *const sBattleSceneOptions[] =
 {
-    gText_BattleSceneOn, 
+    gText_BattleSceneOn,
     gText_BattleSceneOff
 };
 static const u8 *const sBattleStyleOptions[] =
@@ -256,13 +362,13 @@ static const u8 *const sBattleStyleOptions[] =
 };
 static const u8 *const sSoundOptions[] =
 {
-    gText_SoundMono, 
+    gText_SoundMono,
     gText_SoundStereo
 };
+// Only Default and L=A are offered; the menu row index is mapped to the saved mode on load/save
 static const u8 *const sButtonTypeOptions[] =
 {
-    gText_ButtonTypeHelp,
-	gText_ButtonTypeLR,
+    gText_OptionsMenu_ButtonMode_Default,
 	gText_ButtonTypeLEqualsA
 };
 
@@ -364,7 +470,6 @@ static const u8 *const *const sOptionMenuItemChoices[MENUITEM_COUNT] =
     [MENUITEM_SOUND]       = sSoundOptions,
     [MENUITEM_BUTTONMODE]  = sButtonTypeOptions,
     [MENUITEM_FRAMETYPE]   = NULL,
-    [MENUITEM_CANCEL]      = NULL,
 };
 static const u8 *const *const sOptionMenuItemChoices_SecondPage[MENUITEM_PAGE2_COUNT] =
 {
@@ -374,7 +479,6 @@ static const u8 *const *const sOptionMenuItemChoices_SecondPage[MENUITEM_PAGE2_C
     [MENUITEM_BALL_SHORTCUT] = sBallShortcutOptions,
     [MENUITEM_NURSE_HEALING] = sNurseHealingOptions,
     [MENUITEM_WILD_ENCOUNTERS] = sWildEncountersOptions,
-    [MENUITEM_CANCEL_PAGE_2] = NULL,
 };
 static const u8 *const *const sOptionMenuItemChoices_ThirdPage[MENUITEM_PAGE3_COUNT] =
 {
@@ -384,7 +488,6 @@ static const u8 *const *const sOptionMenuItemChoices_ThirdPage[MENUITEM_PAGE3_CO
     [MENUITEM_BATTLE_SPEED] = sBattleSpeedOptions,
     [MENUITEM_SIGN_BOX] = sSignBoxOptions,
     [MENUITEM_TEXT_COLOURS] = sTextColoursOptions,
-    [MENUITEM_CANCEL_PAGE_3] = NULL,
 };
 static const u8 *const *const sOptionMenuItemChoices_FourthPage[MENUITEM_PAGE4_COUNT] =
 {
@@ -392,14 +495,119 @@ static const u8 *const *const sOptionMenuItemChoices_FourthPage[MENUITEM_PAGE4_C
     [MENUITEM_SKIP_BATTLE_INTRO] = sSkipBattleIntroOptions,
     [MENUITEM_LOW_HEALTH_MUSIC] = sLowHealthMusicOptions,
     [MENUITEM_FOLLOWER_POKEMON] = sFollowerPokemonOptions,
-    [MENUITEM_CANCEL_PAGE_4] = NULL,
 };
 
-// # of choices per option, not counting cancel
-static const u16 sOptionMenuItemCounts[MENUITEM_COUNT] = {3, 2, 2, 2, 3, 10, 0};
-static const u16 sOptionMenuItemCounts_SecondPage[MENUITEM_PAGE2_COUNT] = {4, 2, 2, 2, 2, 2, 0};
-static const u16 sOptionMenuItemCounts_ThirdPage[MENUITEM_PAGE3_COUNT] = {3, 3, OPTIONS_OVERWORLD_SPEED_COUNT, OPTIONS_BATTLE_SPEED_COUNT, 2, 2, 0};
-static const u16 sOptionMenuItemCounts_FourthPage[MENUITEM_PAGE4_COUNT] = {2, 2, 2, 2, 0};
+// # of choices per option
+static const u16 sOptionMenuItemCounts[MENUITEM_COUNT] = {3, 2, 2, 2, 2, 10};
+static const u16 sOptionMenuItemCounts_SecondPage[MENUITEM_PAGE2_COUNT] = {4, 2, 2, 2, 2, 2};
+static const u16 sOptionMenuItemCounts_ThirdPage[MENUITEM_PAGE3_COUNT] = {3, 3, OPTIONS_OVERWORLD_SPEED_COUNT, OPTIONS_BATTLE_SPEED_COUNT, 2, 2};
+static const u16 sOptionMenuItemCounts_FourthPage[MENUITEM_PAGE4_COUNT] = {2, 2, 2, 2};
+
+static const struct BgTemplate sOptionMenuBgTemplates[] =
+{
+    {
+        .bg = BG_TEXT,
+        .charBaseIndex = 1,
+        .mapBaseIndex = 31,
+        .screenSize = 0,
+        .paletteMode = 0,
+        .priority = 0,
+        .baseTile = 0,
+    },
+    {
+        .bg = BG_BARS,
+        .charBaseIndex = 0,
+        .mapBaseIndex = 30,
+        .screenSize = 0,
+        .paletteMode = 0,
+        .priority = 2,
+        .baseTile = 0,
+    },
+    {
+        .bg = BG_FRAME,
+        .charBaseIndex = 0, // Shares the bar tiles' block; the frame loads at FRAME_BASE_TILE
+        .mapBaseIndex = 29,
+        .screenSize = 0,
+        .paletteMode = 0,
+        .priority = 1,
+        .baseTile = 0,
+    },
+};
+
+static const struct WindowTemplate sOptionMenuWinTemplates[] __attribute__((aligned(4))) =
+{
+    [WIN_TEXT] =
+    {
+        .bg = BG_TEXT,
+        .tilemapLeft = 0,
+        .tilemapTop = 0,
+        .width = 30,
+        .height = 20,
+        .paletteNum = PAL_TEXT,
+        .baseBlock = 0,
+    },
+    DUMMY_WIN_TEMPLATE,
+};
+
+// BW-style option menu art from Shiny-Miner/FR-OptionMenu (Compumax)
+static const u32 sOptionMenuBwTiles[] =
+{
+    0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, 0x00000000, // 0x00
+    0x11111111, 0x11111111, 0x11111111, 0x11111111, 0x11111111, 0x11111111, 0x22222222, 0x22222222, // 0x01
+    0x33333333, 0x44444444, 0x55555555, 0x66666666, 0xBBBBBBBB, 0xBBBBBBBB, 0xAAAAAAAA, 0x33333333, // 0x02
+    0xDDDD3333, 0xEEEFD333, 0xDDDEFD33, 0xAAADED33, 0xAAADED33, 0xAAADED33, 0xAAADED33, 0xAAADED33, // 0x03
+    0xDDDDDDDD, 0xEEEEEEEE, 0xDDDDDDDD, 0xAAAAAAAA, 0xAAAAAAAA, 0xAAAAAAAA, 0xAAAAAAAA, 0xAAAAAAAA, // 0x04
+    0xDDDDDDDD, 0xEEEEEEEE, 0xDDDDDDDD, 0xCCCCBAAA, 0xCCCCAAAA, 0xCCCBAAAA, 0xCCCAAAAA, 0xCCBAAAAA, // 0x05
+    0xDDDDDDDD, 0xEEEEEEEE, 0xDDDDDDDD, 0xCCCCCCCC, 0xCCCCCCCC, 0xCCCCCCCC, 0xCCCCCCCC, 0xCCCCCCCC, // 0x06
+    0x333DDDDD, 0x33DFEEEE, 0x3DFEDDDD, 0x3DEDCCCC, 0x3DEDCCCC, 0x3DEDCCCC, 0x3DEDCCCC, 0x3DEDCCCC, // 0x07
+    0xAAADED33, 0xAAADED33, 0xAAADED33, 0xAAADED33, 0xAAADED33, 0xAAADED33, 0xDDDEFD33, 0xEEEFD333, // 0x08
+    0xAAAAAAAA, 0xAAAAAAAA, 0xAAAAAAAA, 0xAAAAAAAA, 0xAAAAAAAA, 0xAAAAAAAA, 0xDDDDDDDD, 0xEEEEEEEE, // 0x09
+    0xCBAAAAAA, 0xCCBAAAAA, 0xCCCAAAAA, 0xCCCBAAAA, 0xCCCCAAAA, 0xCCCCBAAA, 0xDDDDDDDD, 0xEEEEEEEE, // 0x0A
+    0xCCCCCCCC, 0xCCCCCCCC, 0xCCCCCCCC, 0xCCCCCCCC, 0xCCCCCCCC, 0xCCCCCCCC, 0xDDDDDDDD, 0xEEEEEEEE, // 0x0B
+    0x3DEDCCCC, 0x3DEDCCCC, 0x3DEDCCCC, 0x3DEDCCCC, 0x3DEDCCCC, 0x3DEDCCCC, 0x3DFEDDDD, 0x33DFEEEE, // 0x0C
+    0xDDDD3333, 0x33333333, 0x33333333, 0x33333333, 0x33333333, 0x33333333, 0x33333333, 0x33333333, // 0x0D
+    0xDDDDDDDD, 0x33333333, 0x33333333, 0x33333333, 0x33333333, 0x33333333, 0x33333333, 0x33333333, // 0x0E
+    0x333DDDDD, 0x33333333, 0x33333333, 0x33333333, 0x33333333, 0x33333333, 0x33333333, 0x33333333, // 0x0F
+    0x33333333, 0x33333333, 0x33333333, 0x33333333, 0x33333333, 0x33333333, 0x33333333, 0x33333333, // 0x10
+    0x11111111, 0x11111111, 0x11111111, 0x11111111, 0x17999991, 0x79997999, 0x79979799, 0x79979799, // 0x11
+    0x79977799, 0x79979799, 0x57999997, 0x66777776, 0xBBBBBBBB, 0xBBBBBBBB, 0xAAAAAAAA, 0x33333333, // 0x12
+    0x79979799, 0x79987799, 0x57999997, 0x66777776, 0xBBBBBBBB, 0xBBBBBBBB, 0xAAAAAAAA, 0x33333333, // 0x13
+    0x11111111, 0x11111111, 0x11111111, 0x11111111, 0x17999991, 0x79987799, 0x79979799, 0x79987799, // 0x14
+};
+
+static const u16 sOptionMenuBwTextPal[16] =
+{
+    RGB(0, 0, 0), RGB(8, 27, 28), RGB(31, 31, 31), RGB(10, 10, 11),
+    RGB(12, 12, 12), RGB(13, 14, 13), RGB(0, 0, 0), RGB(0, 0, 0),
+    RGB(0, 0, 0), RGB(0, 0, 0), RGB(0, 0, 0), RGB(0, 0, 0),
+    RGB(0, 0, 0), RGB(0, 0, 0), RGB(26, 26, 25), RGB(0, 0, 0),
+};
+
+// 7-9 only colour the A/B icons; brightened from the source art's dim grey badge
+static const u16 sOptionMenuBwBarPal[16] =
+{
+    RGB(0, 0, 0), RGB(1, 1, 1), RGB(2, 2, 2), RGB(3, 3, 3),
+    RGB(4, 4, 4), RGB(5, 5, 5), RGB(6, 6, 6), RGB(6, 6, 7),
+    RGB(18, 18, 19), RGB(29, 29, 29), RGB(9, 10, 10), RGB(7, 8, 8),
+    RGB(5, 6, 6), RGB(5, 5, 7), RGB(12, 22, 22), RGB(8, 15, 16),
+};
+
+static const u16 sOptionMenuBwBarSelectedPal[16] =
+{
+    RGB(0, 0, 0), RGB(1, 1, 1), RGB(2, 2, 2), RGB(3, 3, 3),
+    RGB(4, 4, 4), RGB(5, 5, 5), RGB(6, 6, 6), RGB(7, 7, 7),
+    RGB(8, 8, 8), RGB(9, 9, 9), RGB(11, 14, 17), RGB(8, 11, 14),
+    RGB(6, 9, 12), RGB(9, 12, 15), RGB(27, 31, 31), RGB(13, 23, 25),
+};
+
+static const u8 sTextColor_Label[]      = {TEXT_COLOR_TRANSPARENT, TEXT_CYAN,  TEXT_SHADOW};
+static const u8 sTextColor_Header[]     = {TEXT_COLOR_TRANSPARENT, TEXT_WHITE, TEXT_SHADOW};
+static const u8 sTextColor_Chosen[]     = {TEXT_COLOR_TRANSPARENT, TEXT_CYAN,  TEXT_SHADOW};
+static const u8 sTextColor_NotChosen[]  = {TEXT_COLOR_TRANSPARENT, TEXT_GREY,  TEXT_SHADOW};
+static const u8 sTextColor_Description[] = {TEXT_COLOR_TRANSPARENT, TEXT_GREY, TEXT_LIGHT_SHADOW};
+
+static const u8 sText_ArrowLeft[]  = {0x7B, EOS};
+static const u8 sText_ArrowRight[] = {0x7C, EOS};
 
 static u16 *GetPageOptions(u8 page)
 {
@@ -420,6 +628,17 @@ static const u8 *const *GetPageItemNames(u8 page)
         case 2:  return sOptionMenuItemsNames_ThirdPage;
         case 3:  return sOptionMenuItemsNames_FourthPage;
         default: return sOptionMenuItemsNames;
+    }
+}
+
+static const u8 *const *GetPageDescriptions(u8 page)
+{
+    switch (page)
+    {
+        case 1:  return sOptionMenuDescriptions_SecondPage;
+        case 2:  return sOptionMenuDescriptions_ThirdPage;
+        case 3:  return sOptionMenuDescriptions_FourthPage;
+        default: return sOptionMenuDescriptions;
     }
 }
 
@@ -445,7 +664,7 @@ static const u16 *GetPageItemCounts(u8 page)
     }
 }
 
-static u8 GetPageItemCount(u8 page) // Rows on the page, including cancel
+static u8 GetPageItemCount(u8 page)
 {
     switch (page)
     {
@@ -470,10 +689,24 @@ static u8 GetPageVisualRow(u8 page, u8 menuItem) // Rows below a hidden one move
     return menuItem;
 }
 
+static u8 GetPageVisibleRowCount(u8 page)
+{
+    u8 count = GetPageItemCount(page);
+
+    if (page == 1 && !FlagGet(FLAG_DIVERGENT_WILD_ENCOUNTERS_OPTION_SHOWN))
+        count--;
+    return count;
+}
+
+static u8 GetRowTextY(u8 visualRow)
+{
+    return OPTION_FIRST_ROW_Y + visualRow * OPTION_ROW_HEIGHT + 1;
+}
+
 void CB2_OptionsMenuFromStartMenu(void)
 {
     u8 i;
-    
+
     if (gMain.savedCallback == NULL)
         gMain.savedCallback = CB2_ReturnToFieldWithOpenMenu;
     sOptionMenuPtr = AllocZeroed(sizeof(struct OptionMenu));
@@ -485,7 +718,7 @@ void CB2_OptionsMenuFromStartMenu(void)
     sOptionMenuPtr->option[MENUITEM_BATTLESCENE] = gSaveBlock2->optionsBattleSceneOff;
     sOptionMenuPtr->option[MENUITEM_BATTLESTYLE] = gSaveBlock2->optionsBattleStyle;
     sOptionMenuPtr->option[MENUITEM_SOUND] = gSaveBlock2->optionsSound;
-    sOptionMenuPtr->option[MENUITEM_BUTTONMODE] = gSaveBlock2->optionsButtonMode;
+    sOptionMenuPtr->option[MENUITEM_BUTTONMODE] = (gSaveBlock2->optionsButtonMode == OPTIONS_BUTTON_MODE_L_EQUALS_A) ? 1 : 0;
     sOptionMenuPtr->option[MENUITEM_FRAMETYPE] = gSaveBlock2->optionsWindowFrameType;
     sOptionMenuPtr->option_secondPage[MENUITEM_AUTOSORTBAG] = VarGet(VAR_AUTO_SORT_BAG);
     sOptionMenuPtr->option_secondPage[MENUITEM_SKIP_CUTSCENES] = FlagGet(FLAG_SKIP_CUTSCENES) ? 1 : 0;
@@ -510,8 +743,8 @@ void CB2_OptionsMenuFromStartMenu(void)
 
     VarSet(VAR_TEMP_2, VarGet(VAR_LEVEL_CAPS));
     FlagGet(FLAG_DIVERGENT_WILD_ENCOUNTERS) ? FlagSet(FLAG_TEMP_C) : FlagClear(FLAG_TEMP_C);
-    
-    for (i = 0; i < MENUITEM_COUNT - 1; i++)
+
+    for (i = 0; i < MENUITEM_COUNT; i++)
     {
         if (sOptionMenuPtr->option[i] > (sOptionMenuItemCounts[i]) - 1)
             sOptionMenuPtr->option[i] = 0;
@@ -519,9 +752,125 @@ void CB2_OptionsMenuFromStartMenu(void)
     SetMainCallback2(CB2_OptionMenu);
 }
 
-void Task_OptionMenu(u8 taskId)
+static void InitOptionMenuBwBg(void)
+{
+    DmaClearLarge16(3, (void *)VRAM, VRAM_SIZE, 0x1000);
+    DmaClear32(3, (void *)OAM, OAM_SIZE);
+    DmaClear16(3, (void *)PLTT, PLTT_SIZE);
+    SetGpuReg(REG_OFFSET_DISPCNT, 0);
+    ResetBgsAndClearDma3BusyFlags(0);
+    InitBgsFromTemplates(0, sOptionMenuBgTemplates, NELEMS(sOptionMenuBgTemplates));
+    SetBgTilemapBuffer(BG_BARS, sOptionMenuPtr->barTilemap);
+    SetBgTilemapBuffer(BG_FRAME, sOptionMenuPtr->frameTilemap);
+    ChangeBgX(BG_TEXT, 0, 0);
+    ChangeBgY(BG_TEXT, 0, 0);
+    ChangeBgX(BG_BARS, 0, 0);
+    ChangeBgY(BG_BARS, 0, 0);
+    ChangeBgX(BG_FRAME, 0, 0);
+    ChangeBgY(BG_FRAME, 0, 0);
+    InitWindows(sOptionMenuWinTemplates);
+    DeactivateAllTextPrinters();
+    SetGpuReg(REG_OFFSET_WIN0H, 0);
+    SetGpuReg(REG_OFFSET_WIN0V, 0);
+    SetGpuReg(REG_OFFSET_WININ, 0);
+    SetGpuReg(REG_OFFSET_WINOUT, 0);
+    SetGpuReg(REG_OFFSET_BLDCNT, 0);
+    SetGpuReg(REG_OFFSET_BLDALPHA, 0);
+    SetGpuReg(REG_OFFSET_BLDY, 0);
+    SetGpuReg(REG_OFFSET_DISPCNT, DISPCNT_OBJ_ON | DISPCNT_OBJ_1D_MAP);
+    ShowBg(BG_TEXT);
+    ShowBg(BG_BARS);
+    ShowBg(BG_FRAME);
+}
+
+static void LoadOptionMenuFrameGfx(u8 frameType)
+{
+    LoadBgTiles(BG_FRAME, GetUserFrameGraphicsInfo(frameType)->tiles, 0x120, FRAME_BASE_TILE);
+    LoadPalette(GetUserFrameGraphicsInfo(frameType)->palette, PAL_FRAME * 0x10, 0x20);
+}
+
+// The selected row is the same tiles in the brighter palette
+static void DrawOptionMenuBars(void)
+{
+    u8 page = sOptionMenuPtr->page;
+    u8 rows = GetPageVisibleRowCount(page);
+    u8 selected = GetPageVisualRow(page, sOptionMenuPtr->cursorPos);
+    u8 i, half, y, pal;
+    u16 tile;
+
+    FillBgTilemapBufferRect(BG_BARS, TILE_HEADER_TOP, 0, 0, 30, 1, PAL_BAR);
+    FillBgTilemapBufferRect(BG_BARS, TILE_HEADER_BOTTOM, 0, 1, 30, 1, PAL_BAR);
+    FillBgTilemapBufferRect(BG_BARS, TILE_A_ICON_TOP, OPTION_A_ICON_TILE, 0, 1, 1, PAL_BAR);
+    FillBgTilemapBufferRect(BG_BARS, TILE_A_ICON_BOTTOM, OPTION_A_ICON_TILE, 1, 1, 1, PAL_BAR);
+    FillBgTilemapBufferRect(BG_BARS, TILE_B_ICON_TOP, OPTION_B_ICON_TILE, 0, 1, 1, PAL_BAR);
+    FillBgTilemapBufferRect(BG_BARS, TILE_B_ICON_BOTTOM, OPTION_B_ICON_TILE, 1, 1, 1, PAL_BAR);
+
+    for (i = 0; i < OPTION_MENU_MAX_ROWS; i++)
+    {
+        for (half = 0; half < 2; half++)
+        {
+            y = 2 + i * 2 + half;
+            if (i >= rows)
+            {
+                FillBgTilemapBufferRect(BG_BARS, TILE_BACKGROUND, 0, y, 30, 1, PAL_BAR);
+                continue;
+            }
+
+            pal = (i == selected) ? PAL_BAR_SELECTED : PAL_BAR;
+            tile = TILE_ROW_TOP_LEFT + half * TILE_ROW_BOTTOM_OFFSET;
+            FillBgTilemapBufferRect(BG_BARS, tile + 0, 0, y, 1, 1, pal);
+            FillBgTilemapBufferRect(BG_BARS, tile + 1, 1, y, OPTION_BAR_SPLIT_TILE - 1, 1, pal);
+            FillBgTilemapBufferRect(BG_BARS, tile + 2, OPTION_BAR_SPLIT_TILE, y, 1, 1, pal);
+            FillBgTilemapBufferRect(BG_BARS, tile + 3, OPTION_BAR_SPLIT_TILE + 1, y, 28 - OPTION_BAR_SPLIT_TILE, 1, pal);
+            FillBgTilemapBufferRect(BG_BARS, tile + 4, 29, y, 1, 1, pal);
+        }
+    }
+
+    FillBgTilemapBufferRect(BG_BARS, TILE_FOOTER_LEFT, 0, 14, 1, 1, PAL_BAR);
+    FillBgTilemapBufferRect(BG_BARS, TILE_FOOTER_MIDDLE, 1, 14, 28, 1, PAL_BAR);
+    FillBgTilemapBufferRect(BG_BARS, TILE_FOOTER_RIGHT, 29, 14, 1, 1, PAL_BAR);
+    FillBgTilemapBufferRect(BG_BARS, TILE_BACKGROUND, 0, 15, 30, 5, PAL_BAR);
+    CopyBgTilemapBufferToVram(BG_BARS);
+}
+
+static void DrawOptionMenuDescriptionFrame(void)
+{
+    FillBgTilemapBufferRect(BG_FRAME, FRAME_BASE_TILE + 0, 0, 14, 1, 1, PAL_FRAME);
+    FillBgTilemapBufferRect(BG_FRAME, FRAME_BASE_TILE + 1, 1, 14, 28, 1, PAL_FRAME);
+    FillBgTilemapBufferRect(BG_FRAME, FRAME_BASE_TILE + 2, 29, 14, 1, 1, PAL_FRAME);
+    FillBgTilemapBufferRect(BG_FRAME, FRAME_BASE_TILE + 3, 0, 15, 1, 4, PAL_FRAME);
+    FillBgTilemapBufferRect(BG_FRAME, FRAME_BASE_TILE + 4, 1, 15, 28, 4, PAL_FRAME);
+    FillBgTilemapBufferRect(BG_FRAME, FRAME_BASE_TILE + 5, 29, 15, 1, 4, PAL_FRAME);
+    FillBgTilemapBufferRect(BG_FRAME, FRAME_BASE_TILE + 6, 0, 19, 1, 1, PAL_FRAME);
+    FillBgTilemapBufferRect(BG_FRAME, FRAME_BASE_TILE + 7, 1, 19, 28, 1, PAL_FRAME);
+    FillBgTilemapBufferRect(BG_FRAME, FRAME_BASE_TILE + 8, 29, 19, 1, 1, PAL_FRAME);
+    CopyBgTilemapBufferToVram(BG_FRAME);
+}
+
+static void DrawOptionMenuDescription(void)
+{
+    u8 page = sOptionMenuPtr->page;
+
+    FillWindowPixelRect(WIN_TEXT, PIXEL_FILL(0), OPTION_DESC_X, OPTION_DESC_Y, OPTION_DESC_WIDTH, OPTION_DESC_HEIGHT);
+    AddTextPrinterParameterized3(WIN_TEXT, OPTION_FONT, OPTION_DESC_X, OPTION_DESC_Y, sTextColor_Description, -1,
+                                 GetPageDescriptions(page)[sOptionMenuPtr->cursorPos]);
+}
+
+static void RedrawOptionMenuPage(void)
 {
     u8 i;
+
+    LoadOptionMenuItemNames();
+    for (i = 0; i < GetPageItemCount(sOptionMenuPtr->page); i++)
+        BufferOptionMenuString(i);
+    DrawOptionMenuDescription();
+    OptionMenu_PickSwitchCancel();
+    DrawOptionMenuBars();
+    CopyWindowToVram(WIN_TEXT, COPYWIN_GFX);
+}
+
+void Task_OptionMenu(u8 taskId)
+{
     switch (sOptionMenuPtr->loadState)
     {
     case 0:
@@ -545,23 +894,22 @@ void Task_OptionMenu(u8 taskId)
             sOptionMenuPtr->loadState++;
             break;
         case 2:
-            LoadBgTiles(1, GetUserFrameGraphicsInfo(sOptionMenuPtr->option[MENUITEM_FRAMETYPE])->tiles, 0x120, 0x1AA);
-            LoadPalette(GetUserFrameGraphicsInfo(sOptionMenuPtr->option[MENUITEM_FRAMETYPE])->palette, 0x20, 0x20);
+            LoadOptionMenuFrameGfx(sOptionMenuPtr->option[MENUITEM_FRAMETYPE]);
             BufferOptionMenuString(sOptionMenuPtr->cursorPos);
+            CopyWindowToVram(WIN_TEXT, COPYWIN_GFX);
             break;
         case 3:
-            UpdateSettingSelectionDisplay(GetPageVisualRow(sOptionMenuPtr->page, sOptionMenuPtr->cursorPos));
+            DrawOptionMenuBars();
+            DrawOptionMenuDescription();
+            CopyWindowToVram(WIN_TEXT, COPYWIN_GFX);
             break;
         case 4:
             BufferOptionMenuString(sOptionMenuPtr->cursorPos);
+            CopyWindowToVram(WIN_TEXT, COPYWIN_GFX);
             break;
         case 5: // The page changed, so redraw whichever one is now current
-            LoadOptionMenuItemNames();
-            for (i = 0; i < GetPageItemCount(sOptionMenuPtr->page); i++)
-                BufferOptionMenuString(i);
             sOptionMenuPtr->cursorPos = 0;
-            UpdateSettingSelectionDisplay(sOptionMenuPtr->cursorPos);
-            OptionMenu_PickSwitchCancel();
+            RedrawOptionMenuPage();
             break;
         }
         break;
@@ -592,7 +940,7 @@ void CloseAndSaveOptionMenu(u8 taskId)
     gSaveBlock2->optionsBattleSceneOff = sOptionMenuPtr->option[MENUITEM_BATTLESCENE];
     gSaveBlock2->optionsBattleStyle = sOptionMenuPtr->option[MENUITEM_BATTLESTYLE];
     gSaveBlock2->optionsSound = sOptionMenuPtr->option[MENUITEM_SOUND];
-    gSaveBlock2->optionsButtonMode = sOptionMenuPtr->option[MENUITEM_BUTTONMODE];
+    gSaveBlock2->optionsButtonMode = sOptionMenuPtr->option[MENUITEM_BUTTONMODE] ? OPTIONS_BUTTON_MODE_L_EQUALS_A : OPTIONS_BUTTON_MODE_AUTO_RUN;
     gSaveBlock2->optionsWindowFrameType = sOptionMenuPtr->option[MENUITEM_FRAMETYPE];
     VarSet(VAR_AUTO_SORT_BAG, sOptionMenuPtr->option_secondPage[MENUITEM_AUTOSORTBAG]);
     VarSet(VAR_DIFFICULTY_SETTING, sOptionMenuPtr->option_thirdPage[MENUITEM_GAME_DIFFICULTY]);
@@ -673,7 +1021,7 @@ void CloseAndSaveOptionMenu(u8 taskId)
 
                 }
             }
-            
+
         /*
             Beedrillnite, Aggronite, Cameruptite, Altarianite, and Audinite are Divergent-only and are hidden in
             overworld.c, so they are hidden in historic saves in standard mode
@@ -691,7 +1039,7 @@ void CloseAndSaveOptionMenu(u8 taskId)
         // Only restore Gyaradosite/Gengarite when Pluto HQ is completed
         if (VarGet(VAR_MAP_SCENE_PLUTO_HQ_EVENTS) >= 4) // Pluto HQ complete
             FlagClear(FLAG_HIDE_PLUTO_HQ_GYARADOSITE_OR_GENGARITE);
-        
+
         // Held Items & Key Items
         FlagClear(FLAG_HIDE_ROUTE_7_STICK_OR_SACHET);
         FlagClear(FLAG_HIDE_ROUTE11_NORTH_REAPER_CLOTH_OR_DUBIOUS_DISC);
@@ -718,21 +1066,21 @@ void CloseAndSaveOptionMenu(u8 taskId)
     }
 
     SetPokemonCryStereo(gSaveBlock2->optionsSound);
-    FREE_AND_SET_NULL(sOptionMenuPtr);    
-    DestroyTask(taskId);  
+    FREE_AND_SET_NULL(sOptionMenuPtr);
+    DestroyTask(taskId);
 }
 
 void CB2_OptionMenu(void)
-{  
+{
     u8 i, state;
-    state = sOptionMenuPtr->state;    
+    state = sOptionMenuPtr->state;
     switch (state)
     {
     case 0:
         OptionMenu_InitCallbacks();
         break;
     case 1:
-        InitOptionMenuBg();
+        InitOptionMenuBwBg();
         break;
     case 2:
         OptionMenu_ResetSpriteData();
@@ -742,10 +1090,10 @@ void CB2_OptionMenu(void)
             return;
         break;
     case 4:
-        PrintOptionMenuHeader();
+        DrawOptionMenuDescriptionFrame();
         break;
     case 5:
-        DrawOptionMenuBg();
+        DrawOptionMenuBars();
         break;
     case 6:
         LoadOptionMenuItemNames();
@@ -755,10 +1103,12 @@ void CB2_OptionMenu(void)
             BufferOptionMenuString(i);
         break;
     case 8:
-        UpdateSettingSelectionDisplay(sOptionMenuPtr->cursorPos);
+        DrawOptionMenuDescription();
         break;
     case 9:
         OptionMenu_PickSwitchCancel();
+        PutWindowTilemap(WIN_TEXT);
+        CopyWindowToVram(WIN_TEXT, COPYWIN_BOTH);
         break;
     default:
         SetOptionMenuTask();
@@ -767,42 +1117,62 @@ void CB2_OptionMenu(void)
     sOptionMenuPtr->state++;
 }
 
-static const u8 sOptionMenuPickSwitchCancelTextColor[] = {TEXT_DYNAMIC_COLOR_6, TEXT_COLOR_WHITE, TEXT_COLOR_DARK_GREY};
-static const u8 sOptionMenuTextColor[] = {TEXT_COLOR_TRANSPARENT, TEXT_COLOR_LIGHT_RED, TEXT_COLOR_RED};
+static void PrintOptionChoice(const u8 *text, u8 x, u8 y, bool8 chosen)
+{
+    AddTextPrinterParameterized3(WIN_TEXT, OPTION_FONT, x, y, chosen ? sTextColor_Chosen : sTextColor_NotChosen, -1, text);
+}
 
+// Draws one row's value. Every choice is shown, BW style, when they fit beside each other;
+// otherwise only the current one is shown between arrows.
 void BufferOptionMenuString(u8 selection)
 {
     u8 str[20];
     u8 buf[12];
-    u8 dst[3];
     u8 x, y, page;
+    u16 i, count, current, totalWidth;
     const u8 *const *choices;
 
     page = sOptionMenuPtr->page;
     if (IsPageRowHidden(page, selection))
         return;
 
-    memcpy(dst, sOptionMenuTextColor, 3);
-    x = 0x82;
-    y = ((GetFontAttribute(2, FONTATTR_MAX_LETTER_HEIGHT) - 1) * GetPageVisualRow(page, selection)) + 2;
-    FillWindowPixelRect(1, 1, x, y, 0x46, GetFontAttribute(2, FONTATTR_MAX_LETTER_HEIGHT));
+    y = GetRowTextY(GetPageVisualRow(page, selection));
+    FillWindowPixelRect(WIN_TEXT, PIXEL_FILL(0), OPTION_VALUE_X, y - 1, OPTION_VALUE_END - OPTION_VALUE_X, OPTION_ROW_HEIGHT);
 
     if (page == 0 && selection == MENUITEM_FRAMETYPE)
     {
         StringCopy(str, gText_FrameType);
         ConvertIntToDecimalStringN(buf, sOptionMenuPtr->option[selection] + 1, 1, 2);
         StringAppendN(str, buf, 3);
-        AddTextPrinterParameterized3(1, 2, x, y, dst, -1, str);
+        PrintOptionChoice(str, OPTION_VALUE_X, y, TRUE);
+        return;
+    }
+
+    choices = GetPageItemChoices(page)[selection];
+    count = GetPageItemCounts(page)[selection];
+    current = GetPageOptions(page)[selection];
+
+    for (i = 0, totalWidth = 0; i < count; i++)
+        totalWidth += GetStringWidth(OPTION_FONT, choices[i], 0);
+    totalWidth += (count - 1) * OPTION_CHOICE_GAP;
+
+    if (totalWidth <= OPTION_VALUE_END - OPTION_VALUE_X)
+    {
+        for (i = 0, x = OPTION_VALUE_X; i < count; i++)
+        {
+            PrintOptionChoice(choices[i], x, y, i == current);
+            x += GetStringWidth(OPTION_FONT, choices[i], 0) + OPTION_CHOICE_GAP;
+        }
     }
     else
     {
-        choices = GetPageItemChoices(page)[selection];
-        if (choices != NULL) // Cancel has no value to show
-            AddTextPrinterParameterized3(1, 2, x, y, dst, -1, choices[GetPageOptions(page)[selection]]);
+        x = OPTION_VALUE_X;
+        PrintOptionChoice(sText_ArrowLeft, x, y, FALSE);
+        x += GetStringWidth(OPTION_FONT, sText_ArrowLeft, 0) + 2;
+        PrintOptionChoice(choices[current], x, y, TRUE);
+        x += GetStringWidth(OPTION_FONT, choices[current], 0) + 2;
+        PrintOptionChoice(sText_ArrowRight, x, y, FALSE);
     }
-
-    PutWindowTilemap(1);
-    CopyWindowToVram(1, COPYWIN_BOTH);
 }
 
 u8 OptionMenu_ProcessInput(void)
@@ -811,13 +1181,10 @@ u8 OptionMenu_ProcessInput(void)
     u16* options = GetPageOptions(page);
     const u16* counts = GetPageItemCounts(page);
     u8 cursorPos = sOptionMenuPtr->cursorPos;
-    u8 lastItem = GetPageItemCount(page) - 1; // The cancel row
+    u8 lastItem = GetPageItemCount(page) - 1;
 
     if (JOY_REPT(DPAD_RIGHT))
     {
-        if (counts[cursorPos] == 0) // Cancel has nothing to cycle through
-            return 0;
-
         if (options[cursorPos] == counts[cursorPos] - 1)
             options[cursorPos] = 0;
         else
@@ -827,9 +1194,6 @@ u8 OptionMenu_ProcessInput(void)
     }
     else if (JOY_REPT(DPAD_LEFT))
     {
-        if (counts[cursorPos] == 0)
-            return 0;
-
         if (options[cursorPos] == 0)
             options[cursorPos] = counts[cursorPos] - 1;
         else
@@ -842,11 +1206,10 @@ u8 OptionMenu_ProcessInput(void)
         if (cursorPos == 0)
             sOptionMenuPtr->cursorPos = lastItem;
         else
-        {
             sOptionMenuPtr->cursorPos--;
-            if (IsPageRowHidden(page, sOptionMenuPtr->cursorPos))
-                sOptionMenuPtr->cursorPos--;
-        }
+
+        if (IsPageRowHidden(page, sOptionMenuPtr->cursorPos))
+            sOptionMenuPtr->cursorPos--;
         return 3;
     }
     else if (JOY_REPT(DPAD_DOWN))
@@ -854,11 +1217,10 @@ u8 OptionMenu_ProcessInput(void)
         if (cursorPos == lastItem)
             sOptionMenuPtr->cursorPos = 0;
         else
-        {
             sOptionMenuPtr->cursorPos++;
-            if (IsPageRowHidden(page, sOptionMenuPtr->cursorPos))
-                sOptionMenuPtr->cursorPos++;
-        }
+
+        if (IsPageRowHidden(page, sOptionMenuPtr->cursorPos))
+            sOptionMenuPtr->cursorPos = (sOptionMenuPtr->cursorPos == lastItem) ? 0 : sOptionMenuPtr->cursorPos + 1;
         return 3;
     }
     else if (JOY_NEW(R_BUTTON))
@@ -882,23 +1244,21 @@ u8 OptionMenu_ProcessInput(void)
         return 0;
     }
 }
-extern const u16 sOptionMenuPalette[];
+
 bool8 LoadOptionMenuPalette(void)
 {
     switch (sOptionMenuPtr->loadPaletteState)
     {
     case 0:
-        LoadBgTiles(1, GetUserFrameGraphicsInfo(sOptionMenuPtr->option[MENUITEM_FRAMETYPE])->tiles, 0x120, 0x1AA);
+        LoadBgTiles(BG_BARS, sOptionMenuBwTiles, sizeof(sOptionMenuBwTiles), 0);
         break;
     case 1:
-        LoadPalette(GetUserFrameGraphicsInfo(sOptionMenuPtr->option[MENUITEM_FRAMETYPE])->palette, 0x20, 0x20);
+        LoadOptionMenuFrameGfx(sOptionMenuPtr->option[MENUITEM_FRAMETYPE]);
         break;
     case 2:
-        LoadPalette(sOptionMenuPalette, 0x10, 0x20);
-        LoadPalette(stdpal_get(2), 0xF0, 0x20);
-        break;
-    case 3:
-        DrawWindowBorderWithStdpal3(1, 0x1B3, 0x30);
+        LoadPalette(sOptionMenuBwTextPal, PAL_TEXT * 0x10, sizeof(sOptionMenuBwTextPal));
+        LoadPalette(sOptionMenuBwBarPal, PAL_BAR * 0x10, sizeof(sOptionMenuBwBarPal));
+        LoadPalette(sOptionMenuBwBarSelectedPal, PAL_BAR_SELECTED * 0x10, sizeof(sOptionMenuBwBarSelectedPal));
         break;
     default:
         return TRUE;
@@ -906,45 +1266,49 @@ bool8 LoadOptionMenuPalette(void)
     sOptionMenuPtr->loadPaletteState++;
     return FALSE;
 }
+
+extern const u8 gText_OptionMenuBw_Title[];
+extern const u8 gText_OptionMenuBw_Save[];
+
+// Clears the whole text window, so the header is drawn here too
 void LoadOptionMenuItemNames(void)
 {
-    u8 i, row, page;
+    u8 i, page;
     const u8 *const *names;
 
     page = sOptionMenuPtr->page;
     names = GetPageItemNames(page);
 
-    FillWindowPixelBuffer(1, PIXEL_FILL(1));
-    for (i = 0, row = 0; i < GetPageItemCount(page); i++)
+    FillWindowPixelBuffer(WIN_TEXT, PIXEL_FILL(0));
+    AddTextPrinterParameterized3(WIN_TEXT, OPTION_FONT, OPTION_LABEL_X, 1, sTextColor_Header, -1, gText_OptionMenuBw_Title);
+    AddTextPrinterParameterized3(WIN_TEXT, OPTION_FONT, OPTION_SAVE_TEXT_X, 1, sTextColor_Header, -1, gText_OptionMenuBw_Save);
+
+    for (i = 0; i < GetPageItemCount(page); i++)
     {
         if (IsPageRowHidden(page, i))
             continue;
-        AddTextPrinterParameterized(WIN_OPTIONS, 2, names[i], 8, (u8)((row * (GetFontAttribute(2, FONTATTR_MAX_LETTER_HEIGHT))) + 2) - row, TEXT_SPEED_FF, NULL);
-        row++;
+        AddTextPrinterParameterized3(WIN_TEXT, OPTION_FONT, OPTION_LABEL_X, GetRowTextY(GetPageVisualRow(page, i)), sTextColor_Label, -1, names[i]);
     }
 }
 
-extern const u8 gText_PickSwitchCancel_Page1[];
-extern const u8 gText_PickSwitchCancel_Page2[];
-extern const u8 gText_PickSwitchCancel_Page3[];
-extern const u8 gText_PickSwitchCancel_Page4[];
+extern const u8 gText_OptionMenuBw_Page1[];
+extern const u8 gText_OptionMenuBw_Page2[];
+extern const u8 gText_OptionMenuBw_Page3[];
+extern const u8 gText_OptionMenuBw_Page4[];
 
-static const u8 *const sPickSwitchCancelTexts[OPTION_MENU_PAGE_COUNT] =
+static const u8 *const sPageIndicatorTexts[OPTION_MENU_PAGE_COUNT] =
 {
-    gText_PickSwitchCancel_Page1,
-    gText_PickSwitchCancel_Page2,
-    gText_PickSwitchCancel_Page3,
-    gText_PickSwitchCancel_Page4,
+    gText_OptionMenuBw_Page1,
+    gText_OptionMenuBw_Page2,
+    gText_OptionMenuBw_Page3,
+    gText_OptionMenuBw_Page4,
 };
 
+// Draws the header's page indicator, centred between the title and the A/B icons
 void OptionMenu_PickSwitchCancel(void)
 {
-    s32 x;
-    const u8 *text = sPickSwitchCancelTexts[sOptionMenuPtr->page];
+    const u8 *text = sPageIndicatorTexts[sOptionMenuPtr->page];
+    s32 x = (OPTION_A_ICON_TILE * 8 + 48) / 2 - GetStringWidth(OPTION_FONT, text, 0) / 2;
 
-    x = 0xE4 - GetStringWidth(0, text, 0);
-    FillWindowPixelBuffer(2, PIXEL_FILL(15));
-    AddTextPrinterParameterized3(2, 0, x, 0, sOptionMenuPickSwitchCancelTextColor, 0, text);
-    PutWindowTilemap(2);
-    CopyWindowToVram(2, COPYWIN_BOTH);
+    AddTextPrinterParameterized3(WIN_TEXT, OPTION_FONT, x, 1, sTextColor_Header, -1, text);
 }

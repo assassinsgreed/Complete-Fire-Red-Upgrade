@@ -1,14 +1,20 @@
-#org @gText_PickSwitchCancel_Page1
-[L_BUTTON][R_BUTTON]Page 1/4 [DPAD_UP_DOWN]Pick [DPAD_LEFT_RIGHT]Switch [A_BUTTON][B_BUTTON]Save & Close
+#org @gText_OptionMenuBw_Page1
+[ARROW_LEFT]L  Page 1/4  R[ARROW_RIGHT]
 
-#org @gText_PickSwitchCancel_Page2
-[L_BUTTON][R_BUTTON]Page 2/4 [DPAD_UP_DOWN]Pick [DPAD_LEFT_RIGHT]Switch [A_BUTTON][B_BUTTON]Save & Close
+#org @gText_OptionMenuBw_Page2
+[ARROW_LEFT]L  Page 2/4  R[ARROW_RIGHT]
 
-#org @gText_PickSwitchCancel_Page3
-[L_BUTTON][R_BUTTON]Page 3/4 [DPAD_UP_DOWN]Pick [DPAD_LEFT_RIGHT]Switch [A_BUTTON][B_BUTTON]Save & Close
+#org @gText_OptionMenuBw_Page3
+[ARROW_LEFT]L  Page 3/4  R[ARROW_RIGHT]
 
-#org @gText_PickSwitchCancel_Page4
-[L_BUTTON][R_BUTTON]Page 4/4 [DPAD_UP_DOWN]Pick [DPAD_LEFT_RIGHT]Switch [A_BUTTON][B_BUTTON]Save & Close
+#org @gText_OptionMenuBw_Page4
+[ARROW_LEFT]L  Page 4/4  R[ARROW_RIGHT]
+
+#org @gText_OptionMenuBw_Title
+Options
+
+#org @gText_OptionMenuBw_Save
+Save
 
 #org @gText_OptionsMenu_On
 On
@@ -144,3 +150,72 @@ Low HP Music
 
 #org @gText_OptionsMenu_FollowerPokemon
 Following Pokemon
+
+#org @gText_OptionMenuBw_Desc_TextSpeed
+Choose how fast text appears in\nmessage boxes.
+
+#org @gText_OptionMenuBw_Desc_BattleScene
+Show or skip move animations\nduring battles.
+
+#org @gText_OptionMenuBw_Desc_BattleStyle
+Shift lets you switch Pok\emon when\na foe faints. Set does not.
+
+#org @gText_OptionMenuBw_Desc_Sound
+Play sound in mono or stereo.
+
+#org @gText_OptionMenuBw_Desc_ButtonMode
+Default: L toggles auto-run, R opens\nparty. L=A: L works like A.
+
+#org @gText_OptionsMenu_ButtonMode_Default
+Default
+
+#org @gText_OptionMenuBw_Desc_Frame
+Choose the frame used for message\nboxes and menus.
+
+#org @gText_OptionMenuBw_Desc_AutoSortBag
+Keep Bag pockets sorted by name,\ntype or amount.
+
+#org @gText_OptionMenuBw_Desc_SkipCutscenes
+Skip story cutscenes.
+
+#org @gText_OptionMenuBw_Desc_SkipNicknaming
+Don't ask to nickname Pok\emon\ncaught in battle.
+
+#org @gText_OptionMenuBw_Desc_BallShortcut
+The battle ball shortcut throws your\nbest ball or the last one used.
+
+#org @gText_OptionMenuBw_Desc_NurseHealing
+Short uses a faster Pok\emon Center\nhealing sequence.
+
+#org @gText_OptionMenuBw_Desc_PokemonSelection
+Choose the Standard or Divergent\nset of Pok\emon and items.
+
+#org @gText_OptionMenuBw_Desc_GameDifficulty
+Hard and Extra Hard give trainers\nstronger teams.
+
+#org @gText_OptionMenuBw_Desc_LevelCaps
+Soft is a guide. Hard stops EXP at\nthe cap. Ex Hard lowers it by 2.
+
+#org @gText_OptionMenuBw_Desc_OverworldSpeed
+Speed up movement in the\noverworld.
+
+#org @gText_OptionMenuBw_Desc_BattleSpeed
+Speed up animations and messages\nin battle.
+
+#org @gText_OptionMenuBw_Desc_SignBox
+Plain shows signs in the normal\nmessage box.
+
+#org @gText_OptionMenuBw_Desc_TextColours
+Black Only prints field messages\nin black.
+
+#org @gText_OptionMenuBw_Desc_SpriteTints
+Show subtle color variations on\nPok\emon sprites.
+
+#org @gText_OptionMenuBw_Desc_SkipBattleIntro
+Skip the sliding intro at the start\nof battles.
+
+#org @gText_OptionMenuBw_Desc_LowHealthMusic
+Play warning music when a Pok\emon\nis low on HP in battle.
+
+#org @gText_OptionMenuBw_Desc_FollowerPokemon
+Your lead Pok\emon follows you in\nthe overworld.
