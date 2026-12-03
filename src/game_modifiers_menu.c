@@ -212,6 +212,7 @@ extern const u8 gText_GameModifiersMenu_Unlock_BattleFacilityStreak[];
 extern const u8 gText_GameModifiersMenu_Unlock_150IVPokemon[];
 extern const u8 gText_GameModifiersMenu_Unlock_SwarmingPokemon[];
 extern const u8 gText_GameModifiersMenu_Unlock_AllMegaStones[];
+extern const u8 gText_GameModifiersMenu_Unlock_HatchEggs[];
 
 //Per-modifier text: name, description, password
 extern const u8 gText_GameModifiersMenu_Name_RandomizerSpecies[], gText_GameModifiersMenu_Desc_RandomizerSpecies[], gText_GameModifiers_RandomizerSpecies_Password[];
@@ -236,6 +237,7 @@ extern const u8 gText_GameModifiersMenu_Name_PerfectWildIVs[], gText_GameModifie
 extern const u8 gText_GameModifiersMenu_Name_EVIVViewer[], gText_GameModifiersMenu_Desc_EVIVViewer[], gText_GameModifiers_EVIVViewer_Password[];
 extern const u8 gText_GameModifiersMenu_Name_RepeatedMegaEvolution[], gText_GameModifiersMenu_Desc_RepeatedMegaEvolution[], gText_GameModifiers_RepeatedMegaEvolution_Password[];
 extern const u8 gText_GameModifiersMenu_Name_DivergentToggle[], gText_GameModifiersMenu_Desc_DivergentToggle[], gText_GameModifiers_DivergentToggle_Password[];
+extern const u8 gText_GameModifiersMenu_Name_InstantEggHatching[], gText_GameModifiersMenu_Desc_InstantEggHatching[], gText_GameModifiers_InstantEggHatching_Password[];
 
 //Unlock progress and conditions
 static u16 CountFlagsSet(const u16* flags, u32 count, u16* goal)
@@ -438,6 +440,12 @@ static u16 GetSwarmProgress(u16* goal)
 static u16 GetMegaStoneProgress(u16* goal)
 {
 	return CountMegaStonesObtainedForCurrentMode(goal); //Bag, party or box
+}
+
+static u16 GetHatchedEggProgress(u16* goal)
+{
+	*goal = 30;
+	return min(GetGameStat(GAME_STAT_HATCHED_EGGS), *goal);
 }
 
 //Custom values
@@ -722,6 +730,16 @@ static const struct GameModifier sGameModifiers[] =
 		.requiresChampion = TRUE,
 		.getProgress = GetSwarmProgress,
 		.flags = {FLAG_DIVERGENT_WILD_ENCOUNTERS_OPTION_SHOWN},
+		ON_OFF_MODIFIER,
+	},
+	{
+		.name = gText_GameModifiersMenu_Name_InstantEggHatching,
+		.description = gText_GameModifiersMenu_Desc_InstantEggHatching,
+		.unlockCriteria = gText_GameModifiersMenu_Unlock_HatchEggs,
+		.password = gText_GameModifiers_InstantEggHatching_Password,
+		.unlockFlag = FLAG_GAMEMODIFIER_INSTANT_EGG_HATCHING_UNLOCKED,
+		.getProgress = GetHatchedEggProgress,
+		.flags = {FLAG_INSTANT_EGG_HATCHING},
 		ON_OFF_MODIFIER,
 	},
 };

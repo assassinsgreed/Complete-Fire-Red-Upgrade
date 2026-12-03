@@ -38,7 +38,7 @@
 #define NGP_OPTION_VAR_COUNT  5
 #define NGP_OPTION_FLAG_COUNT 17
 
-#define NGP_ACTIVE_FLAG_COUNT 26
+#define NGP_ACTIVE_FLAG_COUNT 27
 #define NGP_MODIFIER_FLAG_WORDS 2
 
 struct NewGamePlusBackup

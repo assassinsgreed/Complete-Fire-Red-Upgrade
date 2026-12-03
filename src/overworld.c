@@ -1515,6 +1515,26 @@ void FollowerIntoPlayer(void)
 extern void __attribute__((long_call)) UpdateHappinessStepCounter(void);
 extern bool8 __attribute__((long_call)) CheckVSSeeker(void);
 extern bool8 __attribute__((long_call)) UpdatePoisonStepCounter(void);
+
+// EventScript_EggHatch reads the party slot from Var8004, as vanilla ShouldEggHatch leaves it
+static bool8 ShouldInstantlyHatchEgg(void)
+{
+	if (!FlagGet(FLAG_INSTANT_EGG_HATCHING))
+		return FALSE;
+
+	for (u32 i = 0; i < gPlayerPartyCount; ++i)
+	{
+		if (GetMonData(&gPlayerParty[i], MON_DATA_IS_EGG, NULL)
+		&& !GetMonData(&gPlayerParty[i], MON_DATA_SANITY_IS_BAD_EGG, NULL))
+		{
+			Var8004 = i;
+			return TRUE;
+		}
+	}
+
+	return FALSE;
+}
+
 //Hack take step function to include custom walking scripts
 bool8 TryStartStepCountScript(u16 metatileBehavior)
 {
@@ -1545,7 +1565,7 @@ bool8 TryStartStepCountScript(u16 metatileBehavior)
 			return TRUE;
 		}
 
-		if (ShouldEggHatch())
+		if (ShouldInstantlyHatchEgg() || ShouldEggHatch())
 		{
 			sp09A_StopSounds();
 			PlaySE(SE_EXCLAIM);

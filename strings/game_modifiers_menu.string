@@ -153,6 +153,9 @@ Repeat Mega Evolution
 #org @gText_GameModifiersMenu_Name_DivergentToggle
 Divergent Toggle
 
+#org @gText_GameModifiersMenu_Name_InstantEggHatching
+Instant Egg Hatching
+
 // Descriptions
 #org @gText_GameModifiersMenu_Desc_RandomizerSpecies
 Randomizes Pok\emon species, from the\nKulure Dex or from Gens 1-8.
@@ -217,6 +220,9 @@ Press [A_BUTTON] on a party Pok\emon's\nSummary screen to see its EVs and IVs.
 #org @gText_GameModifiersMenu_Desc_RepeatedMegaEvolution
 You may Mega Evolve more than once\nper battle. Opponents still can't.
 
+#org @gText_GameModifiersMenu_Desc_InstantEggHatching
+Eggs in your party hatch after a\nsingle step.
+
 #org @gText_GameModifiersMenu_Desc_DivergentToggle
 Swap Standard and Divergent Pok\emon\nfrom the Options menu.
 
@@ -268,3 +274,6 @@ Swap Standard and Divergent Pok\emon\nfrom the Options menu.
 
 #org @gText_GameModifiersMenu_Unlock_AllMegaStones
 [BLUE]Unlock: [BLACK]Collect every Mega Stone.
+
+#org @gText_GameModifiersMenu_Unlock_HatchEggs
+[BLUE]Unlock: [BLACK]Hatch 30 Eggs.
