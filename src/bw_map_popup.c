@@ -1,5 +1,6 @@
 #include "defines.h"
 #include "../include/bg.h"
+#include "../include/field_screen_effect.h"
 #include "../include/field_weather.h"
 #include "../include/gpu_regs.h"
 #include "../include/menu.h"
@@ -50,6 +51,7 @@ extern struct Clock gClock;
 #define POPUP_PRINT_DELAY 30
 #define POPUP_ONSCREEN_TIME 120
 #define POPUP_ALPHA BLDALPHA_BLEND(15, 5)
+#define POPUP_BLDCNT (BLDCNT_TGT1_BG0 | BLDCNT_TGT2_ALL | BLDCNT_EFFECT_BLEND)
 #define TILEMAP_ROWS 32
 
 enum
@@ -96,6 +98,12 @@ static bool8 CanAlphaBlendPopUp(void)
 {
 	u16 effect = GetGpuReg(REG_OFFSET_BLDCNT) & BLDCNT_EFFECT_DARKEN;
 	return !WeatherUsesBlending() && (effect == BLDCNT_EFFECT_NONE || effect == BLDCNT_EFFECT_BLEND);
+}
+
+static void RestoreGpuRegIfUnchanged(u8 regOffset, u16 popUpValue, u16 savedValue)
+{
+	if (GetGpuReg(regOffset) == popUpValue)
+		SetGpuReg(regOffset, savedValue);
 }
 
 static u8 AddPopUpWindow(u16 baseBlock)
@@ -293,6 +301,11 @@ void Task_MapNamePopUpWindow(u8 taskId)
 
 	switch (task->tState) {
 		case STATE_PRINT:
+			//The door-exit wipe zeroes WININ until it ends; saving the blend registers mid-wipe
+			//and restoring them on dismiss left the overworld black
+			if (FuncIsActiveTask(Task_BarnDoorWipe))
+				break;
+
 			if (++task->tTimer > POPUP_PRINT_DELAY)
 			{
 				task->tState = STATE_SLIDE_IN;
@@ -358,11 +371,12 @@ static void HideMapNamePopUpWindow(u8 taskId)
 	if (task->tWindow2Id != WINDOW_NONE)
 		RemoveWindow(task->tWindow2Id);
 
+	//A register changed since the pop-up set it belongs to someone else now, and its saved value is stale
 	if (task->tBlendOn)
 	{
-		SetGpuReg(REG_OFFSET_WININ, task->tSavedWinIn);
-		SetGpuReg(REG_OFFSET_BLDCNT, task->tSavedBldCnt);
-		SetGpuReg(REG_OFFSET_BLDALPHA, task->tSavedBldAlpha);
+		RestoreGpuRegIfUnchanged(REG_OFFSET_WININ, task->tSavedWinIn | WININ_WIN0_CLR, task->tSavedWinIn);
+		RestoreGpuRegIfUnchanged(REG_OFFSET_BLDCNT, POPUP_BLDCNT, task->tSavedBldCnt);
+		RestoreGpuRegIfUnchanged(REG_OFFSET_BLDALPHA, POPUP_ALPHA, task->tSavedBldAlpha);
 	}
 
 	SetGpuReg(REG_OFFSET_BG0VOFS, 0);
@@ -381,7 +395,7 @@ static void ShowMapNamePopUpWindow(u8 taskId)
 		task->tSavedBldCnt = GetGpuReg(REG_OFFSET_BLDCNT);
 		task->tSavedBldAlpha = GetGpuReg(REG_OFFSET_BLDALPHA);
 		task->tSavedWinIn = GetGpuReg(REG_OFFSET_WININ);
-		SetGpuReg(REG_OFFSET_BLDCNT, BLDCNT_TGT1_BG0 | BLDCNT_TGT2_ALL | BLDCNT_EFFECT_BLEND);
+		SetGpuReg(REG_OFFSET_BLDCNT, POPUP_BLDCNT);
 		SetGpuReg(REG_OFFSET_BLDALPHA, POPUP_ALPHA);
 		SetGpuReg(REG_OFFSET_WININ, task->tSavedWinIn | WININ_WIN0_CLR);
 	}
