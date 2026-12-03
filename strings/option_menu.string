@@ -160,6 +160,9 @@ Following Pokemon
 #org @gText_OptionsMenu_InstantHMs
 Instant HMs
 
+#org @gText_OptionsMenu_AffectionExp
+Affection EXP Boost
+
 #org @gText_OptionMenuBw_Desc_TextSpeed
 Choose how fast text appears in\nmessage boxes.
 
@@ -231,3 +234,6 @@ Your lead Pok\emon follows you in\nthe overworld.
 
 #org @gText_OptionMenuBw_Desc_InstantHMs
 Use HMs in the field without any\nmessages or animations.
+
+#org @gText_OptionMenuBw_Desc_AffectionExp
+Pok\emon with high friendship gain\nboosted EXP from battles.

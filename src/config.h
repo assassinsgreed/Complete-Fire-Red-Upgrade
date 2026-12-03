@@ -107,6 +107,7 @@
 #define FLAG_OPTIONS_LOW_HEALTH_MUSIC_OFF 0x955 // Option to play the FRLG low HP beep instead of the BW low HP music. The music is on by default
 #define FLAG_OPTIONS_FOLLOWER_POKEMON_OFF 0x956 // Option to stop the lead Pokemon following the player in the overworld. Following is on by default
 #define FLAG_OPTIONS_INSTANT_HMS 0x957 // Option to skip the "used HM" message and Poke Ball animation for HMs. Off by default
+#define FLAG_OPTIONS_AFFECTION_EXP_OFF 0x958 // Option to stop Pokemon with high friendship gaining boosted EXP. The boost is on by default
 #define VAR_OVERWORLD_SPEED 0x5158 // Option for how fast the player walks, runs, bikes and surfs. Followers and copycat NPCs match it
 #define VAR_BATTLE_SPEED 0x5159 // Option for how fast battle animations, text, and logic run at. This scales each frame pace according to the multiplier
 #define VAR_LAST_USED_BALL 0x5157 // Saved copy of gLastUsedBall (which lives in unsaved RAM) to restore after reloading the game

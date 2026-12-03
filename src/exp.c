@@ -580,7 +580,7 @@ static bool8 SomeoneOnTeamGetsExpFromExpShare(u8 bank, u8 sentIn)
 
 static bool8 MonGetsAffectionBoost(struct Pokemon* mon)
 {
-	if (GetMonData(mon, MON_DATA_FRIENDSHIP, NULL) >= 220)
+	if (GetMonData(mon, MON_DATA_FRIENDSHIP, NULL) >= 220 && !FlagGet(FLAG_OPTIONS_AFFECTION_EXP_OFF))
 	{
 		#ifdef EXP_AFFECTION_BOOST
 			#ifdef UNBOUND

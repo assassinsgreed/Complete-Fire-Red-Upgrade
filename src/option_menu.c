@@ -104,6 +104,7 @@ enum
     MENUITEM_LOW_HEALTH_MUSIC,
     MENUITEM_FOLLOWER_POKEMON,
     MENUITEM_INSTANT_HMS,
+    MENUITEM_AFFECTION_EXP,
     MENUITEM_PAGE4_COUNT,
 };
 
@@ -210,6 +211,7 @@ extern const u8 gText_OptionsMenu_SkipBattleIntro[];
 extern const u8 gText_OptionsMenu_LowHealthMusic[];
 extern const u8 gText_OptionsMenu_FollowerPokemon[];
 extern const u8 gText_OptionsMenu_InstantHMs[];
+extern const u8 gText_OptionsMenu_AffectionExp[];
 
 static const u8 *const sOptionMenuItemsNames[MENUITEM_COUNT] =
 {
@@ -245,6 +247,7 @@ static const u8 *const sOptionMenuItemsNames_FourthPage[MENUITEM_PAGE4_COUNT] =
     [MENUITEM_LOW_HEALTH_MUSIC] = gText_OptionsMenu_LowHealthMusic,
     [MENUITEM_FOLLOWER_POKEMON] = gText_OptionsMenu_FollowerPokemon,
     [MENUITEM_INSTANT_HMS] = gText_OptionsMenu_InstantHMs,
+    [MENUITEM_AFFECTION_EXP] = gText_OptionsMenu_AffectionExp,
 };
 
 extern const u8 gText_OptionMenuBw_Desc_TextSpeed[];
@@ -270,6 +273,7 @@ extern const u8 gText_OptionMenuBw_Desc_SkipBattleIntro[];
 extern const u8 gText_OptionMenuBw_Desc_LowHealthMusic[];
 extern const u8 gText_OptionMenuBw_Desc_FollowerPokemon[];
 extern const u8 gText_OptionMenuBw_Desc_InstantHMs[];
+extern const u8 gText_OptionMenuBw_Desc_AffectionExp[];
 
 static const u8 *const sOptionMenuDescriptions[MENUITEM_COUNT] =
 {
@@ -305,6 +309,7 @@ static const u8 *const sOptionMenuDescriptions_FourthPage[MENUITEM_PAGE4_COUNT] 
     [MENUITEM_LOW_HEALTH_MUSIC] = gText_OptionMenuBw_Desc_LowHealthMusic,
     [MENUITEM_FOLLOWER_POKEMON] = gText_OptionMenuBw_Desc_FollowerPokemon,
     [MENUITEM_INSTANT_HMS] = gText_OptionMenuBw_Desc_InstantHMs,
+    [MENUITEM_AFFECTION_EXP] = gText_OptionMenuBw_Desc_AffectionExp,
 };
 
 extern const u8 gText_TextSpeedSlow[];
@@ -474,6 +479,11 @@ static const u8 *const sInstantHMsOptions[] =
     gText_OptionsMenu_Off,
     gText_OptionsMenu_On,
 };
+static const u8 *const sAffectionExpOptions[] =
+{
+    gText_OptionsMenu_Off,
+    gText_OptionsMenu_On,
+};
 
 // The frame type row builds its text at runtime, so it has no table here
 static const u8 *const *const sOptionMenuItemChoices[MENUITEM_COUNT] =
@@ -510,13 +520,14 @@ static const u8 *const *const sOptionMenuItemChoices_FourthPage[MENUITEM_PAGE4_C
     [MENUITEM_LOW_HEALTH_MUSIC] = sLowHealthMusicOptions,
     [MENUITEM_FOLLOWER_POKEMON] = sFollowerPokemonOptions,
     [MENUITEM_INSTANT_HMS] = sInstantHMsOptions,
+    [MENUITEM_AFFECTION_EXP] = sAffectionExpOptions,
 };
 
 // # of choices per option
 static const u16 sOptionMenuItemCounts[MENUITEM_COUNT] = {ARRAY_COUNT(sTextSpeedOptions), 2, 2, 2, 2, 10};
 static const u16 sOptionMenuItemCounts_SecondPage[MENUITEM_PAGE2_COUNT] = {4, 2, 2, 2, 2, 2};
 static const u16 sOptionMenuItemCounts_ThirdPage[MENUITEM_PAGE3_COUNT] = {3, 3, OPTIONS_OVERWORLD_SPEED_COUNT, OPTIONS_BATTLE_SPEED_COUNT, 2, 2};
-static const u16 sOptionMenuItemCounts_FourthPage[MENUITEM_PAGE4_COUNT] = {2, 2, 2, 2, 2};
+static const u16 sOptionMenuItemCounts_FourthPage[MENUITEM_PAGE4_COUNT] = {2, 2, 2, 2, 2, 2};
 
 static const struct BgTemplate sOptionMenuBgTemplates[] =
 {
@@ -756,6 +767,7 @@ void CB2_OptionsMenuFromStartMenu(void)
     sOptionMenuPtr->option_fourthPage[MENUITEM_LOW_HEALTH_MUSIC] = FlagGet(FLAG_OPTIONS_LOW_HEALTH_MUSIC_OFF) ? 0 : 1;
     sOptionMenuPtr->option_fourthPage[MENUITEM_FOLLOWER_POKEMON] = FlagGet(FLAG_OPTIONS_FOLLOWER_POKEMON_OFF) ? 0 : 1;
     sOptionMenuPtr->option_fourthPage[MENUITEM_INSTANT_HMS] = FlagGet(FLAG_OPTIONS_INSTANT_HMS) ? 1 : 0;
+    sOptionMenuPtr->option_fourthPage[MENUITEM_AFFECTION_EXP] = FlagGet(FLAG_OPTIONS_AFFECTION_EXP_OFF) ? 0 : 1;
 
     VarSet(VAR_TEMP_2, VarGet(VAR_LEVEL_CAPS));
     FlagGet(FLAG_DIVERGENT_WILD_ENCOUNTERS) ? FlagSet(FLAG_TEMP_C) : FlagClear(FLAG_TEMP_C);
@@ -977,6 +989,7 @@ void CloseAndSaveOptionMenu(u8 taskId)
     sOptionMenuPtr->option_fourthPage[MENUITEM_LOW_HEALTH_MUSIC] == 1 ? FlagClear(FLAG_OPTIONS_LOW_HEALTH_MUSIC_OFF) : FlagSet(FLAG_OPTIONS_LOW_HEALTH_MUSIC_OFF);
     sOptionMenuPtr->option_fourthPage[MENUITEM_FOLLOWER_POKEMON] == 1 ? FlagClear(FLAG_OPTIONS_FOLLOWER_POKEMON_OFF) : FlagSet(FLAG_OPTIONS_FOLLOWER_POKEMON_OFF);
     sOptionMenuPtr->option_fourthPage[MENUITEM_INSTANT_HMS] == 1 ? FlagSet(FLAG_OPTIONS_INSTANT_HMS) : FlagClear(FLAG_OPTIONS_INSTANT_HMS);
+    sOptionMenuPtr->option_fourthPage[MENUITEM_AFFECTION_EXP] == 1 ? FlagClear(FLAG_OPTIONS_AFFECTION_EXP_OFF) : FlagSet(FLAG_OPTIONS_AFFECTION_EXP_OFF);
     if (FlagGet(FLAG_DIVERGENT_WILD_ENCOUNTERS_OPTION_SHOWN))
         sOptionMenuPtr->option_secondPage[MENUITEM_WILD_ENCOUNTERS] == 1 ? FlagSet(FLAG_DIVERGENT_WILD_ENCOUNTERS) : FlagClear(FLAG_DIVERGENT_WILD_ENCOUNTERS);
 
