@@ -75,40 +75,50 @@ enum
     MENUITEM_COUNT,
 };
 
+// Gameplay. Pokemon Selection must stay last: it is hidden until a game modifier unlocks it,
+// and the cursor and row layout only handle a hidden row at the bottom of the page.
 enum
 {
-    MENUITEM_AUTOSORTBAG,
-    MENUITEM_SKIP_CUTSCENES,
-    MENUITEM_SKIP_NICKNAMING,
-    MENUITEM_BALL_SHORTCUT,
-    MENUITEM_NURSE_HEALING,
+    MENUITEM_GAME_DIFFICULTY,
+    MENUITEM_LEVEL_CAPS,
+    MENUITEM_AFFECTION_EXP,
     MENUITEM_WILD_ENCOUNTERS,
     MENUITEM_PAGE2_COUNT,
 };
 
+// Speed
 enum
 {
-	MENUITEM_GAME_DIFFICULTY,
-    MENUITEM_LEVEL_CAPS,
     MENUITEM_OVERWORLD_SPEED,
     MENUITEM_BATTLE_SPEED,
-    MENUITEM_SIGN_BOX,
-    MENUITEM_TEXT_COLOURS,
+    MENUITEM_SKIP_BATTLE_INTRO,
+    MENUITEM_SKIP_CUTSCENES,
     MENUITEM_PAGE3_COUNT,
 };
 
+// Convenience
 enum
 {
-    MENUITEM_SPRITE_TINTS,
-    MENUITEM_SKIP_BATTLE_INTRO,
-    MENUITEM_LOW_HEALTH_MUSIC,
-    MENUITEM_FOLLOWER_POKEMON,
+    MENUITEM_AUTOSORTBAG,
+    MENUITEM_BALL_SHORTCUT,
+    MENUITEM_SKIP_NICKNAMING,
     MENUITEM_INSTANT_HMS,
-    MENUITEM_AFFECTION_EXP,
+    MENUITEM_NURSE_HEALING,
     MENUITEM_PAGE4_COUNT,
 };
 
-#define OPTION_MENU_PAGE_COUNT 4
+// Presentation
+enum
+{
+    MENUITEM_FOLLOWER_POKEMON,
+    MENUITEM_SPRITE_TINTS,
+    MENUITEM_SIGN_BOX,
+    MENUITEM_TEXT_COLOURS,
+    MENUITEM_LOW_HEALTH_MUSIC,
+    MENUITEM_PAGE5_COUNT,
+};
+
+#define OPTION_MENU_PAGE_COUNT 5
 
 // The bar tilemap has room for six rows between the header and the description box
 #define OPTION_MENU_MAX_ROWS 6
@@ -126,9 +136,9 @@ enum
 #define OPTION_DESC_HEIGHT      32
 #define OPTION_FONT             2
 #define OPTION_BAR_SPLIT_TILE   15 // The arrow between the label and value halves; labels run up to ~111 px
-#define OPTION_A_ICON_TILE      22
-#define OPTION_B_ICON_TILE      24
-#define OPTION_SAVE_TEXT_X      208
+#define OPTION_A_ICON_TILE      24
+#define OPTION_B_ICON_TILE      25
+#define OPTION_SAVE_TEXT_X      211
 
 // BW bar tiles (sOptionMenuBwTiles)
 #define TILE_BLANK              0x00
@@ -182,6 +192,7 @@ struct OptionMenu
     /*0x??*/ u16 option_secondPage[MENUITEM_PAGE2_COUNT];
     /*0x??*/ u16 option_thirdPage[MENUITEM_PAGE3_COUNT];
     /*0x??*/ u16 option_fourthPage[MENUITEM_PAGE4_COUNT];
+    /*0x??*/ u16 option_fifthPage[MENUITEM_PAGE5_COUNT];
     /*0x??*/ u16 barTilemap[BG_SCREEN_SIZE / 2];
     /*0x??*/ u16 frameTilemap[BG_SCREEN_SIZE / 2];
 };
@@ -224,30 +235,33 @@ static const u8 *const sOptionMenuItemsNames[MENUITEM_COUNT] =
 };
 static const u8 *const sOptionMenuItemsNames_SecondPage[MENUITEM_PAGE2_COUNT] =
 {
-    [MENUITEM_AUTOSORTBAG] = gText_OptionsMenu_AutoSortBag,
-    [MENUITEM_SKIP_CUTSCENES] = gText_OptionsMenu_SkipCutscenes,
-    [MENUITEM_SKIP_NICKNAMING] = gText_OptionsMenu_SkipNicknaming,
-    [MENUITEM_BALL_SHORTCUT] = gText_OptionsMenu_BallShortcut,
-    [MENUITEM_NURSE_HEALING] = gText_OptionsMenu_NurseHealing,
+    [MENUITEM_GAME_DIFFICULTY] = gText_OptionsMenu_GameDifficulty,
+    [MENUITEM_LEVEL_CAPS] = gText_OptionsMenu_LevelCaps,
+    [MENUITEM_AFFECTION_EXP] = gText_OptionsMenu_AffectionExp,
     [MENUITEM_WILD_ENCOUNTERS] = gText_OptionsMenu_PokemonSelection,
 };
 static const u8 *const sOptionMenuItemsNames_ThirdPage[MENUITEM_PAGE3_COUNT] =
 {
-	[MENUITEM_GAME_DIFFICULTY] = gText_OptionsMenu_GameDifficulty,
-    [MENUITEM_LEVEL_CAPS] = gText_OptionsMenu_LevelCaps,
     [MENUITEM_OVERWORLD_SPEED] = gText_OptionsMenu_OverworldSpeed,
     [MENUITEM_BATTLE_SPEED] = gText_OptionsMenu_BattleSpeed,
-    [MENUITEM_SIGN_BOX] = gText_OptionsMenu_SignBox,
-    [MENUITEM_TEXT_COLOURS] = gText_OptionsMenu_TextColours,
+    [MENUITEM_SKIP_BATTLE_INTRO] = gText_OptionsMenu_SkipBattleIntro,
+    [MENUITEM_SKIP_CUTSCENES] = gText_OptionsMenu_SkipCutscenes,
 };
 static const u8 *const sOptionMenuItemsNames_FourthPage[MENUITEM_PAGE4_COUNT] =
 {
-    [MENUITEM_SPRITE_TINTS] = gText_OptionsMenu_SpriteTints,
-    [MENUITEM_SKIP_BATTLE_INTRO] = gText_OptionsMenu_SkipBattleIntro,
-    [MENUITEM_LOW_HEALTH_MUSIC] = gText_OptionsMenu_LowHealthMusic,
-    [MENUITEM_FOLLOWER_POKEMON] = gText_OptionsMenu_FollowerPokemon,
+    [MENUITEM_AUTOSORTBAG] = gText_OptionsMenu_AutoSortBag,
+    [MENUITEM_BALL_SHORTCUT] = gText_OptionsMenu_BallShortcut,
+    [MENUITEM_SKIP_NICKNAMING] = gText_OptionsMenu_SkipNicknaming,
     [MENUITEM_INSTANT_HMS] = gText_OptionsMenu_InstantHMs,
-    [MENUITEM_AFFECTION_EXP] = gText_OptionsMenu_AffectionExp,
+    [MENUITEM_NURSE_HEALING] = gText_OptionsMenu_NurseHealing,
+};
+static const u8 *const sOptionMenuItemsNames_FifthPage[MENUITEM_PAGE5_COUNT] =
+{
+    [MENUITEM_FOLLOWER_POKEMON] = gText_OptionsMenu_FollowerPokemon,
+    [MENUITEM_SPRITE_TINTS] = gText_OptionsMenu_SpriteTints,
+    [MENUITEM_SIGN_BOX] = gText_OptionsMenu_SignBox,
+    [MENUITEM_TEXT_COLOURS] = gText_OptionsMenu_TextColours,
+    [MENUITEM_LOW_HEALTH_MUSIC] = gText_OptionsMenu_LowHealthMusic,
 };
 
 extern const u8 gText_OptionMenuBw_Desc_TextSpeed[];
@@ -262,8 +276,6 @@ extern const u8 gText_OptionMenuBw_Desc_SkipNicknaming[];
 extern const u8 gText_OptionMenuBw_Desc_BallShortcut[];
 extern const u8 gText_OptionMenuBw_Desc_NurseHealing[];
 extern const u8 gText_OptionMenuBw_Desc_PokemonSelection[];
-extern const u8 gText_OptionMenuBw_Desc_GameDifficulty[];
-extern const u8 gText_OptionMenuBw_Desc_LevelCaps[];
 extern const u8 gText_OptionMenuBw_Desc_OverworldSpeed[];
 extern const u8 gText_OptionMenuBw_Desc_BattleSpeed[];
 extern const u8 gText_OptionMenuBw_Desc_SignBox[];
@@ -286,30 +298,33 @@ static const u8 *const sOptionMenuDescriptions[MENUITEM_COUNT] =
 };
 static const u8 *const sOptionMenuDescriptions_SecondPage[MENUITEM_PAGE2_COUNT] =
 {
-    [MENUITEM_AUTOSORTBAG] = gText_OptionMenuBw_Desc_AutoSortBag,
-    [MENUITEM_SKIP_CUTSCENES] = gText_OptionMenuBw_Desc_SkipCutscenes,
-    [MENUITEM_SKIP_NICKNAMING] = gText_OptionMenuBw_Desc_SkipNicknaming,
-    [MENUITEM_BALL_SHORTCUT] = gText_OptionMenuBw_Desc_BallShortcut,
-    [MENUITEM_NURSE_HEALING] = gText_OptionMenuBw_Desc_NurseHealing,
+    [MENUITEM_GAME_DIFFICULTY] = NULL, // Per-value, see GetOptionDescription
+    [MENUITEM_LEVEL_CAPS] = NULL, // Per-value, see GetOptionDescription
+    [MENUITEM_AFFECTION_EXP] = gText_OptionMenuBw_Desc_AffectionExp,
     [MENUITEM_WILD_ENCOUNTERS] = gText_OptionMenuBw_Desc_PokemonSelection,
 };
 static const u8 *const sOptionMenuDescriptions_ThirdPage[MENUITEM_PAGE3_COUNT] =
 {
-    [MENUITEM_GAME_DIFFICULTY] = gText_OptionMenuBw_Desc_GameDifficulty,
-    [MENUITEM_LEVEL_CAPS] = gText_OptionMenuBw_Desc_LevelCaps,
     [MENUITEM_OVERWORLD_SPEED] = gText_OptionMenuBw_Desc_OverworldSpeed,
     [MENUITEM_BATTLE_SPEED] = gText_OptionMenuBw_Desc_BattleSpeed,
-    [MENUITEM_SIGN_BOX] = gText_OptionMenuBw_Desc_SignBox,
-    [MENUITEM_TEXT_COLOURS] = gText_OptionMenuBw_Desc_TextColours,
+    [MENUITEM_SKIP_BATTLE_INTRO] = gText_OptionMenuBw_Desc_SkipBattleIntro,
+    [MENUITEM_SKIP_CUTSCENES] = gText_OptionMenuBw_Desc_SkipCutscenes,
 };
 static const u8 *const sOptionMenuDescriptions_FourthPage[MENUITEM_PAGE4_COUNT] =
 {
-    [MENUITEM_SPRITE_TINTS] = gText_OptionMenuBw_Desc_SpriteTints,
-    [MENUITEM_SKIP_BATTLE_INTRO] = gText_OptionMenuBw_Desc_SkipBattleIntro,
-    [MENUITEM_LOW_HEALTH_MUSIC] = gText_OptionMenuBw_Desc_LowHealthMusic,
-    [MENUITEM_FOLLOWER_POKEMON] = gText_OptionMenuBw_Desc_FollowerPokemon,
+    [MENUITEM_AUTOSORTBAG] = gText_OptionMenuBw_Desc_AutoSortBag,
+    [MENUITEM_BALL_SHORTCUT] = gText_OptionMenuBw_Desc_BallShortcut,
+    [MENUITEM_SKIP_NICKNAMING] = gText_OptionMenuBw_Desc_SkipNicknaming,
     [MENUITEM_INSTANT_HMS] = gText_OptionMenuBw_Desc_InstantHMs,
-    [MENUITEM_AFFECTION_EXP] = gText_OptionMenuBw_Desc_AffectionExp,
+    [MENUITEM_NURSE_HEALING] = gText_OptionMenuBw_Desc_NurseHealing,
+};
+static const u8 *const sOptionMenuDescriptions_FifthPage[MENUITEM_PAGE5_COUNT] =
+{
+    [MENUITEM_FOLLOWER_POKEMON] = gText_OptionMenuBw_Desc_FollowerPokemon,
+    [MENUITEM_SPRITE_TINTS] = gText_OptionMenuBw_Desc_SpriteTints,
+    [MENUITEM_SIGN_BOX] = gText_OptionMenuBw_Desc_SignBox,
+    [MENUITEM_TEXT_COLOURS] = gText_OptionMenuBw_Desc_TextColours,
+    [MENUITEM_LOW_HEALTH_MUSIC] = gText_OptionMenuBw_Desc_LowHealthMusic,
 };
 
 extern const u8 gText_TextSpeedSlow[];
@@ -497,37 +512,67 @@ static const u8 *const *const sOptionMenuItemChoices[MENUITEM_COUNT] =
 };
 static const u8 *const *const sOptionMenuItemChoices_SecondPage[MENUITEM_PAGE2_COUNT] =
 {
-    [MENUITEM_AUTOSORTBAG] = sAutoSortBagOptions,
-    [MENUITEM_SKIP_CUTSCENES] = sSkipCutscenesOptions,
-    [MENUITEM_SKIP_NICKNAMING] = sSkipNicknamingOptions,
-    [MENUITEM_BALL_SHORTCUT] = sBallShortcutOptions,
-    [MENUITEM_NURSE_HEALING] = sNurseHealingOptions,
+    [MENUITEM_GAME_DIFFICULTY] = sGameDifficultyOptions,
+    [MENUITEM_LEVEL_CAPS] = sLevelCapsOptions,
+    [MENUITEM_AFFECTION_EXP] = sAffectionExpOptions,
     [MENUITEM_WILD_ENCOUNTERS] = sWildEncountersOptions,
 };
 static const u8 *const *const sOptionMenuItemChoices_ThirdPage[MENUITEM_PAGE3_COUNT] =
 {
-	[MENUITEM_GAME_DIFFICULTY] = sGameDifficultyOptions,
-    [MENUITEM_LEVEL_CAPS] = sLevelCapsOptions,
     [MENUITEM_OVERWORLD_SPEED] = sOverworldSpeedOptions,
     [MENUITEM_BATTLE_SPEED] = sBattleSpeedOptions,
-    [MENUITEM_SIGN_BOX] = sSignBoxOptions,
-    [MENUITEM_TEXT_COLOURS] = sTextColoursOptions,
+    [MENUITEM_SKIP_BATTLE_INTRO] = sSkipBattleIntroOptions,
+    [MENUITEM_SKIP_CUTSCENES] = sSkipCutscenesOptions,
 };
 static const u8 *const *const sOptionMenuItemChoices_FourthPage[MENUITEM_PAGE4_COUNT] =
 {
-    [MENUITEM_SPRITE_TINTS] = sSpriteTintsOptions,
-    [MENUITEM_SKIP_BATTLE_INTRO] = sSkipBattleIntroOptions,
-    [MENUITEM_LOW_HEALTH_MUSIC] = sLowHealthMusicOptions,
-    [MENUITEM_FOLLOWER_POKEMON] = sFollowerPokemonOptions,
+    [MENUITEM_AUTOSORTBAG] = sAutoSortBagOptions,
+    [MENUITEM_BALL_SHORTCUT] = sBallShortcutOptions,
+    [MENUITEM_SKIP_NICKNAMING] = sSkipNicknamingOptions,
     [MENUITEM_INSTANT_HMS] = sInstantHMsOptions,
-    [MENUITEM_AFFECTION_EXP] = sAffectionExpOptions,
+    [MENUITEM_NURSE_HEALING] = sNurseHealingOptions,
+};
+static const u8 *const *const sOptionMenuItemChoices_FifthPage[MENUITEM_PAGE5_COUNT] =
+{
+    [MENUITEM_FOLLOWER_POKEMON] = sFollowerPokemonOptions,
+    [MENUITEM_SPRITE_TINTS] = sSpriteTintsOptions,
+    [MENUITEM_SIGN_BOX] = sSignBoxOptions,
+    [MENUITEM_TEXT_COLOURS] = sTextColoursOptions,
+    [MENUITEM_LOW_HEALTH_MUSIC] = sLowHealthMusicOptions,
 };
 
 // # of choices per option
 static const u16 sOptionMenuItemCounts[MENUITEM_COUNT] = {ARRAY_COUNT(sTextSpeedOptions), 2, 2, 2, 2, 10};
-static const u16 sOptionMenuItemCounts_SecondPage[MENUITEM_PAGE2_COUNT] = {4, 2, 2, 2, 2, 2};
-static const u16 sOptionMenuItemCounts_ThirdPage[MENUITEM_PAGE3_COUNT] = {3, 3, OPTIONS_OVERWORLD_SPEED_COUNT, OPTIONS_BATTLE_SPEED_COUNT, 2, 2};
-static const u16 sOptionMenuItemCounts_FourthPage[MENUITEM_PAGE4_COUNT] = {2, 2, 2, 2, 2, 2};
+static const u16 sOptionMenuItemCounts_SecondPage[MENUITEM_PAGE2_COUNT] =
+{
+    [MENUITEM_GAME_DIFFICULTY] = ARRAY_COUNT(sGameDifficultyOptions),
+    [MENUITEM_LEVEL_CAPS] = ARRAY_COUNT(sLevelCapsOptions),
+    [MENUITEM_AFFECTION_EXP] = ARRAY_COUNT(sAffectionExpOptions),
+    [MENUITEM_WILD_ENCOUNTERS] = ARRAY_COUNT(sWildEncountersOptions),
+};
+static const u16 sOptionMenuItemCounts_ThirdPage[MENUITEM_PAGE3_COUNT] =
+{
+    [MENUITEM_OVERWORLD_SPEED] = OPTIONS_OVERWORLD_SPEED_COUNT,
+    [MENUITEM_BATTLE_SPEED] = OPTIONS_BATTLE_SPEED_COUNT,
+    [MENUITEM_SKIP_BATTLE_INTRO] = ARRAY_COUNT(sSkipBattleIntroOptions),
+    [MENUITEM_SKIP_CUTSCENES] = ARRAY_COUNT(sSkipCutscenesOptions),
+};
+static const u16 sOptionMenuItemCounts_FourthPage[MENUITEM_PAGE4_COUNT] =
+{
+    [MENUITEM_AUTOSORTBAG] = ARRAY_COUNT(sAutoSortBagOptions),
+    [MENUITEM_BALL_SHORTCUT] = ARRAY_COUNT(sBallShortcutOptions),
+    [MENUITEM_SKIP_NICKNAMING] = ARRAY_COUNT(sSkipNicknamingOptions),
+    [MENUITEM_INSTANT_HMS] = ARRAY_COUNT(sInstantHMsOptions),
+    [MENUITEM_NURSE_HEALING] = ARRAY_COUNT(sNurseHealingOptions),
+};
+static const u16 sOptionMenuItemCounts_FifthPage[MENUITEM_PAGE5_COUNT] =
+{
+    [MENUITEM_FOLLOWER_POKEMON] = ARRAY_COUNT(sFollowerPokemonOptions),
+    [MENUITEM_SPRITE_TINTS] = ARRAY_COUNT(sSpriteTintsOptions),
+    [MENUITEM_SIGN_BOX] = ARRAY_COUNT(sSignBoxOptions),
+    [MENUITEM_TEXT_COLOURS] = ARRAY_COUNT(sTextColoursOptions),
+    [MENUITEM_LOW_HEALTH_MUSIC] = ARRAY_COUNT(sLowHealthMusicOptions),
+};
 
 static const struct BgTemplate sOptionMenuBgTemplates[] =
 {
@@ -642,6 +687,7 @@ static u16 *GetPageOptions(u8 page)
         case 1:  return sOptionMenuPtr->option_secondPage;
         case 2:  return sOptionMenuPtr->option_thirdPage;
         case 3:  return sOptionMenuPtr->option_fourthPage;
+        case 4:  return sOptionMenuPtr->option_fifthPage;
         default: return sOptionMenuPtr->option;
     }
 }
@@ -653,6 +699,7 @@ static const u8 *const *GetPageItemNames(u8 page)
         case 1:  return sOptionMenuItemsNames_SecondPage;
         case 2:  return sOptionMenuItemsNames_ThirdPage;
         case 3:  return sOptionMenuItemsNames_FourthPage;
+        case 4:  return sOptionMenuItemsNames_FifthPage;
         default: return sOptionMenuItemsNames;
     }
 }
@@ -664,6 +711,7 @@ static const u8 *const *GetPageDescriptions(u8 page)
         case 1:  return sOptionMenuDescriptions_SecondPage;
         case 2:  return sOptionMenuDescriptions_ThirdPage;
         case 3:  return sOptionMenuDescriptions_FourthPage;
+        case 4:  return sOptionMenuDescriptions_FifthPage;
         default: return sOptionMenuDescriptions;
     }
 }
@@ -675,6 +723,7 @@ static const u8 *const *const *GetPageItemChoices(u8 page)
         case 1:  return sOptionMenuItemChoices_SecondPage;
         case 2:  return sOptionMenuItemChoices_ThirdPage;
         case 3:  return sOptionMenuItemChoices_FourthPage;
+        case 4:  return sOptionMenuItemChoices_FifthPage;
         default: return sOptionMenuItemChoices;
     }
 }
@@ -686,6 +735,7 @@ static const u16 *GetPageItemCounts(u8 page)
         case 1:  return sOptionMenuItemCounts_SecondPage;
         case 2:  return sOptionMenuItemCounts_ThirdPage;
         case 3:  return sOptionMenuItemCounts_FourthPage;
+        case 4:  return sOptionMenuItemCounts_FifthPage;
         default: return sOptionMenuItemCounts;
     }
 }
@@ -697,6 +747,7 @@ static u8 GetPageItemCount(u8 page)
         case 1:  return MENUITEM_PAGE2_COUNT;
         case 2:  return MENUITEM_PAGE3_COUNT;
         case 3:  return MENUITEM_PAGE4_COUNT;
+        case 4:  return MENUITEM_PAGE5_COUNT;
         default: return MENUITEM_COUNT;
     }
 }
@@ -706,13 +757,6 @@ static bool8 IsPageRowHidden(u8 page, u8 menuItem)
     return page == 1
         && menuItem == MENUITEM_WILD_ENCOUNTERS
         && !FlagGet(FLAG_DIVERGENT_WILD_ENCOUNTERS_OPTION_SHOWN);
-}
-
-static u8 GetPageVisualRow(u8 page, u8 menuItem) // Rows below a hidden one move up to close the gap
-{
-    if (page == 1 && !FlagGet(FLAG_DIVERGENT_WILD_ENCOUNTERS_OPTION_SHOWN) && menuItem > MENUITEM_WILD_ENCOUNTERS)
-        return menuItem - 1;
-    return menuItem;
 }
 
 static u8 GetPageVisibleRowCount(u8 page)
@@ -746,28 +790,28 @@ void CB2_OptionsMenuFromStartMenu(void)
     sOptionMenuPtr->option[MENUITEM_SOUND] = gSaveBlock2->optionsSound;
     sOptionMenuPtr->option[MENUITEM_BUTTONMODE] = (gSaveBlock2->optionsButtonMode == OPTIONS_BUTTON_MODE_L_EQUALS_A) ? 1 : 0;
     sOptionMenuPtr->option[MENUITEM_FRAMETYPE] = gSaveBlock2->optionsWindowFrameType;
-    sOptionMenuPtr->option_secondPage[MENUITEM_AUTOSORTBAG] = VarGet(VAR_AUTO_SORT_BAG);
-    sOptionMenuPtr->option_secondPage[MENUITEM_SKIP_CUTSCENES] = FlagGet(FLAG_SKIP_CUTSCENES) ? 1 : 0;
-    sOptionMenuPtr->option_secondPage[MENUITEM_SKIP_NICKNAMING] = FlagGet(FLAG_DONT_OFFER_NICKNAMES_BATTLE) ? 1 : 0;
-    sOptionMenuPtr->option_secondPage[MENUITEM_BALL_SHORTCUT] = FlagGet(FLAG_OPTIONS_LAST_USED_BALL) ? 1 : 0;
-    sOptionMenuPtr->option_secondPage[MENUITEM_NURSE_HEALING] = FlagGet(FLAG_OPTIONS_SHORT_NURSE_HEAL) ? 1 : 0;
+    sOptionMenuPtr->option_fourthPage[MENUITEM_AUTOSORTBAG] = VarGet(VAR_AUTO_SORT_BAG);
+    sOptionMenuPtr->option_thirdPage[MENUITEM_SKIP_CUTSCENES] = FlagGet(FLAG_SKIP_CUTSCENES) ? 1 : 0;
+    sOptionMenuPtr->option_fourthPage[MENUITEM_SKIP_NICKNAMING] = FlagGet(FLAG_DONT_OFFER_NICKNAMES_BATTLE) ? 1 : 0;
+    sOptionMenuPtr->option_fourthPage[MENUITEM_BALL_SHORTCUT] = FlagGet(FLAG_OPTIONS_LAST_USED_BALL) ? 1 : 0;
+    sOptionMenuPtr->option_fourthPage[MENUITEM_NURSE_HEALING] = FlagGet(FLAG_OPTIONS_SHORT_NURSE_HEAL) ? 1 : 0;
     sOptionMenuPtr->option_secondPage[MENUITEM_WILD_ENCOUNTERS] = FlagGet(FLAG_DIVERGENT_WILD_ENCOUNTERS) ? 1 : 0;
-    sOptionMenuPtr->option_thirdPage[MENUITEM_GAME_DIFFICULTY] = VarGet(VAR_DIFFICULTY_SETTING);
-    sOptionMenuPtr->option_thirdPage[MENUITEM_LEVEL_CAPS] = VarGet(VAR_LEVEL_CAPS);
+    sOptionMenuPtr->option_secondPage[MENUITEM_GAME_DIFFICULTY] = VarGet(VAR_DIFFICULTY_SETTING);
+    sOptionMenuPtr->option_secondPage[MENUITEM_LEVEL_CAPS] = VarGet(VAR_LEVEL_CAPS);
     sOptionMenuPtr->option_thirdPage[MENUITEM_OVERWORLD_SPEED] = VarGet(VAR_OVERWORLD_SPEED);
     if (sOptionMenuPtr->option_thirdPage[MENUITEM_OVERWORLD_SPEED] >= OPTIONS_OVERWORLD_SPEED_COUNT)
         sOptionMenuPtr->option_thirdPage[MENUITEM_OVERWORLD_SPEED] = OPTIONS_OVERWORLD_SPEED_NORMAL;
     sOptionMenuPtr->option_thirdPage[MENUITEM_BATTLE_SPEED] = VarGet(VAR_BATTLE_SPEED);
     if (sOptionMenuPtr->option_thirdPage[MENUITEM_BATTLE_SPEED] >= OPTIONS_BATTLE_SPEED_COUNT)
         sOptionMenuPtr->option_thirdPage[MENUITEM_BATTLE_SPEED] = OPTIONS_BATTLE_SPEED_NORMAL;
-    sOptionMenuPtr->option_thirdPage[MENUITEM_SIGN_BOX] = FlagGet(FLAG_OPTIONS_PLAIN_SIGN_BOX) ? 1 : 0;
-    sOptionMenuPtr->option_thirdPage[MENUITEM_TEXT_COLOURS] = FlagGet(FLAG_OPTIONS_BLACK_TEXT) ? 1 : 0;
-    sOptionMenuPtr->option_fourthPage[MENUITEM_SPRITE_TINTS] = FlagGet(FLAG_OPTIONS_SPRITE_TINTS) ? 1 : 0;
-    sOptionMenuPtr->option_fourthPage[MENUITEM_SKIP_BATTLE_INTRO] = FlagGet(FLAG_OPTIONS_SKIP_BATTLE_INTRO_SLIDE) ? 1 : 0;
-    sOptionMenuPtr->option_fourthPage[MENUITEM_LOW_HEALTH_MUSIC] = FlagGet(FLAG_OPTIONS_LOW_HEALTH_MUSIC_OFF) ? 0 : 1;
-    sOptionMenuPtr->option_fourthPage[MENUITEM_FOLLOWER_POKEMON] = FlagGet(FLAG_OPTIONS_FOLLOWER_POKEMON_OFF) ? 0 : 1;
+    sOptionMenuPtr->option_fifthPage[MENUITEM_SIGN_BOX] = FlagGet(FLAG_OPTIONS_PLAIN_SIGN_BOX) ? 1 : 0;
+    sOptionMenuPtr->option_fifthPage[MENUITEM_TEXT_COLOURS] = FlagGet(FLAG_OPTIONS_BLACK_TEXT) ? 1 : 0;
+    sOptionMenuPtr->option_fifthPage[MENUITEM_SPRITE_TINTS] = FlagGet(FLAG_OPTIONS_SPRITE_TINTS) ? 1 : 0;
+    sOptionMenuPtr->option_thirdPage[MENUITEM_SKIP_BATTLE_INTRO] = FlagGet(FLAG_OPTIONS_SKIP_BATTLE_INTRO_SLIDE) ? 1 : 0;
+    sOptionMenuPtr->option_fifthPage[MENUITEM_LOW_HEALTH_MUSIC] = FlagGet(FLAG_OPTIONS_LOW_HEALTH_MUSIC_OFF) ? 0 : 1;
+    sOptionMenuPtr->option_fifthPage[MENUITEM_FOLLOWER_POKEMON] = FlagGet(FLAG_OPTIONS_FOLLOWER_POKEMON_OFF) ? 0 : 1;
     sOptionMenuPtr->option_fourthPage[MENUITEM_INSTANT_HMS] = FlagGet(FLAG_OPTIONS_INSTANT_HMS) ? 1 : 0;
-    sOptionMenuPtr->option_fourthPage[MENUITEM_AFFECTION_EXP] = FlagGet(FLAG_OPTIONS_AFFECTION_EXP_OFF) ? 0 : 1;
+    sOptionMenuPtr->option_secondPage[MENUITEM_AFFECTION_EXP] = FlagGet(FLAG_OPTIONS_AFFECTION_EXP_OFF) ? 0 : 1;
 
     VarSet(VAR_TEMP_2, VarGet(VAR_LEVEL_CAPS));
     FlagGet(FLAG_DIVERGENT_WILD_ENCOUNTERS) ? FlagSet(FLAG_TEMP_C) : FlagClear(FLAG_TEMP_C);
@@ -822,7 +866,7 @@ static void DrawOptionMenuBars(void)
 {
     u8 page = sOptionMenuPtr->page;
     u8 rows = GetPageVisibleRowCount(page);
-    u8 selected = GetPageVisualRow(page, sOptionMenuPtr->cursorPos);
+    u8 selected = sOptionMenuPtr->cursorPos;
     u8 i, half, y, pal;
     u16 tile;
 
@@ -875,13 +919,43 @@ static void DrawOptionMenuDescriptionFrame(void)
     CopyBgTilemapBufferToVram(BG_FRAME);
 }
 
+extern const u8 gText_OptionMenuBw_Desc_GameDifficulty_Standard[];
+extern const u8 gText_OptionMenuBw_Desc_GameDifficulty_Hard[];
+extern const u8 gText_OptionMenuBw_Desc_GameDifficulty_ExtraHard[];
+extern const u8 gText_OptionMenuBw_Desc_LevelCaps_Soft[];
+extern const u8 gText_OptionMenuBw_Desc_LevelCaps_Hard[];
+extern const u8 gText_OptionMenuBw_Desc_LevelCaps_ExtraHard[];
+
+// Indexed by the option's value; the description follows the highlighted choice
+static const u8 *const sGameDifficultyDescriptions[] =
+{
+    gText_OptionMenuBw_Desc_GameDifficulty_Standard,
+    gText_OptionMenuBw_Desc_GameDifficulty_Hard,
+    gText_OptionMenuBw_Desc_GameDifficulty_ExtraHard,
+};
+static const u8 *const sLevelCapsDescriptions[] =
+{
+    gText_OptionMenuBw_Desc_LevelCaps_Soft,
+    gText_OptionMenuBw_Desc_LevelCaps_Hard,
+    gText_OptionMenuBw_Desc_LevelCaps_ExtraHard,
+};
+
+static const u8 *GetOptionDescription(u8 page, u8 menuItem)
+{
+    u16 value = GetPageOptions(page)[menuItem];
+
+    if (page == 1 && menuItem == MENUITEM_GAME_DIFFICULTY && value < ARRAY_COUNT(sGameDifficultyDescriptions))
+        return sGameDifficultyDescriptions[value];
+    if (page == 1 && menuItem == MENUITEM_LEVEL_CAPS && value < ARRAY_COUNT(sLevelCapsDescriptions))
+        return sLevelCapsDescriptions[value];
+    return GetPageDescriptions(page)[menuItem];
+}
+
 static void DrawOptionMenuDescription(void)
 {
-    u8 page = sOptionMenuPtr->page;
-
     FillWindowPixelRect(WIN_TEXT, PIXEL_FILL(0), OPTION_DESC_X, OPTION_DESC_Y, OPTION_DESC_WIDTH, OPTION_DESC_HEIGHT);
     AddTextPrinterParameterized3(WIN_TEXT, OPTION_FONT, OPTION_DESC_X, OPTION_DESC_Y, sTextColor_Description, -1,
-                                 GetPageDescriptions(page)[sOptionMenuPtr->cursorPos]);
+                                 GetOptionDescription(sOptionMenuPtr->page, sOptionMenuPtr->cursorPos));
 }
 
 static void RedrawOptionMenuPage(void)
@@ -933,6 +1007,7 @@ void Task_OptionMenu(u8 taskId)
             break;
         case 4:
             BufferOptionMenuString(sOptionMenuPtr->cursorPos);
+            DrawOptionMenuDescription();
             CopyWindowToVram(WIN_TEXT, COPYWIN_GFX);
             break;
         case 5: // The page changed, so redraw whichever one is now current
@@ -970,26 +1045,26 @@ void CloseAndSaveOptionMenu(u8 taskId)
     gSaveBlock2->optionsSound = sOptionMenuPtr->option[MENUITEM_SOUND];
     gSaveBlock2->optionsButtonMode = sOptionMenuPtr->option[MENUITEM_BUTTONMODE] ? OPTIONS_BUTTON_MODE_L_EQUALS_A : OPTIONS_BUTTON_MODE_AUTO_RUN;
     gSaveBlock2->optionsWindowFrameType = sOptionMenuPtr->option[MENUITEM_FRAMETYPE];
-    VarSet(VAR_AUTO_SORT_BAG, sOptionMenuPtr->option_secondPage[MENUITEM_AUTOSORTBAG]);
-    VarSet(VAR_DIFFICULTY_SETTING, sOptionMenuPtr->option_thirdPage[MENUITEM_GAME_DIFFICULTY]);
-    VarSet(VAR_LEVEL_CAPS, sOptionMenuPtr->option_thirdPage[MENUITEM_LEVEL_CAPS]);
+    VarSet(VAR_AUTO_SORT_BAG, sOptionMenuPtr->option_fourthPage[MENUITEM_AUTOSORTBAG]);
+    VarSet(VAR_DIFFICULTY_SETTING, sOptionMenuPtr->option_secondPage[MENUITEM_GAME_DIFFICULTY]);
+    VarSet(VAR_LEVEL_CAPS, sOptionMenuPtr->option_secondPage[MENUITEM_LEVEL_CAPS]);
     VarSet(VAR_OVERWORLD_SPEED, sOptionMenuPtr->option_thirdPage[MENUITEM_OVERWORLD_SPEED]);
     VarSet(VAR_BATTLE_SPEED, sOptionMenuPtr->option_thirdPage[MENUITEM_BATTLE_SPEED]);
     // Cleanup difficulty / level cap vars to flags
-    sOptionMenuPtr->option_thirdPage[MENUITEM_GAME_DIFFICULTY] >= OPTIONS_AMETHYST_HARD_DIFFICULTY ? FlagSet(FLAG_HARD_MODE) : FlagClear(FLAG_HARD_MODE);
-    sOptionMenuPtr->option_thirdPage[MENUITEM_LEVEL_CAPS] >= OPTIONS_AMETHYST_HARD_LEVEL_CAPS ? FlagSet(FLAG_HARD_LEVEL_CAP) : FlagClear(FLAG_HARD_LEVEL_CAP);
-    sOptionMenuPtr->option_secondPage[MENUITEM_SKIP_CUTSCENES] == 1 ? FlagSet(FLAG_SKIP_CUTSCENES) : FlagClear(FLAG_SKIP_CUTSCENES);
-    sOptionMenuPtr->option_secondPage[MENUITEM_SKIP_NICKNAMING] == 1 ? FlagSet(FLAG_DONT_OFFER_NICKNAMES_BATTLE) : FlagClear(FLAG_DONT_OFFER_NICKNAMES_BATTLE);
-    sOptionMenuPtr->option_secondPage[MENUITEM_BALL_SHORTCUT] == 1 ? FlagSet(FLAG_OPTIONS_LAST_USED_BALL) : FlagClear(FLAG_OPTIONS_LAST_USED_BALL);
-    sOptionMenuPtr->option_secondPage[MENUITEM_NURSE_HEALING] == 1 ? FlagSet(FLAG_OPTIONS_SHORT_NURSE_HEAL) : FlagClear(FLAG_OPTIONS_SHORT_NURSE_HEAL);
-    sOptionMenuPtr->option_thirdPage[MENUITEM_SIGN_BOX] == 1 ? FlagSet(FLAG_OPTIONS_PLAIN_SIGN_BOX) : FlagClear(FLAG_OPTIONS_PLAIN_SIGN_BOX);
-    sOptionMenuPtr->option_thirdPage[MENUITEM_TEXT_COLOURS] == 1 ? FlagSet(FLAG_OPTIONS_BLACK_TEXT) : FlagClear(FLAG_OPTIONS_BLACK_TEXT);
-    sOptionMenuPtr->option_fourthPage[MENUITEM_SPRITE_TINTS] == 1 ? FlagSet(FLAG_OPTIONS_SPRITE_TINTS) : FlagClear(FLAG_OPTIONS_SPRITE_TINTS);
-    sOptionMenuPtr->option_fourthPage[MENUITEM_SKIP_BATTLE_INTRO] == 1 ? FlagSet(FLAG_OPTIONS_SKIP_BATTLE_INTRO_SLIDE) : FlagClear(FLAG_OPTIONS_SKIP_BATTLE_INTRO_SLIDE);
-    sOptionMenuPtr->option_fourthPage[MENUITEM_LOW_HEALTH_MUSIC] == 1 ? FlagClear(FLAG_OPTIONS_LOW_HEALTH_MUSIC_OFF) : FlagSet(FLAG_OPTIONS_LOW_HEALTH_MUSIC_OFF);
-    sOptionMenuPtr->option_fourthPage[MENUITEM_FOLLOWER_POKEMON] == 1 ? FlagClear(FLAG_OPTIONS_FOLLOWER_POKEMON_OFF) : FlagSet(FLAG_OPTIONS_FOLLOWER_POKEMON_OFF);
+    sOptionMenuPtr->option_secondPage[MENUITEM_GAME_DIFFICULTY] >= OPTIONS_AMETHYST_HARD_DIFFICULTY ? FlagSet(FLAG_HARD_MODE) : FlagClear(FLAG_HARD_MODE);
+    sOptionMenuPtr->option_secondPage[MENUITEM_LEVEL_CAPS] >= OPTIONS_AMETHYST_HARD_LEVEL_CAPS ? FlagSet(FLAG_HARD_LEVEL_CAP) : FlagClear(FLAG_HARD_LEVEL_CAP);
+    sOptionMenuPtr->option_thirdPage[MENUITEM_SKIP_CUTSCENES] == 1 ? FlagSet(FLAG_SKIP_CUTSCENES) : FlagClear(FLAG_SKIP_CUTSCENES);
+    sOptionMenuPtr->option_fourthPage[MENUITEM_SKIP_NICKNAMING] == 1 ? FlagSet(FLAG_DONT_OFFER_NICKNAMES_BATTLE) : FlagClear(FLAG_DONT_OFFER_NICKNAMES_BATTLE);
+    sOptionMenuPtr->option_fourthPage[MENUITEM_BALL_SHORTCUT] == 1 ? FlagSet(FLAG_OPTIONS_LAST_USED_BALL) : FlagClear(FLAG_OPTIONS_LAST_USED_BALL);
+    sOptionMenuPtr->option_fourthPage[MENUITEM_NURSE_HEALING] == 1 ? FlagSet(FLAG_OPTIONS_SHORT_NURSE_HEAL) : FlagClear(FLAG_OPTIONS_SHORT_NURSE_HEAL);
+    sOptionMenuPtr->option_fifthPage[MENUITEM_SIGN_BOX] == 1 ? FlagSet(FLAG_OPTIONS_PLAIN_SIGN_BOX) : FlagClear(FLAG_OPTIONS_PLAIN_SIGN_BOX);
+    sOptionMenuPtr->option_fifthPage[MENUITEM_TEXT_COLOURS] == 1 ? FlagSet(FLAG_OPTIONS_BLACK_TEXT) : FlagClear(FLAG_OPTIONS_BLACK_TEXT);
+    sOptionMenuPtr->option_fifthPage[MENUITEM_SPRITE_TINTS] == 1 ? FlagSet(FLAG_OPTIONS_SPRITE_TINTS) : FlagClear(FLAG_OPTIONS_SPRITE_TINTS);
+    sOptionMenuPtr->option_thirdPage[MENUITEM_SKIP_BATTLE_INTRO] == 1 ? FlagSet(FLAG_OPTIONS_SKIP_BATTLE_INTRO_SLIDE) : FlagClear(FLAG_OPTIONS_SKIP_BATTLE_INTRO_SLIDE);
+    sOptionMenuPtr->option_fifthPage[MENUITEM_LOW_HEALTH_MUSIC] == 1 ? FlagClear(FLAG_OPTIONS_LOW_HEALTH_MUSIC_OFF) : FlagSet(FLAG_OPTIONS_LOW_HEALTH_MUSIC_OFF);
+    sOptionMenuPtr->option_fifthPage[MENUITEM_FOLLOWER_POKEMON] == 1 ? FlagClear(FLAG_OPTIONS_FOLLOWER_POKEMON_OFF) : FlagSet(FLAG_OPTIONS_FOLLOWER_POKEMON_OFF);
     sOptionMenuPtr->option_fourthPage[MENUITEM_INSTANT_HMS] == 1 ? FlagSet(FLAG_OPTIONS_INSTANT_HMS) : FlagClear(FLAG_OPTIONS_INSTANT_HMS);
-    sOptionMenuPtr->option_fourthPage[MENUITEM_AFFECTION_EXP] == 1 ? FlagClear(FLAG_OPTIONS_AFFECTION_EXP_OFF) : FlagSet(FLAG_OPTIONS_AFFECTION_EXP_OFF);
+    sOptionMenuPtr->option_secondPage[MENUITEM_AFFECTION_EXP] == 1 ? FlagClear(FLAG_OPTIONS_AFFECTION_EXP_OFF) : FlagSet(FLAG_OPTIONS_AFFECTION_EXP_OFF);
     if (FlagGet(FLAG_DIVERGENT_WILD_ENCOUNTERS_OPTION_SHOWN))
         sOptionMenuPtr->option_secondPage[MENUITEM_WILD_ENCOUNTERS] == 1 ? FlagSet(FLAG_DIVERGENT_WILD_ENCOUNTERS) : FlagClear(FLAG_DIVERGENT_WILD_ENCOUNTERS);
 
@@ -1166,7 +1241,7 @@ void BufferOptionMenuString(u8 selection)
     if (IsPageRowHidden(page, selection))
         return;
 
-    y = GetRowTextY(GetPageVisualRow(page, selection));
+    y = GetRowTextY(selection);
     FillWindowPixelRect(WIN_TEXT, PIXEL_FILL(0), OPTION_VALUE_X, y - 1, OPTION_VALUE_END - OPTION_VALUE_X, OPTION_ROW_HEIGHT);
 
     if (page == 0 && selection == MENUITEM_FRAMETYPE)
@@ -1317,7 +1392,7 @@ void LoadOptionMenuItemNames(void)
     {
         if (IsPageRowHidden(page, i))
             continue;
-        AddTextPrinterParameterized3(WIN_TEXT, OPTION_FONT, OPTION_LABEL_X, GetRowTextY(GetPageVisualRow(page, i)), sTextColor_Label, -1, names[i]);
+        AddTextPrinterParameterized3(WIN_TEXT, OPTION_FONT, OPTION_LABEL_X, GetRowTextY(i), sTextColor_Label, -1, names[i]);
     }
 }
 
@@ -1325,6 +1400,7 @@ extern const u8 gText_OptionMenuBw_Page1[];
 extern const u8 gText_OptionMenuBw_Page2[];
 extern const u8 gText_OptionMenuBw_Page3[];
 extern const u8 gText_OptionMenuBw_Page4[];
+extern const u8 gText_OptionMenuBw_Page5[];
 
 static const u8 *const sPageIndicatorTexts[OPTION_MENU_PAGE_COUNT] =
 {
@@ -1332,13 +1408,37 @@ static const u8 *const sPageIndicatorTexts[OPTION_MENU_PAGE_COUNT] =
     gText_OptionMenuBw_Page2,
     gText_OptionMenuBw_Page3,
     gText_OptionMenuBw_Page4,
+    gText_OptionMenuBw_Page5,
 };
 
-// Draws the header's page indicator, centred between the title and the A/B icons
+extern const u8 gText_OptionMenuBw_PromptL[];
+extern const u8 gText_OptionMenuBw_PromptR[];
+
+#define OPTION_HEADER_PROMPT_GAP 4
+
+// The page name sits in a slot as wide as the widest name, so the L/R prompts never move
+// between pages. The prompt/slot/prompt group is centred between the title and the A icon.
 void OptionMenu_PickSwitchCancel(void)
 {
     const u8 *text = sPageIndicatorTexts[sOptionMenuPtr->page];
-    s32 x = (OPTION_A_ICON_TILE * 8 + 48) / 2 - GetStringWidth(OPTION_FONT, text, 0) / 2;
+    s32 slotWidth = 0, groupWidth, promptLWidth, promptRWidth, titleEnd, leftX, slotX;
+    u8 i;
 
-    AddTextPrinterParameterized3(WIN_TEXT, OPTION_FONT, x, 1, sTextColor_Header, -1, text);
+    for (i = 0; i < OPTION_MENU_PAGE_COUNT; i++)
+    {
+        s32 width = GetStringWidth(OPTION_FONT, sPageIndicatorTexts[i], 0);
+        if (width > slotWidth)
+            slotWidth = width;
+    }
+
+    promptLWidth = GetStringWidth(OPTION_FONT, gText_OptionMenuBw_PromptL, 0);
+    promptRWidth = GetStringWidth(OPTION_FONT, gText_OptionMenuBw_PromptR, 0);
+    groupWidth = promptLWidth + OPTION_HEADER_PROMPT_GAP + slotWidth + OPTION_HEADER_PROMPT_GAP + promptRWidth;
+    titleEnd = OPTION_LABEL_X + GetStringWidth(OPTION_FONT, gText_OptionMenuBw_Title, 0);
+    leftX = (titleEnd + OPTION_A_ICON_TILE * 8) / 2 - groupWidth / 2;
+    slotX = leftX + promptLWidth + OPTION_HEADER_PROMPT_GAP;
+
+    AddTextPrinterParameterized3(WIN_TEXT, OPTION_FONT, leftX, 1, sTextColor_Header, -1, gText_OptionMenuBw_PromptL);
+    AddTextPrinterParameterized3(WIN_TEXT, OPTION_FONT, slotX + (slotWidth - GetStringWidth(OPTION_FONT, text, 0)) / 2, 1, sTextColor_Header, -1, text);
+    AddTextPrinterParameterized3(WIN_TEXT, OPTION_FONT, slotX + slotWidth + OPTION_HEADER_PROMPT_GAP, 1, sTextColor_Header, -1, gText_OptionMenuBw_PromptR);
 }

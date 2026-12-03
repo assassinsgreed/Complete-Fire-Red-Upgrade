@@ -1,14 +1,23 @@
+#org @gText_OptionMenuBw_PromptL
+[ARROW_LEFT]L
+
+#org @gText_OptionMenuBw_PromptR
+R[ARROW_RIGHT]
+
 #org @gText_OptionMenuBw_Page1
-[ARROW_LEFT]L  Page 1/4  R[ARROW_RIGHT]
+General
 
 #org @gText_OptionMenuBw_Page2
-[ARROW_LEFT]L  Page 2/4  R[ARROW_RIGHT]
+Gameplay
 
 #org @gText_OptionMenuBw_Page3
-[ARROW_LEFT]L  Page 3/4  R[ARROW_RIGHT]
+Speed
 
 #org @gText_OptionMenuBw_Page4
-[ARROW_LEFT]L  Page 4/4  R[ARROW_RIGHT]
+Convenience
+
+#org @gText_OptionMenuBw_Page5
+Presentation
 
 #org @gText_OptionMenuBw_Title
 Options
@@ -164,76 +173,88 @@ Instant HMs
 Affection EXP Boost
 
 #org @gText_OptionMenuBw_Desc_TextSpeed
-Choose how fast text appears in\nmessage boxes.
+How fast text appears in\nmessage boxes.
 
 #org @gText_OptionMenuBw_Desc_BattleScene
-Show or skip move animations\nduring battles.
+Whether to show move animations\nduring battles.
 
 #org @gText_OptionMenuBw_Desc_BattleStyle
-Shift lets you switch Pok\emon when\na foe faints. Set does not.
+Whether to switch Pok\emon when a\nfoe faints (Shift) or not (Set).
 
 #org @gText_OptionMenuBw_Desc_Sound
-Play sound in mono or stereo.
+Whether sound plays in mono or\nstereo.
 
 #org @gText_OptionMenuBw_Desc_ButtonMode
-Default: L toggles auto-run, R opens\nparty. L=A: L works like A.
+What L and R do. Default: L runs,\nR opens party. L=A: L works like A.
 
 #org @gText_OptionsMenu_ButtonMode_Default
 Default
 
 #org @gText_OptionMenuBw_Desc_Frame
-Choose the frame used for message\nboxes and menus.
+Which frame is used for message\nboxes and menus.
 
 #org @gText_OptionMenuBw_Desc_AutoSortBag
-Keep Bag pockets sorted by name,\ntype or amount.
+Whether to keep Bag pockets sorted,\nand by name, type or amount.
 
 #org @gText_OptionMenuBw_Desc_SkipCutscenes
-Skip story cutscenes.
+Whether to replace story cutscenes\nwith short tips on where to go.
 
 #org @gText_OptionMenuBw_Desc_SkipNicknaming
-Don't ask to nickname Pok\emon\ncaught in battle.
+Whether to skip the nickname prompt\nfor Pok\emon caught in battle.
 
 #org @gText_OptionMenuBw_Desc_BallShortcut
 The battle ball shortcut throws your\nbest ball or the last one used.
 
 #org @gText_OptionMenuBw_Desc_NurseHealing
-Short uses a faster Pok\emon Center\nhealing sequence.
+Whether Pok\emon Center healing uses\nthe full or a shorter sequence.
 
 #org @gText_OptionMenuBw_Desc_PokemonSelection
-Choose the Standard or Divergent\nset of Pok\emon and items.
+Whether to use the Standard or\nDivergent set of Pok\emon and items.
 
-#org @gText_OptionMenuBw_Desc_GameDifficulty
-Hard and Extra Hard give trainers\nstronger teams.
+#org @gText_OptionMenuBw_Desc_GameDifficulty_Standard
+Standard: The intended experience.\nTrainers use their normal teams.
 
-#org @gText_OptionMenuBw_Desc_LevelCaps
-Soft is a guide. Hard stops EXP at\nthe cap. Ex Hard lowers it by 2.
+#org @gText_OptionMenuBw_Desc_GameDifficulty_Hard
+Hard: Bosses have stronger teams,\nand all foes get helpful natures.
+
+#org @gText_OptionMenuBw_Desc_GameDifficulty_ExtraHard
+Extra Hard: Like Hard, and foes also\nhave perfect IVs and max EVs.
+
+#org @gText_OptionMenuBw_Desc_LevelCaps_Soft
+Soft: Level freely, but Pok\emon\npast your badges may disobey.
+
+#org @gText_OptionMenuBw_Desc_LevelCaps_Hard
+Hard: No leveling past the next\nboss's cap, even with Rare Candy.
+
+#org @gText_OptionMenuBw_Desc_LevelCaps_ExtraHard
+Ex Hard: Like Hard, but the cap is\n2 lower until you beat the game.
 
 #org @gText_OptionMenuBw_Desc_OverworldSpeed
-Speed up movement in the\noverworld.
+How fast you move in the overworld\n(hardware dependent).
 
 #org @gText_OptionMenuBw_Desc_BattleSpeed
-Speed up animations and messages\nin battle.
+How fast battle animations and\nmessages play (hardware dependent).
 
 #org @gText_OptionMenuBw_Desc_SignBox
-Plain shows signs in the normal\nmessage box.
+Whether to show signpost messages\nwith beige or white backgrounds.
 
 #org @gText_OptionMenuBw_Desc_TextColours
-Black Only prints field messages\nin black.
+Whether to give text color\nhighlights or not.
 
 #org @gText_OptionMenuBw_Desc_SpriteTints
-Show subtle color variations on\nPok\emon sprites.
+Whether Pok\emon sprites show subtle\ncolor variations.
 
 #org @gText_OptionMenuBw_Desc_SkipBattleIntro
-Skip the sliding intro at the start\nof battles.
+Whether to skip the sliding intro\nat the start of battles.
 
 #org @gText_OptionMenuBw_Desc_LowHealthMusic
-Play warning music when a Pok\emon\nis low on HP in battle.
+Whether warning music plays when a\nPok\emon is low on HP in battle.
 
 #org @gText_OptionMenuBw_Desc_FollowerPokemon
-Your lead Pok\emon follows you in\nthe overworld.
+Whether your lead Pok\emon follows\nyou in the overworld.
 
 #org @gText_OptionMenuBw_Desc_InstantHMs
-Use HMs in the field without any\nmessages or animations.
+Whether field HMs skip their\nmessages and animations.
 
 #org @gText_OptionMenuBw_Desc_AffectionExp
-Pok\emon with high friendship gain\nboosted EXP from battles.
+Whether Pok\emon with high friendship\ngain boosted EXP from battles.
