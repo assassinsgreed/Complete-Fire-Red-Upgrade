@@ -867,6 +867,15 @@ enum FieldMovesIDs
 
 #define CursorCb_FieldMove (TaskFunc) 0x81245a5
 
+extern const u8 gText_RotomCatalog_Revert[];
+extern const u8 gText_RotomCatalog_Fan[];
+extern const u8 gText_RotomCatalog_Refrigerator[];
+extern const u8 gText_RotomCatalog_Oven[];
+extern const u8 gText_RotomCatalog_Mower[];
+extern const u8 gText_RotomCatalog_Washer[];
+static void CursorCb_RotomCatalogForm(u8 taskId);
+static void CursorCb_RotomCatalogCancel(u8 taskId);
+
 struct
 {
 	const u8 *text;
@@ -895,6 +904,13 @@ struct
 	[MENU_NICKNAME] = {gMenuText_Nickname, CursorCb_Nickname},
 	[MENU_FACTORY_GIVE] = {(void*) 0x84161B2, CursorCb_FrontierChooseMon}, //"Give"
 	[MENU_FACTORY_TAKE] = {(void*) 0x84161DE, CursorCb_FrontierChooseMon}, //"Take"
+	[MENU_ROTOM_CATALOG_FIRST + 0] = {gText_RotomCatalog_Revert, CursorCb_RotomCatalogForm},
+	[MENU_ROTOM_CATALOG_FIRST + 1] = {gText_RotomCatalog_Fan, CursorCb_RotomCatalogForm},
+	[MENU_ROTOM_CATALOG_FIRST + 2] = {gText_RotomCatalog_Refrigerator, CursorCb_RotomCatalogForm},
+	[MENU_ROTOM_CATALOG_FIRST + 3] = {gText_RotomCatalog_Oven, CursorCb_RotomCatalogForm},
+	[MENU_ROTOM_CATALOG_FIRST + 4] = {gText_RotomCatalog_Mower, CursorCb_RotomCatalogForm},
+	[MENU_ROTOM_CATALOG_FIRST + 5] = {gText_RotomCatalog_Washer, CursorCb_RotomCatalogForm},
+	[MENU_ROTOM_CATALOG_CANCEL] = {(void*) 0x84161C1, CursorCb_RotomCatalogCancel}, //"Cancel"
 
 	//Field Moves
 	[MENU_FIELD_MOVES + FIELD_MOVE_FLASH] =	      {gMoveNames[MOVE_FLASH], CursorCb_FieldMove},
@@ -2268,6 +2284,94 @@ void DoItemFormChange(struct Pokemon* mon, u16 species)
 	ScheduleBgCopyTilemapToVram(2);	
 }
 
+static const u16 sRotomCatalogForms[] =
+{
+	SPECIES_ROTOM,
+	SPECIES_ROTOM_FAN,
+	SPECIES_ROTOM_FROST,
+	SPECIES_ROTOM_HEAT,
+	SPECIES_ROTOM_MOW,
+	SPECIES_ROTOM_WASH,
+};
+
+static const u16 sRotomFormMoves[] = {MOVE_OVERHEAT, MOVE_BLIZZARD, MOVE_HYDROPUMP, MOVE_AIRSLASH, MOVE_LEAFSTORM};
+
+#define DisplaySelectionWindow ((void (*)(u8)) (0x8121E5C | 1))
+#define Task_HandleSelectionMenuInput ((TaskFunc) (0x8122C5C | 1))
+#define SELECTWINDOW_ACTIONS 0
+
+extern const u8 gText_RotomCatalog_NotInterested[];
+extern const u8 gText_RotomCatalog_WhichAppliance[];
+
+static s8 GetRotomCatalogFormIndex(u16 species)
+{
+	for (u8 i = 0; i < NELEMS(sRotomCatalogForms); ++i)
+	{
+		if (sRotomCatalogForms[i] == species)
+			return i;
+	}
+
+	return -1;
+}
+
+// Mirrors the ROM's CreateSelectionWindow (0x8122BD4) with an action list of the forms the Rotom isn't in.
+// The std message table can't take a new entry (the slots past it belong to other data), so the
+// "Do what with this Pokemon?" window is created for its size and then reprinted.
+static void OpenRotomCatalogList(u8 taskId, u16 species)
+{
+	sPartyMenuInternal->numActions = 0;
+	for (u8 i = 0; i < NELEMS(sRotomCatalogForms); ++i)
+	{
+		if (sRotomCatalogForms[i] != species)
+			AppendPartyMenuAction(MENU_ROTOM_CATALOG_FIRST + i);
+	}
+	AppendPartyMenuAction(MENU_ROTOM_CATALOG_CANCEL); //Must be last: B runs the last action
+
+	PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[1]);
+	DisplaySelectionWindow(SELECTWINDOW_ACTIONS);
+	DisplayPartyMenuStdMessage(PARTY_MSG_DO_WHAT_WITH_MON);
+	FillWindowPixelBuffer(sPartyMenuInternal->windowId[1], PIXEL_FILL(1));
+	AddTextPrinterParameterized(sPartyMenuInternal->windowId[1], 2, gText_RotomCatalog_WhichAppliance, 0, 2, 0, NULL);
+
+	gTasks[taskId].data[0] = 0xFF; //The selection task keeps the cursor row here
+	gTasks[taskId].func = Task_HandleSelectionMenuInput;
+}
+
+static void CursorCb_RotomCatalogForm(u8 taskId)
+{
+	struct Pokemon* mon = &gPlayerParty[gPartyMenu.slotId];
+	u16 species = sRotomCatalogForms[sPartyMenuInternal->actions[gTasks[taskId].data[0]] - MENU_ROTOM_CATALOG_FIRST];
+
+	PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[0]);
+	PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[1]);
+	DoItemFormChange(mon, species);
+
+	for (u8 i = 0; i < NELEMS(sRotomFormMoves); ++i)
+	{
+		u8 movePos = FindMovePositionInMonMoveset(sRotomFormMoves[i], mon);
+		if (movePos < MAX_MON_MOVES)
+		{
+			SetMonMoveSlot(mon, MOVE_NONE, movePos);
+			RemoveMonPPBonus(mon, movePos);
+			for (u8 j = movePos; j < MAX_MON_MOVES - 1; ++j)
+				ShiftMoveSlot(mon, j, j + 1);
+		}
+	}
+
+	// Base Rotom's "form move" is Thundershock, which is only wanted when the change left it with no moves
+	if (species != SPECIES_ROTOM || GetMonData(mon, MON_DATA_MOVE1, NULL) == MOVE_NONE)
+		gTasks[taskId].func = Task_TryLearnPostFormeChangeMove;
+	else
+		gTasks[taskId].func = Task_ClosePartyMenuAfterText;
+}
+
+static void CursorCb_RotomCatalogCancel(u8 taskId)
+{
+	PlaySE(SE_SELECT);
+	PartyMenuRemoveWindow(&sPartyMenuInternal->windowId[1]);
+	ReturnToUseOnWhichMon(taskId); //Removes windowId[0] and reprints "Use on which Pokemon?"
+}
+
 static bool8 FormFuseItemMatchesSpecies(u16 item, u16 species)
 {
 	switch (species)
@@ -2486,6 +2590,19 @@ static void ItemUseCB_FormChangeItem(u8 taskId, TaskFunc func)
 			else
 			#endif
 				goto NO_EFFECT;
+			break;
+		case ITEM_ROTOM_CATALOGUE:
+			if (GetRotomCatalogFormIndex(species) < 0)
+			{
+				gPartyMenuUseExitCallback = FALSE;
+				GetMonNickname(mon, gStringVar1);
+				StringExpandPlaceholders(gStringVar4, gText_RotomCatalog_NotInterested);
+				DisplayPartyMenuMessage(gStringVar4, TRUE);
+				ScheduleBgCopyTilemapToVram(2);
+				gTasks[taskId].func = func;
+			}
+			else
+				OpenRotomCatalogList(taskId, species);
 			break;
 		default:
 		NO_EFFECT:
@@ -3671,68 +3788,6 @@ void GetPokemonPartyIndex()
 		{
 			Var8004 = i;
 			return;
-		}
-	}
-}
-
-// Checks if party Pokemon in var 0x8004 is any Rotom form, and stores it in LASTRESULT (0x800D)
-void StoreIsPartyMonRotom()
-{
-	u16 partyId = Var8004;
-	if (partyId >= PARTY_SIZE)
-	{
-		Var800D = FALSE;
-		return;
-	}
-
-	u16 species = GetMonData(&gPlayerParty[Var8004], MON_DATA_SPECIES, NULL);
-	switch (species)
-	{
-		case SPECIES_ROTOM:
-		case SPECIES_ROTOM_FAN:
-		case SPECIES_ROTOM_FROST:
-		case SPECIES_ROTOM_HEAT:
-		case SPECIES_ROTOM_MOW:
-		case SPECIES_ROTOM_WASH:
-			Var800D = TRUE;
-			break;
-
-		default:
-			Var800D = FALSE;
-			break;
-	}
-}
-
-// Changes the Pokemon at var 0x8004 to the Rotom species in var 0x8005, handling form-specific moves in the process
-void ChangeRotomFormInOverworld()
-{
-	if (Var8004 >= PARTY_SIZE)
-		return;
-
-	u16 newSpecies = Var8005;
-	void* src =  &gPlayerParty[Var8004];
-
-	if (newSpecies != GetMonData(src, MON_DATA_SPECIES, NULL))
-	{
-		SetMonData(src, MON_DATA_SPECIES, &Var8005);
-		CalculateMonStats(&gPlayerParty[Var8004]);
-
-		u16 rotomMoves[] = { MOVE_OVERHEAT, MOVE_BLIZZARD, MOVE_HYDROPUMP, MOVE_AIRSLASH, MOVE_LEAFSTORM };
-		for (u8 i = 0; i < NELEMS(rotomMoves); ++i)
-		{
-			u8 moveIndex = FindMovePositionInMonMoveset(rotomMoves[i], src);
-			if (moveIndex < MAX_MON_MOVES)
-			{
-				Var8005 = moveIndex;
-				Var8006 = 0x0;
-				Special_0DD_DeleteMove();
-			}
-		}
-
-		// Base Rotom has no signature move - run it if the form change left it with no moves so it learns Thundershock.
-		if (newSpecies != SPECIES_ROTOM || GetMonData(src, MON_DATA_MOVE1, NULL) == MOVE_NONE)
-		{
-			InitPartyMenu(PARTY_MENU_TYPE_FIELD, PARTY_LAYOUT_SINGLE, PARTY_ACTION_CHOOSE_AND_CLOSE, TRUE, PARTY_MSG_NONE, Task_TryLearnPostFormeChangeMove, CB2_ReturnToFieldContinueScript);
 		}
 	}
 }

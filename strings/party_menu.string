@@ -43,6 +43,30 @@ Dive underwater.
 #org @gText_FormChangeItem
 [BUFFER1] changed Forme![PAUSE_UNTIL_PRESS]
 
+#org @gText_RotomCatalog_WhichAppliance
+Show which appliance?
+
+#org @gText_RotomCatalog_NotInterested
+[BUFFER1] doesn't seem interested[.][PAUSE_UNTIL_PRESS]
+
+#org @gText_RotomCatalog_Revert
+Revert
+
+#org @gText_RotomCatalog_Fan
+Fan
+
+#org @gText_RotomCatalog_Refrigerator
+Refrigerator
+
+#org @gText_RotomCatalog_Oven
+Oven
+
+#org @gText_RotomCatalog_Mower
+Mower
+
+#org @gText_RotomCatalog_Washer
+Washer
+
 #org @gText_DNASplicersFuseWithWhich
 Fuse with which Pok\emon?[PAUSE_UNTIL_PRESS]
 

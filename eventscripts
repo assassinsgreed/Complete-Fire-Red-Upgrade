@@ -922,7 +922,7 @@ sign 1 12 1 SignScript_ForgottenManse_Journal5
 sign 1 12 2 SignScript_ForgottenManse_Gate1Switch
 sign 1 12 3 SignScript_ForgottenManse_Gate5Switch
 ## Storage Closet
-sign 1 28 0 SignScript_ForgottenManseStorage_ApplianceCatalog
+npc 1 28 0 EventScript_ForgottenManseStorage_RotomCatalog
 
 # Daimyn City
 ## Guard Houses

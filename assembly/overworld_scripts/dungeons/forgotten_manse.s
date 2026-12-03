@@ -482,98 +482,10 @@ SecurityGate_SwitchAlreadyFlipped:
     release
     end
 
-.global SignScript_ForgottenManseStorage_ApplianceCatalog
-SignScript_ForgottenManseStorage_ApplianceCatalog:
-    lock
-    msgbox gText_ForgottenManse_ApplianceCatalog MSG_YESNO
-    compare LASTRESULT NO
-    if equal _goto ApplianceCatalog_ChoseNo
-    special 0x9F @ Select a Pokemon and store it's position in 0x8004
-    waitstate
-    compare 0x8004 0x6 @ Don't continue if user backed out
-    if greaterorequal _goto ApplianceCatalog_ChoseNo
-    bufferpartypokemon 0x0 0x8004
-    callasm StoreIsPartyMonRotom
-    compare LASTRESULT TRUE
-    if FALSE _goto ApplianceCatalog_WrongPokemon
-    msgbox gText_ForgottenManse_ApplianceCatalog_ChooseAppliance MSG_KEEPOPEN
-    multichoiceoption gText_ForgottenManse_ApplianceCatalog_Revert 0
-	multichoiceoption gText_ForgottenManse_ApplianceCatalog_Fan 1
-	multichoiceoption gText_ForgottenManse_ApplianceCatalog_Refrigerator 2
-	multichoiceoption gText_ForgottenManse_ApplianceCatalog_Oven 3
-    multichoiceoption gText_ForgottenManse_ApplianceCatalog_Mower 4
-    multichoiceoption gText_ForgottenManse_ApplianceCatalog_Washer 5
-    multichoiceoption gText_End 6
-	multichoice 0x0 0x0 SEVEN_MULTICHOICE_OPTIONS FALSE
-	switch LASTRESULT
-	case 0, RevertRotom
-	case 1, SetRotomFan
-	case 2, SetRotomFrost
-	case 3, SetRotomHeat
-    case 4, SetRotomMow
-    case 5, SetRotomWash
-    case 6, Cancelled
-    goto Cancelled
+.global EventScript_ForgottenManseStorage_RotomCatalog
+EventScript_ForgottenManseStorage_RotomCatalog:
+    finditem ITEM_ROTOM_CATALOGUE 0x1
     end
-
-ApplianceCatalog_ChoseNo:
-    msgbox gText_ForgottenManse_ApplianceCatalog_ChoseNo MSG_NORMAL
-    release
-    end
-
-ApplianceCatalog_WrongPokemon:
-    msgbox gText_ForgottenManse_ApplianceCatalog_WrongPokemon MSG_NORMAL
-    release
-    end
-
-RevertRotom:
-    checksound
-    cry SPECIES_ROTOM 0x0
-    msgbox gText_ForgottenManse_ApplianceCatalog_RotomReverting MSG_NORMAL
-    setvar 0x8005 SPECIES_ROTOM
-    goto FinalizeRotomFormChange
-
-SetRotomFan:
-    call ChangeRotomFormCommon
-    setvar 0x8005 SPECIES_ROTOM_FAN
-    goto FinalizeRotomFormChange
-
-SetRotomFrost:
-    call ChangeRotomFormCommon
-    setvar 0x8005 SPECIES_ROTOM_FROST
-    goto FinalizeRotomFormChange
-
-SetRotomHeat:
-    call ChangeRotomFormCommon
-    setvar 0x8005 SPECIES_ROTOM_HEAT
-    goto FinalizeRotomFormChange
-
-SetRotomMow:
-    call ChangeRotomFormCommon
-    setvar 0x8005 SPECIES_ROTOM_MOW
-    goto FinalizeRotomFormChange
-
-SetRotomWash:
-    call ChangeRotomFormCommon
-    setvar 0x8005 SPECIES_ROTOM_WASH
-    goto FinalizeRotomFormChange
-
-ChangeRotomFormCommon:
-    checksound
-    cry SPECIES_ROTOM 0x0
-    fanfare 0x101 @ Get Item / Level Up
-    msgbox gText_ForgottenManse_ApplianceCatalog_RotomChanging MSG_NORMAL
-    waitfanfare
-    return
-
-FinalizeRotomFormChange:
-    callasm ChangeRotomFormInOverworld
-    release
-    end
-
-Cancelled:
-    msgbox gText_ForgottenManse_ApplianceCatalog_ChoseNo MSG_NORMAL
-    return
 
 .global EventScript_ForgottenManseBF1_UltraWormhole_Blacephalon
 EventScript_ForgottenManseBF1_UltraWormhole_Blacephalon:

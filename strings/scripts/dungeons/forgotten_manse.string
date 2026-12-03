@@ -193,38 +193,3 @@ Strong trainers must gather here too!
 #org @gText_ForgottenManseBF1_ChannelerSana_Chat
 This is the perfect place for a\nghost fan like me.
 
-#org @gText_ForgottenManse_ApplianceCatalog
-It's a catalog featuring different\nhome appliances!\pShow it to a Pok\emon?
-
-#org @gText_ForgottenManse_ApplianceCatalog_ChoseNo
-Not right now!
-
-#org @gText_ForgottenManse_ApplianceCatalog_WrongPokemon
-[BUFFER1] doesn't seem interested[.]
-
-#org @gText_ForgottenManse_ApplianceCatalog_ChooseAppliance
-Which appliance would you like to\nshow [BUFFER1]?
-
-#org @gText_ForgottenManse_ApplianceCatalog_Revert
-Revert
-
-#org @gText_ForgottenManse_ApplianceCatalog_Fan
-Fan
-
-#org @gText_ForgottenManse_ApplianceCatalog_Refrigerator
-Refrigerator
-
-#org @gText_ForgottenManse_ApplianceCatalog_Oven
-Oven
-
-#org @gText_ForgottenManse_ApplianceCatalog_Mower
-Mower
-
-#org @gText_ForgottenManse_ApplianceCatalog_Washer
-Washer
-
-#org @gText_ForgottenManse_ApplianceCatalog_RotomReverting
-[BUFFER1] reverted back to its\nregular form.
-
-#org @gText_ForgottenManse_ApplianceCatalog_RotomChanging
-[BUFFER1] changed forms!

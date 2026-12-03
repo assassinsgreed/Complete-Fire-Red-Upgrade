@@ -113,9 +113,13 @@ enum
 // Both constants are patched into the ROM by bytereplacement, so moving them is safe.
 #define MENU_FACTORY_GIVE 19
 #define MENU_FACTORY_TAKE 20
-#define MENU_FIELD_MOVES 21
+// Rotom Catalog appliance list, in sRotomCatalogForms order
+#define MENU_ROTOM_CATALOG_FIRST 21
+#define MENU_ROTOM_CATALOG_LAST 26
+#define MENU_ROTOM_CATALOG_CANCEL 27
+#define MENU_FIELD_MOVES 28
 
-#define MENU_FIELD_MOVES_MINUS_1 20
+#define MENU_FIELD_MOVES_MINUS_1 27
 
 struct PartyMenu
 {

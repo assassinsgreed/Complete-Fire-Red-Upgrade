@@ -762,7 +762,7 @@
 #define FLAG_RECEIVED_COSPLAY_PIKACHU                    0x29B
 #define FLAG_DID_JUNICHI_TRADE                           0x29C
 #define FLAG_ENTERED_BATTLE_FRONTIER_SANDBOX             0x29D
-#define FLAG_TWO_ISLAND_SHOP_EXPANDED_1                  0x29E
+#define FLAG_FOUND_ROTOM_CATALOG                         0x29E
 #define FLAG_TWO_ISLAND_SHOP_EXPANDED_2                  0x29F
 #define FLAG_TWO_ISLAND_SHOP_EXPANDED_3                  0x2A0
 #define FLAG_SEVII_DETOUR_FINISHED                       0x2A1
