@@ -1398,8 +1398,19 @@ GameCustomizationMain:
 @ Asked before welcome text to support players who prefer accessibility options
 GameCustomization_TextAccessibility:
 	msgboxnormal
+	checkflag 0x94C @ Only set on New Game Plus, which carried these options over
+	if SET _goto GameCustomization_TextAccessibilityReturn
 	clearflag 0x94D @ Plain sign box
 	clearflag 0x94E @ Black only text
+	clearflag 0x954 @ Skip battle intro slide
+	msgbox gText_GameCustomization_TextAccessibilityPrompt MSG_YESNO
+	compare LASTRESULT NO
+	if equal _goto GameCustomization_TextAccessibilitySkipped
+	msgbox gText_GameCustomization_InstantTextPrompt MSG_YESNO
+	compare LASTRESULT NO
+	if equal _goto GameCustomization_PlainSignBoxPrompt
+	callasm SetInstantTextSpeed
+GameCustomization_PlainSignBoxPrompt:
 	msgbox gText_GameCustomization_PlainSignBoxPrompt MSG_YESNO
 	compare LASTRESULT NO
 	if equal _goto GameCustomization_TextColoursPrompt
@@ -1407,10 +1418,20 @@ GameCustomization_TextAccessibility:
 GameCustomization_TextColoursPrompt:
 	msgbox gText_GameCustomization_BlackTextPrompt MSG_YESNO
 	compare LASTRESULT NO
-	if equal _goto GameCustomization_TextAccessibilityEnd
+	if equal _goto GameCustomization_SkipBattleIntroPrompt
 	setflag 0x94E @ Black only text
+GameCustomization_SkipBattleIntroPrompt:
+	msgbox gText_GameCustomization_SkipBattleIntroPrompt MSG_YESNO
+	compare LASTRESULT NO
+	if equal _goto GameCustomization_TextAccessibilityEnd
+	setflag 0x954 @ Skip battle intro slide
 GameCustomization_TextAccessibilityEnd:
 	msgbox gText_GameCustomization_TextAccessibilitySaved MSG_KEEPOPEN
+	return
+
+GameCustomization_TextAccessibilitySkipped:
+	msgbox gText_GameCustomization_TextAccessibilitySetLater MSG_KEEPOPEN
+GameCustomization_TextAccessibilityReturn:
 	return
 
 ShuffleStarterGenerations:

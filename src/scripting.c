@@ -4179,8 +4179,19 @@ void MakeStarterShinyIfGameModifierIsOn()
 // For making the start of the game more pleasant
 void SetupNewGameTextSpeedAndSound()
 {
+	// New Game Plus has already restored the player's own options by the time this runs
+	if (FlagGet(FLAG_IN_NEW_GAME_PLUS))
+		return;
+
 	gSaveBlock2->optionsTextSpeed = 2; // Fast
 	gSaveBlock2->optionsSound = 1; // Stereo
+}
+
+void SetInstantTextSpeed()
+{
+	#ifdef INSTANT_TEXT
+	gSaveBlock2->optionsTextSpeed = OPTIONS_TEXT_SPEED_INSTANT;
+	#endif
 }
 
 void GiveUpTo999RareCandies()

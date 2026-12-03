@@ -662,14 +662,26 @@ Lunala
 #org @gText_ScrollingMultichoice_Selected
  (ACTIVE)
 
+#org @gText_GameCustomization_TextAccessibilityPrompt
+Would you like to set accessibility\noptions?
+
+#org @gText_GameCustomization_TextAccessibilitySetLater
+Accessibility options can be\nchanged later in the Options Menu.
+
 #org @gText_GameCustomization_PlainSignBoxPrompt
 Signs normally use a beige message\nbox, which some find hard to read.\pWould you like signs to use this\nmessage box instead?
 
 #org @gText_GameCustomization_BlackTextPrompt
 Some text is shown in different\ncolours throughout the game.\pWould you like all message text to\nbe shown in black only?
 
+#org @gText_GameCustomization_InstantTextPrompt
+Text normally appears one letter\nat a time.\pWould you like all text to appear\ninstantly?
+
+#org @gText_GameCustomization_SkipBattleIntroPrompt
+Battle backgrounds and opponents\nusually slide into place\pWould you like battles to start\nwithout anything sliding?
+
 #org @gText_GameCustomization_TextAccessibilitySaved
-Your text preferences have been\nsaved.\pThey can be changed later in the\nOptions Menu's third page.
+Your accessibility preferences have\nbeen saved.\pThey can be changed later in the\nOptions Menu.
 
 #org @gText_GameCustomization_CustomizationPrompt
 Welcome to Pok\emon Amethyst!\pDo you want to customize your\nexperience with the game?

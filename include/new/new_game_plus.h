@@ -36,7 +36,7 @@
 //Amethyst's custom ones are covered by vars and flags, listed in src/new_game_plus.c.
 #define NGP_OPTION_BYTES      3
 #define NGP_OPTION_VAR_COUNT  5
-#define NGP_OPTION_FLAG_COUNT 9
+#define NGP_OPTION_FLAG_COUNT 16
 
 #define NGP_ACTIVE_FLAG_COUNT 26
 #define NGP_MODIFIER_FLAG_WORDS 2
