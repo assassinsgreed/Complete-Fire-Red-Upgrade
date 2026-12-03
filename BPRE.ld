@@ -1060,6 +1060,7 @@ SetWarpData = 0x80551DC | 1;
 Overworld_GetMapHeaderByGroupAndId = 0x8055238 | 1;
 GetDestinationWarpMapHeader = 0x08055250 | 1;
 SetWarpDestination = 0x805538C | 1;
+GetHealLocationPointer = 0x80BFCB0 | 1;
 SetEscapeWarp = 0x80555A0 | 1;
 SetContinueGameWarp = 0x80556F8 | 1;
 ResetInitialPlayerAvatarState = 0x80559E4 | 1;

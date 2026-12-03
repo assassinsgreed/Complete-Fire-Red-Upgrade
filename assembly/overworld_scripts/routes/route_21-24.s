@@ -8,8 +8,13 @@
 @ Route 21
 .global MapScript_Route21
 MapScript_Route21:
+    mapscript MAP_SCRIPT_ON_TRANSITION MapEntryScript_Route21_FlightFlag
     mapscript MAP_SCRIPT_ON_LOAD MapLoadScript_Route21_MoveVictoryRoadGuard
     .byte MAP_SCRIPT_TERMIN
+
+MapEntryScript_Route21_FlightFlag:
+    setworldmapflag 0x8C8 @ Victory Road fly spot (lands at the Route 21 sign)
+    end
 
 MapLoadScript_Route21_MoveVictoryRoadGuard:
     checkflag 0x280 @ Victory Road guard has stepped aside

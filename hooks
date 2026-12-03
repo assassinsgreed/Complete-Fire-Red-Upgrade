@@ -158,6 +158,7 @@ ItemId_GetHoldEffect 809A924 1
 SitrusBerryOverworldEffectUpdate 8041C94 1
 GetAdjustedInitialTransitionFlags 8055ACC 3
 Overworld_IsBikingAllowed 8055C9C 0
+SetWarpDestinationToHealLocation 805546C 1
 apply_map_tileset_palette 80599C8 3
 MetatileBehavior_IsDiveable 8059FB0 1
 MetatileBehavior_IsUnableToEmerge 8059FCC 1

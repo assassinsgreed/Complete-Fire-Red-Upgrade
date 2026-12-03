@@ -785,6 +785,15 @@ SignScript_Route18_OrichelleGarden:
     msgbox gText_Route18_OrichelleGardenSign MSG_SIGN
     end
 
+.global MapScript_Route18RestHouse
+MapScript_Route18RestHouse:
+    mapscript MAP_SCRIPT_ON_TRANSITION MapEntryScript_Route18RestHouse_FlightFlag
+    .byte MAP_SCRIPT_TERMIN
+
+MapEntryScript_Route18RestHouse_FlightFlag:
+    setworldmapflag 0x8C3 @ Visited Route 18 Rest House
+    end
+
 .global EventScript_Route18_ShayminFormChangeGirl
 EventScript_Route18_ShayminFormChangeGirl:
     lock

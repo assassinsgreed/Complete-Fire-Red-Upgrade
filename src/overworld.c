@@ -25,6 +25,7 @@
 #include "../include/map_scripts.h"
 #include "../include/metatile_behavior.h"
 #include "../include/new_menu_helpers.h"
+#include "../include/heal_location.h"
 #include "../include/overworld.h"
 #include "../include/party_menu.h"
 #include "../include/quest_log.h"
@@ -2288,6 +2289,23 @@ bool8 WhiteoutLogic(void)
 #else
 	return TRUE;	// load from original table
 #endif
+}
+
+// Replaces the vanilla SetWarpDestinationToHealLocation, which passes the heal
+// spot's coordinates through SetWarpDestination's s8 parameters: any x/y above
+// 127 wraps negative and the warp lands in the middle of the map instead.
+void SetWarpDestinationToHealLocation(u8 healLocationId)
+{
+	const struct HealLocation* healLocation = GetHealLocationPointer(healLocationId);
+
+	if (healLocation != NULL)
+	{
+		gWarp1->mapGroup = healLocation->group;
+		gWarp1->mapNum = healLocation->map;
+		gWarp1->warpId = -1;
+		gWarp1->x = healLocation->x;
+		gWarp1->y = healLocation->y;
+	}
 }
 
 void IsCustomWhiteoutRespawn(void)
