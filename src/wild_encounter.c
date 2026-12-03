@@ -1654,8 +1654,10 @@ const struct WildPokemonInfo* LoadProperMonsData(u8 type)
 	{
 		#ifdef TIME_ENABLED
 			header = GetCurrentMapWildMonDaytimeHeader();
+			if (header == NULL)
+				return NULL;
 			monsInfo = LoadProperMonsPointer(header, type);
-			if (header == NULL || monsInfo == NULL)
+			if (monsInfo == NULL)
 		#endif
 				return NULL;
 	}

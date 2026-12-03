@@ -31,7 +31,7 @@ struct WildPokemonHeader
     const struct WildPokemonInfo *fishingMonsInfo;
 };
 
-#define gWildMonHeaders ((struct WildPokemonHeader*) *((u32*) 0x8082990))
+extern const struct WildPokemonHeader gWildMonHeaders[];
 
 struct SwarmData
 {

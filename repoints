@@ -62,6 +62,22 @@ SystemScript_FindItem 08160454
 SystemScript_ObtainItemMessage 081A66AC
 SystemScript_PickedUpHiddenItem 081A685E
 
+##Wild encounter headers (base-ROM table at 0x83AFD00 is no longer used)
+gWildMonHeaders 08082990
+gWildMonHeaders 08082D4C
+gWildMonHeaders 08082E18
+gWildMonHeaders 08082EA8
+gWildMonHeaders 08082F18
+gWildMonHeaders 08082F68
+gWildMonHeaders 08082FA4
+gWildMonHeaders 08082FE4
+gWildMonHeaders 08083024
+gWildMonHeaders 080830AC
+gWildMonHeaders 08083288
+gWildMonHeaders 080832AC
+gWildMonHeaders 0813CA78
+gWildMonHeaders 0813CB30
+
 ##Wild -> The Wild
 gText_TheWild 080D7B78
 gText_TheWild 080D7CA0

@@ -258,19 +258,6 @@ def ApplyCustomHacks():
         romfile.write(romData)
 
 
-def InjectWildEncounters():
-    print("Injecting wild encounter data...")
-    if shutil.which('python3') is not None:
-        result = os.system("python3 scripts/inject_wild_encounters.py")
-    else:
-        result = os.system("python scripts/inject_wild_encounters.py")
-
-    if result != 0:  # Build wasn't sucessful
-        sys.exit(1)
-
-    print("Done!")
-
-
 def PadRomToCartSize():
     # Pad the game to 32MB to ensure cart flashers can handle the game data properly
     with open(ROM_NAME_OUT, 'rb+') as rom:
@@ -312,7 +299,6 @@ def main():
             InsertCode()
             WidenDPEShinyWindow()
             ApplyCustomHacks()
-            InjectWildEncounters()
             PadRomToCartSize()  # Must stay last; everything above assumes the base ROM's length
             rom.close()
 
