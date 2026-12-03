@@ -30,60 +30,68 @@ bool8 IsAutoScrollEnabled(void)
 	return FALSE;
 }
 
-bool32 RunTextPrintersForInstantText(void)
+#define TEXT_SPEED_INSTANT 0x7F //AddTextPrinter queues it as speed 1 (FixInstantTextOptionSpeed)
+
+static const u8 sTextSpeedFrameDelays[] =
+{
+	[OPTIONS_TEXT_SPEED_SLOW] = 8,
+	[OPTIONS_TEXT_SPEED_MID] = 4,
+	[OPTIONS_TEXT_SPEED_FAST] = 1,
+	#ifdef INSTANT_TEXT
+	[OPTIONS_TEXT_SPEED_INSTANT] = TEXT_SPEED_INSTANT,
+	#endif
+};
+
+//Replaces GetPlayerTextSpeedDelay/GetTextSpeedSetting (0x80F78A8), whose 3-entry table resets Instant to Mid
+u8 GetTextSpeedFrameDelay(void)
+{
+	if (gSaveBlock2->optionsTextSpeed >= ARRAY_COUNT(sTextSpeedFrameDelays))
+		gSaveBlock2->optionsTextSpeed = OPTIONS_TEXT_SPEED_MID;
+
+	return sTextSpeedFrameDelays[gSaveBlock2->optionsTextSpeed];
+}
+
+static bool8 IsInstantTextOn(void)
 {
 	#ifdef INSTANT_TEXT
-	int i, j;
-	u16 result;
-
-	if (GetTextSpeedSetting() != 0x7f)
-		return FALSE;
-
-	for (i = 0; i < 0x20; ++i)
-	{
-		if (sTextPrinters[i].active != 0)
-		{
-			//See RunTextPrintersWithOwnColors. Once per printer is enough: colour codes in the
-			//text update the template and the table together.
-			if (gMain.inBattle)
-				GenerateFontHalfRowLookupTable(sTextPrinters[i].printerTemplate.fgColor, sTextPrinters[i].printerTemplate.bgColor, sTextPrinters[i].printerTemplate.shadowColor);
-
-			for (j = 0; j < 0x400; j++)
-			{
-				u32 oldState;
-				u32 newState;
-
-				oldState = sTextPrinters[i].state;
-				result = RenderFont(&sTextPrinters[i]);
-				newState = sTextPrinters[i].state;
-
-				if (result == 0)
-				{
-					if (sTextPrinters[i].callback != 0)
-						sTextPrinters[i].callback(&sTextPrinters[i].printerTemplate, result);
-				}
-				else if (result == 3)
-				{
-					if (sTextPrinters[i].callback != 0)
-						sTextPrinters[i].callback(&sTextPrinters[i].printerTemplate, result);
-					if (oldState == 0 && newState != 0)
-						CopyWindowToVram(sTextPrinters[i].printerTemplate.windowId, 2);
-					break;
-				}
-				else if (result == 1)
-				{
-					CopyWindowToVram(sTextPrinters[i].printerTemplate.windowId, 2);
-					sTextPrinters[i].active = 0;
-					break;
-				}
-			}
-		}
-	}
-	
-	return TRUE;
+	return GetTextSpeedFrameDelay() == TEXT_SPEED_INSTANT;
 	#else
 	return FALSE;
 	#endif
+}
+
+//Renders up to the next wait (button, scroll, pause) in one frame.
+//Glyphs are only copied to VRAM once, after the burst.
+static void RenderPrinterInstantly(struct TextPrinter* printer)
+{
+	u32 i;
+	bool8 drewGlyph = FALSE;
+
+	for (i = 0; i < 0x400; ++i)
+	{
+		u16 result = RenderFont(printer);
+
+		if (result == 0)
+		{
+			drewGlyph = TRUE;
+			if (printer->callback != NULL)
+				printer->callback(&printer->printerTemplate, result);
+		}
+		else if (result == 3)
+		{
+			if (printer->callback != NULL)
+				printer->callback(&printer->printerTemplate, result);
+			break;
+		}
+		else if (result == 1)
+		{
+			printer->active = 0;
+			break;
+		}
+	}
+
+	if (drewGlyph)
+		CopyWindowToVram(printer->printerTemplate.windowId, 2);
 }
 
 bool16 TextPrinterWaitWithDownArrow(struct TextPrinter *textPrinter)
@@ -149,9 +157,7 @@ bool8 ShouldCloseBattleLevelUpBox(void)
 void RunTextPrintersWithOwnColors(void)
 {
 	u32 i;
-
-	if (RunTextPrintersForInstantText())
-		return;
+	bool8 instant = IsInstantTextOn();
 
 	for (i = 0; i < 0x20; ++i)
 	{
@@ -161,8 +167,16 @@ void RunTextPrintersWithOwnColors(void)
 		if (!printer->active)
 			continue;
 
+		//Once per printer is enough: colour codes in the text update the template and the table together
 		if (gMain.inBattle)
 			GenerateFontHalfRowLookupTable(printer->printerTemplate.fgColor, printer->printerTemplate.bgColor, printer->printerTemplate.shadowColor);
+
+		//A printer with its own delay (a hard-coded slow speed) keeps it
+		if (instant && printer->textSpeed == 0)
+		{
+			RenderPrinterInstantly(printer);
+			continue;
+		}
 
 		result = RenderFont(printer);
 		switch (result) {

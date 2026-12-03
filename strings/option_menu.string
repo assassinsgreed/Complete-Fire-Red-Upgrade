@@ -22,6 +22,12 @@ On
 #org @gText_OptionsMenu_Off
 Off
 
+#org @gText_TextSpeedMed
+Medium
+
+#org @gText_TextSpeedInstant
+Instant
+
 #org @gText_OptionsMenu_AutoSortBag
 Auto-Sort Bag
 

@@ -16,6 +16,3 @@ FixInstantTextOptionSpeed_notInstantText:
 	strb r1, [r0,#0x1b]
 	ldr r3, =0x8002d18 | 1
 	bx r3
-
-gUnknown_841F428:
-	.byte 4, 1, 0x7f

@@ -743,6 +743,7 @@ ActivateMGBAPrint 81E381C 0
 
 #ifdef INSTANT_TEXT
 FixInstantTextOptionSpeed 08002D10 0
+GetTextSpeedFrameDelay 080F78A8 0
 #endif
 ##RunTextPrintersWithOwnColors also runs instant text, which used to hook 0x8002DEE inside this function
 RunTextPrintersWithOwnColors 08002DE8 0

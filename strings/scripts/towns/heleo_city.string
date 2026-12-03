@@ -426,7 +426,7 @@ Oh, you just might be!
 Go on ahead. Raine is waiting for\nyou.
 
 #org @gText_HeleoGym_LeaderRaine_Talk
-[RED]Oh, a challenger? I suppose you're\nhere for my gym badge, aren't you?\pI would urge you not to take me\nlightly. Though I am young, I am\lquite skilled.\pYou may come to regret challenging\nme. [PAUSE] You are still here?\pYou are serious, indeed. Good, I\nexpect a good battle from you.
+[RED]Oh, a challenger? I suppose you're\nhere for my gym badge, aren't you?\pI would urge you not to take me\nlightly. Though I am young, I am\lquite skilled.\pYou may come to regret challenging\nme. [PAUSE][30] You are still here?\pYou are serious, indeed. Good, I\nexpect a good battle from you.
 
 #org @gText_HeleoGym_LeaderRaine_Intro
 [RED]I am gym leader Raine, the\nFairweather Maiden.\pMy Pok\emon will wash away your\nfoolish ambitions like the tide!

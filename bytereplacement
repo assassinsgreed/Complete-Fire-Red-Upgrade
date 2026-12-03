@@ -692,6 +692,12 @@
 080804D0 36
 #endif
 
+#ifdef INSTANT_TEXT
+##Per-text-speed line scroll steps are 3-entry tables {1,2,4}; the padding byte read for Instant was 0, which stepped by 0 pixels and hung every scroll. FF scrolls the whole line at once.
+081EA653 FF
+0846FB0B FF
+#endif
+
 #ifdef CUSTOM_MULTICHOICE
 083E05B0 88 E0 03 02 02 00 00 00 88 E0 03 02 03 00 00 00 88 E0 03 02 04 00 00 00 88 E0 03 02 05 00 00 00 88 E0 03 02 06 00 00 00 88 E0 03 02 07 00 00 00
 #endif

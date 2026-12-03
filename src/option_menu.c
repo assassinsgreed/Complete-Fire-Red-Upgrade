@@ -303,8 +303,9 @@ static const u8 *const sOptionMenuDescriptions_FourthPage[MENUITEM_PAGE4_COUNT] 
 };
 
 extern const u8 gText_TextSpeedSlow[];
-extern const u8 gText_TextSpeedMid[];
+extern const u8 gText_TextSpeedMed[];
 extern const u8 gText_TextSpeedFast[];
+extern const u8 gText_TextSpeedInstant[];
 extern const u8 gText_BattleSceneOn[];
 extern const u8 gText_BattleSceneOff[];
 extern const u8 gText_BattleStyleShift[];
@@ -347,8 +348,11 @@ extern const u8 gText_OptionsMenu_TextColours_BlackOnly[];
 static const u8 *const sTextSpeedOptions[] =
 {
     gText_TextSpeedSlow,
-    gText_TextSpeedMid,
-    gText_TextSpeedFast
+    gText_TextSpeedMed,
+    gText_TextSpeedFast,
+#ifdef INSTANT_TEXT
+    gText_TextSpeedInstant,
+#endif
 };
 static const u8 *const sBattleSceneOptions[] =
 {
@@ -498,7 +502,7 @@ static const u8 *const *const sOptionMenuItemChoices_FourthPage[MENUITEM_PAGE4_C
 };
 
 // # of choices per option
-static const u16 sOptionMenuItemCounts[MENUITEM_COUNT] = {3, 2, 2, 2, 2, 10};
+static const u16 sOptionMenuItemCounts[MENUITEM_COUNT] = {ARRAY_COUNT(sTextSpeedOptions), 2, 2, 2, 2, 10};
 static const u16 sOptionMenuItemCounts_SecondPage[MENUITEM_PAGE2_COUNT] = {4, 2, 2, 2, 2, 2};
 static const u16 sOptionMenuItemCounts_ThirdPage[MENUITEM_PAGE3_COUNT] = {3, 3, OPTIONS_OVERWORLD_SPEED_COUNT, OPTIONS_BATTLE_SPEED_COUNT, 2, 2};
 static const u16 sOptionMenuItemCounts_FourthPage[MENUITEM_PAGE4_COUNT] = {2, 2, 2, 2};
