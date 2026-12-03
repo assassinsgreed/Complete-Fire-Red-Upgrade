@@ -660,6 +660,16 @@ EventScript_Route4_Lass:
     npcchat gText_Route4_LassChat
     end
 
+.global EventScript_Route4_Nurse
+EventScript_Route4_Nurse:
+    lock
+    faceplayer
+    msgbox gText_Route4_NurseChat MSG_NORMAL
+    call PlayerHealNurse
+    msgbox gText_Route4_NurseHealComplete MSG_NORMAL
+    release
+    end
+
 .global SignScript_Route4_TormaCaveSign
 SignScript_Route4_TormaCaveSign:
     msgbox gText_Route4_TormaCaveSign MSG_SIGN
