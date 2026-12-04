@@ -37,9 +37,9 @@ extern u8* const sPokemonBoxWallpaperPtrs[TOTAL_BOXES_COUNT];
 
 extern const struct BagPockets sBagPocketArrangement;
 
-//The 25 modifier unlock flags occupy one contiguous run, so they are handled by range.
+//The modifier unlock flags occupy one contiguous run, so they are handled by range.
 #define NGP_FIRST_UNLOCK_FLAG FLAG_GAMEMODIFIER_RANDOMIZERSPECIES_UNLOCKED
-#define NGP_LAST_UNLOCK_FLAG  FLAG_GAMEMODIFIER_MONEY_RATE_UNLOCKED
+#define NGP_LAST_UNLOCK_FLAG  FLAG_GAMEMODIFIER_LAST_UNLOCKED
 #define NGP_UNLOCK_FLAG_COUNT (NGP_LAST_UNLOCK_FLAG - NGP_FIRST_UNLOCK_FLAG + 1)
 
 //The active toggles are not contiguous. Reuse the frontier's list rather than duplicating it;

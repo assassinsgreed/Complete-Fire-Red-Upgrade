@@ -1,5 +1,6 @@
 #include "defines.h"
 #include "defines_battle.h"
+#include "../include/event_data.h"
 #include "../include/constants/items.h"
 
 #include "../include/new/battle_util.h"
@@ -245,9 +246,14 @@ const u8* GetZMoveName(u16 move)
 		return gZMoveNames[move - MOVE_BREAKNECK_BLITZ_P];
 }
 
+bool8 CanUseZMoveRepeatedly(u8 bank)
+{
+	return SIDE(bank) == B_SIDE_PLAYER && FlagGet(FLAG_UNLIMITED_Z_MOVES);
+}
+
 bool8 DoesZMoveUsageStopMegaEvolution(u8 bank)
 {
-	return gNewBS->zMoveData.used[bank]
+	return (gNewBS->zMoveData.used[bank] || CanUseZMoveRepeatedly(bank))
 		&& gNewBS->zMoveData.partyIndex[SIDE(bank)] & gBitTable[gBattlerPartyIndexes[bank]];
 }
 

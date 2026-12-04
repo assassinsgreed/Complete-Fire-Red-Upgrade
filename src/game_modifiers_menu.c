@@ -28,6 +28,7 @@
 #include "../include/new/dns.h"
 #include "../include/new/frontier.h"
 #include "../include/new/pokemon_storage_system.h"
+#include "../include/new/trainer_card.h"
 #include "../include/new/util.h"
 
 /*
@@ -36,7 +37,9 @@ game_modifiers_menu.c
 	Values are staged while the menu is open and only applied when the player saves on exit.
 
 	Adding a modifier:
-		1. Add an unlock flag (FLAG_GAMEMODIFIER_*_UNLOCKED) and the flag(s) the modifier turns on.
+		1. Add an unlock flag (FLAG_GAMEMODIFIER_*_UNLOCKED) right after the current last one and repoint
+		   FLAG_GAMEMODIFIER_LAST_UNLOCKED at it, then add the flag(s) the modifier turns on. Toggle flags go in
+		   gFrontierOverriddenModifierFlags (src/frontier_challenge.c) with NGP_ACTIVE_FLAG_COUNT bumped to match.
 		2. Add its name, description and password to strings/game_modifiers_menu.string, and an unlock
 		   criteria string if no existing one fits. Declare them in the string block below.
 		3. Optionally give it a way to unlock from the menu:
@@ -229,6 +232,7 @@ extern const u8 gText_GameModifiersMenu_Unlock_BattleFacilityStreak[];
 extern const u8 gText_GameModifiersMenu_Unlock_150IVPokemon[];
 extern const u8 gText_GameModifiersMenu_Unlock_SwarmingPokemon[];
 extern const u8 gText_GameModifiersMenu_Unlock_AllMegaStones[];
+extern const u8 gText_GameModifiersMenu_Unlock_TypeZCrystals[];
 extern const u8 gText_GameModifiersMenu_Unlock_HatchEggs[];
 extern const u8 gText_GameModifiersMenu_Unlock_DailyExp[];
 extern const u8 gText_GameModifiersMenu_Unlock_HoldMoney[];
@@ -255,6 +259,7 @@ extern const u8 gText_GameModifiersMenu_Name_InstantFriendship[], gText_GameModi
 extern const u8 gText_GameModifiersMenu_Name_PerfectWildIVs[], gText_GameModifiersMenu_Desc_PerfectWildIVs[], gText_GameModifiers_PerfectWildIVs_Password[];
 extern const u8 gText_GameModifiersMenu_Name_EVIVViewer[], gText_GameModifiersMenu_Desc_EVIVViewer[], gText_GameModifiers_EVIVViewer_Password[];
 extern const u8 gText_GameModifiersMenu_Name_RepeatedMegaEvolution[], gText_GameModifiersMenu_Desc_RepeatedMegaEvolution[], gText_GameModifiers_RepeatedMegaEvolution_Password[];
+extern const u8 gText_GameModifiersMenu_Name_UnlimitedZMoves[], gText_GameModifiersMenu_Desc_UnlimitedZMoves[], gText_GameModifiers_UnlimitedZMoves_Password[];
 extern const u8 gText_GameModifiersMenu_Name_DivergentToggle[], gText_GameModifiersMenu_Desc_DivergentToggle[], gText_GameModifiers_DivergentToggle_Password[];
 extern const u8 gText_GameModifiersMenu_Name_InstantEggHatching[], gText_GameModifiersMenu_Desc_InstantEggHatching[], gText_GameModifiers_InstantEggHatching_Password[];
 extern const u8 gText_GameModifiersMenu_Name_ExpRate[], gText_GameModifiersMenu_Desc_ExpRate[], gText_GameModifiers_ExpRate_Password[];
@@ -470,6 +475,12 @@ static u32 GetMegaStoneProgress(u32* goal)
 	u16 obtained = CountMegaStonesObtainedForCurrentMode(&total); //Bag, party or box
 	*goal = total;
 	return obtained;
+}
+
+static u32 GetTypeZCrystalProgress(u32* goal)
+{
+	*goal = ZCRYSTAL_COUNT;
+	return CountTypeZCrystalsObtained();
 }
 
 static u32 GetHatchedEggProgress(u32* goal)
@@ -791,6 +802,16 @@ static const struct GameModifier sGameModifiers[] =
 		.unlockFlag = FLAG_GAMEMODIFIER_REPEATED_MEGA_EVOLUTION_UNLOCKED,
 		.getProgress = GetMegaStoneProgress,
 		.flags = {FLAG_REPEATED_MEGA_EVOLUTION},
+		ON_OFF_MODIFIER,
+	},
+	{
+		.name = gText_GameModifiersMenu_Name_UnlimitedZMoves,
+		.description = gText_GameModifiersMenu_Desc_UnlimitedZMoves,
+		.unlockCriteria = gText_GameModifiersMenu_Unlock_TypeZCrystals,
+		.password = gText_GameModifiers_UnlimitedZMoves_Password,
+		.unlockFlag = FLAG_GAMEMODIFIER_UNLIMITED_Z_MOVES_UNLOCKED,
+		.getProgress = GetTypeZCrystalProgress,
+		.flags = {FLAG_UNLIMITED_Z_MOVES},
 		ON_OFF_MODIFIER,
 	},
 	{

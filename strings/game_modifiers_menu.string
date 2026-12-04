@@ -159,6 +159,9 @@ EV/IV Viewer
 #org @gText_GameModifiersMenu_Name_RepeatedMegaEvolution
 Repeat Mega Evolution
 
+#org @gText_GameModifiersMenu_Name_UnlimitedZMoves
+Unlimited Z-Moves
+
 #org @gText_GameModifiersMenu_Name_DivergentToggle
 Divergent Toggle
 
@@ -235,6 +238,9 @@ Press [A_BUTTON] on a party Pok\emon's\nSummary screen to see its EVs and IVs.
 #org @gText_GameModifiersMenu_Desc_RepeatedMegaEvolution
 You may Mega Evolve more than once\nper battle. Opponents still can't.
 
+#org @gText_GameModifiersMenu_Desc_UnlimitedZMoves
+You may use Z-Moves more than once\nper battle. Opponents still can't.
+
 #org @gText_GameModifiersMenu_Desc_InstantEggHatching
 Eggs in your party hatch after a\nsingle step.
 
@@ -295,6 +301,9 @@ Changes prize money and Pay Day\nearnings from battles: 0.5x, 1x or 2x.
 
 #org @gText_GameModifiersMenu_Unlock_AllMegaStones
 [BLUE]Unlock: [BLACK]Collect every Mega Stone.
+
+#org @gText_GameModifiersMenu_Unlock_TypeZCrystals
+[BLUE]Unlock: [BLACK]Collect every type-specific\nZ-Crystal.
 
 #org @gText_GameModifiersMenu_Unlock_HatchEggs
 [BLUE]Unlock: [BLACK]Hatch 30 Eggs.

@@ -87,6 +87,7 @@
 #define FLAG_PERFECT_WILD_IVS 0x94A // If set, wild Pokemon are generated with 31 IVs in every stat. Raids are excluded so their star-based IV curve still means something.
 #define FLAG_REPEATED_MEGA_EVOLUTION 0x94B // If set, the player can Mega Evolve multiple times per battle
 #define FLAG_INSTANT_EGG_HATCHING 0x959 // If set, Eggs in the party hatch on the next step
+#define FLAG_UNLIMITED_Z_MOVES 0x95A // If set, the player can use Z-Moves any number of times per battle
 #define FLAG_IN_NEW_GAME_PLUS 0x94C // If set, player is in NG+ and obedience checks are skipped.
 
 #define FLAG_DAILY_EVENTS_START 0xE00 //To flag + 0xFF, resets every new day.

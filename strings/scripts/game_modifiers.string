@@ -69,6 +69,9 @@ OVER9000
 #org @gText_GameModifiers_RepeatedMegaEvolution_Password
 UPTOELEVEN
 
+#org @gText_GameModifiers_UnlimitedZMoves_Password
+FULLPOWER
+
 #org @gText_GameModifiers_DivergentToggle_Password
 MIRRORMODE
 

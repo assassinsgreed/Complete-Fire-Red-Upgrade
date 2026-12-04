@@ -182,7 +182,7 @@ static bool8 AllGameModifiersUnlocked(void)
 {
 	u32 flag;
 
-	for (flag = FLAG_GAMEMODIFIER_RANDOMIZERSPECIES_UNLOCKED; flag <= FLAG_GAMEMODIFIER_MONEY_RATE_UNLOCKED; ++flag)
+	for (flag = FLAG_GAMEMODIFIER_RANDOMIZERSPECIES_UNLOCKED; flag <= FLAG_GAMEMODIFIER_LAST_UNLOCKED; ++flag)
 	{
 		if (!FlagGet(flag))
 			return FALSE;
@@ -239,7 +239,7 @@ bool8 TryStartKonamiCodeScript(void)
 		return FALSE;
 
 	VarSet(VAR_KONAMI_CODE_PROGRESS, 0);
-	for (flag = FLAG_GAMEMODIFIER_RANDOMIZERSPECIES_UNLOCKED; flag <= FLAG_GAMEMODIFIER_MONEY_RATE_UNLOCKED; ++flag)
+	for (flag = FLAG_GAMEMODIFIER_RANDOMIZERSPECIES_UNLOCKED; flag <= FLAG_GAMEMODIFIER_LAST_UNLOCKED; ++flag)
 		FlagSet(flag);
 
 	ScriptContext2_Enable();

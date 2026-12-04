@@ -24,7 +24,6 @@ trainer_card.c
 //entirely; see TrainerCardStarHook below.
 #define TRAINER_CARD_STARS_OFFSET 0x1
 
-#define ZCRYSTAL_COUNT (ITEM_FAIRIUM_Z - ITEM_NORMALIUM_Z + 1)
 #define ALL_ZCRYSTALS_MASK ((1 << ZCRYSTAL_COUNT) - 1)
 
 /* ---------------------------------------------------------------------------------------------
@@ -80,6 +79,7 @@ static bool8 HasBecomeTheChampion(void);
 static bool8 HasMilestoneStreakAtAnyFacility(void);
 static bool8 HasEveryGymTraineeZCrystal(void);
 static u32 AddZCrystalToMask(u32 mask, u16 item);
+static u32 GetObtainedTypeZCrystalMask(void);
 static void PrintTrainerCardStatRow(u8 y, const u8* label, u32 value, u16 scratchOffset);
 static u32 GetTimesChampionTitleDefended(void);
 
@@ -104,13 +104,10 @@ static u32 AddZCrystalToMask(u32 mask, u16 item)
 	return mask;
 }
 
-static bool8 HasEveryGymTraineeZCrystal(void)
+//Bag, party or box. Only the 18 type crystals count, not the signature ones.
+static u32 GetObtainedTypeZCrystalMask(void)
 {
 	u32 mask = 0;
-
-	// No trainee hands out a crystal before this, so the box sweep below can be skipped outright
-	if (!FlagGet(FLAG_DEFEATED_ULTRA_NECROZMA))
-		return FALSE;
 
 	for (u16 item = ITEM_NORMALIUM_Z; item <= ITEM_FAIRIUM_Z; ++item)
 	{
@@ -127,7 +124,27 @@ static bool8 HasEveryGymTraineeZCrystal(void)
 			mask = AddZCrystalToMask(mask, GetBoxMonDataAt(box, pos, MON_DATA_HELD_ITEM));
 	}
 
-	return mask == ALL_ZCRYSTALS_MASK;
+	return mask;
+}
+
+u32 CountTypeZCrystalsObtained(void)
+{
+	u32 mask = GetObtainedTypeZCrystalMask();
+	u32 count = 0;
+
+	for (; mask != 0; mask &= mask - 1)
+		++count;
+
+	return count;
+}
+
+static bool8 HasEveryGymTraineeZCrystal(void)
+{
+	// No trainee hands out a crystal before this, so the box sweep can be skipped outright
+	if (!FlagGet(FLAG_DEFEATED_ULTRA_NECROZMA))
+		return FALSE;
+
+	return GetObtainedTypeZCrystalMask() == ALL_ZCRYSTALS_MASK;
 }
 
 // Each star sets its flag the first time its criteria is met, so it is kept even when entering NG+.

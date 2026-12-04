@@ -22,6 +22,7 @@
 #include "../include/new/general_bs_commands.h"
 #include "../include/new/item.h"
 #include "../include/new/move_tables.h"
+#include "../include/new/set_z_effect.h"
 #include "../include/new/util.h"
 /*
 attackcanceler.c
@@ -744,11 +745,13 @@ static u8 AtkCanceller_UnableToUseMove(void)
 			if (gNewBS->zMoveData.active)
 			{
 				RecordItemEffectBattle(gBankAttacker, ITEM_EFFECT_Z_CRYSTAL);
-				gNewBS->zMoveData.used[gBankAttacker] = TRUE;
 				gNewBS->zMoveData.toBeUsed[gBankAttacker] = 0;
-				gNewBS->zMoveData.partyIndex[gBankAttacker] |= gBitTable[gBattlerPartyIndexes[gBankAttacker]]; //Stops Rayquaza from Mega Evolving
+				gNewBS->zMoveData.partyIndex[SIDE(gBankAttacker)] |= gBitTable[gBattlerPartyIndexes[gBankAttacker]]; //Stops Rayquaza from Mega Evolving
 
-				if (IsDoubleBattle())
+				if (!CanUseZMoveRepeatedly(gBankAttacker))
+					gNewBS->zMoveData.used[gBankAttacker] = TRUE;
+
+				if (IsDoubleBattle() && !CanUseZMoveRepeatedly(gBankAttacker))
 				{
 					if (SIDE(gBankAttacker) == B_SIDE_PLAYER && !(gBattleTypeFlags & (BATTLE_TYPE_INGAME_PARTNER | BATTLE_TYPE_MULTI))) //In team Battles, both players can use Z-moves
 					{
