@@ -553,6 +553,8 @@ SizeMinigameLoadAlternateHeightHook 080A0774 2
 PokedexScreenStats 08106370 0
 GetVisualBaseStat 0801D77C 2
 FixPokedexCheckNullSpeciesHook 08104ACA 0
+DexScreenPrintMonDexNoHook 08104A66 1
+HabitatPrintMonDexNoHook 08104DE4 1
 GetDisplayedPokedexNum 08043F90 1
 
 ##Daycare

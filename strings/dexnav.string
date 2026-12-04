@@ -166,3 +166,21 @@ No.
 
 #org @gText_MenuCube
 Cube
+
+#org @gText_DexScreen_Swarmer
+Swarmer
+
+#org @gText_DexScreen_Standard
+Standard
+
+#org @gText_DexScreen_Divergent
+Divergent
+
+#org @gText_DexScreen_SwarmerShort
+Swm.
+
+#org @gText_DexScreen_StandardShort
+Std.
+
+#org @gText_DexScreen_DivergentShort
+Div.

@@ -15,6 +15,7 @@
 #include "../include/pokemon_storage_system.h"
 #include "../include/string_util.h"
 #include "../include/text.h"
+#include "../include/wild_encounter.h"
 #include "../include/new/pokemon_storage_system.h"
 
 /*
@@ -220,6 +221,137 @@ u16 GetDisplayedPokedexNum(u16 species)
 
 	// Species in neither dex (evolutions that don't count towards completion, like Kleavor) appear as 0.
 	return position;
+}
+
+extern const struct SwarmData gSwarmTable[];
+extern const u16 gSwarmTableLength;
+extern const struct SwarmData gDivergentSwarmTable[];
+extern const u16 gDivergentSwarmTableLength;
+extern const u8 gText_DexScreen_Swarmer[];
+extern const u8 gText_DexScreen_Standard[];
+extern const u8 gText_DexScreen_Divergent[];
+// Abbreviated so every label is narrower than "No###"; the entry page draws the name right after it
+extern const u8 gText_DexScreen_SwarmerShort[];
+extern const u8 gText_DexScreen_StandardShort[];
+extern const u8 gText_DexScreen_DivergentShort[];
+
+#define DexScreen_AddTextPrinterParameterized ((void (*)(u8 windowId, u8 fontId, const u8* str, u8 x, u8 y, u8 colorIdx)) (0x081047C8 | 1))
+#define DexScreen_PrintNum3LeadingZeroes ((void (*)(u8 windowId, u8 fontId, u16 num, u8 x, u8 y, u8 colorIdx)) (0x08104880 | 1))
+#define NationalPokedexEnabled ((bool32 (*)(void)) (0x0806E25C | 1))
+#define gText_PokedexNo ((const u8*) 0x08415FFF)
+#define sPokedexScreenData (*((u8**) 0x0203ACF0))
+#define DEX_ORDER_REGIONAL 9
+
+static u16 GetExactPositionInRegionalDex(u16 species, bool8 divergent)
+{
+	u16 count;
+	const u16* speciesTable = GetRegionalDexSpeciesTable(divergent, &count);
+
+	for (u32 i = 0; i < count; ++i)
+	{
+		if (speciesTable[i] == species)
+			return i + 1;
+	}
+
+	return 0;
+}
+
+// Depth-limited so a form that evolves back into itself can't recurse forever
+static bool8 EvolvesInto(u16 from, u16 to, u8 depth)
+{
+	const struct Evolution* evolutions = gEvolutionTable[from];
+
+	for (u32 i = 0; i < EVOS_PER_MON; ++i)
+	{
+		u16 method = evolutions[i].method;
+		u16 target = evolutions[i].targetSpecies;
+
+		if (method == EVO_NONE || method == EVO_MEGA || method == EVO_GIGANTAMAX || target == SPECIES_NONE)
+			continue;
+
+		if (target == to || (depth > 1 && EvolvesInto(target, to, depth - 1)))
+			return TRUE;
+	}
+
+	return FALSE;
+}
+
+// A mode's swarm species and anything in their evolution lines (gift evolutions like Raticate)
+static bool8 IsSwarmFamilySpecies(u16 species, bool8 divergent)
+{
+	const struct SwarmData* table = divergent ? gDivergentSwarmTable : gSwarmTable;
+	u16 length = divergent ? gDivergentSwarmTableLength : gSwarmTableLength;
+
+	for (u32 i = 0; i < length; ++i)
+	{
+		u16 swarmSpecies = table[i].species;
+
+		if (swarmSpecies == species || EvolvesInto(swarmSpecies, species, 2) || EvolvesInto(species, swarmSpecies, 2))
+			return TRUE;
+	}
+
+	return FALSE;
+}
+
+// Variations of a Pokemon (ex. Flabebe) show their main species' number
+// Swarmers show "Swarmer" (abbreviated in details page)
+// Alternate Pokedex pokemon (including swarmers) show "Standard" or "Divergent" (abbreviated in details page)
+static const u8* GetDexScreenLabel(u16 species, u16* dexNum, bool8 fullLabel)
+{
+	bool8 divergent = FlagGet(FLAG_DIVERGENT_WILD_ENCOUNTERS);
+	const u8* swarmerLabel = fullLabel ? gText_DexScreen_Swarmer : gText_DexScreen_SwarmerShort;
+	const u8* otherModeLabel;
+
+	if (fullLabel)
+		otherModeLabel = divergent ? gText_DexScreen_Standard : gText_DexScreen_Divergent;
+	else
+		otherModeLabel = divergent ? gText_DexScreen_StandardShort : gText_DexScreen_DivergentShort;
+
+	if (NationalPokedexEnabled() && sPokedexScreenData != NULL && *((u32*) (sPokedexScreenData + 0xC)) != DEX_ORDER_REGIONAL)
+		*dexNum = SpeciesToNationalPokedexNum(species);
+	else if ((*dexNum = GetExactPositionInRegionalDex(species, divergent)) == 0)
+	{
+		u16 nationalNum = SpeciesToNationalPokedexNum(species);
+
+		if (IsSwarmFamilySpecies(species, divergent))
+			return swarmerLabel;
+		else if (IsSwarmFamilySpecies(species, !divergent))
+			return otherModeLabel;
+		else if ((*dexNum = GetPositionInRegionalDex(nationalNum, divergent)) == 0
+		&& GetPositionInRegionalDex(nationalNum, !divergent) != 0)
+			return otherModeLabel;
+	}
+
+	return NULL;
+}
+
+static void PrintDexNoOrLabel(u8 windowId, u8 fontId, const u8* label, u16 dexNum, u8 x, u8 y)
+{
+	if (label != NULL)
+		DexScreen_AddTextPrinterParameterized(windowId, fontId, label, x, y, 0);
+	else
+	{
+		DexScreen_AddTextPrinterParameterized(windowId, fontId, gText_PokedexNo, x, y, 0);
+		DexScreen_PrintNum3LeadingZeroes(windowId, fontId, dexNum, x + 9, y, 0);
+	}
+}
+
+// Replaces the number half of DexScreen_PrintMonDexNo (DPE's DisplayRegionalDexNumHook site)
+void DexScreen_PrintMonDexNo(u8 windowId, u8 fontId, u16 species, u8 x, u8 y)
+{
+	u16 dexNum;
+	const u8* label = GetDexScreenLabel(species, &dexNum, FALSE);
+
+	PrintDexNoOrLabel(windowId, fontId, label, dexNum, x, y);
+}
+
+// The habitat page's call (HabitatPrintMonDexNoHook): its boxes have room for the whole word
+void DexScreen_PrintMonDexNoFullLabel(u8 windowId, u8 fontId, u16 species, u8 x, u8 y)
+{
+	u16 dexNum;
+	const u8* label = GetDexScreenLabel(species, &dexNum, TRUE);
+
+	PrintDexNoOrLabel(windowId, fontId, label, dexNum, x, y);
 }
 
 // Checks the dex for the active mode only

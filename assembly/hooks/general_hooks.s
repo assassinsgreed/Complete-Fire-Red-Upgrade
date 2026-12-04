@@ -488,6 +488,30 @@ FixPokedexCheckNullSpeciesHook_ReturnNotSeenCaught:
 	bx r1
 
 .pool
+@0x8104A66 with r1
+@Overrides DPE's DisplayRegionalDexNumHook; DexScreen_PrintMonDexNo prints the whole label
+DexScreenPrintMonDexNoHook:
+	str r6, [sp] @y - the frame's sub sp, #8 leaves room for the fifth argument
+	mov r2, r0 @species
+	mov r0, r8 @windowId
+	mov r1, r9 @fontId
+	mov r3, r4 @x
+	bl DexScreen_PrintMonDexNo
+	ldr r0, =0x8104A9C | 1
+	bx r0
+
+.pool
+@0x8104DE4 with r1
+@Habitat page's DexScreen_PrintMonDexNo call; y is already in [sp]
+HabitatPrintMonDexNoHook:
+	mov r1, #0x0 @fontId
+	mov r2, r8 @species
+	mov r3, #0xC @x
+	bl DexScreen_PrintMonDexNoFullLabel
+	ldr r0, =0x8104DEE | 1
+	bx r0
+
+.pool
 @0x80A0774 with r2
 SizeMinigameLoadAlternateHeightHook:
 	lsl r0, #0x10
