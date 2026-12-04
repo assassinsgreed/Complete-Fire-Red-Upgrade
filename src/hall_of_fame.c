@@ -54,18 +54,19 @@ void Task_Hof_InitMonData(u8 taskId)
 
 		if (species != SPECIES_NONE)
 		{
-			#ifdef SHOW_MEGAS_IN_HOF
-			u16 item = GetMonData(&gPlayerParty[i], MON_DATA_HELD_ITEM, NULL);
-			u16 altSpecies = GetMegaSpecies(species, item, gPlayerParty[i].moves); //Try Mega Evolve the mon
-			if (altSpecies != SPECIES_NONE)
-				species = altSpecies; //Update with Mega Evolved form
-			else
+			if (!FlagGet(FLAG_OPTIONS_HOF_MEGAS_OFF))
 			{
-				altSpecies = GetPrimalSpecies(species, item);
+				u16 item = GetMonData(&gPlayerParty[i], MON_DATA_HELD_ITEM, NULL);
+				u16 altSpecies = GetMegaSpecies(species, item, gPlayerParty[i].moves); //Try Mega Evolve the mon
 				if (altSpecies != SPECIES_NONE)
-					species = altSpecies; //Update with Primal form
+					species = altSpecies; //Update with Mega Evolved form
+				else
+				{
+					altSpecies = GetPrimalSpecies(species, item);
+					if (altSpecies != SPECIES_NONE)
+						species = altSpecies; //Update with Primal form
+				}
 			}
-			#endif
 
 			sHofMonPtr->mon[i].species = species;
 			sHofMonPtr->mon[i].tid = GetMonData(&gPlayerParty[i], MON_DATA_OT_ID, NULL);

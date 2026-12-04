@@ -115,6 +115,7 @@ enum
     MENUITEM_SIGN_BOX,
     MENUITEM_TEXT_COLOURS,
     MENUITEM_LOW_HEALTH_MUSIC,
+    MENUITEM_HOF_MEGAS,
     MENUITEM_PAGE5_COUNT,
 };
 
@@ -220,6 +221,7 @@ extern const u8 gText_OptionsMenu_TextColours[];
 extern const u8 gText_OptionsMenu_SpriteTints[];
 extern const u8 gText_OptionsMenu_SkipBattleIntro[];
 extern const u8 gText_OptionsMenu_LowHealthMusic[];
+extern const u8 gText_OptionsMenu_HofMegas[];
 extern const u8 gText_OptionsMenu_FollowerPokemon[];
 extern const u8 gText_OptionsMenu_InstantHMs[];
 extern const u8 gText_OptionsMenu_AffectionExp[];
@@ -262,6 +264,7 @@ static const u8 *const sOptionMenuItemsNames_FifthPage[MENUITEM_PAGE5_COUNT] =
     [MENUITEM_SIGN_BOX] = gText_OptionsMenu_SignBox,
     [MENUITEM_TEXT_COLOURS] = gText_OptionsMenu_TextColours,
     [MENUITEM_LOW_HEALTH_MUSIC] = gText_OptionsMenu_LowHealthMusic,
+    [MENUITEM_HOF_MEGAS] = gText_OptionsMenu_HofMegas,
 };
 
 extern const u8 gText_OptionMenuBw_Desc_TextSpeed[];
@@ -283,6 +286,7 @@ extern const u8 gText_OptionMenuBw_Desc_TextColours[];
 extern const u8 gText_OptionMenuBw_Desc_SpriteTints[];
 extern const u8 gText_OptionMenuBw_Desc_SkipBattleIntro[];
 extern const u8 gText_OptionMenuBw_Desc_LowHealthMusic[];
+extern const u8 gText_OptionMenuBw_Desc_HofMegas[];
 extern const u8 gText_OptionMenuBw_Desc_FollowerPokemon[];
 extern const u8 gText_OptionMenuBw_Desc_InstantHMs[];
 extern const u8 gText_OptionMenuBw_Desc_AffectionExp[];
@@ -325,6 +329,7 @@ static const u8 *const sOptionMenuDescriptions_FifthPage[MENUITEM_PAGE5_COUNT] =
     [MENUITEM_SIGN_BOX] = gText_OptionMenuBw_Desc_SignBox,
     [MENUITEM_TEXT_COLOURS] = gText_OptionMenuBw_Desc_TextColours,
     [MENUITEM_LOW_HEALTH_MUSIC] = gText_OptionMenuBw_Desc_LowHealthMusic,
+    [MENUITEM_HOF_MEGAS] = gText_OptionMenuBw_Desc_HofMegas,
 };
 
 extern const u8 gText_TextSpeedSlow[];
@@ -484,6 +489,11 @@ static const u8 *const sLowHealthMusicOptions[] =
     gText_OptionsMenu_Off,
     gText_OptionsMenu_On,
 };
+static const u8 *const sHofMegasOptions[] =
+{
+    gText_OptionsMenu_Off,
+    gText_OptionsMenu_On,
+};
 static const u8 *const sFollowerPokemonOptions[] =
 {
     gText_OptionsMenu_Off,
@@ -539,6 +549,7 @@ static const u8 *const *const sOptionMenuItemChoices_FifthPage[MENUITEM_PAGE5_CO
     [MENUITEM_SIGN_BOX] = sSignBoxOptions,
     [MENUITEM_TEXT_COLOURS] = sTextColoursOptions,
     [MENUITEM_LOW_HEALTH_MUSIC] = sLowHealthMusicOptions,
+    [MENUITEM_HOF_MEGAS] = sHofMegasOptions,
 };
 
 // # of choices per option
@@ -572,6 +583,7 @@ static const u16 sOptionMenuItemCounts_FifthPage[MENUITEM_PAGE5_COUNT] =
     [MENUITEM_SIGN_BOX] = ARRAY_COUNT(sSignBoxOptions),
     [MENUITEM_TEXT_COLOURS] = ARRAY_COUNT(sTextColoursOptions),
     [MENUITEM_LOW_HEALTH_MUSIC] = ARRAY_COUNT(sLowHealthMusicOptions),
+    [MENUITEM_HOF_MEGAS] = ARRAY_COUNT(sHofMegasOptions),
 };
 
 static const struct BgTemplate sOptionMenuBgTemplates[] =
@@ -809,6 +821,7 @@ void CB2_OptionsMenuFromStartMenu(void)
     sOptionMenuPtr->option_fifthPage[MENUITEM_SPRITE_TINTS] = FlagGet(FLAG_OPTIONS_SPRITE_TINTS) ? 1 : 0;
     sOptionMenuPtr->option_thirdPage[MENUITEM_SKIP_BATTLE_INTRO] = FlagGet(FLAG_OPTIONS_SKIP_BATTLE_INTRO_SLIDE) ? 1 : 0;
     sOptionMenuPtr->option_fifthPage[MENUITEM_LOW_HEALTH_MUSIC] = FlagGet(FLAG_OPTIONS_LOW_HEALTH_MUSIC_OFF) ? 0 : 1;
+    sOptionMenuPtr->option_fifthPage[MENUITEM_HOF_MEGAS] = FlagGet(FLAG_OPTIONS_HOF_MEGAS_OFF) ? 0 : 1;
     sOptionMenuPtr->option_fifthPage[MENUITEM_FOLLOWER_POKEMON] = FlagGet(FLAG_OPTIONS_FOLLOWER_POKEMON_OFF) ? 0 : 1;
     sOptionMenuPtr->option_fourthPage[MENUITEM_INSTANT_HMS] = FlagGet(FLAG_OPTIONS_INSTANT_HMS) ? 1 : 0;
     sOptionMenuPtr->option_secondPage[MENUITEM_AFFECTION_EXP] = FlagGet(FLAG_OPTIONS_AFFECTION_EXP_OFF) ? 0 : 1;
@@ -1062,6 +1075,7 @@ void CloseAndSaveOptionMenu(u8 taskId)
     sOptionMenuPtr->option_fifthPage[MENUITEM_SPRITE_TINTS] == 1 ? FlagSet(FLAG_OPTIONS_SPRITE_TINTS) : FlagClear(FLAG_OPTIONS_SPRITE_TINTS);
     sOptionMenuPtr->option_thirdPage[MENUITEM_SKIP_BATTLE_INTRO] == 1 ? FlagSet(FLAG_OPTIONS_SKIP_BATTLE_INTRO_SLIDE) : FlagClear(FLAG_OPTIONS_SKIP_BATTLE_INTRO_SLIDE);
     sOptionMenuPtr->option_fifthPage[MENUITEM_LOW_HEALTH_MUSIC] == 1 ? FlagClear(FLAG_OPTIONS_LOW_HEALTH_MUSIC_OFF) : FlagSet(FLAG_OPTIONS_LOW_HEALTH_MUSIC_OFF);
+    sOptionMenuPtr->option_fifthPage[MENUITEM_HOF_MEGAS] == 1 ? FlagClear(FLAG_OPTIONS_HOF_MEGAS_OFF) : FlagSet(FLAG_OPTIONS_HOF_MEGAS_OFF);
     sOptionMenuPtr->option_fifthPage[MENUITEM_FOLLOWER_POKEMON] == 1 ? FlagClear(FLAG_OPTIONS_FOLLOWER_POKEMON_OFF) : FlagSet(FLAG_OPTIONS_FOLLOWER_POKEMON_OFF);
     sOptionMenuPtr->option_fourthPage[MENUITEM_INSTANT_HMS] == 1 ? FlagSet(FLAG_OPTIONS_INSTANT_HMS) : FlagClear(FLAG_OPTIONS_INSTANT_HMS);
     sOptionMenuPtr->option_secondPage[MENUITEM_AFFECTION_EXP] == 1 ? FlagClear(FLAG_OPTIONS_AFFECTION_EXP_OFF) : FlagSet(FLAG_OPTIONS_AFFECTION_EXP_OFF);

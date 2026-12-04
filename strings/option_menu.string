@@ -163,6 +163,9 @@ Short Battle Intros
 #org @gText_OptionsMenu_LowHealthMusic
 Low HP Music
 
+#org @gText_OptionsMenu_HofMegas
+Hall of Fame Megas
+
 #org @gText_OptionsMenu_FollowerPokemon
 Following Pokemon
 
@@ -249,6 +252,9 @@ Whether to skip the sliding intro\nat the start of battles.
 
 #org @gText_OptionMenuBw_Desc_LowHealthMusic
 Whether warning music plays when a\nPok\emon is low on HP in battle.
+
+#org @gText_OptionMenuBw_Desc_HofMegas
+Whether new Hall of Fame entries show\nPok\emon in their Mega forms.
 
 #org @gText_OptionMenuBw_Desc_FollowerPokemon
 Whether your lead Pok\emon follows\nyou in the overworld.
