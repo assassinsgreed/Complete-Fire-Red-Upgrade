@@ -824,3 +824,48 @@
 
 # Window frame style 1: greys nudged one step toward purple (frame palette @0x0847190C, colours 10-15; only frame 1 uses it).
 08471920 0A 39 3C 73 B6 5E 13 6A 8F 45 A6 1C
+
+# Pokedex: Recolor the pokedex to Amethyst purples. Kanto (@0x084404C8) and National (@0x084406E0) BG palettes,
+# slots 0/5/6/7/8/14: colours 2-3 (paper) and 6-8 (frame dark to light). Red/yellow/orange accents left alone.
+# Revert = delete this block.
+084404CC 14 6A FA 76
+084404D4 CA 3C 70 59 57 6E
+0844056C 14 6A FA 76
+08440574 CA 3C 70 59 57 6E
+0844058C 14 6A FA 76
+08440594 CA 3C 70 59 57 6E
+084405AC 14 6A FA 76
+084405B4 CA 3C 70 59 57 6E
+084405CC 14 6A FA 76
+084405D4 CA 3C 70 59 57 6E
+0844068C 14 6A FA 76
+08440694 CA 3C 70 59 57 6E
+# Pal 15 colour 15 = title/button bar fill (both dexes; National was vanilla olive).
+084406C6 0D 4D
+084408DE 0D 4D
+084406E4 14 6A FA 76
+084406EC CA 3C 70 59 57 6E
+08440784 14 6A FA 76
+0844078C CA 3C 70 59 57 6E
+084407A4 14 6A FA 76
+084407AC CA 3C 70 59 57 6E
+084407C4 14 6A FA 76
+084407CC CA 3C 70 59 57 6E
+084407E4 14 6A FA 76
+084407EC CA 3C 70 59 57 6E
+084408A4 14 6A FA 76
+084408AC CA 3C 70 59 57 6E
+# Habitat page circles: normal fill/edge, then the 4-step cursor pulse (pinker purple), written each frame into
+# pal 5-8 colours 2/8 and the cursor sprite (colour 0x141) by 0x08105058. Shared by both dexes.
+084406C8 14 6A 57 6E F7 6D 79 72 D8 6D 5A 72 DA 71 5B 76 D8 6D 5A 72 F7 6D 79 72
+# Catch map (info page, 12x9 window @0x08452214) keeps the original tan: its window is moved from pal 0 to the
+# unused pal 13, which gets a copy of each dex's vanilla pal 0.
+08440668 73 5E 00 00 D8 46 7C 63 DE 77 FF 7F 8F 1D 54 32 1A 53 DF 77 BD 73 5A 6B 73 4E FF 03 19 1D 3F 1E
+08440880 73 5E 00 00 D8 46 7C 63 DD 7B FF 7F 8F 1D 54 32 1A 53 DF 77 BD 73 5A 6B 73 4E FF 03 19 1D 3F 1E
+08452219 0D
+# Catch map area markers (red -> purple)
+08134274 53 48
+0813439A 0D 49
+081343D0 0F D0 00 00
+08440684 8E 74
+0844089C 8E 74
