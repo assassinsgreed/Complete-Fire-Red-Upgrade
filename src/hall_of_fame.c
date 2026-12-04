@@ -14,11 +14,8 @@
 //Hall of Fame Fix for Expanded Pokemon
 //Based on https://github.com/Sagiri/fame-hall
 
-#ifdef UNBOUND
+//Must match BG palette 0 colour 2 and the fade literal at 0x80F2688, both set in bytereplacement
 #define HALL_OF_FAME_BG_PAL RGB(23, 16, 28) //0x7217
-#else
-#define HALL_OF_FAME_BG_PAL RGB(22, 24, 29)
-#endif
 
 void CB2_DoHallOfFameScreen(void);
 static void Task_Hof_InitTeamSaveData(u8 taskId);
@@ -222,6 +219,9 @@ static void Task_Hof_TryDisplayAnotherMon(u8 taskId)
 void Task_HofPC_CopySaveData(u8 taskId)
 {
 	HofPC_CreateWindow(0, 0x1E, 0, 0xC, 0x226);
+	//The window loads the shared std text palette into slot 12; recolour only this copy's fill (colour 15).
+	//BG1's black bottom bar blends 7/16 of the backdrop over it, so this matches it.
+	gPlttBufferUnfaded[0xCF] = gPlttBufferFaded[0xCF] = RGB(10, 7, 12);
 	if (Save_LoadGameData(SAVE_HALL_OF_FAME) != SAVE_STATUS_OK)
 	{
 		gTasks[taskId].func = Task_HofPC_PrintDataIsCorrupted;

@@ -806,3 +806,21 @@
 
 # Restore DoNamingScreen's prologue over the B2W2 naming screen patch's ldr r6/bx r6 (see BWNamingScreen_DoNamingScreenHook)
 0809D954 F0 B5 47 46 80 B4 88 46
+
+# Hall of Fame backdrop: amethyst instead of blue. BG pal 0 colour 2 (main) and 4 (darker dither shade),
+# plus the unhooked welcome-stage fade colour, which must match HALL_OF_FAME_BG_PAL in hall_of_fame.c.
+0840C3A0 17 72
+0840C3A4 F6 71
+080F2688 17 72
+
+# Help message bar / Oak intro controls backdrop: muted purple instead of blue. Std text window palette 2
+# colours 11-15 (help bar border + fill; colour 15 is also the intro backdrop and fade colour). Revert = delete.
+08471E42 56 76 D3 6D A9 38 0C 45 2E 59
+# Oak intro: the strip under the header (BG palette 2 colours 7-8 @0x08460568+0x40, intro-only) to muted purple.
+084605B6 2A 35 6E 4D
+# Oak intro: text box (same palette, colours 1-5 and 9) tinted lavender instead of cyan.
+084605AA 54 62 D9 76 5C 7B DF 7F 9E 7B
+084605BA 9E 7B
+
+# Window frame style 1: greys nudged one step toward purple (frame palette @0x0847190C, colours 10-15; only frame 1 uses it).
+08471920 0A 39 3C 73 B6 5E 13 6A 8F 45 A6 1C
