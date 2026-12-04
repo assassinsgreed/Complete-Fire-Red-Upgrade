@@ -3202,7 +3202,7 @@ const struct TrainerMonItemCustomMoves sParty_TsarvosaCityGym_LeaderIris_Hard_Di
         .ability = Ability_1 // No Guard
     },
     {
-        .lvl = 58,
+        .lvl = 57,
         .species = SPECIES_SANDACONDA,
         .moves = { MOVE_EARTHQUAKE, MOVE_ROCKSLIDE, MOVE_BRUTALSWING, MOVE_IRONHEAD },
         .heldItem = ITEM_ASSAULT_VEST,

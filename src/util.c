@@ -945,7 +945,8 @@ const u8 EqualLevelCaps_Standard[] =
 	41, // Before Gym 5's badge
 	47, // Before Gym 6's badge
 	50, // Before Kurtis
-	58, // Before Gym 7's badge & Carnelidge events
+	57, // Before Gym 7's badge
+	58, // Before Carnelidge events
 	63, // Before Gym 8's badge
 	66, // Before Elite Four
 	74, // Before Champion
@@ -964,7 +965,8 @@ const u8 EqualLevelCaps_HardModes[] =
 	42, // Before Gym 5's badge
 	48, // Before Gym 6's badge
 	52, // Before Kurtis
-	58, // Before Gym 7's badge & Carnelidge events
+	57, // Before Gym 7's badge
+	58, // Before Carnelidge events
 	64, // Before Gym 8's badge
 	68, // Before Elite Four
 	75, // Before Champion
@@ -995,6 +997,8 @@ u8 GetCurrentLevelCap()
 	if (FlagGet(FLAG_DEFEATED_ABBY))
 		cap++;
 	if (FlagGet(0x4A)) // Kurtis
+		cap++;
+	if (FlagGet(FLAG_BADGE07_GET))
 		cap++;
 	if (FlagGet(0x273)) // Carnelidge Volcano Story
 		cap++;

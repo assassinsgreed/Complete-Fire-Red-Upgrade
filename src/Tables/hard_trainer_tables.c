@@ -3193,7 +3193,7 @@ const struct TrainerMonItemCustomMoves sParty_TsarvosaCityGym_LeaderIris_Hard[] 
         .ability = Ability_1 // Water Compaction
     },
     {
-        .lvl = 58,
+        .lvl = 57,
         .species = SPECIES_GIGALITH,
         .moves = { MOVE_ROCKSLIDE, MOVE_FACADE, MOVE_IRONHEAD, MOVE_EARTHQUAKE },
         .heldItem = ITEM_ASSAULT_VEST,
