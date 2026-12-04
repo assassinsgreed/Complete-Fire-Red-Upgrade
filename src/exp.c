@@ -42,6 +42,8 @@ enum
 
 extern const u16 gBaseExpBySpecies[];
 extern u8 String_TeamExpGain[];
+extern u32 ApplyBattleExpRate(u32 exp); //game_modifiers_menu.c
+extern void TryUnlockExpRateModifier(void); //game_modifiers_menu.c
 
 //This file's functions:
 static u32 ExpCalculator(u32 a, u32 t, u32 b, u32 e, u32 L, u32 Lp, u32 p, u32 f, u32 v, u32 s);
@@ -285,7 +287,7 @@ void atk23_getexp(void)
 		calculatedExp = ExpCalculator(trainerBonus, tradeBonus, baseExp, eggBoost, defLevel, pokeLevel, passPower, affection, evolutionBoost, divisor);
 
 	SKIP_EXP_CALC:
-		calculatedExp = MathMax(1, calculatedExp);
+		calculatedExp = MathMax(1, ApplyBattleExpRate(calculatedExp));
 		if (FlagGet(FLAG_HARD_LEVEL_CAP) && pokeLevel >= GetCurrentLevelCap()) calculatedExp = 1; //Doesn't really gain Exp. if above level cap
 		gBattleMoveDamage = calculatedExp;
 
@@ -645,6 +647,8 @@ static void UpdateDailyExpGameStat(u32 gainedExp)
 			SetGameStat(GAME_STAT_EXP_EARNED_TODAY, 0xFFFFFFFF);
 		else
 			SetGameStat(GAME_STAT_EXP_EARNED_TODAY, totalExpGainedToday + gainedExp);
+
+		TryUnlockExpRateModifier(); //The stat resets daily, so the PC menu alone could miss the day it was reached
 	}
 	else
 	{

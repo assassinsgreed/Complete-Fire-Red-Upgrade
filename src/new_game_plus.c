@@ -37,9 +37,9 @@ extern u8* const sPokemonBoxWallpaperPtrs[TOTAL_BOXES_COUNT];
 
 extern const struct BagPockets sBagPocketArrangement;
 
-//The 23 modifier unlock flags occupy one contiguous run, so they are handled by range.
+//The 25 modifier unlock flags occupy one contiguous run, so they are handled by range.
 #define NGP_FIRST_UNLOCK_FLAG FLAG_GAMEMODIFIER_RANDOMIZERSPECIES_UNLOCKED
-#define NGP_LAST_UNLOCK_FLAG  FLAG_GAMEMODIFIER_INSTANT_EGG_HATCHING_UNLOCKED
+#define NGP_LAST_UNLOCK_FLAG  FLAG_GAMEMODIFIER_MONEY_RATE_UNLOCKED
 #define NGP_UNLOCK_FLAG_COUNT (NGP_LAST_UNLOCK_FLAG - NGP_FIRST_UNLOCK_FLAG + 1)
 
 //The active toggles are not contiguous. Reuse the frontier's list rather than duplicating it;
@@ -236,6 +236,8 @@ void NewGamePlusCapture(void)
 	// Copy Game Modifier weather/terrain, if it has been set previously
 	backup->instantWeather = VarGet(VAR_INSTANT_BATTLE_WEATHER);
 	backup->instantTerrain = VarGet(VAR_INSTANT_BATTLE_TERRAIN);
+	backup->expRate = VarGet(VAR_EXP_RATE);
+	backup->moneyRate = VarGet(VAR_MONEY_RATE);
 
 	// Copy Trainer ID, but not name & gender so those can change
 	Memcpy(backup->trainerId, gSaveBlock2->playerTrainerId, sizeof(backup->trainerId));
@@ -304,6 +306,8 @@ void NewGamePlusRestore(void)
 
 	VarSet(VAR_INSTANT_BATTLE_WEATHER, backup->instantWeather);
 	VarSet(VAR_INSTANT_BATTLE_TERRAIN, backup->instantTerrain);
+	VarSet(VAR_EXP_RATE, backup->expRate);
+	VarSet(VAR_MONEY_RATE, backup->moneyRate);
 
 	Memcpy(gSaveBlock2->playerTrainerId, backup->trainerId, sizeof(backup->trainerId));
 

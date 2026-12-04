@@ -75,5 +75,11 @@ MIRRORMODE
 #org @gText_GameModifiers_InstantEggHatching_Password
 OVEREASY
 
+#org @gText_GameModifiers_ExpRate_Password
+GROWTH
+
+#org @gText_GameModifiers_MoneyRate_Password
+INVESTMENT
+
 #org @gText_GameModifiers_KonamiCodeUnlockedAll
 [GREEN]All Game Modifiers have been\nunlocked![BLACK]\pThey can be toggled off and on\nfrom any PC.

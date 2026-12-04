@@ -5,6 +5,7 @@
 #include "../include/gpu_regs.h"
 #include "../include/list_menu.h"
 #include "../include/menu.h"
+#include "../include/money.h"
 #include "../include/naming_screen.h"
 #include "../include/new_menu_helpers.h"
 #include "../include/overworld.h"
@@ -18,6 +19,7 @@
 #include "../include/text.h"
 #include "../include/window.h"
 #include "../include/constants/flags.h"
+#include "../include/constants/game_stat.h"
 #include "../include/constants/songs.h"
 #include "../include/constants/species.h"
 #include "../include/constants/vars.h"
@@ -38,7 +40,7 @@ game_modifiers_menu.c
 		2. Add its name, description and password to strings/game_modifiers_menu.string, and an unlock
 		   criteria string if no existing one fits. Declare them in the string block below.
 		3. Optionally give it a way to unlock from the menu:
-		   - getProgress, a u16 (u16* goal) function, for a countable condition. The locked pane shows
+		   - getProgress, a u32 (u32* goal) function, for a countable condition. The locked pane shows
 		     "current/goal", and the modifier unlocks once current reaches goal.
 		   - isUnlockConditionMet, a bool8 (void) function, for anything else. If both are given, it decides the
 		     unlock and getProgress is display only.
@@ -50,6 +52,9 @@ game_modifiers_menu.c
 #define GAME_MODIFIER_MAX 32 //Size of the staged-value buffer in the menu struct
 #define GAME_MODIFIER_COUNT NELEMS(sGameModifiers)
 #define GAME_MODIFIER_FONT 2
+
+#define EXP_RATE_UNLOCK_DAILY_EXP 1000000
+#define MONEY_RATE_UNLOCK_MONEY   500000
 
 #define LIST_VISIBLE_ROWS 5
 #define LIST_ROW_HEIGHT 16
@@ -64,6 +69,15 @@ game_modifiers_menu.c
 #define VALUE_RIGHT_ARROW_X 222
 
 #define SE_SAVE 0x30
+
+//VAR_EXP_RATE / VAR_MONEY_RATE values. 0 must stay the default so a fresh save earns at 1x.
+enum
+{
+	REWARD_RATE_NORMAL,
+	REWARD_RATE_DOUBLE,
+	REWARD_RATE_HALF,
+	REWARD_RATE_COUNT,
+};
 
 enum
 {
@@ -136,7 +150,7 @@ struct GameModifier
 	u8 valueCount;
 	bool8 (*isUnlockConditionMet)(void); // Decides the unlock when given; otherwise getProgress reaching its goal does
 	bool8 requiresChampion; // The game must also be cleared before the modifier unlocks
-	u16 (*getProgress)(u16* goal); // Shown as "current/goal" while locked
+	u32 (*getProgress)(u32* goal); // Shown as "current/goal" while locked
 	u8 (*getValue)(void); // NULL for plain on/off modifiers
 	void (*setValue)(u8 value);
 };
@@ -154,8 +168,8 @@ struct GameModifiersMenu
 	bool8 returningFromPassword;
 	u8 redrawStage; //REDRAW_*: the title and pane redraw one piece per frame after a cursor move
 	u8 staged[GAME_MODIFIER_MAX];
-	u16 progress[GAME_MODIFIER_MAX]; //Locked modifiers only, counted once on open since some scan every box
-	u16 progressGoal[GAME_MODIFIER_MAX];
+	u32 progress[GAME_MODIFIER_MAX]; //Locked modifiers only, counted once on open since some scan every box
+	u32 progressGoal[GAME_MODIFIER_MAX];
 };
 
 #define sGameModifiersMenu (*((struct GameModifiersMenu**) 0x203E038)) // Shared with gNewBS, unused outside battle
@@ -194,6 +208,9 @@ extern const u8 gText_GameModifiersMenu_Electric[];
 extern const u8 gText_GameModifiersMenu_Grassy[];
 extern const u8 gText_GameModifiersMenu_Misty[];
 extern const u8 gText_GameModifiersMenu_Psychic[];
+extern const u8 gText_GameModifiersMenu_RateNormal[];
+extern const u8 gText_GameModifiersMenu_RateDouble[];
+extern const u8 gText_GameModifiersMenu_RateHalf[];
 
 //Unlock criteria
 extern const u8 gText_GameModifiersMenu_Unlock_AllTrainerHouses[];
@@ -213,6 +230,8 @@ extern const u8 gText_GameModifiersMenu_Unlock_150IVPokemon[];
 extern const u8 gText_GameModifiersMenu_Unlock_SwarmingPokemon[];
 extern const u8 gText_GameModifiersMenu_Unlock_AllMegaStones[];
 extern const u8 gText_GameModifiersMenu_Unlock_HatchEggs[];
+extern const u8 gText_GameModifiersMenu_Unlock_DailyExp[];
+extern const u8 gText_GameModifiersMenu_Unlock_HoldMoney[];
 
 //Per-modifier text: name, description, password
 extern const u8 gText_GameModifiersMenu_Name_RandomizerSpecies[], gText_GameModifiersMenu_Desc_RandomizerSpecies[], gText_GameModifiers_RandomizerSpecies_Password[];
@@ -238,9 +257,11 @@ extern const u8 gText_GameModifiersMenu_Name_EVIVViewer[], gText_GameModifiersMe
 extern const u8 gText_GameModifiersMenu_Name_RepeatedMegaEvolution[], gText_GameModifiersMenu_Desc_RepeatedMegaEvolution[], gText_GameModifiers_RepeatedMegaEvolution_Password[];
 extern const u8 gText_GameModifiersMenu_Name_DivergentToggle[], gText_GameModifiersMenu_Desc_DivergentToggle[], gText_GameModifiers_DivergentToggle_Password[];
 extern const u8 gText_GameModifiersMenu_Name_InstantEggHatching[], gText_GameModifiersMenu_Desc_InstantEggHatching[], gText_GameModifiers_InstantEggHatching_Password[];
+extern const u8 gText_GameModifiersMenu_Name_ExpRate[], gText_GameModifiersMenu_Desc_ExpRate[], gText_GameModifiers_ExpRate_Password[];
+extern const u8 gText_GameModifiersMenu_Name_MoneyRate[], gText_GameModifiersMenu_Desc_MoneyRate[], gText_GameModifiers_MoneyRate_Password[];
 
 //Unlock progress and conditions
-static u16 CountFlagsSet(const u16* flags, u32 count, u16* goal)
+static u32 CountFlagsSet(const u16* flags, u32 count, u32* goal)
 {
 	u16 set = 0;
 
@@ -254,13 +275,13 @@ static u16 CountFlagsSet(const u16* flags, u32 count, u16* goal)
 	return set;
 }
 
-static u16 GetCappedVarProgress(u16 var, u16 target, u16* goal)
+static u32 GetCappedVarProgress(u16 var, u16 target, u32* goal)
 {
 	*goal = target;
 	return min(VarGet(var), target);
 }
 
-static u16 GetTrainerHouseProgress(u16* goal)
+static u32 GetTrainerHouseProgress(u32* goal)
 {
 	//Can't check the Trainer House rewards because New Game+ hands those items out
 	static const u16 sTrainerHouseFlags[] =
@@ -274,9 +295,12 @@ static u16 GetTrainerHouseProgress(u16* goal)
 	return CountFlagsSet(sTrainerHouseFlags, NELEMS(sTrainerHouseFlags), goal);
 }
 
-static u16 GetCurrentModePokedexProgress(u16* goal)
+static u32 GetCurrentModePokedexProgress(u32* goal)
 {
-	return CountCaughtInRegionalDex(FlagGet(FLAG_DIVERGENT_WILD_ENCOUNTERS), goal);
+	u16 total;
+	u16 caught = CountCaughtInRegionalDex(FlagGet(FLAG_DIVERGENT_WILD_ENCOUNTERS), &total);
+	*goal = total;
+	return caught;
 }
 
 static bool8 IsEitherModePokedexComplete(void)
@@ -285,7 +309,7 @@ static bool8 IsEitherModePokedexComplete(void)
 	return IsPokedexComplete();
 }
 
-static u16 GetLegendaryProgress(u16* goal)
+static u32 GetLegendaryProgress(u32* goal)
 {
 	bool8 divergent = FlagGet(FLAG_DIVERGENT_WILD_ENCOUNTERS);
 	u16 caught = 0;
@@ -320,12 +344,12 @@ static u16 GetLegendaryProgress(u16* goal)
 	return caught;
 }
 
-static u16 GetChampionDefenseProgress(u16* goal)
+static u32 GetChampionDefenseProgress(u32* goal)
 {
 	return GetCappedVarProgress(VAR_TITLE_DEFENSE_VICTORIES, 3, goal);
 }
 
-static u16 GetGymLeaderRematchProgress(u16* goal)
+static u32 GetGymLeaderRematchProgress(u32* goal)
 {
 	//Daily flags, so the count resets each day like the condition does
 	static const u16 sRematchFlags[] =
@@ -381,23 +405,26 @@ static u16 GetBestOwnedPokemonStat(u16 (*getStat)(struct BoxPokemon*), u16 goal)
 	return min(best, goal);
 }
 
-static u16 GetHighestOwnedLevelProgress(u16* goal)
+static u32 GetHighestOwnedLevelProgress(u32* goal)
 {
 	*goal = MAX_LEVEL;
 	return GetBestOwnedPokemonStat(GetBoxMonLevel, *goal);
 }
 
-static u16 GetTMAndHMProgress(u16* goal)
+static u32 GetTMAndHMProgress(u32* goal)
 {
-	return CountTMsAndHMsObtained(goal);
+	u16 total;
+	u16 obtained = CountTMsAndHMsObtained(&total);
+	*goal = total;
+	return obtained;
 }
 
-static u16 GetDexNavSearchLevelProgress(u16* goal)
+static u32 GetDexNavSearchLevelProgress(u32* goal)
 {
 	return GetCappedVarProgress(VAR_DEX_NAV_LEVEL_25_PLUS, 3, goal);
 }
 
-static u16 GetUteyanRuinsProgress(u16* goal)
+static u32 GetUteyanRuinsProgress(u32* goal)
 {
 	static const u16 sChamberFlags[] =
 	{
@@ -411,7 +438,7 @@ static u16 GetUteyanRuinsProgress(u16* goal)
 	return CountFlagsSet(sChamberFlags, NELEMS(sChamberFlags), goal);
 }
 
-static u16 GetFrontierStreakProgress(u16* goal)
+static u32 GetFrontierStreakProgress(u32* goal)
 {
 	u16 best = 0;
 
@@ -426,26 +453,58 @@ static u16 GetFrontierStreakProgress(u16* goal)
 	return min(best, *goal);
 }
 
-static u16 GetBestOwnedIVTotalProgress(u16* goal)
+static u32 GetBestOwnedIVTotalProgress(u32* goal)
 {
 	*goal = 150;
 	return GetBestOwnedPokemonStat(GetBoxMonIVTotal, *goal);
 }
 
-static u16 GetSwarmProgress(u16* goal)
+static u32 GetSwarmProgress(u32* goal)
 {
 	return GetCappedVarProgress(VAR_SWARM_POKEMON_SHOWN, 5, goal);
 }
 
-static u16 GetMegaStoneProgress(u16* goal)
+static u32 GetMegaStoneProgress(u32* goal)
 {
-	return CountMegaStonesObtainedForCurrentMode(goal); //Bag, party or box
+	u16 total;
+	u16 obtained = CountMegaStonesObtainedForCurrentMode(&total); //Bag, party or box
+	*goal = total;
+	return obtained;
 }
 
-static u16 GetHatchedEggProgress(u16* goal)
+static u32 GetHatchedEggProgress(u32* goal)
 {
 	*goal = 30;
 	return min(GetGameStat(GAME_STAT_HATCHED_EGGS), *goal);
+}
+
+static u32 GetDailyExpProgress(u32* goal)
+{
+	*goal = EXP_RATE_UNLOCK_DAILY_EXP;
+	return min(GetGameStat(GAME_STAT_EXP_EARNED_TODAY), *goal);
+}
+
+static u32 GetMoneyHeldProgress(u32* goal)
+{
+	*goal = MONEY_RATE_UNLOCK_MONEY;
+	return min(GetMoney(&gSaveBlock1->money), *goal);
+}
+
+//Also checked where the EXP or money is earned, since neither total stays put until the next PC visit
+void TryUnlockExpRateModifier(void)
+{
+	u32 goal;
+
+	if (GetDailyExpProgress(&goal) >= goal)
+		FlagSet(FLAG_GAMEMODIFIER_EXP_RATE_UNLOCKED);
+}
+
+void TryUnlockMoneyRateModifier(void)
+{
+	u32 goal;
+
+	if (GetMoneyHeldProgress(&goal) >= goal)
+		FlagSet(FLAG_GAMEMODIFIER_MONEY_RATE_UNLOCKED);
 }
 
 //Custom values
@@ -456,6 +515,10 @@ static void SetInstantBattleWeatherValue(u8 value);
 static u8 GetInstantBattleTerrainValue(void);
 static void SetInstantBattleTerrainValue(u8 value);
 static void SetInstantFriendshipValue(u8 value);
+static u8 GetExpRateValue(void);
+static void SetExpRateValue(u8 value);
+static u8 GetMoneyRateValue(void);
+static void SetMoneyRateValue(u8 value);
 
 static const u8* const sValues_OffOn[] = {gText_GameModifiersMenu_Off, gText_GameModifiersMenu_On};
 
@@ -485,6 +548,15 @@ static const u8* const sValues_InstantBattleTerrain[] =
 	gText_GameModifiersMenu_Grassy,
 	gText_GameModifiersMenu_Misty,
 	gText_GameModifiersMenu_Psychic,
+};
+
+//Index matches REWARD_RATE_*. 1x is index 0 so it shows uncoloured as the default, and left/right
+//wrap so 0.5x sits to its left and 2x to its right.
+static const u8* const sValues_RewardRate[REWARD_RATE_COUNT] =
+{
+	[REWARD_RATE_NORMAL] = gText_GameModifiersMenu_RateNormal,
+	[REWARD_RATE_DOUBLE] = gText_GameModifiersMenu_RateDouble,
+	[REWARD_RATE_HALF] = gText_GameModifiersMenu_RateHalf,
 };
 
 #define ON_OFF_MODIFIER .valueNames = sValues_OffOn, .valueCount = NELEMS(sValues_OffOn)
@@ -742,6 +814,30 @@ static const struct GameModifier sGameModifiers[] =
 		.flags = {FLAG_INSTANT_EGG_HATCHING},
 		ON_OFF_MODIFIER,
 	},
+	{
+		.name = gText_GameModifiersMenu_Name_ExpRate,
+		.description = gText_GameModifiersMenu_Desc_ExpRate,
+		.unlockCriteria = gText_GameModifiersMenu_Unlock_DailyExp,
+		.password = gText_GameModifiers_ExpRate_Password,
+		.unlockFlag = FLAG_GAMEMODIFIER_EXP_RATE_UNLOCKED,
+		.getProgress = GetDailyExpProgress,
+		.valueNames = sValues_RewardRate,
+		.valueCount = NELEMS(sValues_RewardRate),
+		.getValue = GetExpRateValue,
+		.setValue = SetExpRateValue,
+	},
+	{
+		.name = gText_GameModifiersMenu_Name_MoneyRate,
+		.description = gText_GameModifiersMenu_Desc_MoneyRate,
+		.unlockCriteria = gText_GameModifiersMenu_Unlock_HoldMoney,
+		.password = gText_GameModifiers_MoneyRate_Password,
+		.unlockFlag = FLAG_GAMEMODIFIER_MONEY_RATE_UNLOCKED,
+		.getProgress = GetMoneyHeldProgress,
+		.valueNames = sValues_RewardRate,
+		.valueCount = NELEMS(sValues_RewardRate),
+		.getValue = GetMoneyRateValue,
+		.setValue = SetMoneyRateValue,
+	},
 };
 
 typedef char sGameModifiersFitInStagedBuffer[(NELEMS(sGameModifiers) <= GAME_MODIFIER_MAX) ? 1 : -1];
@@ -907,6 +1003,55 @@ static void SetInstantFriendshipValue(u8 value)
 
 	if (value)
 		RunOnResumeMapScript(); //Max out the current party now instead of waiting for the next map load
+}
+
+static u8 GetRewardRateValue(u16 var)
+{
+	u16 value = VarGet(var);
+	return (value < REWARD_RATE_COUNT) ? value : REWARD_RATE_NORMAL;
+}
+
+static u8 GetExpRateValue(void)
+{
+	return GetRewardRateValue(VAR_EXP_RATE);
+}
+
+static void SetExpRateValue(u8 value)
+{
+	VarSet(VAR_EXP_RATE, value);
+}
+
+static u8 GetMoneyRateValue(void)
+{
+	return GetRewardRateValue(VAR_MONEY_RATE);
+}
+
+static void SetMoneyRateValue(u8 value)
+{
+	VarSet(VAR_MONEY_RATE, value);
+}
+
+static u32 ApplyRewardRate(u16 var, u32 amount)
+{
+	switch (GetRewardRateValue(var))
+	{
+		case REWARD_RATE_DOUBLE:
+			return (amount > 0xFFFFFFFF / 2) ? 0xFFFFFFFF : amount * 2;
+		case REWARD_RATE_HALF:
+			return amount / 2;
+		default:
+			return amount;
+	}
+}
+
+u32 ApplyBattleExpRate(u32 exp)
+{
+	return ApplyRewardRate(VAR_EXP_RATE, exp);
+}
+
+u32 ApplyBattleMoneyRate(u32 money)
+{
+	return ApplyRewardRate(VAR_MONEY_RATE, money);
 }
 
 static u8 GetLiveValue(u8 modifierId)
@@ -1132,9 +1277,9 @@ static void PrintUnlockProgress(void)
 	u8 modifierId = sGameModifiersMenu->cursor;
 	u8* end;
 
-	end = ConvertIntToDecimalStringN(gStringVar2, sGameModifiersMenu->progress[modifierId], STR_CONV_MODE_LEFT_ALIGN, 5);
+	end = ConvertIntToDecimalStringN(gStringVar2, sGameModifiersMenu->progress[modifierId], STR_CONV_MODE_LEFT_ALIGN, 7);
 	end = StringCopy(end, gText_GameModifiersMenu_ProgressSeparator);
-	ConvertIntToDecimalStringN(end, sGameModifiersMenu->progressGoal[modifierId], STR_CONV_MODE_LEFT_ALIGN, 5);
+	ConvertIntToDecimalStringN(end, sGameModifiersMenu->progressGoal[modifierId], STR_CONV_MODE_LEFT_ALIGN, 7);
 
 	AddTextPrinterParameterized4(WIN_DESCRIPTION, GAME_MODIFIER_FONT, 234 - GetStringWidth(GAME_MODIFIER_FONT, gStringVar2, 0),
 								 PANE_TEXT_TOP + PANE_LINE_HEIGHT * (PANE_LINE_COUNT - 1), 0, 0, sProgressColour, -1, gStringVar2);

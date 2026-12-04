@@ -57,6 +57,8 @@ struct NewGamePlusBackup
 	u32 money;
 	u16 instantWeather;
 	u16 instantTerrain;
+	u16 expRate;
+	u16 moneyRate;
 	u8 trainerId[4];
 	u8 options[NGP_OPTION_BYTES];
 	u16 optionVars[NGP_OPTION_VAR_COUNT];

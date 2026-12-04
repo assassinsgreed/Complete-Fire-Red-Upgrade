@@ -48,6 +48,9 @@ tables:
 
 */
 
+extern u32 ApplyBattleMoneyRate(u32 money); //game_modifiers_menu.c
+extern void TryUnlockMoneyRateModifier(void); //game_modifiers_menu.c
+
 #define TEXT_BUFFER_SIDE_STATUS(move, status, side)				\
 {																\
 	gSideStatuses[side] &= ~status;							\
@@ -3004,6 +3007,7 @@ void atk91_givepaydaymoney(void)
 			money += (gPlayerParty[i].level * 5) * gNewBS->PayDayByPartyIndices[i];
 		money *= gBattleStruct->moneyMultiplier;
 		money += gNewBS->maxGoldrushMoney * gBattleStruct->moneyMultiplier;
+		money = ApplyBattleMoneyRate(money);
 		#ifdef PAYDAY_MONEY_CAP
 		money = MathMin(money, 99999); //Pay Day and Gold Rush cap at $99999
 		#endif
@@ -3011,6 +3015,7 @@ void atk91_givepaydaymoney(void)
 		if (money > 0)
 		{
 			AddMoney(&gSaveBlock1->money, money);
+			TryUnlockMoneyRateModifier();
 			PREPARE_WORD_NUMBER_BUFFER(gBattleTextBuff1, 10, money);
 			BattleScriptPush(gBattlescriptCurrInstr + 1);
 			gBattlescriptCurrInstr = BattleScript_PrintPayDayMoneyString;
@@ -5323,7 +5328,9 @@ void GivePrizeMoney(void)
 		money = MultiMoneyCalc();
 	else
 		money = CalcSingleTrainerPrizeMoney();
+	money = ApplyBattleMoneyRate(money);
 	AddMoney(&gSaveBlock1->money, money);
+	TryUnlockMoneyRateModifier();
 	PREPARE_WORD_NUMBER_BUFFER(gBattleTextBuff1, 10, money);
 }
 

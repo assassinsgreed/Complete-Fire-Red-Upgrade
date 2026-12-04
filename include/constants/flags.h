@@ -220,9 +220,9 @@
 #define FLAG_GAMEMODIFIER_PERFECT_WILD_IVS_UNLOCKED        0x0C3
 #define FLAG_GAMEMODIFIER_REPEATED_MEGA_EVOLUTION_UNLOCKED 0x0C4
 #define FLAG_GAMEMODIFIER_INSTANT_EGG_HATCHING_UNLOCKED    0x0C5
+#define FLAG_GAMEMODIFIER_EXP_RATE_UNLOCKED                0x0C6
+#define FLAG_GAMEMODIFIER_MONEY_RATE_UNLOCKED              0x0C7
 /*
-#define FLAG_0x0C6               0x0C6
-#define FLAG_0x0C7               0x0C7
 #define FLAG_0x0C8               0x0C8
 #define FLAG_0x0C9               0x0C9
 #define FLAG_0x0CA               0x0CA

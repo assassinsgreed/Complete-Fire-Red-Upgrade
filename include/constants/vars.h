@@ -229,8 +229,8 @@
 #define VAR_EVENT_PICHU_SLOT       0x40B5
 #define VAR_TIME_TUNER             0x40B6 // TIME_TUNER_* setting; 0 uses the real clock
 #define VAR_0x40B7                 0x40B7
-#define VAR_0x40B8                 0x40B8
-#define VAR_0x40B9                 0x40B9
+#define VAR_EXP_RATE               0x40B8 // Battle EXP multiplier
+#define VAR_MONEY_RATE             0x40B9 // Battle prize and Pay Day money multiplier
 #define VAR_0x40BA                 0x40BA
 #define VAR_0x40BB                 0x40BB
 #define VAR_0x40BC                 0x40BC

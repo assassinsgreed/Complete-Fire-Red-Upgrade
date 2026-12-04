@@ -286,6 +286,11 @@ static void OverrideGameModifiers(void)
 	VarSet(VAR_INSTANT_BATTLE_WEATHER, 0);
 	VarSet(VAR_INSTANT_BATTLE_TERRAIN, 0);
 
+	// VAR_EXP_RATE and VAR_MONEY_RATE are left alone: frontier battles never award EXP (atk23_getexp skips
+	// BATTLE_TYPE_FRONTIER), prize money (the end-of-battle script jumps past GivePrizeMoney) or Pay Day money
+	// (atk91_givepaydaymoney skips BATTLE_TYPE_FRONTIER), so the rates have nothing to scale there.
+	// Resetting them would only add backup/restore state that could drift from the player's setting.
+
 	gFrontierModifierBackup.overridden = TRUE;
 }
 

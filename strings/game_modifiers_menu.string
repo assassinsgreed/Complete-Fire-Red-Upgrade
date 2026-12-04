@@ -86,6 +86,15 @@ Misty
 #org @gText_GameModifiersMenu_Psychic
 Psychic
 
+#org @gText_GameModifiersMenu_RateNormal
+1x
+
+#org @gText_GameModifiersMenu_RateDouble
+2x
+
+#org @gText_GameModifiersMenu_RateHalf
+0.5x
+
 // Names
 #org @gText_GameModifiersMenu_Name_RandomizerSpecies
 Species Randomizer
@@ -155,6 +164,12 @@ Divergent Toggle
 
 #org @gText_GameModifiersMenu_Name_InstantEggHatching
 Instant Egg Hatching
+
+#org @gText_GameModifiersMenu_Name_ExpRate
+EXP Rate
+
+#org @gText_GameModifiersMenu_Name_MoneyRate
+Money Rate
 
 // Descriptions
 #org @gText_GameModifiersMenu_Desc_RandomizerSpecies
@@ -226,6 +241,12 @@ Eggs in your party hatch after a\nsingle step.
 #org @gText_GameModifiersMenu_Desc_DivergentToggle
 Swap Standard and Divergent Pok\emon\nfrom the Options menu.
 
+#org @gText_GameModifiersMenu_Desc_ExpRate
+Changes the EXP Pok\emon earn from\nbattles: 0.5x, 1x or 2x.
+
+#org @gText_GameModifiersMenu_Desc_MoneyRate
+Changes prize money and Pay Day\nearnings from battles: 0.5x, 1x or 2x.
+
 // Unlock criteria
 #org @gText_GameModifiersMenu_Unlock_AllTrainerHouses
 [BLUE]Unlock: [BLACK]Complete all Trainer Houses\nand become Champion.
@@ -277,3 +298,9 @@ Swap Standard and Divergent Pok\emon\nfrom the Options menu.
 
 #org @gText_GameModifiersMenu_Unlock_HatchEggs
 [BLUE]Unlock: [BLACK]Hatch 30 Eggs.
+
+#org @gText_GameModifiersMenu_Unlock_DailyExp
+[BLUE]Unlock: [BLACK]Earn 1,000,000 EXP from\nbattles in a single day.
+
+#org @gText_GameModifiersMenu_Unlock_HoldMoney
+[BLUE]Unlock: [BLACK]Have \$500,000 on hand\nat one time.
