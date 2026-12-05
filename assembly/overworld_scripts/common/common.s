@@ -938,6 +938,9 @@ EventScript_Common_PokeVial:
     msgboxsign
     compare 0x40AE 0x0
     if equal _goto PokeVialNoMoreCharges
+    callasm StoreIsPartyFullyHealed
+    compare LASTRESULT TRUE
+    if equal _goto PokeVialNothingToHeal
     subvar 0x40AE 0x1
     buffernumber 0x0 0x40AE
     playse 0x1 @ Use item
@@ -948,6 +951,12 @@ EventScript_Common_PokeVial:
 PokeVialNoMoreCharges:
     playse 0x1A @ Error
     msgbox gText_Common_PokeVialNoUsesLeft MSG_NORMAL
+    msgboxnormal
+    end
+
+PokeVialNothingToHeal:
+    playse 0x1A @ Error
+    msgbox gText_Common_PokeVialNothingToHeal MSG_NORMAL
     msgboxnormal
     end
 

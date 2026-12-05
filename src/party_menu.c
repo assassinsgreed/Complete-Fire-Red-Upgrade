@@ -3393,6 +3393,40 @@ void FieldUseFunc_PokeTool(u8 taskId)
 	SetUpItemUseOnFieldCallback(taskId);
 }
 
+// Lets the Poke Vial skip spending a charge when special 0x0 would change nothing.
+void StoreIsPartyFullyHealed(void)
+{
+	for (u32 i = 0; i < PARTY_SIZE; ++i)
+	{
+		struct Pokemon* mon = &gPlayerParty[i];
+
+		if (GetMonData(mon, MON_DATA_SPECIES, NULL) == SPECIES_NONE || GetMonData(mon, MON_DATA_IS_EGG, NULL))
+			continue;
+
+		if (GetMonData(mon, MON_DATA_HP, NULL) != GetMonData(mon, MON_DATA_MAX_HP, NULL)
+		||  GetMonData(mon, MON_DATA_STATUS, NULL) != 0)
+		{
+			Var800D = FALSE;
+			return;
+		}
+
+		u8 ppBonuses = GetMonData(mon, MON_DATA_PP_BONUSES, NULL);
+		for (u32 j = 0; j < MAX_MON_MOVES; ++j)
+		{
+			u16 move = GetMonData(mon, MON_DATA_MOVE1 + j, NULL);
+
+			if (move != MOVE_NONE
+			&& GetMonData(mon, MON_DATA_PP1 + j, NULL) != CalculatePPWithBonus(move, ppBonuses, j))
+			{
+				Var800D = FALSE;
+				return;
+			}
+		}
+	}
+
+	Var800D = TRUE;
+}
+
 extern const u8 gText_UsedVar2WildStronger[];
 extern const u8 gText_UsedVar2WildWeaker[];
 static void Task_UseBlackWhiteFlute(u8 taskId);

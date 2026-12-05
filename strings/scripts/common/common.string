@@ -879,6 +879,9 @@ Your Pok\emon were fully healed!\n(Remaining Uses: [BUFFER1])
 #org @gText_Common_PokeVialNoUsesLeft
 The Pok\eVial is empty. Visit a\nPok\emon Center to refill it!
 
+#org @gText_Common_PokeVialNothingToHeal
+Your party is in perfect health.\nThere is no need to heal!
+
 #org @gText_Common_InfiniteRepelActivated
 The Infinite Repel has been\n[GREEN]activated[BLACK].
 
