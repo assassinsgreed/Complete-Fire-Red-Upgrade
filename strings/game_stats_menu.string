@@ -1,0 +1,143 @@
+// Game stats list (src/game_stats_menu.c)
+// Labels share a row with the value, so keep them under about 175 px.
+
+#org @gText_GameStatsMenu_Title
+Player Stats
+
+#org @gText_GameStatsMenu_Hint
+[DPAD_UP_DOWN]Scroll [DPAD_LEFT_RIGHT]Page [B_BUTTON]Exit
+
+#org @gText_GameStatsMenu_NotYet
+---
+
+#org @gText_GameStatsMenu_TimesSaved
+Times the game has been saved
+
+#org @gText_GameStatsMenu_StepsTaken
+Steps taken
+
+#org @gText_GameStatsMenu_PokeChipsFound
+Pok\eChips found
+
+#org @gText_GameStatsMenu_TotalBattles
+Battles completed
+
+#org @gText_GameStatsMenu_WildBattles
+Wild battles
+
+#org @gText_GameStatsMenu_TrainerBattles
+Trainer battles
+
+#org @gText_GameStatsMenu_TutorMovesTaught
+Tutor moves taught
+
+#org @gText_GameStatsMenu_TimesEnteredHallOfFame
+Times entering the Hall of Fame
+
+#org @gText_GameStatsMenu_PlaytimeAtFirstHoF
+Game time at first Hall of Fame
+
+#org @gText_GameStatsMenu_TimesThePokedexWasChecked
+Times the Pok\edex was checked
+
+#org @gText_GameStatsMenu_PokemonCaught
+Pok\emon caught (Total)
+
+#org @gText_GameStatsMenu_PokemonCaughtToday
+Pok\emon caught (Today)
+
+#org @gText_GameStatsMenu_CriticalCaptures
+Critical captures performed
+
+#org @gText_GameStatsMenu_PokemonEvolved
+Pok\emon evolved
+
+#org @gText_GameStatsMenu_FishCaught
+Pok\emon hooked while fishing
+
+#org @gText_GameStatsMenu_EXPEarnedToday
+Experience earned (Today)
+
+#org @gText_GameStatsMenu_TradesCompleted
+Pok\emon trades completed
+
+#org @gText_GameStatsMenu_ItemsPickedUp
+Items found by Pickup ability
+
+#org @gText_GameStatsMenu_HiddenItemsFound
+Hidden items found
+
+#org @gText_GameStatsMenu_TimesTheItemFinderWasUsed
+Times the Item Finder was used
+
+#org @gText_GameStatsMenu_ApricornBallsMade
+Apricorn Balls made
+
+#org @gText_GameStatsMenu_PokeballsSwapped
+Pok\e Balls swapped
+
+#org @gText_GameStatsMenu_PokeChipItemsCrafted
+Pok\eChip items crafted
+
+#org @gText_GameStatsMenu_PokemonLeftAtTheDaycare
+Pok\emon left at the Day Care
+
+#org @gText_GameStatsMenu_EggsHatched
+Eggs hatched
+
+#org @gText_GameStatsMenu_TimesHealedAtPokemonCenterOrNurse
+Pok\emon Center and Nurse heals
+
+#org @gText_GameStatsMenu_TimesRestedAtHome
+Times rested at home
+
+#org @gText_GameStatsMenu_TimesEnteredAHotSpring
+Times entering a hot spring
+
+#org @gText_GameStatsMenu_TimesCutWasUsed
+Times Cut was used in field
+
+#org @gText_GameStatsMenu_TimesRockSmashWasUsed
+Rock Smash used in field
+
+#org @gText_GameStatsMenu_TimesSurfWasUsed
+Times Surf was used in field
+
+#org @gText_GameStatsMenu_MealsEaten
+Restaurant meals eaten
+
+#org @gText_GameStatsMenu_TrainerHousesCleared
+Times clearing Trainer Houses
+
+#org @gText_GameStatsMenu_TimesTheLuckyDrawWasWon
+Lucky Draw wins
+
+#org @gText_GameStatsMenu_ChangedIVsAndNature
+IVs and Natures changed
+
+#org @gText_GameStatsMenu_RareCandiesUsed
+Rare Candies used
+
+#org @gText_GameStatsMenu_JackpotsAtCasino
+Jackpots at the casino
+
+#org @gText_GameStatsMenu_TimesShopped
+Times went shopping
+
+#org @gText_GameStatsMenu_TimesSplashWasUsed
+Times Splash was used
+
+#org @gText_GameStatsMenu_TimesStruggleWasUsed
+Times Struggle was used
+
+#org @gText_GameStatsMenu_LedgesJumpedOffOf
+Ledges jumped off of
+
+#org @gText_GameStatsMenu_TimesThePlayerWasRainedOn
+Times the player was rained on
+
+#org @gText_GameStatsMenu_TimesMined
+Times the player went mining
+
+#org @gText_GameStatsMenu_ItemsFoundWhileMining
+Items found while mining
