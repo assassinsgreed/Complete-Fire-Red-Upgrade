@@ -710,6 +710,7 @@ MoveReminderHook_FixMoveNameLoading 080E523E 2
 MoveReminderHook_FixDataLoading 080E54D0 1
 MoveReminderHook_FixWindowTemplates 080E46B4 0
 MoveReminderHook_AddSplitIcon 080E5434 0
+MoveTutorMenuHook_HandleInput 080E5204 0
 
 ##Triple Layer Blocks
 DrawBlockHook 0805A9B8 1

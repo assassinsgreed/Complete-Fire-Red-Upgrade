@@ -139,3 +139,26 @@ MoveReminderHook_AddSplitIcon:
 	mov r0, r5 @Move
 	bl PrintMoveReminderSplitIcon
 	pop {r4, r5, pc}
+
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@ Move Tutor Menu - A/B leave the relearner with the chosen move
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+.pool
+@0x80E5204 with r0
+MoveTutorMenuHook_HandleInput:
+	push {r4, r5, lr}
+	bl MoveTutorMenu_HandleInput
+	cmp r0, #0x0
+	bne MoveTutorMenuHook_HandleInputReturn
+	ldr r4, =0x0203AAB4 @gMoveRelearnerStruct
+	ldr r0, [r4]
+	mov r1, #0x98
+	lsl r1, r1, #0x2
+	add r1, #0x3 @0x263 = listMenuTaskId; ldr= of a small constant assembles to Thumb-2 movw here
+	ldr r2, =(0x080E520C +1)
+	bx r2
+
+MoveTutorMenuHook_HandleInputReturn:
+	pop {r4, r5}
+	pop {r0}
+	bx r0

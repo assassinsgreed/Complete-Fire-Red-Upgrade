@@ -142,7 +142,7 @@ extern u16 gLastUsedBall; //0x203B774
 
 #define gForcedRoamerWeatherActive (*((bool8*) 0x0203B782)) //TRUE while a Force of Nature roamer is overriding the map's weather
 
-//FREE: 0x203B783
+#define gMoveTutorMenuId (*((u8*) 0x0203B783)) //0 while the move relearner runs normally; tutor menu id + 1 while it browses a tutor's moves
 
 #define gPcSelectionTracker ((u8* 0x203B7AC)	// state tracker for pc selection
 #define gCreateSpriteTableSetter 0x203B7AD  // allow createsprite to load from a table as well

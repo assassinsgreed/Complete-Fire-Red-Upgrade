@@ -2937,104 +2937,6 @@ void ConvertCoinInt(u32 coinAmount)
 
 //Text Declarations
 
-// Tutors
-extern const u8 gText_GrassyTerrain[];
-extern const u8 gText_MistyTerrain[];
-extern const u8 gText_ElectricTerrain[];
-extern const u8 gText_PsychicTerrain[];
-extern const u8 gText_Snore[];
-extern const u8 gText_WorrySeed[];
-extern const u8 gText_Covet[];
-extern const u8 gText_Gravity[];
-extern const u8 gText_Telekinesis[];
-extern const u8 gText_IcyWind[];
-extern const u8 gText_GastroAcid[];
-extern const u8 gText_AfterYou[];
-extern const u8 gText_GrassPledge[];
-extern const u8 gText_FirePledge[];
-extern const u8 gText_WaterPledge[];
-extern const u8 gText_LowKick[];
-extern const u8 gText_Bind[];
-extern const u8 gText_Block[];
-extern const u8 gText_LaserFocus[];
-extern const u8 gText_Uproar[];
-extern const u8 gText_FirePunch[];
-extern const u8 gText_ThunderPunch[];
-extern const u8 gText_IcePunch[];
-extern const u8 gText_HelpingHand[];
-extern const u8 gText_MagicRoom[];
-extern const u8 gText_Spite[];
-extern const u8 gText_HealBell[];
-extern const u8 gText_PainSplit[];
-extern const u8 gText_ElectroWeb[];
-extern const u8 gText_Snatch[];
-extern const u8 gText_MagnetRise[];
-extern const u8 gText_Bounce[];
-extern const u8 gText_Tailwind[];
-extern const u8 gText_Endeavor[];
-extern const u8 gText_MagicCoat[];
-extern const u8 gText_WonderRoom[];
-extern const u8 gText_BugBite[];
-extern const u8 gText_IronDefense[];
-extern const u8 gText_LastResort[];
-extern const u8 gText_DrillRun[];
-extern const u8 gText_FoulPlay[];
-extern const u8 gText_SuperFang[];
-extern const u8 gText_ThroatChop[];
-extern const u8 gText_DualChop[];
-extern const u8 gText_FrenzyPlant[];
-extern const u8 gText_BlastBurn[];
-extern const u8 gText_HydroCannon[];
-extern const u8 gText_SkyAttack[];
-extern const u8 gText_Synthesis[];
-extern const u8 gText_SignalBeam[];
-extern const u8 gText_IronHead[];
-extern const u8 gText_AquaTail[];
-extern const u8 gText_ZenHeadbutt[];
-extern const u8 gText_DragonPulse[];
-extern const u8 gText_BadTantrum[];
-extern const u8 gText_NastyPlot[];
-extern const u8 gText_SeedBomb[];
-extern const u8 gText_Liquidation[];
-extern const u8 gText_Outrage[];
-extern const u8 gText_EarthPower[];
-extern const u8 gText_GunkShot[];
-extern const u8 gText_HeatWave[];
-extern const u8 gText_HyperVoice[];
-extern const u8 gText_Superpower[];
-// Battle Frontier
-extern const u8 gText_GigaDrain[];
-extern const u8 gText_CloseCombat[];
-extern const u8 gText_Avalanche[];
-extern const u8 gText_DragonDance[];
-extern const u8 gText_GrassyGlide[];
-extern const u8 gText_WeatherBall[];
-extern const u8 gText_BraveBird[];
-extern const u8 gText_ScorchingSands[];
-extern const u8 gText_BodyPress[];
-extern const u8 gText_Hurricane[];
-extern const u8 gText_PollenPuff[];
-extern const u8 gText_BatonPass[];
-extern const u8 gText_PsychicFangs[];
-extern const u8 gText_Defog[];
-extern const u8 gText_PlayRough[];
-extern const u8 gText_FireFang[];
-extern const u8 gText_ThunderFang[];
-extern const u8 gText_IceFang[];
-extern const u8 gText_PowerWhip[];
-extern const u8 gText_CosmicPower[];
-extern const u8 gText_StoredPower[];
-extern const u8 gText_DualWingbeat[];
-extern const u8 gText_BurningJealousy[];
-extern const u8 gText_CrossPoison[];
-extern const u8 gText_PowerShift[];
-extern const u8 gText_PowerGem[];
-extern const u8 gText_DarkestLariat[];
-extern const u8 gText_Moonblast[];
-extern const u8 gText_AuraSphere[];
-extern const u8 gText_SkitterSmack[];
-extern const u8 gText_Poltergeist[];
-extern const u8 gText_HighHorsepower[];
 extern const u8 gText_End[];
 
 // Restaurant Options
@@ -3160,45 +3062,6 @@ extern const u8 gText_GameCustomization_QoLItemsOption_Start[];
 extern const u8 gText_GameCustomization_QoLItemsOption_Skip[];
 
 //Scrolling Lists
-static const u8* sTutorFerrox[] =
-{
-	gText_Snore,
-	gText_WorrySeed,
-	gText_Covet,
-	gText_Gravity,
-	gText_Telekinesis,
-	gText_IcyWind,
-	gText_GastroAcid,
-	gText_AfterYou,
-	gText_End,
-};
-
-static const u8* sTutorHeleo[] =
-{
-	gText_GrassPledge,
-	gText_FirePledge,
-	gText_WaterPledge,
-	gText_LowKick,
-	gText_Bind,
-	gText_Block,
-	gText_LaserFocus,
-	gText_Uproar,
-	gText_End,
-};
-
-static const u8* sTutorDaimyn[] =
-{
-	gText_FirePunch,
-	gText_IcePunch,
-	gText_ThunderPunch,
-	gText_HealBell,
-	gText_HelpingHand,
-	gText_Spite,
-	gText_PainSplit,
-	gText_MagicRoom,
-	gText_End,
-};
-
 static const u8* sMealOptions[] =
 {
 	gText_FoodAttack,
@@ -3276,15 +3139,6 @@ static const u8* sGameCornerPokemonExchange_Divergent[] =
 	gText_End,
 };
 
-static const u8* sTutorRhodanzi[] =
-{
-	gText_GrassyTerrain,
-	gText_MistyTerrain,
-	gText_ElectricTerrain,
-	gText_PsychicTerrain,
-	gText_End,
-};
-
 static const u8* sApricornBalls[] =
 {
 	gText_ApricornBalls_FastBall,
@@ -3294,106 +3148,6 @@ static const u8* sApricornBalls[] =
 	gText_ApricornBalls_LoveBall,
 	gText_ApricornBalls_FriendBall,
 	gText_ApricornBalls_MoonBall,
-	gText_End,
-};
-
-static const u8* sTutorsLaplaz[] =
-{
-	gText_ElectroWeb,
-	gText_Snatch,
-	gText_MagnetRise,
-	gText_Bounce,
-	gText_Tailwind,
-	gText_Endeavor,
-	gText_MagicCoat,
-	gText_WonderRoom,
-	gText_End,
-};
-
-static const u8* sTutorsBruccie[] =
-{
-	gText_BugBite,
-	gText_IronDefense,
-	gText_LastResort,
-	gText_DrillRun,
-	gText_FoulPlay,
-	gText_SuperFang,
-	gText_ThroatChop,
-	gText_DualChop,
-	gText_End,
-};
-
-static const u8* sTutorsEmraldin[] =
-{
-	gText_FrenzyPlant,
-	gText_BlastBurn,
-	gText_HydroCannon,
-	gText_SkyAttack,
-	gText_End,
-};
-
-static const u8* sTutorsTsarvosa[] =
-{
-	gText_Synthesis,
-	gText_SignalBeam,
-	gText_IronHead,
-	gText_AquaTail,
-	gText_ZenHeadbutt,
-	gText_DragonPulse,
-	gText_BadTantrum,
-	gText_NastyPlot,
-	gText_End,
-};
-
-static const u8* sTutorsBattleFrontier1[] =
-{
-	gText_GigaDrain,
-	gText_BatonPass,
-	gText_BodyPress,
-	gText_PowerShift,
-	gText_PollenPuff,
-	gText_SkitterSmack,
-	gText_CrossPoison,
-	gText_WeatherBall,
-	gText_End,
-};
-
-static const u8* sTutorsBattleFrontier2[] =
-{
-	gText_PsychicFangs,
-	gText_FireFang,
-	gText_ThunderFang,
-	gText_IceFang,
-	gText_CosmicPower,
-	gText_StoredPower,
-	gText_DragonDance,
-	gText_Defog,
-	gText_End,
-};
-
-static const u8* sTutorsBattleFrontier3[] =
-{
-	gText_DarkestLariat,
-	gText_DualWingbeat,
-	gText_BurningJealousy,
-	gText_ScorchingSands,
-	gText_BraveBird,
-	gText_CloseCombat,
-	gText_Avalanche,
-	gText_AuraSphere,
-	gText_End,
-};
-
-static const u8* sTutorsBattleFrontier4[] =
-{
-	gText_GrassyGlide,
-	gText_PowerWhip,
-	gText_Hurricane,
-	gText_PlayRough,
-	gText_PowerGem,
-	gText_Moonblast,
-	gText_Poltergeist,
-	gText_HighHorsepower,
 	gText_End,
 };
 
@@ -3407,19 +3161,6 @@ static const u8* sPokeChipCrusher[] =
 	gText_PokeChipCrusher_AbilityPatch,
 	gText_PokeChipCrusher_GoldBottleCap,
 	gText_PokeChipCrusher_MasterBall,
-	gText_End,
-};
-
-static const u8* sTutorsUteya[] =
-{
-	gText_SeedBomb,
-	gText_Liquidation,
-	gText_Outrage,
-	gText_EarthPower,
-	gText_GunkShot,
-	gText_HeatWave,
-	gText_HyperVoice,
-	gText_Superpower,
 	gText_End,
 };
 
@@ -3554,22 +3295,22 @@ static u8 GetGameCustomizationStarterGeneration(void)
 // Multichoice Lists
 const struct ScrollingMulti gScrollingSets[] =
 {
-	{.set = sTutorFerrox, .count = ARRAY_COUNT(sTutorFerrox)},
-	{.set = sTutorHeleo, .count = ARRAY_COUNT(sTutorHeleo)},
+	{.set = NULL, .count = 0}, //Retired move tutor list (now sMoveTutorMenus in src/learn_move.c); kept so later list ids don't shift
+	{.set = NULL, .count = 0}, //Retired move tutor list (now sMoveTutorMenus in src/learn_move.c); kept so later list ids don't shift
 	{.set = sMealOptions, .count = ARRAY_COUNT(sMealOptions)},
 	{.set = sMealOptionsWithAll, .count = ARRAY_COUNT(sMealOptionsWithAll)},
-	{.set = sTutorDaimyn, .count = ARRAY_COUNT(sTutorDaimyn)},
+	{.set = NULL, .count = 0}, //Retired move tutor list (now sMoveTutorMenus in src/learn_move.c); kept so later list ids don't shift
 	{.set = sStarterGeneration, .count = ARRAY_COUNT(sStarterGeneration), .getHighlightedIndex = GetGameCustomizationStarterGeneration},
 	{.set = sGameCornerItemExchange, .count = ARRAY_COUNT(sGameCornerItemExchange)},
 	{.set = sGameCornerPokemonExchange, .count = ARRAY_COUNT(sGameCornerPokemonExchange)},
-	{.set = sTutorRhodanzi, .count = ARRAY_COUNT(sTutorRhodanzi)},
+	{.set = NULL, .count = 0}, //Retired move tutor list (now sMoveTutorMenus in src/learn_move.c); kept so later list ids don't shift
 	{.set = sApricornBalls, .count = ARRAY_COUNT(sApricornBalls)},
-	{.set = sTutorsLaplaz, .count = ARRAY_COUNT(sTutorsLaplaz)},
-	{.set = sTutorsBruccie, .count = ARRAY_COUNT(sTutorsBruccie)},
-	{.set = sTutorsEmraldin, .count = ARRAY_COUNT(sTutorsEmraldin)},
-	{.set = sTutorsTsarvosa, .count = ARRAY_COUNT(sTutorsTsarvosa)},
+	{.set = NULL, .count = 0}, //Retired move tutor list (now sMoveTutorMenus in src/learn_move.c); kept so later list ids don't shift
+	{.set = NULL, .count = 0}, //Retired move tutor list (now sMoveTutorMenus in src/learn_move.c); kept so later list ids don't shift
+	{.set = NULL, .count = 0}, //Retired move tutor list (now sMoveTutorMenus in src/learn_move.c); kept so later list ids don't shift
+	{.set = NULL, .count = 0}, //Retired move tutor list (now sMoveTutorMenus in src/learn_move.c); kept so later list ids don't shift
 	{.set = sPokeChipCrusher, .count = ARRAY_COUNT(sPokeChipCrusher)},
-	{.set = sTutorsUteya, .count = ARRAY_COUNT(sTutorsUteya)},
+	{.set = NULL, .count = 0}, //Retired move tutor list (now sMoveTutorMenus in src/learn_move.c); kept so later list ids don't shift
 	{.set = sNatures, .count = ARRAY_COUNT(sNatures)},
 	{.set = NULL, .count = 0}, //Retired (was the game stats list, now src/game_stats_menu.c); kept so later list ids don't shift
 	{.set = NULL, .count = 0}, //Retired (was the Game Modifiers list); kept so later list ids don't shift
@@ -3583,10 +3324,6 @@ const struct ScrollingMulti gScrollingSets[] =
 	{.set = sGameCustomizationCutscenes, .count = ARRAY_COUNT(sGameCustomizationCutscenes), .getHighlightedIndex = GetGameCustomizationCutscenes},
 	{.set = sGameCustomizationTutorials, .count = ARRAY_COUNT(sGameCustomizationTutorials), .getHighlightedIndex = GetGameCustomizationTutorials},
 	{.set = sGameCustomizationQoLItems, .count = ARRAY_COUNT(sGameCustomizationQoLItems), .getHighlightedIndex = GetGameCustomizationQoLItems},
-	{.set = sTutorsBattleFrontier1, .count = ARRAY_COUNT(sTutorsBattleFrontier1)},
-	{.set = sTutorsBattleFrontier2, .count = ARRAY_COUNT(sTutorsBattleFrontier2)},
-	{.set = sTutorsBattleFrontier3, .count = ARRAY_COUNT(sTutorsBattleFrontier3)},
-	{.set = sTutorsBattleFrontier4, .count = ARRAY_COUNT(sTutorsBattleFrontier4)},
 };
 
 //Link number of opts shown at once to the box height

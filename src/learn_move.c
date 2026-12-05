@@ -7,6 +7,8 @@
 #include "../include/party_menu.h"
 #include "../include/string_util.h"
 #include "../include/constants/moves.h"
+#include "../include/constants/songs.h"
+#include "../include/constants/tutors.h"
 
 #include "../include/new/daycare.h"
 #include "../include/new/item.h"
@@ -574,10 +576,18 @@ void InitMoveRelearnerMoveIDs(void)
 }
 
 
+extern const u8 gText_MoveTutorMenu_YourPokemon[];
+static u8 BuildMoveTutorMenuMoves(u16* moves);
+
 u8 GetRelearnableMoves(struct Pokemon* mon)
 {
 	int i = 0;
-	u8 numMoves = GetMoveRelearnerMoves(mon, &gMoveRelearnerStruct->moves[0]);
+	u8 numMoves;
+
+	if (gMoveTutorMenuId != 0)
+		numMoves = BuildMoveTutorMenuMoves(&gMoveRelearnerStruct->moves[0]);
+	else
+		numMoves = GetMoveRelearnerMoves(mon, &gMoveRelearnerStruct->moves[0]);
 	gMoveRelearnerStruct->numLearnableMoves = numMoves;
 
 	if (numMoves > 0)
@@ -596,8 +606,11 @@ u8 GetRelearnableMoves(struct Pokemon* mon)
 	gMoveRelearnerStruct->menuItems[i].name = gText_Cancel;
 	gMoveRelearnerStruct->numLearnableMoves++;
 
-	//Buffer nickname
-	GetMonData(mon, MON_DATA_NICKNAME, gStringVar1);
+	//Buffer nickname; the idle prompt reads "Teach which move to {STR_VAR_1}?"
+	if (gMoveTutorMenuId != 0)
+		StringCopy(gStringVar1, gText_MoveTutorMenu_YourPokemon);
+	else
+		GetMonData(mon, MON_DATA_NICKNAME, gStringVar1);
 
 	return gMoveRelearnerStruct->numLearnableMoves;	//total list count
 }
@@ -642,4 +655,161 @@ void PrintTMCaseTypeAndSplitIcons(u16 move, u8 type)
 void CanLearnAnyMoves()
 {
 	gSpecialVar_LastResult = GetNumberOfRelearnableMoves(&gPlayerParty[Var8004]) > 0;
+}
+
+//The town and Frontier tutors reuse the move relearner screen to show their moves (type, power, accuracy, effect) before the
+//player picks a Pokemon. The relearner runs in "browse" mode while gMoveTutorMenuId is set: its list holds the tutor's moves,
+//and A/B leave the screen with the choice instead of teaching anything.
+
+void __attribute__((long_call)) Move_Relearner(void);
+
+struct MoveTutorMenu
+{
+	const u8* tutors;
+	u8 count;
+	u8 cost; //In Poke Chips
+};
+
+static const u8 sMoveTutorMenu_Terrain[] =
+{
+	TUTOR60_GRASSY_TERRAIN, TUTOR61_MISTY_TERRAIN, TUTOR62_ELECTRIC_TERRAIN, TUTOR63_PSYCHIC_TERRAIN,
+};
+
+static const u8 sMoveTutorMenu_Ferrox[] =
+{
+	TUTOR03_SNORE, TUTOR11_WORRY_SEED, TUTOR12_COVET, TUTOR19_GRAVITY,
+	TUTOR21_TELEKINESIS, TUTOR30_ICY_WIND, TUTOR40_GASTRO_ACID, TUTOR16_AFTER_YOU,
+};
+
+static const u8 sMoveTutorMenu_Heleo[] =
+{
+	TUTOR53_GRASS_PLEDGE, TUTOR54_FIRE_PLEDGE, TUTOR55_WATER_PLEDGE, TUTOR06_LOW_KICK,
+	TUTOR08_BIND, TUTOR10_BLOCK, TUTOR33_LASER_FOCUS, TUTOR07_UPROAR,
+};
+
+static const u8 sMoveTutorMenu_Daimyn[] =
+{
+	TUTOR00_FIRE_PUNCH, TUTOR01_ICE_PUNCH, TUTOR02_THUNDER_PUNCH, TUTOR04_HEAL_BELL,
+	TUTOR09_HELPING_HAND, TUTOR15_SPITE, TUTOR27_PAIN_SPLIT, TUTOR37_MAGIC_ROOM,
+};
+
+static const u8 sMoveTutorMenu_Laplaz[] =
+{
+	TUTOR05_ELECTROWEB, TUTOR14_SNATCH, TUTOR22_MAGNET_RISE, TUTOR23_BOUNCE,
+	TUTOR28_TAILWIND, TUTOR29_ENDEAVOR, TUTOR36_MAGIC_COAT, TUTOR38_WONDER_ROOM,
+};
+
+static const u8 sMoveTutorMenu_Bruccie[] =
+{
+	TUTOR13_BUG_BITE, TUTOR20_IRON_DEFENSE, TUTOR24_LAST_RESORT, TUTOR35_DRILL_RUN,
+	TUTOR41_FOUL_PLAY, TUTOR42_SUPER_FANG, TUTOR45_THROAT_CHOP, TUTOR49_DUAL_CHOP,
+};
+
+static const u8 sMoveTutorMenu_Emraldin[] =
+{
+	TUTOR56_FRENZY_PLANT, TUTOR57_BLAST_BURN, TUTOR58_HYDRO_CANNON, TUTOR44_SKY_ATTACK,
+};
+
+static const u8 sMoveTutorMenu_Tsarvosa[] =
+{
+	TUTOR17_SYNTHESIS, TUTOR18_SIGNAL_BEAM, TUTOR25_IRON_HEAD, TUTOR26_AQUA_TAIL,
+	TUTOR31_ZEN_HEADBUTT, TUTOR34_DRAGON_PULSE, TUTOR46_STOMPING_TANTRUM, TUTOR59_NASTY_PLOT,
+};
+
+static const u8 sMoveTutorMenu_Uteya[] =
+{
+	TUTOR32_SEED_BOMB, TUTOR39_LIQUIDATION, TUTOR43_OUTRAGE, TUTOR47_EARTH_POWER,
+	TUTOR48_GUNK_SHOT, TUTOR50_HEAT_WAVE, TUTOR51_HYPER_VOICE, TUTOR52_SUPERPOWER,
+};
+
+static const u8 sMoveTutorMenu_Frontier1[] =
+{
+	TUTOR64_GIGA_DRAIN, TUTOR75_BATON_PASS, TUTOR72_BODY_PRESS, TUTOR88_POWER_SHIFT,
+	TUTOR74_POLLEN_PUFF, TUTOR93_SKITTER_SMACK, TUTOR87_CROSS_POISON, TUTOR69_WEATHER_BALL,
+};
+
+static const u8 sMoveTutorMenu_Frontier2[] =
+{
+	TUTOR76_PSYCHIC_FANGS, TUTOR79_FIRE_FANG, TUTOR80_THUNDER_FANG, TUTOR81_ICE_FANG,
+	TUTOR83_COSMIC_POWER, TUTOR84_STORED_POWER, TUTOR67_DRAGON_DANCE, TUTOR77_DEFOG,
+};
+
+static const u8 sMoveTutorMenu_Frontier3[] =
+{
+	TUTOR90_DARKEST_LARIAT, TUTOR85_DUAL_WINGBEAT, TUTOR86_BURNING_JEALOUSY, TUTOR71_SCORCHING_SANDS,
+	TUTOR70_BRAVE_BIRD, TUTOR65_CLOSE_COMBAT, TUTOR66_AVALANCHE, TUTOR92_AURA_SPHERE,
+};
+
+static const u8 sMoveTutorMenu_Frontier4[] =
+{
+	TUTOR68_GRASSY_GLIDE, TUTOR82_POWER_WHIP, TUTOR73_HURRICANE, TUTOR78_PLAY_ROUGH,
+	TUTOR89_POWER_GEM, TUTOR91_MOONBLAST, TUTOR94_POLTERGEIST, TUTOR95_HIGH_HORSEPOWER,
+};
+
+#define MOVE_TUTOR_MENU(list, chips) {list, ARRAY_COUNT(list), chips}
+
+//Indexed by the MOVE_TUTOR_MENU_* ids that move_tutors.s passes in var 0x8000
+static const struct MoveTutorMenu sMoveTutorMenus[] =
+{
+	[MOVE_TUTOR_MENU_TERRAIN] = MOVE_TUTOR_MENU(sMoveTutorMenu_Terrain, 5),
+	[MOVE_TUTOR_MENU_FERROX] = MOVE_TUTOR_MENU(sMoveTutorMenu_Ferrox, 5),
+	[MOVE_TUTOR_MENU_HELEO] = MOVE_TUTOR_MENU(sMoveTutorMenu_Heleo, 5),
+	[MOVE_TUTOR_MENU_DAIMYN] = MOVE_TUTOR_MENU(sMoveTutorMenu_Daimyn, 5),
+	[MOVE_TUTOR_MENU_LAPLAZ] = MOVE_TUTOR_MENU(sMoveTutorMenu_Laplaz, 5),
+	[MOVE_TUTOR_MENU_BRUCCIE] = MOVE_TUTOR_MENU(sMoveTutorMenu_Bruccie, 10),
+	[MOVE_TUTOR_MENU_EMRALDIN] = MOVE_TUTOR_MENU(sMoveTutorMenu_Emraldin, 10),
+	[MOVE_TUTOR_MENU_TSARVOSA] = MOVE_TUTOR_MENU(sMoveTutorMenu_Tsarvosa, 10),
+	[MOVE_TUTOR_MENU_UTEYA] = MOVE_TUTOR_MENU(sMoveTutorMenu_Uteya, 10),
+	[MOVE_TUTOR_MENU_FRONTIER_1] = MOVE_TUTOR_MENU(sMoveTutorMenu_Frontier1, 5),
+	[MOVE_TUTOR_MENU_FRONTIER_2] = MOVE_TUTOR_MENU(sMoveTutorMenu_Frontier2, 5),
+	[MOVE_TUTOR_MENU_FRONTIER_3] = MOVE_TUTOR_MENU(sMoveTutorMenu_Frontier3, 5),
+	[MOVE_TUTOR_MENU_FRONTIER_4] = MOVE_TUTOR_MENU(sMoveTutorMenu_Frontier4, 5),
+};
+
+static u8 BuildMoveTutorMenuMoves(u16* moves)
+{
+	const struct MoveTutorMenu* menu = &sMoveTutorMenus[gMoveTutorMenuId - 1];
+
+	for (u32 i = 0; i < menu->count; ++i)
+		moves[i] = GetExpandedTutorMove(menu->tutors[i]);
+
+	return menu->count;
+}
+
+//callasm with var 0x8000 = MOVE_TUTOR_MENU_* id; follow with waitstate.
+//Returns LASTRESULT TRUE with var 0x8005 = tutor id, var 0x8006 = move, var 0x4000 = cost; FALSE if the player backed out.
+void MoveTutorMenu_Open(void)
+{
+	gMoveTutorMenuId = Var8000 + 1;
+	Var8004 = 0; //The relearner reads its Pokemon from here; any valid party slot does
+	Move_Relearner();
+}
+
+//Hooked over the start of the relearner's list input handler; TRUE skips the vanilla handler for this frame.
+bool8 MoveTutorMenu_HandleInput(void)
+{
+	if (gMoveTutorMenuId == 0)
+		return FALSE;
+
+	if (!JOY_NEW(A_BUTTON | B_BUTTON))
+		return FALSE;
+
+	const struct MoveTutorMenu* menu = &sMoveTutorMenus[gMoveTutorMenuId - 1];
+	u8 choice = gMoveRelearnerStruct->cursorPos; //List item id under the cursor; Cancel is 0xFE
+
+	PlaySE(SE_SELECT);
+
+	if (JOY_NEW(A_BUTTON) && choice < menu->count)
+	{
+		Var8005 = menu->tutors[choice];
+		Var8006 = GetExpandedTutorMove(menu->tutors[choice]);
+		VarSet(0x4000, menu->cost);
+		gSpecialVar_LastResult = TRUE;
+	}
+	else
+		gSpecialVar_LastResult = FALSE;
+
+	gMoveTutorMenuId = 0;
+	gMoveRelearnerStruct->state = MENU_STATE_FADE_AND_RETURN;
+	return TRUE;
 }
