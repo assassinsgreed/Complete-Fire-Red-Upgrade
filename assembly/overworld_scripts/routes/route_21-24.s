@@ -145,6 +145,48 @@ EventScript_SecretTrail_ChannelerHeather:
     msgbox gText_SecretTrail_ChannelerHeather_Chat MSG_NORMAL
     end
 
+.global EventScript_Route21_RouteExpert
+EventScript_Route21_RouteExpert:
+    lock
+    faceplayer
+    checktrainerflag 0x260
+    if SET _goto Route21_RouteExpertChat
+    setvar 0x8004 0x260
+    callasm RouteExpert_CheckAreaCleared
+    compare LASTRESULT FALSE
+    if equal _goto Route21_RouteExpertNotReady
+    msgbox gText_Route21_RouteExpert_Ready MSG_YESNO
+    compare LASTRESULT NO
+    if equal _goto Route21_RouteExpertDeclined
+    trainerbattle2 0x0 0x260 0x0 gText_RouteExpert_Intro gText_Route21_RouteExpert_Defeat Route21_RouteExpertReward
+    goto Route21_RouteExpertReward
+
+Route21_RouteExpertReward:
+    msgbox gText_RouteExpert_Reward MSG_KEEPOPEN
+    checkflag 0x945 @ Divergent Mode
+    if SET _goto Route21_RouteExpertRewardDivergent
+    obtainitem ITEM_FALINKSITE 0x1
+    goto Route21_RouteExpertChat
+
+Route21_RouteExpertRewardDivergent:
+    obtainitem ITEM_HAWLUCHANITE 0x1
+    goto Route21_RouteExpertChat
+
+Route21_RouteExpertChat:
+    msgbox gText_Route21_RouteExpert_Chat MSG_NORMAL
+    release
+    end
+
+Route21_RouteExpertNotReady:
+    msgbox gText_Route21_RouteExpert_NotReady MSG_NORMAL
+    release
+    end
+
+Route21_RouteExpertDeclined:
+    msgbox gText_RouteExpert_Declined MSG_NORMAL
+    release
+    end
+
 @ Route 22
 .global EventScript_Route22_TM74GyroBall
 EventScript_Route22_TM74GyroBall:
@@ -197,6 +239,48 @@ EventScript_Route22_BurglarMose:
 .global SignScript_Route22_MimmettJungle
 SignScript_Route22_MimmettJungle:
     msgbox gText_Route22_MimmettJungleSign MSG_SIGN
+    end
+
+.global EventScript_Route22_RouteExpert
+EventScript_Route22_RouteExpert:
+    lock
+    faceplayer
+    checktrainerflag 0x26C
+    if SET _goto Route22_RouteExpertChat
+    setvar 0x8004 0x26C
+    callasm RouteExpert_CheckAreaCleared
+    compare LASTRESULT FALSE
+    if equal _goto Route22_RouteExpertNotReady
+    msgbox gText_Route22_RouteExpert_Ready MSG_YESNO
+    compare LASTRESULT NO
+    if equal _goto Route22_RouteExpertDeclined
+    trainerbattle2 0x0 0x26C 0x0 gText_RouteExpert_Intro gText_Route22_RouteExpert_Defeat Route22_RouteExpertReward
+    goto Route22_RouteExpertReward
+
+Route22_RouteExpertReward:
+    msgbox gText_RouteExpert_Reward MSG_KEEPOPEN
+    checkflag 0x945 @ Divergent Mode
+    if SET _goto Route22_RouteExpertRewardDivergent
+    obtainitem ITEM_DURALUDITE 0x1
+    goto Route22_RouteExpertChat
+
+Route22_RouteExpertRewardDivergent:
+    obtainitem ITEM_GRIMMSNARITE 0x1
+    goto Route22_RouteExpertChat
+
+Route22_RouteExpertChat:
+    msgbox gText_Route22_RouteExpert_Chat MSG_NORMAL
+    release
+    end
+
+Route22_RouteExpertNotReady:
+    msgbox gText_Route22_RouteExpert_NotReady MSG_NORMAL
+    release
+    end
+
+Route22_RouteExpertDeclined:
+    msgbox gText_RouteExpert_Declined MSG_NORMAL
+    release
     end
 
 @ Route 23
@@ -397,6 +481,48 @@ EventScript_Route23_FishermansHouse_FishermanStudentC:
     npcchat gText_Route23_FishermansHouse_StudentC
     end
 
+.global EventScript_Route23_RouteExpert
+EventScript_Route23_RouteExpert:
+    lock
+    faceplayer
+    checktrainerflag 0x26D
+    if SET _goto Route23_RouteExpertChat
+    setvar 0x8004 0x26D
+    callasm RouteExpert_CheckAreaCleared
+    compare LASTRESULT FALSE
+    if equal _goto Route23_RouteExpertNotReady
+    msgbox gText_Route23_RouteExpert_Ready MSG_YESNO
+    compare LASTRESULT NO
+    if equal _goto Route23_RouteExpertDeclined
+    trainerbattle2 0x0 0x26D 0x0 gText_RouteExpert_Intro gText_Route23_RouteExpert_Defeat Route23_RouteExpertReward
+    goto Route23_RouteExpertReward
+
+Route23_RouteExpertReward:
+    msgbox gText_RouteExpert_Reward MSG_KEEPOPEN
+    checkflag 0x945 @ Divergent Mode
+    if SET _goto Route23_RouteExpertRewardDivergent
+    obtainitem ITEM_CENTISKORITE 0x1
+    goto Route23_RouteExpertChat
+
+Route23_RouteExpertRewardDivergent:
+    obtainitem ITEM_ALCREMITE 0x1
+    goto Route23_RouteExpertChat
+
+Route23_RouteExpertChat:
+    msgbox gText_Route23_RouteExpert_Chat MSG_NORMAL
+    release
+    end
+
+Route23_RouteExpertNotReady:
+    msgbox gText_Route23_RouteExpert_NotReady MSG_NORMAL
+    release
+    end
+
+Route23_RouteExpertDeclined:
+    msgbox gText_RouteExpert_Declined MSG_NORMAL
+    release
+    end
+
 @ Route 24
 .global EventScript_Route24_FindTM85_DreamEater
 EventScript_Route24_FindTM85_DreamEater:
@@ -489,4 +615,46 @@ DragonMaster_ChoseNo:
 
 DragonMaster_NoDragons:
     npcchatwithmovement gText_Route24_House_DragonMaster_NoDragons m_LookDown
+    end
+
+.global EventScript_Route24_RouteExpert
+EventScript_Route24_RouteExpert:
+    lock
+    faceplayer
+    checktrainerflag 0x264
+    if SET _goto Route24_RouteExpertChat
+    setvar 0x8004 0x264
+    callasm RouteExpert_CheckAreaCleared
+    compare LASTRESULT FALSE
+    if equal _goto Route24_RouteExpertNotReady
+    msgbox gText_Route24_RouteExpert_Ready MSG_YESNO
+    compare LASTRESULT NO
+    if equal _goto Route24_RouteExpertDeclined
+    trainerbattle2 0x0 0x264 0x0 gText_RouteExpert_Intro gText_Route24_RouteExpert_Defeat Route24_RouteExpertReward
+    goto Route24_RouteExpertReward
+
+Route24_RouteExpertReward:
+    msgbox gText_RouteExpert_Reward MSG_KEEPOPEN
+    checkflag 0x945 @ Divergent Mode
+    if SET _goto Route24_RouteExpertRewardDivergent
+    obtainitem ITEM_DRAGONINITE 0x1
+    goto Route24_RouteExpertChat
+
+Route24_RouteExpertRewardDivergent:
+    obtainitem ITEM_DRAGALGITE 0x1
+    goto Route24_RouteExpertChat
+
+Route24_RouteExpertChat:
+    msgbox gText_Route24_RouteExpert_Chat MSG_NORMAL
+    release
+    end
+
+Route24_RouteExpertNotReady:
+    msgbox gText_Route24_RouteExpert_NotReady MSG_NORMAL
+    release
+    end
+
+Route24_RouteExpertDeclined:
+    msgbox gText_RouteExpert_Declined MSG_NORMAL
+    release
     end

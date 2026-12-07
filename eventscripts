@@ -96,6 +96,7 @@ npc 3 20 7 ItemScript_Common_ChoiceScarf
 npc 3 20 8 EventScript_Route2_CoolTrainerAndy
 npc 3 20 9 ItemScript_Common_LaxIncense
 npc 3 20 10 EventScript_Route2_YoungsterJoey
+npc 3 20 12 EventScript_Route2_RouteExpert
 sign 3 20 2 SignScript_Route2_TrainerTipsFishing
 sign 3 20 3 SignScript_Route2_TrainerTipsFreeSpace
 tile 3 20 0 TileScript_Route2_CapturingPokemonLeft
@@ -496,6 +497,7 @@ npc 3 31 25 EventScript_Route13_Hiker_Left
 npc 3 31 26 EventScript_Route13_Hiker_Right
 ## Cameruptite (Divergent mode only)
 npc 3 31 27 EventScript_Route13_Cameruptite
+npc 3 31 28 EventScript_Route13_RouteExpert
 ## Route 13 Rest House
 map 17 1 MapScript_Route13_RestHouse
 npc 17 1 0 EventScript_Route13_RestHouse_PCGuy
@@ -623,6 +625,7 @@ npc 3 23 19 ItemScript_Common_Healball
 npc 3 23 20 ItemScript_Common_MetalPowder
 npc 3 23 21 ItemScript_Common_SilverPowder
 npc 3 23 27 EventScript_Route5_DaycareMan
+npc 3 23 28 EventScript_Route5_RouteExpert
 sign 3 23 0 SignScript_Route5_Daycare
 sign 3 23 4 SignScript_Route5_TrainerTips
 
@@ -700,6 +703,7 @@ npc 3 24 34 EventScript_Route6_FindTM88StealthRock
 npc 3 24 35 ItemScript_Common_Iron
 npc 3 24 36 ItemScript_Common_RareCandy
 npc 3 24 37 ItemScript_Common_Nugget
+npc 3 24 38 EventScript_Route6_RouteExpert
 sign 3 24 0 SignScript_Route6_Directions
 sign 3 24 1 SignScript_Route6_ItemFinder
 sign 3 24 2 SignScript_Route6_WrongWay
@@ -846,6 +850,7 @@ npc 3 26 37 EventScript_Route8_SwimmerHuey
 npc 3 26 38 EventScript_Route8_SwimmerBob
 npc 3 26 39 EventScript_Route8_CoolTrainerHarriet
 npc 3 26 40 EventScript_RivalEvent4
+npc 3 26 41 EventScript_Route8_RouteExpert
 sign 3 26 0 SignScript_Route8_FishermanCommittee
 sign 3 26 1 SignScript_Route8_TrainerTips_FoggyWeather
 sign 3 26 2 SignScript_Route8_TrainerTips_LongGrass
@@ -1189,6 +1194,7 @@ npc 3 27 14 EventScript_Route9_BreederTalia
 npc 3 27 15 EventScript_Route9_PicknickerZoe
 npc 3 27 16 EventScript_Route9_CoolTrainerKingsley
 npc 3 27 17 EventScript_Route9_TM66_Payback
+npc 3 27 18 EventScript_Route9_RouteExpert
 sign 3 27 0 SignScript_Route9_TrainerTips
 sign 3 27 1 SignScript_Route9_FlutistsHouse
 sign 3 27 2 SignScript_Route9_Route12RestHouse
@@ -1212,6 +1218,7 @@ npc 3 28 12 EventScript_Route10_RockerBert
 npc 3 28 13 EventScript_Route10_SwimmerAlberto
 npc 3 28 14 EventScript_Route10_SwimmerRosie
 npc 3 28 15 EventScript_Route10_SwimmerDoug
+npc 3 28 17 EventScript_Route10_RouteExpert
 ## Signs 0 and 1 are hidden items
 sign 3 28 2 SignScript_Route10_TrainerTips_EvolutionTypes
 sign 3 28 3 SignScript_Route10_TrainerTips_TimeOfDay
@@ -1289,7 +1296,6 @@ tile 3 29 19 TileScript_Route11South_SouthByHesson
 tile 3 29 20 TileScript_Route11South_SouthByHesson
 npc 20 0 0 EventScript_Route11SouthRefiner_RefinerShop
 ## NPC 1 is Ronald
-npc 20 0 2 EventScript_Route11SouthRefiner_ZAMegaStoneShop
 
 # Hesson Pass
 ## BF1
@@ -1471,6 +1477,7 @@ npc 1 41 13 EventScript_PeradonForest_RockerRaphael
 npc 1 41 14 EventScript_PeradonForest_ChanellerRenee
 npc 1 41 15 EventScript_PeradonForest_BlackbeltBrad
 npc 1 41 16 EventScript_PeradonForest_RuinManiacAlex
+npc 1 41 17 EventScript_PeradonForest_RouteExpert
 
 ## Lake Laplaz
 map 1 37 MapScript_LakeLaplaz
@@ -1512,6 +1519,7 @@ npc 3 30 8 ItemScript_Common_HardStone
 npc 3 30 9 ItemScript_Common_IcyRock
 npc 3 30 10 EventScript_Route12East_TM95_Snarl
 npc 3 30 11 ItemScript_Common_HyperPotion
+npc 3 30 12 EventScript_Route12East_RouteExpert
 sign 3 30 0 SignScript_Route12East_TrainerTipsHeldEvolutions
 sign 3 30 1 SignScript_Route12East_TrainerTipsPremierBalls
 sign 3 30 2 SignScript_Route12East_Route12Spa
@@ -1552,6 +1560,7 @@ npc 23 1 13 EventScript_ScaldingSpa_HikerEugene
 npc 23 1 14 EventScript_ScaldingSpa_SuperNerdStephen
 npc 23 1 15 EventScript_ScaldingSpa_JugglerJohan
 npc 23 1 16 EventScript_ScaldingSpa_BlackbeltKieran
+npc 23 1 17 EventScript_ScaldingSpa_RouteExpert
 
 npc 23 2 0 EventScript_Common_RockSmash
 npc 23 2 1 EventScript_Common_RockSmash
@@ -1592,6 +1601,7 @@ npc 3 11 21 EventScript_Route12West_SkierAubrey
 npc 3 11 22 EventScript_Route12West_SkierLenora
 npc 3 11 23 EventScript_Route12West_SkierMegan
 npc 3 11 24 EventScript_Route12West_SwimmerGreg
+npc 3 11 25 EventScript_Route12West_RouteExpert
 sign 3 11 0 SignScript_Route12West_TrainerTips
 sign 3 11 1 SignScript_Route12West_Navigation
 
@@ -1649,6 +1659,7 @@ npc 1 84 8 EventScript_CalicinBay_TeamPlutoAnise
 npc 1 84 9 EventScript_CalicinBay_TeamPlutoYolena
 npc 1 84 10 EventScript_CalicinBay_StoryEvents
 npc 1 84 11 EventScript_CalicinBay_StoryEvents
+npc 1 84 12 EventScript_CalicinBay_RouteExpert
 sign 1 84 0 EventScript_CalicinBay_CalicinBaySign
 
 # Pluto HQ
@@ -1810,6 +1821,7 @@ npc 3 36 9 ItemScript_Common_Revive
 npc 3 36 10 ItemScript_Common_HpUp
 npc 3 36 11 EventScript_Route18_Fisherman
 npc 3 36 12 EventScript_Route18_TM92_TrickRoom
+npc 3 36 13 EventScript_Route18_RouteExpert
 sign 3 36 0 SignScript_Route18_PreserveFlowersSign
 ## 1-3 are hidden items
 sign 3 36 4 SignScript_Route18_OrichelleGarden
@@ -1876,6 +1888,7 @@ npc 3 32 10 ItemScript_Common_XAttack
 npc 3 32 11 ItemScript_Common_HyperPotion
 npc 3 32 12 ItemScript_Common_ShedShell
 npc 3 32 13 EventScript_Route14_FindTM27Return
+npc 3 32 16 EventScript_Route14_RouteExpert
 sign 3 32 0 SignScript_Route14_TrainerTipsFastSurfing
 
 ## Route 15 North & South
@@ -1976,6 +1989,7 @@ npc 3 37 8 ItemScript_Common_LuminousMoss
 npc 3 37 9 EventScript_Route19_PalossandOrDugtrio
 npc 3 37 13 EventScript_Route19_Selene
 npc 3 37 14 EventScript_Route19_Altarianite
+npc 3 37 15 EventScript_Route19_RouteExpert
 sign 3 37 0 SignScript_Route19_LookoutPointSign
 
 # Emraldin Quay
@@ -2029,6 +2043,7 @@ npc 3 42 23 EventScript_Common_Strength
 npc 3 42 24 EventScript_Common_Strength
 npc 3 42 25 EventScript_Common_Strength
 npc 3 42 26 EventScript_Common_Strength
+npc 3 42 28 EventScript_Route23_RouteExpert
 sign 3 42 0 SignScript_Route23_TsarvosaAnthraDirections
 sign 3 42 1 SignScript_Route23_FishermanMasterHouse
 sign 3 42 2 SignScript_Route23_TrainerTips
@@ -2059,6 +2074,7 @@ npc 3 38 16 ItemScript_Common_FullHeal
 npc 3 38 17 ItemScript_Common_PPUp
 npc 3 38 18 ItemScript_Common_XSpecialDefend
 npc 3 38 19 ItemScript_Common_GrassGem
+npc 3 38 20 EventScript_Route20_RouteExpert
 sign 3 38 0 SignScript_Route20_VictoryRoadNavigation
 sign 3 38 1 SignScript_Route20_TrainerTips
 sign 3 38 2 SignScript_Route20_MimmettJungle
@@ -2097,6 +2113,7 @@ npc 3 41 9 EventScript_Route22_SrAndJr_Alma
 npc 3 41 10 EventScript_Route22_SrAndJr_Mai
 npc 3 41 11 EventScript_Route22_JugglerChauncy
 npc 3 41 12 EventScript_Route22_BurglarMose
+npc 3 41 13 EventScript_Route22_RouteExpert
 sign 3 41 0 SignScript_Route22_MimmettJungle
 
 # Route 21
@@ -2123,6 +2140,7 @@ npc 3 39 18 EventScript_Route21_NinjaBoyIshan
 npc 3 39 19 EventScript_Route21_RockerAxel
 npc 3 39 20 EventScript_Route21_VictoryRoadGuard
 npc 3 39 21 EventScript_Route21_NurseBenedikta
+npc 3 39 22 EventScript_Route21_RouteExpert
 sign 3 39 0 SignScript_Route21_TrainerTips
 sign 3 39 1 SignScript_Route21_VictoryRoad
 
@@ -2299,6 +2317,7 @@ npc 1 95 11 EventScript_DaimynFactory_EngineerElroy
 npc 1 95 12 EventScript_DaimynFactory_RustedData
 npc 1 95 13 EventScript_DaimynFactory_TM36_SludgeBomb
 npc 1 95 14 EventScript_DaimynFactory_UltraWormhole_Xurkitree
+npc 1 95 15 EventScript_DaimynFactory_RouteExpert
 sign 1 95 0 SignScript_DaimynFactory_BreakersNotice
 sign 1 95 1 SignScript_DaimynFacatory_Breaker
 sign 1 95 2 SignScript_DaimynFacatory_Breaker
@@ -2333,6 +2352,7 @@ npc 1 42 15 EventScript_CarnelidgeVolcano_TM50_Overheat
 npc 1 42 16 ItemScript_Common_MaxRepel
 npc 1 42 17 ItemScript_Common_EscapeRope
 npc 1 42 18 EventScript_CarnelidgeVolcano_UltraWormhole_Celesteela
+npc 1 42 19 EventScript_CarnelidgeVolcano_RouteExpert
 sign 1 42 0 SignScript_CarnelidgeVolcano_EntrySign
 ## Interior, BF1
 map 1 74 MapScript_CarnelidgeVolcano
@@ -2415,6 +2435,7 @@ npc 2 13 15 ItemScript_Common_MaxRepel
 npc 2 13 16 ItemScript_Common_EscapeRope
 npc 2 13 17 EventScript_EmptyWorld_CarnelidgeVolcano_Scientist
 npc 2 13 18 EventScript_EmptyWorld_Common_RockSmash
+npc 2 13 19 EventScript_EmptyWorld_CarnelidgeVolcano_Expert
 sign 2 13 0 SignScript_CarnelidgeVolcano_EntrySign
 tile 2 13 0 TileScript_EmptyWorld_Common_HandleRivalComments
 tile 2 13 1 TileScript_EmptyWorld_Common_HandleRivalComments
@@ -2574,7 +2595,6 @@ tile 2 18 0 TileScript_EmptyWorld_Common_HandleRivalComments
 tile 2 18 1 TileScript_EmptyWorld_Common_HandleRivalComments
 ### Refiners House
 npc 2 22 0 EventScript_EmptyWorld_Route11South_RefinersHouse_MegaStoneRefiner
-npc 2 22 1 EventScript_EmptyWorld_Route11South_RefinersHouse_MegaStoneRefinerApprentice
 ## Route 10
 npc 2 19 0 ItemScript_Common_RockIncense
 npc 2 19 1 ItemScript_Common_PsychicSeed
@@ -2805,6 +2825,7 @@ npc 3 43 16 EventScript_Route24_PsychicJeff
 npc 3 43 17 EventScript_Route24_FishermanHumphrey
 npc 3 43 18 EventScript_Route24_TriathleteWillow
 npc 3 43 19 EventScript_Route24_BlackbeltIrvine
+npc 3 43 20 EventScript_Route24_RouteExpert
 sign 3 43 0 SignScript_Route24_UteyanRuinsSign
 sign 3 43 1 SignScript_Route24_TrainerTips
 ## House
@@ -2909,6 +2930,7 @@ npc 1 99 5 EventScript_VictoryRoad_TM52_FocusBlast
 npc 1 99 6 ItemScript_Common_FullRestore
 npc 1 99 7 ItemScript_Common_MaxElixir
 npc 1 99 8 ItemScript_Common_PPUp
+npc 1 99 9 EventScript_VictoryRoad_RouteExpert
 sign 1 99 0 SignScript_VictoryRoad_PuzzleTips
 ## Back Room
 npc 1 100 0 EventScript_VictoryRoad_CoolTrainerDahlia

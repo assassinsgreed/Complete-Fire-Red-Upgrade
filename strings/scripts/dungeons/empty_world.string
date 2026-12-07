@@ -115,6 +115,9 @@ The world has changed[.]\nIt is now devoid of Pok\emon.\pAs a result, the Pok\ed
 #org @gText_EmptyWorld_CarnelidgeVolcano_Scientist
 You need to leave.\pSomething has happened, and all\nPok\emon here have disappeared!\pAs a result, Carnelidge Volcano has\nbecome very unstable[.]\pThe scientist in me wishes\nto investigate this phenomenon.\pBut, as a trainer[.]\pJust what is happening?
 
+#org @gText_EmptyWorld_CarnelidgeVolcano_Expert
+Where did my Pok\emon go?\pWithout them I am an expert of\nnothing[.] I am nothing!
+
 #org @gText_EmptyWorld_CarnelidgeVolcano_CrushGirl
 My Pok\emon and I were training.\pThen, suddenly, there was a bright\nflash and they were gone!\pMy training partners[.] Where did they\ngo?
 
@@ -360,9 +363,6 @@ All the bug Pok\emon are gone!\pWhat'll happen to the plants around\nhere now?
 
 #org @gText_EmptyWorld_Route11South_RefinersHouse_MegaStoneRefiner
 These are troubling times, indeed.\pI made my livelihood out of forging\nMega Stones for Pok\emon to hold.\pBut without Pok\emon[.]
-
-#org @gText_EmptyWorld_Route11South_RefinersHouse_MegaStoneRefinerApprentice
-What in the blazes is happening?\pI hope my colleagues back home are\ndoing alright[.]
 
 #org @gText_EmptyWorld_Route10_Psychic
 This sensation[.]\pI can't shake the feeling that we\ncan't fix this problem[.]

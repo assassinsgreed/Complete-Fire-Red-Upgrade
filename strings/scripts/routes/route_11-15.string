@@ -357,7 +357,7 @@ Heh, so you're the real deal[.]
 [BLUE]If it interests you, you may use that\nto buy one of my Mega Stones?
 
 #org @gText_Route11SouthHouse_PlutoEvent_RefinerBidsPlayerFarewell
-[BLUE]If you return later, my niece\nshould have returned by then.\pShe is quite gifted and makes Mega\nStones you've never imagined!\pNow[.] I think I've talked your ear\noff long enough. Hohoho!\pI suggest you go and let Alistair\nand your friend know you are safe.
+[BLUE]Now[.] I think I've talked your ear\noff long enough. Hohoho!\pI suggest you go and let Alistair\nand your friend know you are safe.
 
 #org @gText_Route11SouthHouse_PlutoEvent_RivalCommentsOnPlayersReturn
 [BLACK][RIVAL]:[BLUE] [PLAYER], you're back! I'm\nglad you're safe.
@@ -813,6 +813,30 @@ This Rest House sure is handy, isn't\nit?\pIt's got a Pok\emon Center[.] And a\n
 #org @gText_Route12RestHouse_Cutscene_SeleneLeaves
 [BLACK]Selene: [RED]I'm sorry you had to see\nthat, [PLAYER].\pBut[.] He's right, about all of it.\pI've made some mistakes and hurt\npeople dear to me.\p[PLAYER], please remember to cherish\nyour journey, even if you can't\lachieve what you set out to.\pIf you're planning to collect all the\ngym badges, you'll want to head to\lBruccie Village.\pI'm sure [RIVAL] has headed there\nas well.\pPlease excuse me. I need to catch\nup to Alistair before he's gone.
 
+#org @gText_Route12West_RouteExpert_NotReady
+The frigid blizzards on this route\nseparate the wheat from the chaff.\pWhich are you? I will only battle\nthose that can overcome every\lother trainer on this route.\p[BLACK](Trainers left to beat: [BUFFER1])[RED]
+
+#org @gText_Route12West_RouteExpert_Ready
+So, you've overcome every trainer on\nthis route?\pThen, I shall battle you!\nAre you prepared?
+
+#org @gText_Route12West_RouteExpert_Defeat
+You're as strong as a raging\nblizzard!
+
+#org @gText_Route12West_RouteExpert_Chat
+I train here because it keeps my\nPok\emon and I feeling sharp.\pDid you come here for the same\nreason?
+
+#org @gText_Route12East_RouteExpert_NotReady
+Ehehehe[.] A fledgling trainer\napproaches.\pShould they beat every trainer on\nthis route, I would be pleased to\lbattle them[.]\p[BLACK](Trainers left to beat: [BUFFER1])[RED]
+
+#org @gText_Route12East_RouteExpert_Ready
+Every trainer, beaten?\pThen I shall battle with you, using\nmy full force[.]
+
+#org @gText_Route12East_RouteExpert_Defeat
+Astounding!
+
+#org @gText_Route12East_RouteExpert_Chat
+To have beaten every trainer so\nhandily[.]\pYou are a formidable trainer.
+
 // Route 13
 #org @gText_Route13_RestHouse
 Carnelidge Volcano Rest House\pRest up and restock before pushing\nfor the mountain peak!
@@ -949,6 +973,18 @@ This loss is only a minor setback[.]\pAs long as Powerful Pok\emon exist,\nso to
 #org @gText_Route13Cave_DestroySnagMachine
 [BLACK]Ka-chk!!
 
+#org @gText_Route13_RouteExpert_NotReady
+You wish to reach unthinkable\nheights, like I have?\pThen, return here once you have\nbeaten every trainer on Route 13.\p[BLACK](Trainers left to beat: [BUFFER1])[BLUE]
+
+#org @gText_Route13_RouteExpert_Ready
+You've beaten every trainer on Route\n13? Stellar!\pThen face me, young trainer!\nI will not hold anything back!
+
+#org @gText_Route13_RouteExpert_Defeat
+Wahaha! You are so strong!
+
+#org @gText_Route13_RouteExpert_Chat
+Strength isn't only in the body.\pYou and your Pok\emon have it in\nyour spirit, too.
+
 // Route 14
 #org @gText_Route14_SwimmerIvan_Intro
 The waves of battle are calling us.\nAre you ready?
@@ -1042,6 +1078,18 @@ There's always more to learn, on land\nand in water.
 
 #org @gText_Route14_TrainerTipsFastSurfing
 Trainer Tips!\pYou can surf more quickly by\npressing and holding [B_BUTTON].
+
+#org @gText_Route14_RouteExpert_NotReady
+They call me the expert of Route\n14.\p[.]\pI don't battle weaklings.\pCome back if you can manage to beat\nevery trainer on Route 14.\p[BLACK](Trainers left to beat: [BUFFER1])[BLUE]
+
+#org @gText_Route14_RouteExpert_Ready
+You beat every trainer on Route 14?\nThis is [.] INCONCEIVABLE!\pVery well. I will battle you and\ntest your claim.\pI'll bear down upon you with all my\nstrength. You ready?
+
+#org @gText_Route14_RouteExpert_Defeat
+Tch. So you're strong, after all.
+
+#org @gText_Route14_RouteExpert_Chat
+Keep training. I won't accept losing\nto someone that just gives up.
 
 // Route 15
 // North
@@ -1210,9 +1258,3 @@ I don't see many trainers out here,\nso I simply must battle those I\lsee.
 
 #org @gText_Route15South_RestStopSign
 Route 15 Rest Stop\nFreshen up here!\pBattling on this island is strictly\nprohibited.
-
-#org @gText_Route11SouthHouse_ZAMegaStoneShopWelcome
-Oh, you're [PLAYER]?\pI heard you helped my uncle when\nTeam Pluto came a knockin'.\pThanks for busting their heads.\pIt'd be my pleasure to sell you\nKalosian Mega Stones.\pAre you interested?
-
-#org @gText_Route11SouthHouse_ZAMegaStoneShopFarewell
-Come back anytime!

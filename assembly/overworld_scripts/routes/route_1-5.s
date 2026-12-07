@@ -212,6 +212,48 @@ m_RivalWalksIntoGrass: .byte walk_up, walk_up, walk_up, walk_up, walk_right, wal
 m_PlayerWalksIntoGrass: .byte walk_up, walk_up, walk_up, walk_up, walk_up, walk_right, walk_right, end_m
 m_RivalLeaves: .byte walk_up, walk_up, walk_up, walk_up, walk_up, walk_up, end_m
 
+.global EventScript_Route2_RouteExpert
+EventScript_Route2_RouteExpert:
+    lock
+    faceplayer
+    checktrainerflag 0x25F
+    if SET _goto Route2_RouteExpertChat
+    setvar 0x8004 0x25F
+    callasm RouteExpert_CheckAreaCleared
+    compare LASTRESULT FALSE
+    if equal _goto Route2_RouteExpertNotReady
+    msgbox gText_Route2_RouteExpert_Ready MSG_YESNO
+    compare LASTRESULT NO
+    if equal _goto Route2_RouteExpertDeclined
+    trainerbattle2 0x0 0x25F 0x0 gText_RouteExpert_Intro gText_Route2_RouteExpert_Defeat Route2_RouteExpertReward
+    goto Route2_RouteExpertReward
+
+Route2_RouteExpertReward:
+    msgbox gText_RouteExpert_Reward MSG_KEEPOPEN
+    checkflag 0x945 @ Divergent Mode
+    if SET _goto Route2_RouteExpertRewardDivergent
+    obtainitem ITEM_SKARMORITE 0x1
+    goto Route2_RouteExpertChat
+
+Route2_RouteExpertRewardDivergent:
+    obtainitem ITEM_STARAPTITE 0x1
+    goto Route2_RouteExpertChat
+
+Route2_RouteExpertChat:
+    msgbox gText_Route2_RouteExpert_Chat MSG_NORMAL
+    release
+    end
+
+Route2_RouteExpertNotReady:
+    msgbox gText_Route2_RouteExpert_NotReady MSG_NORMAL
+    release
+    end
+
+Route2_RouteExpertDeclined:
+    msgbox gText_RouteExpert_Declined MSG_NORMAL
+    release
+    end
+
 @ Route 3
 .equ Rival, 0x12 @ Person # 18
 .equ PlutoGruntA, 0x13 @ Person # 19
@@ -1284,6 +1326,48 @@ SignScript_Route5_TrainerTips:
     end
 
 m_DayareLadyRetrievesPokemon: .byte pause_long, pause_long, look_right, pause_long, pause_long, look_left, pause_long, pause_long, look_up, walk_up_very_slow, set_invisible, pause_long, pause_long, pause_long, pause_long, pause_long, look_down, set_visible, walk_down_very_slow, end_m
+
+.global EventScript_Route5_RouteExpert
+EventScript_Route5_RouteExpert:
+    lock
+    faceplayer
+    checktrainerflag 0x26E
+    if SET _goto Route5_RouteExpertChat
+    setvar 0x8004 0x26E
+    callasm RouteExpert_CheckAreaCleared
+    compare LASTRESULT FALSE
+    if equal _goto Route5_RouteExpertNotReady
+    msgbox gText_Route5_RouteExpert_Ready MSG_YESNO
+    compare LASTRESULT NO
+    if equal _goto Route5_RouteExpertDeclined
+    trainerbattle2 0x0 0x26E 0x0 gText_RouteExpert_Intro gText_Route5_RouteExpert_Defeat Route5_RouteExpertReward
+    goto Route5_RouteExpertReward
+
+Route5_RouteExpertReward:
+    msgbox gText_RouteExpert_Reward MSG_KEEPOPEN
+    checkflag 0x945 @ Divergent Mode
+    if SET _goto Route5_RouteExpertRewardDivergent
+    obtainitem ITEM_ORBEETLITE 0x1
+    goto Route5_RouteExpertChat
+
+Route5_RouteExpertRewardDivergent:
+    obtainitem ITEM_BUTTERFRITE 0x1
+    goto Route5_RouteExpertChat
+
+Route5_RouteExpertChat:
+    msgbox gText_Route5_RouteExpert_Chat MSG_NORMAL
+    release
+    end
+
+Route5_RouteExpertNotReady:
+    msgbox gText_Route5_RouteExpert_NotReady MSG_NORMAL
+    release
+    end
+
+Route5_RouteExpertDeclined:
+    msgbox gText_RouteExpert_Declined MSG_NORMAL
+    release
+    end
 
 @@ Heleo Ranch
 .global MapScript_HeleoRanchExterior

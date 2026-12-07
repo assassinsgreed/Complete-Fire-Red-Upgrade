@@ -4665,51 +4665,10 @@ const struct TrainerMonItemCustomMoves sParty_AscensionTower_TitleDefense_Kurtis
     },
 };
 // #endregion
-// #region Postgame
-// Identical to normal mode but for some reason will crash if not defined
-const struct TrainerMonNoItemCustomMoves sParty_HeleoCity_NurseBrianne_Hard_Divergent[] = {
-    {
-        .lvl = 1,
-        .species = SPECIES_AUDINO,
-        .moves = { MOVE_TACKLE, MOVE_GROWL, MOVE_REFLECT, MOVE_LIGHTSCREEN },
-        .ability = Ability_1 // Healer
-    },
-    {
-        .lvl = 1,
-        .species = SPECIES_AUDINO,
-        .moves = { MOVE_TACKLE, MOVE_GROWL, MOVE_REFLECT, MOVE_LIGHTSCREEN },
-        .ability = Ability_1 // Healer
-    },
-    {
-        .lvl = 1,
-        .species = SPECIES_AUDINO,
-        .moves = { MOVE_TACKLE, MOVE_GROWL, MOVE_REFLECT, MOVE_LIGHTSCREEN },
-        .ability = Ability_1 // Healer
-    },
-    {
-        .lvl = 1,
-        .species = SPECIES_AUDINO,
-        .moves = { MOVE_TACKLE, MOVE_GROWL, MOVE_REFLECT, MOVE_LIGHTSCREEN },
-        .ability = Ability_1 // Healer
-    },
-    {
-        .lvl = 1,
-        .species = SPECIES_AUDINO,
-        .moves = { MOVE_TACKLE, MOVE_GROWL, MOVE_REFLECT, MOVE_LIGHTSCREEN },
-        .ability = Ability_1 // Healer
-    },
-    {
-        .lvl = 1,
-        .species = SPECIES_AUDINO,
-        .moves = { MOVE_TACKLE, MOVE_GROWL, MOVE_REFLECT, MOVE_LIGHTSCREEN },
-        .ability = Ability_1 // Healer
-    },
-};
-// #endregion
 // #endregion
 
 // #region Trainer Definitions
-const struct Trainer gHardDivergentTrainers[] = {
+const struct Trainer gHardDivergentTrainers[TRAINERS_COUNT] = {
     // #region Important trainers
     [TRAINER_RIVAL2] = {
         .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
@@ -6305,21 +6264,6 @@ const struct Trainer gHardDivergentTrainers[] = {
         .partySize = NELEMS(sParty_Rival_PostgameExhibitionBattle_SecondaryTeam_Hard_Divergent),
         .party = {.ItemCustomMoves = sParty_Rival_PostgameExhibitionBattle_SecondaryTeam_Hard_Divergent}
     },
-    // #endregion
-    // #region Heleo City (Postgame)
-    [TRAINER_HELEO_CITY_NURSE_BRIANNE] = {
-        .partyFlags = PARTY_FLAG_CUSTOM_MOVES,
-        .trainerClass = CLASS_NURSE,
-        .encounterMusic = TRAINER_ENCOUNTER_MUSIC_FEMALE,
-        .trainerPic = TRAINER_PIC_NURSE,
-        .trainerName = {_B, _r, _i, _a, _n, _n, _e, _END},
-        .gender = FEMALE,
-        .items = { },
-        .doubleBattle = FALSE,
-        .aiFlags = AI_SCRIPT_CHECK_BAD_MOVE,
-        .partySize = NELEMS(sParty_HeleoCity_NurseBrianne_Hard_Divergent),
-        .party = {.NoItemCustomMoves = sParty_HeleoCity_NurseBrianne_Hard_Divergent}
-    }
     // #endregion
     // #endregion
 };

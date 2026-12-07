@@ -274,3 +274,45 @@ EventScript_PeradonForest_RuinManiacAlex:
     trainerbattle0 0x0 245 0x0 gText_PeradonForest_RuinManiacAlex_Intro gText_PeradonForest_RuinManiacAlex_Defeat
     msgbox gText_PeradonForest_RuinManiacAlex_Chat MSG_NORMAL
     end
+
+.global EventScript_PeradonForest_RouteExpert
+EventScript_PeradonForest_RouteExpert:
+    lock
+    faceplayer
+    checktrainerflag 0x259
+    if SET _goto PeradonForest_RouteExpertChat
+    setvar 0x8004 0x259
+    callasm RouteExpert_CheckAreaCleared
+    compare LASTRESULT FALSE
+    if equal _goto PeradonForest_RouteExpertNotReady
+    msgbox gText_PeradonForest_RouteExpert_Ready MSG_YESNO
+    compare LASTRESULT NO
+    if equal _goto PeradonForest_RouteExpertDeclined
+    trainerbattle2 0x0 0x259 0x0 gText_RouteExpert_Intro gText_PeradonForest_RouteExpert_Defeat PeradonForest_RouteExpertReward
+    goto PeradonForest_RouteExpertReward
+
+PeradonForest_RouteExpertReward:
+    msgbox gText_RouteExpert_Reward MSG_KEEPOPEN
+    checkflag 0x945 @ Divergent Mode
+    if SET _goto PeradonForest_RouteExpertRewardDivergent
+    obtainitem ITEM_SCOLIPITE 0x1
+    goto PeradonForest_RouteExpertChat
+
+PeradonForest_RouteExpertRewardDivergent:
+    obtainitem ITEM_CLEFABLITE 0x1
+    goto PeradonForest_RouteExpertChat
+
+PeradonForest_RouteExpertChat:
+    msgbox gText_PeradonForest_RouteExpert_Chat MSG_NORMAL
+    release
+    end
+
+PeradonForest_RouteExpertNotReady:
+    msgbox gText_PeradonForest_RouteExpert_NotReady MSG_NORMAL
+    release
+    end
+
+PeradonForest_RouteExpertDeclined:
+    msgbox gText_RouteExpert_Declined MSG_NORMAL
+    release
+    end

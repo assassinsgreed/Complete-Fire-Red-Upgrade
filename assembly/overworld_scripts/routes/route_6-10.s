@@ -159,6 +159,48 @@ SignScript_Route6_WrongWay:
     msgbox gText_Route6_WrongWaySign MSG_SIGN
     end
 
+.global EventScript_Route6_RouteExpert
+EventScript_Route6_RouteExpert:
+    lock
+    faceplayer
+    checktrainerflag 0x25D
+    if SET _goto Route6_RouteExpertChat
+    setvar 0x8004 0x25D
+    callasm RouteExpert_CheckAreaCleared
+    compare LASTRESULT FALSE
+    if equal _goto Route6_RouteExpertNotReady
+    msgbox gText_Route6_RouteExpert_Ready MSG_YESNO
+    compare LASTRESULT NO
+    if equal _goto Route6_RouteExpertDeclined
+    trainerbattle2 0x0 0x25D 0x0 gText_RouteExpert_Intro gText_Route6_RouteExpert_Defeat Route6_RouteExpertReward
+    goto Route6_RouteExpertReward
+
+Route6_RouteExpertReward:
+    msgbox gText_RouteExpert_Reward MSG_KEEPOPEN
+    checkflag 0x945 @ Divergent Mode
+    if SET _goto Route6_RouteExpertRewardDivergent
+    obtainitem ITEM_CRABOMINITE 0x1
+    goto Route6_RouteExpertChat
+
+Route6_RouteExpertRewardDivergent:
+    obtainitem ITEM_STARMINITE 0x1
+    goto Route6_RouteExpertChat
+
+Route6_RouteExpertChat:
+    msgbox gText_Route6_RouteExpert_Chat MSG_NORMAL
+    release
+    end
+
+Route6_RouteExpertNotReady:
+    msgbox gText_Route6_RouteExpert_NotReady MSG_NORMAL
+    release
+    end
+
+Route6_RouteExpertDeclined:
+    msgbox gText_RouteExpert_Declined MSG_NORMAL
+    release
+    end
+
 @ Route 7
 .global EventScript_Route7_CamperCarlisle
 EventScript_Route7_CamperCarlisle:
@@ -454,6 +496,48 @@ FishermanFarewell:
     release
     end
 
+.global EventScript_Route8_RouteExpert
+EventScript_Route8_RouteExpert:
+    lock
+    faceplayer
+    checktrainerflag 0x25B
+    if SET _goto Route8_RouteExpertChat
+    setvar 0x8004 0x25B
+    callasm RouteExpert_CheckAreaCleared
+    compare LASTRESULT FALSE
+    if equal _goto Route8_RouteExpertNotReady
+    msgbox gText_Route8_RouteExpert_Ready MSG_YESNO
+    compare LASTRESULT NO
+    if equal _goto Route8_RouteExpertDeclined
+    trainerbattle2 0x0 0x25B 0x0 gText_RouteExpert_Intro gText_Route8_RouteExpert_Defeat Route8_RouteExpertReward
+    goto Route8_RouteExpertReward
+
+Route8_RouteExpertReward:
+    msgbox gText_RouteExpert_Reward MSG_KEEPOPEN
+    checkflag 0x945 @ Divergent Mode
+    if SET _goto Route8_RouteExpertRewardDivergent
+    obtainitem ITEM_BARBARACITE 0x1
+    goto Route8_RouteExpertChat
+
+Route8_RouteExpertRewardDivergent:
+    obtainitem ITEM_GOLISOPITE 0x1
+    goto Route8_RouteExpertChat
+
+Route8_RouteExpertChat:
+    msgbox gText_Route8_RouteExpert_Chat MSG_NORMAL
+    release
+    end
+
+Route8_RouteExpertNotReady:
+    msgbox gText_Route8_RouteExpert_NotReady MSG_NORMAL
+    release
+    end
+
+Route8_RouteExpertDeclined:
+    msgbox gText_RouteExpert_Declined MSG_NORMAL
+    release
+    end
+
 @ Route 9
 .global EventScript_Route9_Flutist
 EventScript_Route9_Flutist:
@@ -568,6 +652,48 @@ SignScript_Route9_FlutistsHouse:
 .global SignScript_Route9_Route12RestHouse
 SignScript_Route9_Route12RestHouse:
     msgbox gText_Route9_RestHouseSign MSG_SIGN
+    end
+
+.global EventScript_Route9_RouteExpert
+EventScript_Route9_RouteExpert:
+    lock
+    faceplayer
+    checktrainerflag 0x26F
+    if SET _goto Route9_RouteExpertChat
+    setvar 0x8004 0x26F
+    callasm RouteExpert_CheckAreaCleared
+    compare LASTRESULT FALSE
+    if equal _goto Route9_RouteExpertNotReady
+    msgbox gText_Route9_RouteExpert_Ready MSG_YESNO
+    compare LASTRESULT NO
+    if equal _goto Route9_RouteExpertDeclined
+    trainerbattle2 0x0 0x26F 0x0 gText_RouteExpert_Intro gText_Route9_RouteExpert_Defeat Route9_RouteExpertReward
+    goto Route9_RouteExpertReward
+
+Route9_RouteExpertReward:
+    msgbox gText_RouteExpert_Reward MSG_KEEPOPEN
+    checkflag 0x945 @ Divergent Mode
+    if SET _goto Route9_RouteExpertRewardDivergent
+    obtainitem ITEM_CORVIKNITE 0x1
+    goto Route9_RouteExpertChat
+
+Route9_RouteExpertRewardDivergent:
+    obtainitem ITEM_KINGLERITE 0x1
+    goto Route9_RouteExpertChat
+
+Route9_RouteExpertChat:
+    msgbox gText_Route9_RouteExpert_Chat MSG_NORMAL
+    release
+    end
+
+Route9_RouteExpertNotReady:
+    msgbox gText_Route9_RouteExpert_NotReady MSG_NORMAL
+    release
+    end
+
+Route9_RouteExpertDeclined:
+    msgbox gText_RouteExpert_Declined MSG_NORMAL
+    release
     end
 
 @ Route 10
@@ -787,3 +913,45 @@ ExpShareHint:
 
 m_WalkToPlayer: .byte walk_left, walk_left, walk_left, walk_left, walk_left, walk_left, walk_left, end_m
 m_WalkAwayFromPlayer: .byte walk_right, walk_right, walk_right, walk_right, walk_right, walk_right, walk_right, end_m
+
+.global EventScript_Route10_RouteExpert
+EventScript_Route10_RouteExpert:
+    lock
+    faceplayer
+    checktrainerflag 0x25C
+    if SET _goto Route10_RouteExpertChat
+    setvar 0x8004 0x25C
+    callasm RouteExpert_CheckAreaCleared
+    compare LASTRESULT FALSE
+    if equal _goto Route10_RouteExpertNotReady
+    msgbox gText_Route10_RouteExpert_Ready MSG_YESNO
+    compare LASTRESULT NO
+    if equal _goto Route10_RouteExpertDeclined
+    trainerbattle2 0x0 0x25C 0x0 gText_RouteExpert_Intro gText_Route10_RouteExpert_Defeat Route10_RouteExpertReward
+    goto Route10_RouteExpertReward
+
+Route10_RouteExpertReward:
+    msgbox gText_RouteExpert_Reward MSG_KEEPOPEN
+    checkflag 0x945 @ Divergent Mode
+    if SET _goto Route10_RouteExpertRewardDivergent
+    obtainitem ITEM_EXCADRITE 0x1
+    goto Route10_RouteExpertChat
+
+Route10_RouteExpertRewardDivergent:
+    obtainitem ITEM_GOLURKITE 0x1
+    goto Route10_RouteExpertChat
+
+Route10_RouteExpertChat:
+    msgbox gText_Route10_RouteExpert_Chat MSG_NORMAL
+    release
+    end
+
+Route10_RouteExpertNotReady:
+    msgbox gText_Route10_RouteExpert_NotReady MSG_NORMAL
+    release
+    end
+
+Route10_RouteExpertDeclined:
+    msgbox gText_RouteExpert_Declined MSG_NORMAL
+    release
+    end

@@ -669,7 +669,34 @@
 #define TRAINER_POSTGAME_RIVAL_EXHIBITION_BATTLE_S       598
 #define TRAINER_POSTGAME_RIVAL_EXHIBITION_BATTLE_EMRALDIN 599
 // Heleo City Blissey Trainer
-#define TRAINER_HELEO_CITY_NURSE_BRIANNE             600
+#define TRAINER_HELEO_CITY_NURSE_BRIANNE                 600
+// Route Experts
+#define TRAINER_PERADON_FOREST_ROUTE_EXPERT_SOREN        601
+#define TRAINER_ROUTE_12_WEST_ROUTE_EXPERT_SYLVIA        602
+#define TRAINER_ROUTE_8_ROUTE_EXPERT_ODETTE              603
+#define TRAINER_ROUTE_10_ROUTE_EXPERT_KEEGAN             604
+#define TRAINER_ROUTE_6_ROUTE_EXPERT_NADIA               605
+#define TRAINER_ROUTE_13_ROUTE_EXPERT_TOBIAS             606
+#define TRAINER_ROUTE_2_ROUTE_EXPERT_EVERETT             607
+#define TRAINER_ROUTE_21_ROUTE_EXPERT_RONAN              608
+#define TRAINER_DAIMYN_FACTORY_ROUTE_EXPERT_VERA         609
+#define TRAINER_CARNELIDGE_VOLCANO_ROUTE_EXPERT_RHETT    610
+#define TRAINER_VICTORY_ROAD_ROUTE_EXPERT_WREN           611
+#define TRAINER_ROUTE_24_ROUTE_EXPERT_DESMOND            612
+#define TRAINER_ROUTE_12_EAST_ROUTE_EXPERT_SELMA         613
+#define TRAINER_SCALDING_SPA_ROUTE_EXPERT_LIONEL         614
+#define TRAINER_CALICIN_BAY_ROUTE_EXPERT_INGRID          615
+#define TRAINER_ROUTE_14_ROUTE_EXPERT_GIDEON             616
+#define TRAINER_ROUTE_18_ROUTE_EXPERT_DAPHNE             617
+#define TRAINER_ROUTE_19_ROUTE_EXPERT_CORAL              618
+#define TRAINER_ROUTE_20_ROUTE_EXPERT_PETRA              619
+#define TRAINER_ROUTE_22_ROUTE_EXPERT_TAMSIN             620
+#define TRAINER_ROUTE_23_ROUTE_EXPERT_ASHTON             621
+#define TRAINER_ROUTE_5_ROUTE_EXPERT_WILLA               622
+#define TRAINER_ROUTE_9_ROUTE_EXPERT_HOLLIS              623
+
+// All four trainer tables are sized to this, so a GetTrainerData lookup never reads past the end of a sparse table.
+#define TRAINERS_COUNT                               624
 
 // ---------------------------------------------------------------------------
 // RESERVED: 917-921 (0x395-0x399) - Battle Frontier trainer IDs.

@@ -167,6 +167,18 @@ Trainer Tips!\pYou may find dropped items while\nexploring.\pYou can find them m
 #org @gText_Route6_WrongWaySign
 This is the wrong way!
 
+#org @gText_Route6_RouteExpert_NotReady
+There are still trainers on Route 6\nyou haven't battled.\pBeat all of them, and I'll show\nyou what an expert can do.\p[BLACK](Trainers left to beat: [BUFFER1])[RED]
+
+#org @gText_Route6_RouteExpert_Ready
+Wow, you beat every trainer on\nRoute 6?\pNow I'm getting pumped for a\nbattle!\pI'm warning you, I'm tough.\nAre you prepared to battle me?
+
+#org @gText_Route6_RouteExpert_Defeat
+I've been knocked out cold!
+
+#org @gText_Route6_RouteExpert_Chat
+Not many trainers can reach this\nplace. You're one of the few!
+
 // Route 7
 #org @gText_Route7_CamperCarlisle_Intro
 Even while camping, you have to\nbattle if you lock eyes with a\ltrainer!
@@ -385,6 +397,18 @@ I hope you go out there and make\nyour fishing dreams a reality!
 #org @gText_Route8_FishermansHut_FishermanNo
 That is heartbreaking, but I'm not\ngoing to try and convince you\lotherwise.
 
+#org @gText_Route8_RouteExpert_NotReady
+I'm the expert of Route 8.\pI'll look forward to battling you,\nbut only AFTER you've beaten\leveryone else on this route!\p[BLACK](Trainers left to beat: [BUFFER1])[RED]
+
+#org @gText_Route8_RouteExpert_Ready
+Oh, you beat everyone on this route.\nFantastic!\pI can't wait to battle with you.\nAre you ready?
+
+#org @gText_Route8_RouteExpert_Defeat
+I was swept away[.]
+
+#org @gText_Route8_RouteExpert_Chat
+You're really strong. I'm glad we had\nthe chance to battle each other!
+
 // Route 9
 #org @gText_Route9_FlutistShopIntroduction
 Hello. Were you drawn here by the\nsound of my flute?\pI am a flutist by trade. I craft my\nown flutes too.\pThese flutes[.] They have peculiar\neffects on Pok\emon.\pIf you'd like, I can sell some to\nyou?
@@ -481,6 +505,18 @@ H-huh? That shouldn't be possible!
 
 #org @gText_Route9_CoolTrainerKingsley_Chat
 I guess your Pok\emon are strong,\ntoo[.]
+
+#org @gText_Route9_RouteExpert_NotReady
+You[.] I sense your strength.\pI am the Route 9 expert.\nI do not battle weaklings.\pReturn when you've beaten every\nother trainer here[.]\p[BLACK](Trainers left to beat: [BUFFER1])[BLUE]
+
+#org @gText_Route9_RouteExpert_Ready
+You've beaten every trainer here?\pI wonder if you are the one that\nwill defeat me[.]\pVery well. Battle me!\nI will hold nothing back.
+
+#org @gText_Route9_RouteExpert_Defeat
+You are quite strong, indeed.
+
+#org @gText_Route9_RouteExpert_Chat
+You're something of an expert\nyourself, aren't you?
 
 // Route 10
 #org @gText_Route10_PsychicDarius_Intro
@@ -647,3 +683,15 @@ Hey, you're working hard to raise\nyour Pok\emon well, aren't you?\pHere, a gift
 
 #org @gText_Route10_ExpShareHint
 [BLACK]The Exp. Share can be turned off\nand on from the Key Items pocket.\pThe challenges waiting for you have\nbeen designed assuming it is off.
+
+#org @gText_Route10_RouteExpert_NotReady
+Well, what do we have here?\nAn up-and-coming trainer!\pTell you what, kiddo[.]\pBeat every trainer on this route\nand we'll talk about having a\lbattle.\p[BLACK](Trainers left to beat: [BUFFER1])[BLUE]
+
+#org @gText_Route10_RouteExpert_Ready
+Well, I'll be. You went and beat\nevery trainer on this route, didn't\lyou?\pYou might be worth battling after\nall.\pI'm warning you, though[.] I won't hold\nback just because you're a kid!
+
+#org @gText_Route10_RouteExpert_Defeat
+Heh, you aren't half bad, kid.
+
+#org @gText_Route10_RouteExpert_Chat
+You aren't half bad, kid.\pWhy, you remind me a bit of myself\nwhen I was your age.

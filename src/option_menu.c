@@ -46,6 +46,7 @@
 #include "../include/pokemon_summary_screen.h"
 #include "../include/menu.h"
 #include "../include/new/battle_strings.h"
+#include "../include/new/route_experts.h"
 #include "../include/pokedex.h"
 #include "../include/menu_helpers.h"
 #include "../include/gba/m4a_internal.h"
@@ -1165,6 +1166,9 @@ void CloseAndSaveOptionMenu(u8 taskId)
         FlagClear(FLAG_HIDE_DAIMYN_FACTORY_RUSTED_DATA_OR_DRIVES);
         FlagClear(FLAG_HIDE_UTEYAN_RUINS_RED_ORB_OR_PRISON_BOTTLE);
         FlagClear(FLAG_HIDE_UTEYAN_RUINS_BLUE_ORB_OR_REVEAL_GLASS);
+
+        // Route Experts battle again for the new mode's team and stone
+        ResetRouteExpertsForModeSwitch();
 
         // Trades
         FlagClear(FLAG_DID_COSMO_OR_TOMMY_TRADE);

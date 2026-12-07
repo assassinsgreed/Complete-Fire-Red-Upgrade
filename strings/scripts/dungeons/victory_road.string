@@ -121,6 +121,18 @@ That was an enjoyable battle.\pPlease, allow me to heal your\nPok\emon for the r
 #org @gText_VictoryRoad_NurseCelia_HealingComplete
 There you go! Right as rain.\pKeep pushing your limits and strive\nfor the peak. I believe in you!
 
+#org @gText_VictoryRoad_RouteExpert_NotReady
+Victory Road tests every trainer\nwho dares to climb it.\pBeat everyone on the way up, and\nthen I'll battle you.\p[BLACK](Trainers left to beat: [BUFFER1])[RED]
+
+#org @gText_VictoryRoad_RouteExpert_Ready
+You've beaten every trainer on the\nclimb toward the peak.\pLet's have a battle where we hold\nnothing back!
+
+#org @gText_VictoryRoad_RouteExpert_Defeat
+I've been run into the ground!
+
+#org @gText_VictoryRoad_RouteExpert_Chat
+Few trainers make it up this road.\nFewer still beat me.\pYou should be proud.
+
 #org @gText_VictoryRoad_PuzzleTipsSign
 A tip to wise trainers: Victory\nRoad is a labyrinth of passages.\pBy pushing boulders onto designated\nswitches, you may open shortcuts.\pUse these as needed to recuperate\nas needed, and strive for the peak!\p- Elite Four Committee
 

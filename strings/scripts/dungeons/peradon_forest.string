@@ -114,3 +114,15 @@ Bah, I don't have time for this.
 
 #org @gText_PeradonForest_RuinManiacAlex_Chat
 Those exceptional Pok\emon[.] Could\nthey truly exist?\pI will go to Lake Laplaz and find\nthem before anyone else[.]
+
+#org @gText_PeradonForest_RouteExpert_NotReady
+This forest eats up trainers that\naren't prepared.\pAs such, it would be rude of me to\nbattle you before you've proven\lyourself[.]\pBest every trainer in this route,\nand then we shall battle.\p[BLACK](Trainers left to beat: [BUFFER1])[BLUE]
+
+#org @gText_PeradonForest_RouteExpert_Ready
+I can see it in your eye - you've\nbeaten every trainer in the forest.\pAlright, let's battle. Don't hold\nanything back; I sure won't!
+
+#org @gText_PeradonForest_RouteExpert_Defeat
+I see[.]\nSo this is the strength you carry[.]
+
+#org @gText_PeradonForest_RouteExpert_Chat
+Your journey will surely get harder\nfrom here.\pMake sure to train hard and take\nbreaks when you need them.

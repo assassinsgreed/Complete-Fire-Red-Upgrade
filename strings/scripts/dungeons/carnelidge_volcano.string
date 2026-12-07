@@ -330,3 +330,15 @@ Thanks to the bonds shared with your\nPok\emon, tragedy was averted.
 
 #org @gtext_OrichelleGarden_JirachiDefeatedOrPlayerFled
 Jirachi floated away.\nWill it return later?
+
+#org @gText_CarnelidgeVolcano_RouteExpert_NotReady
+Boom! You feel that?\nIt's the might of the volcano!\pI'll only recognize your might if you\ncan beat every trainer here.\pIf you can do that, then I'll accept\nyour challenge.\p[BLACK](Trainers left to beat: [BUFFER1])[BLUE]
+
+#org @gText_CarnelidgeVolcano_RouteExpert_Ready
+Well, well, well!\nYou've beaten every trainer here?\pVery well! Let's have ourselves a\nfantastic battle!
+
+#org @gText_CarnelidgeVolcano_RouteExpert_Defeat
+My fire's gone out[.]
+
+#org @gText_CarnelidgeVolcano_RouteExpert_Chat
+The volcano tempers trainers like\nit tempers stone.\pYou've come out of it even stronger\nthan I have!

@@ -468,3 +468,45 @@ m_PlayerReturnsToOldMan: .byte walk_right, walk_right, walk_right, walk_right, w
 m_OldManLeaves: .byte walk_up, walk_left, walk_left, walk_up, walk_up, walk_left, walk_up, walk_up, walk_up, walk_up, walk_up, walk_up, walk_up, end_m
 m_WalkToGlastrier: .byte walk_up, walk_up, walk_up, walk_up, walk_up, end_m
 m_GlastrierRetreats: .byte walk_right, walk_up, walk_up, walk_up, jump_2_up, walk_up, walk_up, walk_up, end_m 
+
+.global EventScript_ScaldingSpa_RouteExpert
+EventScript_ScaldingSpa_RouteExpert:
+    lock
+    faceplayer
+    checktrainerflag 0x266
+    if SET _goto ScaldingSpa_RouteExpertChat
+    setvar 0x8004 0x266
+    callasm RouteExpert_CheckAreaCleared
+    compare LASTRESULT FALSE
+    if equal _goto ScaldingSpa_RouteExpertNotReady
+    msgbox gText_ScaldingSpa_RouteExpert_Ready MSG_YESNO
+    compare LASTRESULT NO
+    if equal _goto ScaldingSpa_RouteExpertDeclined
+    trainerbattle2 0x0 0x266 0x0 gText_RouteExpert_Intro gText_ScaldingSpa_RouteExpert_Defeat ScaldingSpa_RouteExpertReward
+    goto ScaldingSpa_RouteExpertReward
+
+ScaldingSpa_RouteExpertReward:
+    msgbox gText_RouteExpert_Reward MSG_KEEPOPEN
+    checkflag 0x945 @ Divergent Mode
+    if SET _goto ScaldingSpa_RouteExpertRewardDivergent
+    obtainitem ITEM_COALOSSITE 0x1
+    goto ScaldingSpa_RouteExpertChat
+
+ScaldingSpa_RouteExpertRewardDivergent:
+    obtainitem ITEM_CHANDELURITE 0x1
+    goto ScaldingSpa_RouteExpertChat
+
+ScaldingSpa_RouteExpertChat:
+    msgbox gText_ScaldingSpa_RouteExpert_Chat MSG_NORMAL
+    release
+    end
+
+ScaldingSpa_RouteExpertNotReady:
+    msgbox gText_ScaldingSpa_RouteExpert_NotReady MSG_NORMAL
+    release
+    end
+
+ScaldingSpa_RouteExpertDeclined:
+    msgbox gText_RouteExpert_Declined MSG_NORMAL
+    release
+    end

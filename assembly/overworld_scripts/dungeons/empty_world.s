@@ -232,6 +232,11 @@ EventScript_EmptyWorld_CarnelidgeVolcano_Scientist:
     npcchat gText_EmptyWorld_CarnelidgeVolcano_Scientist
     end
 
+.global EventScript_EmptyWorld_CarnelidgeVolcano_Expert
+EventScript_EmptyWorld_CarnelidgeVolcano_Expert:
+    npcchat gText_EmptyWorld_CarnelidgeVolcano_Expert
+    end
+
 .global EventScript_EmptyWorld_CarnelidgeVolcano_CrushGirl
 EventScript_EmptyWorld_CarnelidgeVolcano_CrushGirl:
     npcchat gText_EmptyWorld_CarnelidgeVolcano_CrushGirl
@@ -645,11 +650,6 @@ EventScript_EmptyWorld_Route11South_BugCatcher:
 .global EventScript_EmptyWorld_Route11South_RefinersHouse_MegaStoneRefiner
 EventScript_EmptyWorld_Route11South_RefinersHouse_MegaStoneRefiner:
     npcchat gText_EmptyWorld_Route11South_RefinersHouse_MegaStoneRefiner
-    end
-
-.global EventScript_EmptyWorld_Route11South_RefinersHouse_MegaStoneRefinerApprentice
-EventScript_EmptyWorld_Route11South_RefinersHouse_MegaStoneRefinerApprentice:
-    npcchat gText_EmptyWorld_Route11South_RefinersHouse_MegaStoneRefinerApprentice
     end
 
 .global EventScript_EmptyWorld_Route10_Psychic

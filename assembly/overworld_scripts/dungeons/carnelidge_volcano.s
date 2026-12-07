@@ -669,6 +669,48 @@ m_SeleneLeaves: .byte walk_down, walk_down, walk_down, walk_down, walk_down, wal
 m_AlistairLeaves: .byte walk_left, walk_down, walk_down, walk_down, walk_down, walk_down, walk_down, walk_down, end_m
 m_RivalWalksInFrontOfPlayer: .byte walk_left, look_down, end_m
 
+.global EventScript_CarnelidgeVolcano_RouteExpert
+EventScript_CarnelidgeVolcano_RouteExpert:
+    lock
+    faceplayer
+    checktrainerflag 0x262
+    if SET _goto CarnelidgeVolcano_RouteExpertChat
+    setvar 0x8004 0x262
+    callasm RouteExpert_CheckAreaCleared
+    compare LASTRESULT FALSE
+    if equal _goto CarnelidgeVolcano_RouteExpertNotReady
+    msgbox gText_CarnelidgeVolcano_RouteExpert_Ready MSG_YESNO
+    compare LASTRESULT NO
+    if equal _goto CarnelidgeVolcano_RouteExpertDeclined
+    trainerbattle2 0x0 0x262 0x0 gText_RouteExpert_Intro gText_CarnelidgeVolcano_RouteExpert_Defeat CarnelidgeVolcano_RouteExpertReward
+    goto CarnelidgeVolcano_RouteExpertReward
+
+CarnelidgeVolcano_RouteExpertReward:
+    msgbox gText_RouteExpert_Reward MSG_KEEPOPEN
+    checkflag 0x945 @ Divergent Mode
+    if SET _goto CarnelidgeVolcano_RouteExpertRewardDivergent
+    obtainitem ITEM_PYROARITE 0x1
+    goto CarnelidgeVolcano_RouteExpertChat
+
+CarnelidgeVolcano_RouteExpertRewardDivergent:
+    obtainitem ITEM_DRAMPANITE 0x1
+    goto CarnelidgeVolcano_RouteExpertChat
+
+CarnelidgeVolcano_RouteExpertChat:
+    msgbox gText_CarnelidgeVolcano_RouteExpert_Chat MSG_NORMAL
+    release
+    end
+
+CarnelidgeVolcano_RouteExpertNotReady:
+    msgbox gText_CarnelidgeVolcano_RouteExpert_NotReady MSG_NORMAL
+    release
+    end
+
+CarnelidgeVolcano_RouteExpertDeclined:
+    msgbox gText_RouteExpert_Declined MSG_NORMAL
+    release
+    end
+
 @ Jirachi events
 .global EventScript_CarnelidgeVolcano_Jirachi
 EventScript_CarnelidgeVolcano_Jirachi:

@@ -100,12 +100,9 @@ MapScript_Route11SouthHouse:
 
 MapLoadScript_Route11SouthHouse_PostPlutoEvent:
     compare PlutoEncounterVar 0x3
-    if lessthan _goto HideRefinerApprentice
+    if lessthan _goto Route11SouthHouse_PlutoEventNotOver
     setobjectmovementtype 0x1 look_down
-    end
-
-HideRefinerApprentice:
-    setflag 0x10 @ Temp flag used to hide the refiner's apprentice until the Pluto event is over
+Route11SouthHouse_PlutoEventNotOver:
     end
 
 LevelScripts_Route11SouthHouse_RonaldCutscene:
@@ -981,17 +978,6 @@ MoveAlistairAndPlayerAfterClancyAndEna:
     waitmovement PLAYER
     return
 
-.global EventScript_Route11SouthRefiner_ZAMegaStoneShop
-EventScript_Route11SouthRefiner_ZAMegaStoneShop:
-    lock
-    faceplayer
-    msgbox gText_Route11SouthHouse_ZAMegaStoneShopWelcome MSG_KEEPOPEN
-    callasm OpenRefinerMegaStoneShop @ Lists only stones for species the player can get, see src/mega_stone_shop.c
-    waitstate
-    msgbox gText_Route11SouthHouse_ZAMegaStoneShopFarewell MSG_NORMAL
-    release
-    end
-
 .global EventScript_Route11SouthRefiner_RefinerShop
 EventScript_Route11SouthRefiner_RefinerShop:
     lock
@@ -1011,88 +997,14 @@ RefinerExpandStock:
 
 RefinerShopCommon:
     msgbox gText_Route11SouthHouse_RefinerShop MSG_KEEPOPEN
-    checkflag 0x945 @ Divergent Mode
-    if SET _goto DivergentMegaStoneShop
-    checkitem ITEM_RUSTED_DATA 0x1
-    compare LASTRESULT TRUE
-    if equal _call HandleExpandedMegaStoneShop
-    if notequal _call HandleMegaStoneShop
+    call HandleMegaStoneShop
     msgbox gText_Route11SouthHouse_RefinerFarewell MSG_NORMAL
     end
-
-HandleExpandedMegaStoneShop:
-    pokemart ExpandedMegaStoneShop
-    return
 
 HandleMegaStoneShop:
-    pokemart MegaStoneShop
+    callasm OpenRefinerMegaStoneShop @ Stock depends on the mode, the Rusted Data and caught legendaries, see src/mega_stone_shop.c
+    waitstate
     return
-
-.align 1
-ExpandedMegaStoneShop:
-    .hword ITEM_VENUSAURITE_G
-    .hword ITEM_CHARIZARDITE_G
-    .hword ITEM_BLASTOISINITE_G
-    .hword ITEM_LAPRASITE
-    .hword ITEM_MELMETALITE @ Exclusive to this shop
-    .hword ITEM_RILLABITE
-    .hword ITEM_CINDERITE
-    .hword ITEM_INTELLEITE
-    .hword ITEM_CORVIKNITE
-    .hword ITEM_ORBEETLITE
-    .hword ITEM_COALOSSITE
-    .hword ITEM_TOXTRICITE
-    .hword ITEM_CENTISKORITE
-    .hword ITEM_HATTERITE
-    .hword ITEM_COPPERITE
-    .hword ITEM_DURALUDITE
-    .hword ITEM_NONE
-
-.align 1
-MegaStoneShop:
-    .hword ITEM_VENUSAURITE_G
-    .hword ITEM_CHARIZARDITE_G
-    .hword ITEM_BLASTOISINITE_G
-    .hword ITEM_LAPRASITE
-    .hword ITEM_RILLABITE
-    .hword ITEM_CINDERITE
-    .hword ITEM_INTELLEITE
-    .hword ITEM_CORVIKNITE
-    .hword ITEM_ORBEETLITE
-    .hword ITEM_COALOSSITE
-    .hword ITEM_TOXTRICITE
-    .hword ITEM_CENTISKORITE
-    .hword ITEM_HATTERITE
-    .hword ITEM_COPPERITE
-    .hword ITEM_DURALUDITE
-    .hword ITEM_NONE
-
-DivergentMegaStoneShop:
-    pokemart DivergentMegaStoneShopItems
-    msgbox gText_Route11SouthHouse_RefinerFarewell MSG_NORMAL
-    end
-
-.align 1
-DivergentMegaStoneShopItems:
-    .hword ITEM_VENUSAURITE_G
-    .hword ITEM_CHARIZARDITE_G
-    .hword ITEM_BLASTOISINITE_G
-    .hword ITEM_BUTTERFRITE
-    .hword ITEM_MACHAMPITE
-    .hword ITEM_GENGARITE_G
-    .hword ITEM_KINGLERITE
-    .hword ITEM_SNORLAXITE
-    .hword ITEM_GARBODORITE
-    .hword ITEM_RILLABITE
-    .hword ITEM_CINDERITE
-    .hword ITEM_INTELLEITE
-    .hword ITEM_DREDNAWITE
-    .hword ITEM_APPLITE
-    .hword ITEM_SANDACONDITE
-    .hword ITEM_GRIMMSNARITE
-    .hword ITEM_ALCREMITE
-    .hword ITEM_URSHIFITE
-    .hword ITEM_NONE
 
 m_RivalWalksToMeetPlayer: .byte walk_left, walk_left, walk_left, walk_left, walk_left, walk_left, walk_left, walk_left, end_m
 m_RivalAndPlayerWalkToAlistair: .byte walk_right, walk_right, walk_right, walk_right, walk_right, walk_right, walk_right, look_down, end_m
@@ -1239,6 +1151,48 @@ SignScript_Route12East_Route12Spa:
     msgbox gText_Route12East_Route12Spa MSG_SIGN
     end
 
+.global EventScript_Route12East_RouteExpert
+EventScript_Route12East_RouteExpert:
+    lock
+    faceplayer
+    checktrainerflag 0x265
+    if SET _goto Route12East_RouteExpertChat
+    setvar 0x8004 0x265
+    callasm RouteExpert_CheckAreaCleared
+    compare LASTRESULT FALSE
+    if equal _goto Route12East_RouteExpertNotReady
+    msgbox gText_Route12East_RouteExpert_Ready MSG_YESNO
+    compare LASTRESULT NO
+    if equal _goto Route12East_RouteExpertDeclined
+    trainerbattle2 0x0 0x265 0x0 gText_RouteExpert_Intro gText_Route12East_RouteExpert_Defeat Route12East_RouteExpertReward
+    goto Route12East_RouteExpertReward
+
+Route12East_RouteExpertReward:
+    msgbox gText_RouteExpert_Reward MSG_KEEPOPEN
+    checkflag 0x945 @ Divergent Mode
+    if SET _goto Route12East_RouteExpertRewardDivergent
+    obtainitem ITEM_MALAMARITE 0x1
+    goto Route12East_RouteExpertChat
+
+Route12East_RouteExpertRewardDivergent:
+    obtainitem ITEM_GENGARITE_G 0x1
+    goto Route12East_RouteExpertChat
+
+Route12East_RouteExpertChat:
+    msgbox gText_Route12East_RouteExpert_Chat MSG_NORMAL
+    release
+    end
+
+Route12East_RouteExpertNotReady:
+    msgbox gText_Route12East_RouteExpert_NotReady MSG_NORMAL
+    release
+    end
+
+Route12East_RouteExpertDeclined:
+    msgbox gText_RouteExpert_Declined MSG_NORMAL
+    release
+    end
+
 @ Route 12 West
 .global MapScript_Route12West
 MapScript_Route12West:
@@ -1321,6 +1275,48 @@ SignScript_Route12West_TrainerTips:
 .global SignScript_Route12West_Navigation
 SignScript_Route12West_Navigation:
     msgbox gText_Route12West_NavigationSign MSG_SIGN
+    end
+
+.global EventScript_Route12West_RouteExpert
+EventScript_Route12West_RouteExpert:
+    lock
+    faceplayer
+    checktrainerflag 0x25A
+    if SET _goto Route12West_RouteExpertChat
+    setvar 0x8004 0x25A
+    callasm RouteExpert_CheckAreaCleared
+    compare LASTRESULT FALSE
+    if equal _goto Route12West_RouteExpertNotReady
+    msgbox gText_Route12West_RouteExpert_Ready MSG_YESNO
+    compare LASTRESULT NO
+    if equal _goto Route12West_RouteExpertDeclined
+    trainerbattle2 0x0 0x25A 0x0 gText_RouteExpert_Intro gText_Route12West_RouteExpert_Defeat Route12West_RouteExpertReward
+    goto Route12West_RouteExpertReward
+
+Route12West_RouteExpertReward:
+    msgbox gText_RouteExpert_Reward MSG_KEEPOPEN
+    checkflag 0x945 @ Divergent Mode
+    if SET _goto Route12West_RouteExpertRewardDivergent
+    obtainitem ITEM_FROSLASSITE 0x1
+    goto Route12West_RouteExpertChat
+
+Route12West_RouteExpertRewardDivergent:
+    obtainitem ITEM_SNORLAXITE 0x1
+    goto Route12West_RouteExpertChat
+
+Route12West_RouteExpertChat:
+    msgbox gText_Route12West_RouteExpert_Chat MSG_NORMAL
+    release
+    end
+
+Route12West_RouteExpertNotReady:
+    msgbox gText_Route12West_RouteExpert_NotReady MSG_NORMAL
+    release
+    end
+
+Route12West_RouteExpertDeclined:
+    msgbox gText_RouteExpert_Declined MSG_NORMAL
+    release
     end
 
 @ Rest House
@@ -1683,6 +1679,48 @@ EventScript_Route13_Cameruptite:
     finditem ITEM_CAMERUPTITE 0x1
     end
 
+.global EventScript_Route13_RouteExpert
+EventScript_Route13_RouteExpert:
+    lock
+    faceplayer
+    checktrainerflag 0x25E
+    if SET _goto Route13_RouteExpertChat
+    setvar 0x8004 0x25E
+    callasm RouteExpert_CheckAreaCleared
+    compare LASTRESULT FALSE
+    if equal _goto Route13_RouteExpertNotReady
+    msgbox gText_Route13_RouteExpert_Ready MSG_YESNO
+    compare LASTRESULT NO
+    if equal _goto Route13_RouteExpertDeclined
+    trainerbattle2 0x0 0x25E 0x0 gText_RouteExpert_Intro gText_Route13_RouteExpert_Defeat Route13_RouteExpertReward
+    goto Route13_RouteExpertReward
+
+Route13_RouteExpertReward:
+    msgbox gText_RouteExpert_Reward MSG_KEEPOPEN
+    checkflag 0x945 @ Divergent Mode
+    if SET _goto Route13_RouteExpertRewardDivergent
+    obtainitem ITEM_LUCARIONITE_Z 0x1
+    goto Route13_RouteExpertChat
+
+Route13_RouteExpertRewardDivergent:
+    obtainitem ITEM_ABSOLITE_Z 0x1
+    goto Route13_RouteExpertChat
+
+Route13_RouteExpertChat:
+    msgbox gText_Route13_RouteExpert_Chat MSG_NORMAL
+    release
+    end
+
+Route13_RouteExpertNotReady:
+    msgbox gText_Route13_RouteExpert_NotReady MSG_NORMAL
+    release
+    end
+
+Route13_RouteExpertDeclined:
+    msgbox gText_RouteExpert_Declined MSG_NORMAL
+    release
+    end
+
 @@@@@@@@@@ Route 13 Rest House @@@@@@@@@@
 .global MapScript_Route13_RestHouse
 MapScript_Route13_RestHouse:
@@ -1902,6 +1940,48 @@ EventScript_Route14_FindTM27Return:
 .global SignScript_Route14_TrainerTipsFastSurfing
 SignScript_Route14_TrainerTipsFastSurfing:
     msgbox gText_Route14_TrainerTipsFastSurfing MSG_SIGN
+    end
+
+.global EventScript_Route14_RouteExpert
+EventScript_Route14_RouteExpert:
+    lock
+    faceplayer
+    checktrainerflag 0x268
+    if SET _goto Route14_RouteExpertChat
+    setvar 0x8004 0x268
+    callasm RouteExpert_CheckAreaCleared
+    compare LASTRESULT FALSE
+    if equal _goto Route14_RouteExpertNotReady
+    msgbox gText_Route14_RouteExpert_Ready MSG_YESNO
+    compare LASTRESULT NO
+    if equal _goto Route14_RouteExpertDeclined
+    trainerbattle2 0x0 0x268 0x0 gText_RouteExpert_Intro gText_Route14_RouteExpert_Defeat Route14_RouteExpertReward
+    goto Route14_RouteExpertReward
+
+Route14_RouteExpertReward:
+    msgbox gText_RouteExpert_Reward MSG_KEEPOPEN
+    checkflag 0x945 @ Divergent Mode
+    if SET _goto Route14_RouteExpertRewardDivergent
+    obtainitem ITEM_SCRAFTINITE 0x1
+    goto Route14_RouteExpertChat
+
+Route14_RouteExpertRewardDivergent:
+    obtainitem ITEM_MACHAMPITE 0x1
+    goto Route14_RouteExpertChat
+
+Route14_RouteExpertChat:
+    msgbox gText_Route14_RouteExpert_Chat MSG_NORMAL
+    release
+    end
+
+Route14_RouteExpertNotReady:
+    msgbox gText_Route14_RouteExpert_NotReady MSG_NORMAL
+    release
+    end
+
+Route14_RouteExpertDeclined:
+    msgbox gText_RouteExpert_Declined MSG_NORMAL
+    release
     end
 
 @ Route 15 North

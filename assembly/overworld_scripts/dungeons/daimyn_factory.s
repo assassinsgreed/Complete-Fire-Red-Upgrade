@@ -778,6 +778,50 @@ EventScript_DaimynFactory_EngineerElroy:
     msgbox gText_DaimynFactory_EngineerElroy_Chat MSG_NORMAL
     end
 
+.global EventScript_DaimynFactory_RouteExpert
+EventScript_DaimynFactory_RouteExpert:
+    lock
+    faceplayer
+    checktrainerflag 0x261
+    if SET _goto DaimynFactory_RouteExpertChat
+    setvar 0x8004 0x261
+    callasm RouteExpert_CheckAreaCleared
+    compare LASTRESULT FALSE
+    if equal _goto DaimynFactory_RouteExpertNotReady
+    msgbox gText_DaimynFactory_RouteExpert_Ready MSG_YESNO
+    compare LASTRESULT NO
+    if equal _goto DaimynFactory_RouteExpertDeclined
+    trainerbattle2 0x0 0x261 0x0 gText_RouteExpert_Intro gText_DaimynFactory_RouteExpert_Defeat DaimynFactory_RouteExpertReward
+    goto DaimynFactory_RouteExpertReward
+
+DaimynFactory_RouteExpertReward:
+    checkflag 0x945 @ Divergent Mode
+    if SET _goto DaimynFactory_RouteExpertRewardDivergent
+    msgbox gText_DaimynFactory_RouteExpert_StandardReward MSG_KEEPOPEN
+    obtainitem ITEM_RAICHUNITE_X 0x1
+    obtainitem ITEM_RAICHUNITE_Y 0x1
+    goto DaimynFactory_RouteExpertChat
+
+DaimynFactory_RouteExpertRewardDivergent:
+    msgbox gText_RouteExpert_Reward MSG_KEEPOPEN
+    obtainitem ITEM_EELEKTROSSITE 0x1
+    goto DaimynFactory_RouteExpertChat
+
+DaimynFactory_RouteExpertChat:
+    msgbox gText_DaimynFactory_RouteExpert_Chat MSG_NORMAL
+    release
+    end
+
+DaimynFactory_RouteExpertNotReady:
+    msgbox gText_DaimynFactory_RouteExpert_NotReady MSG_NORMAL
+    release
+    end
+
+DaimynFactory_RouteExpertDeclined:
+    msgbox gText_RouteExpert_Declined MSG_NORMAL
+    release
+    end
+
 .global EventScript_DaimynFactory_RustedData
 EventScript_DaimynFactory_RustedData:
     checkflag 0x945 @ Divergent Mode

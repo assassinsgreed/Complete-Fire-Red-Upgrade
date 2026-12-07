@@ -186,3 +186,15 @@ I wish I could say I didn't see this\ncoming[.]
 
 #org @gText_CalicinBay_CalicinBaySign
 Calicin Bay\nThe northernmost point in Kulure
+
+#org @gText_CalicinBay_RouteExpert_NotReady
+Only the strongest can thrive at\nCalicin Bay.\pIf you think yourself a strong\ntrainer, prove it by defeating\levery trainer here and returning to\lme.\p[BLACK](Trainers left to beat: [BUFFER1])[RED]
+
+#org @gText_CalicinBay_RouteExpert_Ready
+You have bested every trainer at\nCalicin Bay?\pI need to see how strong you are\nfirsthand. Battle me!
+
+#org @gText_CalicinBay_RouteExpert_Defeat
+I see now.
+
+#org @gText_CalicinBay_RouteExpert_Chat
+I understand the strength you\npossess now.

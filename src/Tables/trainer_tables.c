@@ -15,6 +15,7 @@
 #define TrainerAIFlags_Burglar_Standard         (AI_SCRIPT_CHECK_GOOD_MOVE | AI_SCRIPT_TRY_TO_FAINT)
 #define TrainerAIFlags_Swimmer_Standard         (AI_SCRIPT_CHECK_BAD_MOVE | AI_SCRIPT_CHECK_VIABILITY | AI_SCRIPT_RISKY)
 #define TrainerAIFlags_CoolTrainer_Standard     (AI_SCRIPT_CHECK_BAD_MOVE | AI_SCRIPT_CHECK_GOOD_MOVE | AI_SCRIPT_SEMI_SMART | AI_SCRIPT_CHECK_VIABILITY)
+#define TrainerAIFlags_RouteExpert_Standard     (AI_SCRIPT_CHECK_BAD_MOVE | AI_SCRIPT_CHECK_GOOD_MOVE | AI_SCRIPT_SEMI_SMART | AI_SCRIPT_CHECK_VIABILITY | AI_SCRIPT_TRY_TO_FAINT)
 #define TrainerAIFlags_BugCatcher_Standard      (AI_SCRIPT_CHECK_BAD_MOVE)
 #define TrainerAIFlags_Camper_Standard          (AI_SCRIPT_CHECK_BAD_MOVE)
 #define TrainerAIFlags_Picnicker_Standard       (AI_SCRIPT_CHECK_BAD_MOVE)
@@ -8727,6 +8728,881 @@ const struct TrainerMonNoItemCustomMoves sParty_HeleoCity_NurseBrianne[] = {
     },
 };
 // #endregion
+// #region Route Experts
+const struct TrainerMonItemCustomMoves sParty_PeradonForest_RouteExpert[] = {
+    {
+        .lvl = 40,
+        .species = SPECIES_VIKAVOLT,
+        .heldItem = ITEM_SITRUS_BERRY,
+        .moves = { MOVE_THUNDERBOLT, MOVE_BUGBUZZ, MOVE_ENERGYBALL, MOVE_VOLTSWITCH },
+        .ability = Ability_1 // Levitate
+    },
+    {
+        .lvl = 40,
+        .species = SPECIES_GALVANTULA,
+        .heldItem = ITEM_FOCUS_SASH,
+        .moves = { MOVE_THUNDER, MOVE_BUGBUZZ, MOVE_STICKYWEB, MOVE_ENERGYBALL },
+        .ability = Ability_1 // Compound Eyes
+    },
+    {
+        .lvl = 41,
+        .species = SPECIES_HERACROSS,
+        .heldItem = ITEM_FLAME_ORB,
+        .moves = { MOVE_MEGAHORN, MOVE_CLOSECOMBAT, MOVE_STONEEDGE, MOVE_NIGHTSLASH },
+        .ability = Ability_2 // Guts
+    },
+    {
+        .lvl = 41,
+        .species = SPECIES_AMOONGUSS,
+        .heldItem = ITEM_BLACK_SLUDGE,
+        .moves = { MOVE_SPORE, MOVE_GIGADRAIN, MOVE_SLUDGEBOMB, MOVE_CLEARSMOG },
+        .ability = Ability_Hidden // Regenerator
+    },
+    {
+        .lvl = 43,
+        .species = SPECIES_SCOLIPEDE,
+        .heldItem = ITEM_SCOLIPITE,
+        .moves = { MOVE_MEGAHORN, MOVE_POISONJAB, MOVE_EARTHQUAKE, MOVE_SWORDSDANCE },
+        .ability = Ability_Hidden // Speed Boost
+    }
+};
+
+const struct TrainerMonItemCustomMoves sParty_Route12West_RouteExpert[] = {
+    {
+        .lvl = 50,
+        .species = SPECIES_WEAVILE,
+        .heldItem = ITEM_LIFE_ORB,
+        .moves = { MOVE_ICICLECRASH, MOVE_KNOCKOFF, MOVE_ICESHARD, MOVE_LOWKICK },
+        .ability = Ability_Hidden // Pickpocket
+    },
+    {
+        .lvl = 50,
+        .species = SPECIES_AVALUGG,
+        .heldItem = ITEM_LEFTOVERS,
+        .moves = { MOVE_AVALANCHE, MOVE_BODYPRESS, MOVE_RECOVER, MOVE_ROCKSLIDE },
+        .ability = Ability_Hidden // Sturdy
+    },
+    {
+        .lvl = 51,
+        .species = SPECIES_FROSMOTH,
+        .heldItem = ITEM_SITRUS_BERRY,
+        .moves = { MOVE_QUIVERDANCE, MOVE_ICEBEAM, MOVE_BUGBUZZ, MOVE_GIGADRAIN },
+        .ability = Ability_Hidden // Ice Scales
+    },
+    {
+        .lvl = 51,
+        .species = SPECIES_MAMOSWINE,
+        .heldItem = ITEM_EXPERT_BELT,
+        .moves = { MOVE_EARTHQUAKE, MOVE_ICICLECRASH, MOVE_ICESHARD, MOVE_STONEEDGE },
+        .ability = Ability_Hidden // Thick Fat
+    },
+    {
+        .lvl = 53,
+        .species = SPECIES_FROSLASS,
+        .heldItem = ITEM_FROSLASSITE,
+        .moves = { MOVE_BLIZZARD, MOVE_SHADOWBALL, MOVE_THUNDERBOLT, MOVE_WILLOWISP },
+        .ability = Ability_Hidden // Cursed Body
+    }
+};
+
+const struct TrainerMonItemCustomMoves sParty_Route8_RouteExpert[] = {
+    {
+        .lvl = 51,
+        .species = SPECIES_PELIPPER,
+        .heldItem = ITEM_DAMP_ROCK,
+        .moves = { MOVE_SCALD, MOVE_HURRICANE, MOVE_ROOST, MOVE_UTURN },
+        .ability = Ability_2 // Drizzle
+    },
+    {
+        .lvl = 51,
+        .species = SPECIES_LANTURN,
+        .heldItem = ITEM_SITRUS_BERRY,
+        .moves = { MOVE_SCALD, MOVE_THUNDER, MOVE_ICEBEAM, MOVE_THUNDERWAVE },
+        .ability = Ability_1 // Volt Absorb
+    },
+    {
+        .lvl = 52,
+        .species = SPECIES_TOXAPEX,
+        .heldItem = ITEM_BLACK_SLUDGE,
+        .moves = { MOVE_SCALD, MOVE_TOXIC, MOVE_RECOVER, MOVE_BANEFULBUNKER },
+        .ability = Ability_Hidden // Regenerator
+    },
+    {
+        .lvl = 52,
+        .species = SPECIES_GYARADOS,
+        .heldItem = ITEM_LEFTOVERS,
+        .moves = { MOVE_WATERFALL, MOVE_ICEFANG, MOVE_EARTHQUAKE, MOVE_DRAGONDANCE },
+        .ability = Ability_1 // Intimidate
+    },
+    {
+        .lvl = 54,
+        .species = SPECIES_BARBARACLE,
+        .heldItem = ITEM_BARBARACITE,
+        .moves = { MOVE_SHELLSMASH, MOVE_STONEEDGE, MOVE_RAZORSHELL, MOVE_XSCISSOR },
+        .ability = Ability_1 // Tough Claws
+    }
+};
+
+const struct TrainerMonItemCustomMoves sParty_Route10_RouteExpert[] = {
+    {
+        .lvl = 52,
+        .species = SPECIES_HIPPOWDON,
+        .heldItem = ITEM_LEFTOVERS,
+        .moves = { MOVE_EARTHQUAKE, MOVE_SLACKOFF, MOVE_STEALTHROCK, MOVE_STONEEDGE },
+        .ability = Ability_1 // Sand Stream
+    },
+    {
+        .lvl = 52,
+        .species = SPECIES_LYCANROC,
+        .heldItem = ITEM_LIFE_ORB,
+        .moves = { MOVE_STONEEDGE, MOVE_ACCELEROCK, MOVE_CRUNCH, MOVE_CLOSECOMBAT },
+        .ability = Ability_2 // Sand Rush
+    },
+    {
+        .lvl = 53,
+        .species = SPECIES_KROOKODILE,
+        .heldItem = ITEM_EXPERT_BELT,
+        .moves = { MOVE_EARTHQUAKE, MOVE_CRUNCH, MOVE_STONEEDGE, MOVE_GUNKSHOT },
+        .ability = Ability_1 // Intimidate
+    },
+    {
+        .lvl = 53,
+        .species = SPECIES_FERROTHORN,
+        .heldItem = ITEM_LEFTOVERS,
+        .moves = { MOVE_GYROBALL, MOVE_POWERWHIP, MOVE_LEECHSEED, MOVE_SPIKES },
+        .ability = Ability_1 // Rough Skin
+    },
+    {
+        .lvl = 55,
+        .species = SPECIES_EXCADRILL,
+        .heldItem = ITEM_EXCADRITE,
+        .moves = { MOVE_EARTHQUAKE, MOVE_IRONHEAD, MOVE_ROCKSLIDE, MOVE_SWORDSDANCE },
+        .ability = Ability_1 // Sand Rush
+    }
+};
+
+const struct TrainerMonItemCustomMoves sParty_Route6_RouteExpert[] = {
+    {
+        .lvl = 55,
+        .species = SPECIES_CRAWDAUNT,
+        .heldItem = ITEM_LIFE_ORB,
+        .moves = { MOVE_CRABHAMMER, MOVE_KNOCKOFF, MOVE_AQUAJET, MOVE_SWORDSDANCE },
+        .ability = Ability_Hidden // Adaptability
+    },
+    {
+        .lvl = 55,
+        .species = SPECIES_GIGALITH,
+        .heldItem = ITEM_SITRUS_BERRY,
+        .moves = { MOVE_STONEEDGE, MOVE_EARTHQUAKE, MOVE_STEALTHROCK, MOVE_EXPLOSION },
+        .ability = Ability_1 // Sturdy
+    },
+    {
+        .lvl = 56,
+        .species = SPECIES_MUDSDALE,
+        .heldItem = ITEM_LEFTOVERS,
+        .moves = { MOVE_HIGHHORSEPOWER, MOVE_HEAVYSLAM, MOVE_CLOSECOMBAT, MOVE_ROCKSLIDE },
+        .ability = Ability_2 // Stamina
+    },
+    {
+        .lvl = 56,
+        .species = SPECIES_GASTRODON,
+        .heldItem = ITEM_SITRUS_BERRY,
+        .moves = { MOVE_SCALD, MOVE_EARTHPOWER, MOVE_RECOVER, MOVE_ICEBEAM },
+        .ability = Ability_2 // Storm Drain
+    },
+    {
+        .lvl = 58,
+        .species = SPECIES_CRABOMINABLE,
+        .heldItem = ITEM_CRABOMINITE,
+        .moves = { MOVE_ICEHAMMER, MOVE_CLOSECOMBAT, MOVE_EARTHQUAKE, MOVE_BULKUP },
+        .ability = Ability_2 // Iron Fist
+    }
+};
+
+const struct TrainerMonItemCustomMoves sParty_Route13_RouteExpert[] = {
+    {
+        .lvl = 49,
+        .species = SPECIES_MIENSHAO,
+        .heldItem = ITEM_LIFE_ORB,
+        .moves = { MOVE_HIGHJUMPKICK, MOVE_UTURN, MOVE_KNOCKOFF, MOVE_FAKEOUT },
+        .ability = Ability_2 // Regenerator
+    },
+    {
+        .lvl = 49,
+        .species = SPECIES_TOXICROAK,
+        .heldItem = ITEM_BLACK_SLUDGE,
+        .moves = { MOVE_DRAINPUNCH, MOVE_GUNKSHOT, MOVE_SUCKERPUNCH, MOVE_SWORDSDANCE },
+        .ability = Ability_2 // Dry Skin
+    },
+    {
+        .lvl = 50,
+        .species = SPECIES_CONKELDURR,
+        .heldItem = ITEM_FLAME_ORB,
+        .moves = { MOVE_MACHPUNCH, MOVE_DRAINPUNCH, MOVE_KNOCKOFF, MOVE_ICEPUNCH },
+        .ability = Ability_1 // Guts
+    },
+    {
+        .lvl = 50,
+        .species = SPECIES_KOMMO_O,
+        .heldItem = ITEM_SITRUS_BERRY,
+        .moves = { MOVE_CLOSECOMBAT, MOVE_DRAGONCLAW, MOVE_POISONJAB, MOVE_BULKUP },
+        .ability = Ability_1 // Bulletproof
+    },
+    {
+        .lvl = 52,
+        .species = SPECIES_LUCARIO,
+        .heldItem = ITEM_LUCARIONITE_Z,
+        .moves = { MOVE_AURASPHERE, MOVE_FLASHCANNON, MOVE_DARKPULSE, MOVE_NASTYPLOT },
+        .ability = Ability_2 // Inner Focus
+    }
+};
+
+const struct TrainerMonItemCustomMoves sParty_Route2_RouteExpert[] = {
+    {
+        .lvl = 51,
+        .species = SPECIES_CROBAT,
+        .heldItem = ITEM_FOCUS_SASH,
+        .moves = { MOVE_BRAVEBIRD, MOVE_CROSSPOISON, MOVE_LEECHLIFE, MOVE_HAZE },
+        .ability = Ability_Hidden // Infiltrator
+    },
+    {
+        .lvl = 51,
+        .species = SPECIES_TOUCANNON,
+        .heldItem = ITEM_LIFE_ORB,
+        .moves = { MOVE_BULLETSEED, MOVE_ROCKBLAST, MOVE_BEAKBLAST, MOVE_ROOST },
+        .ability = Ability_2 // Skill Link
+    },
+    {
+        .lvl = 52,
+        .species = SPECIES_TALONFLAME,
+        .heldItem = ITEM_LEFTOVERS,
+        .moves = { MOVE_BRAVEBIRD, MOVE_FLAREBLITZ, MOVE_UTURN, MOVE_ROOST },
+        .ability = Ability_Hidden // Gale Wings
+    },
+    {
+        .lvl = 52,
+        .species = SPECIES_MANDIBUZZ,
+        .heldItem = ITEM_ROCKY_HELMET,
+        .moves = { MOVE_FOULPLAY, MOVE_ROOST, MOVE_TOXIC, MOVE_UTURN },
+        .ability = Ability_2 // Overcoat
+    },
+    {
+        .lvl = 54,
+        .species = SPECIES_SKARMORY,
+        .heldItem = ITEM_SKARMORITE,
+        .moves = { MOVE_BRAVEBIRD, MOVE_IRONHEAD, MOVE_SWORDSDANCE, MOVE_ROOST },
+        .ability = Ability_2 // Sturdy
+    }
+};
+
+const struct TrainerMonItemCustomMoves sParty_Route21_RouteExpert[] = {
+    {
+        .lvl = 54,
+        .species = SPECIES_PASSIMIAN,
+        .heldItem = ITEM_LIFE_ORB,
+        .moves = { MOVE_CLOSECOMBAT, MOVE_UTURN, MOVE_KNOCKOFF, MOVE_GUNKSHOT },
+        .ability = Ability_Hidden // Defiant
+    },
+    {
+        .lvl = 54,
+        .species = SPECIES_SIRFETCHD,
+        .heldItem = ITEM_SCOPE_LENS,
+        .moves = { MOVE_CLOSECOMBAT, MOVE_BRAVEBIRD, MOVE_LEAFBLADE, MOVE_SWORDSDANCE },
+        .ability = Ability_Hidden // Scrappy
+    },
+    {
+        .lvl = 55,
+        .species = SPECIES_BRELOOM,
+        .heldItem = ITEM_FOCUS_SASH,
+        .moves = { MOVE_SPORE, MOVE_MACHPUNCH, MOVE_BULLETSEED, MOVE_ROCKTOMB },
+        .ability = Ability_Hidden // Technician
+    },
+    {
+        .lvl = 55,
+        .species = SPECIES_GALLADE,
+        .heldItem = ITEM_LUM_BERRY,
+        .moves = { MOVE_SACREDSWORD, MOVE_PSYCHOCUT, MOVE_LEAFBLADE, MOVE_SWORDSDANCE },
+        .ability = Ability_Hidden // Justified
+    },
+    {
+        .lvl = 57,
+        .species = SPECIES_FALINKS,
+        .heldItem = ITEM_FALINKSITE,
+        .moves = { MOVE_NORETREAT, MOVE_CLOSECOMBAT, MOVE_IRONHEAD, MOVE_POISONJAB },
+        .ability = Ability_Hidden // Defiant
+    }
+};
+
+const struct TrainerMonItemCustomMoves sParty_DaimynFactory_RouteExpert[] = {
+    {
+        .lvl = 54,
+        .species = SPECIES_KLINKLANG,
+        .heldItem = ITEM_SITRUS_BERRY,
+        .moves = { MOVE_SHIFTGEAR, MOVE_GEARGRIND, MOVE_WILDCHARGE, MOVE_THUNDERWAVE },
+        .ability = Ability_Hidden // Clear Body
+    },
+    {
+        .lvl = 54,
+        .species = SPECIES_ROTOM,
+        .heldItem = ITEM_LEFTOVERS,
+        .moves = { MOVE_THUNDERBOLT, MOVE_SHADOWBALL, MOVE_WILLOWISP, MOVE_VOLTSWITCH },
+        .ability = Ability_1 // Levitate
+    },
+    {
+        .lvl = 55,
+        .species = SPECIES_TOXTRICITY,
+        .heldItem = ITEM_LIFE_ORB,
+        .moves = { MOVE_OVERDRIVE, MOVE_SLUDGEBOMB, MOVE_BOOMBURST, MOVE_VOLTSWITCH },
+        .ability = Ability_1 // Punk Rock
+    },
+    {
+        .lvl = 55,
+        .species = SPECIES_HELIOLISK,
+        .heldItem = ITEM_CHOICE_SPECS,
+        .moves = { MOVE_THUNDERBOLT, MOVE_SURF, MOVE_DARKPULSE, MOVE_GRASSKNOT },
+        .ability = Ability_1 // Dry Skin
+    },
+    {
+        .lvl = 57,
+        .species = SPECIES_RAICHU,
+        .heldItem = ITEM_RAICHUNITE_X,
+        .moves = { MOVE_WILDCHARGE, MOVE_BRICKBREAK, MOVE_IRONTAIL, MOVE_FAKEOUT },
+        .ability = Ability_Hidden // Lightning Rod
+    }
+};
+
+const struct TrainerMonItemCustomMoves sParty_CarnelidgeVolcano_RouteExpert[] = {
+    {
+        .lvl = 55,
+        .species = SPECIES_COALOSSAL,
+        .heldItem = ITEM_LEFTOVERS,
+        .moves = { MOVE_HEATCRASH, MOVE_STONEEDGE, MOVE_STEALTHROCK, MOVE_RAPIDSPIN },
+        .ability = Ability_2 // Flame Body
+    },
+    {
+        .lvl = 55,
+        .species = SPECIES_TURTONATOR,
+        .heldItem = ITEM_WHITE_HERB,
+        .moves = { MOVE_SHELLSMASH, MOVE_FLAMETHROWER, MOVE_DRAGONPULSE, MOVE_EARTHQUAKE },
+        .ability = Ability_1 // Shell Armor
+    },
+    {
+        .lvl = 56,
+        .species = SPECIES_SALAZZLE,
+        .heldItem = ITEM_FOCUS_SASH,
+        .moves = { MOVE_SLUDGEBOMB, MOVE_FLAMETHROWER, MOVE_NASTYPLOT, MOVE_TOXIC },
+        .ability = Ability_1 // Corrosion
+    },
+    {
+        .lvl = 56,
+        .species = SPECIES_VOLCARONA,
+        .heldItem = ITEM_SITRUS_BERRY,
+        .moves = { MOVE_QUIVERDANCE, MOVE_FIERYDANCE, MOVE_BUGBUZZ, MOVE_GIGADRAIN },
+        .ability = Ability_1 // Flame Body
+    },
+    {
+        .lvl = 58,
+        .species = SPECIES_PYROAR,
+        .heldItem = ITEM_PYROARITE,
+        .moves = { MOVE_FLAMETHROWER, MOVE_HYPERVOICE, MOVE_DARKPULSE, MOVE_WILLOWISP },
+        .ability = Ability_2 // Unnerve
+    }
+};
+
+const struct TrainerMonItemCustomMoves sParty_VictoryRoad_RouteExpert[] = {
+    {
+        .lvl = 63,
+        .species = SPECIES_TYRANTRUM,
+        .heldItem = ITEM_LIFE_ORB,
+        .moves = { MOVE_HEADSMASH, MOVE_DRAGONCLAW, MOVE_EARTHQUAKE, MOVE_DRAGONDANCE },
+        .ability = Ability_Hidden // Rock Head
+    },
+    {
+        .lvl = 63,
+        .species = SPECIES_DUSKNOIR,
+        .heldItem = ITEM_LEFTOVERS,
+        .moves = { MOVE_SHADOWPUNCH, MOVE_ICEPUNCH, MOVE_EARTHQUAKE, MOVE_WILLOWISP },
+        .ability = Ability_1 // Pressure
+    },
+    {
+        .lvl = 64,
+        .species = SPECIES_BISHARP,
+        .heldItem = ITEM_LIFE_ORB,
+        .moves = { MOVE_IRONHEAD, MOVE_SUCKERPUNCH, MOVE_KNOCKOFF, MOVE_SWORDSDANCE },
+        .ability = Ability_1 // Defiant
+    },
+    {
+        .lvl = 64,
+        .species = SPECIES_MIMIKYU,
+        .heldItem = ITEM_LUM_BERRY,
+        .moves = { MOVE_PLAYROUGH, MOVE_SHADOWCLAW, MOVE_SHADOWSNEAK, MOVE_SWORDSDANCE },
+        .ability = Ability_1 // Disguise
+    },
+    {
+        .lvl = 66,
+        .species = SPECIES_GARCHOMP,
+        .heldItem = ITEM_GARCHOMPITE_Z,
+        .moves = { MOVE_DRACOMETEOR, MOVE_EARTHPOWER, MOVE_FIREBLAST, MOVE_STONEEDGE },
+        .ability = Ability_Hidden // Rough Skin
+    }
+};
+
+const struct TrainerMonItemCustomMoves sParty_Route24_RouteExpert[] = {
+    {
+        .lvl = 62,
+        .species = SPECIES_KINGDRA,
+        .heldItem = ITEM_LIFE_ORB,
+        .moves = { MOVE_HYDROPUMP, MOVE_DRAGONPULSE, MOVE_ICEBEAM, MOVE_FLASHCANNON },
+        .ability = Ability_1 // Swift Swim
+    },
+    {
+        .lvl = 62,
+        .species = SPECIES_GOODRA,
+        .heldItem = ITEM_ASSAULT_VEST,
+        .moves = { MOVE_DRACOMETEOR, MOVE_FIREBLAST, MOVE_SLUDGEBOMB, MOVE_THUNDERBOLT },
+        .ability = Ability_1 // Sap Sipper
+    },
+    {
+        .lvl = 63,
+        .species = SPECIES_NOIVERN,
+        .heldItem = ITEM_CHOICE_SPECS,
+        .moves = { MOVE_BOOMBURST, MOVE_DRAGONPULSE, MOVE_FLAMETHROWER, MOVE_HURRICANE },
+        .ability = Ability_2 // Infiltrator
+    },
+    {
+        .lvl = 63,
+        .species = SPECIES_FLYGON,
+        .heldItem = ITEM_LIFE_ORB,
+        .moves = { MOVE_EARTHQUAKE, MOVE_DRAGONCLAW, MOVE_UTURN, MOVE_FIREPUNCH },
+        .ability = Ability_1 // Levitate
+    },
+    {
+        .lvl = 65,
+        .species = SPECIES_DRAGONITE,
+        .heldItem = ITEM_DRAGONINITE,
+        .moves = { MOVE_DRACOMETEOR, MOVE_HURRICANE, MOVE_FIREBLAST, MOVE_EXTREMESPEED },
+        .ability = Ability_Hidden // Multiscale
+    }
+};
+
+const struct TrainerMonItemCustomMoves sParty_Route12East_RouteExpert[] = {
+    {
+        .lvl = 41,
+        .species = SPECIES_BEHEEYEM,
+        .heldItem = ITEM_SITRUS_BERRY,
+        .moves = { MOVE_PSYCHIC, MOVE_SHADOWBALL, MOVE_THUNDERBOLT, MOVE_TRICKROOM },
+        .ability = Ability_Hidden // Analytic
+    },
+    {
+        .lvl = 41,
+        .species = SPECIES_SLOWKING,
+        .heldItem = ITEM_LEFTOVERS,
+        .moves = { MOVE_SCALD, MOVE_PSYSHOCK, MOVE_SLACKOFF, MOVE_THUNDERWAVE },
+        .ability = Ability_Hidden // Regenerator
+    },
+    {
+        .lvl = 42,
+        .species = SPECIES_ORANGURU,
+        .heldItem = ITEM_SITRUS_BERRY,
+        .moves = { MOVE_PSYCHIC, MOVE_FOCUSBLAST, MOVE_NASTYPLOT, MOVE_TRICKROOM },
+        .ability = Ability_1 // Inner Focus
+    },
+    {
+        .lvl = 42,
+        .species = SPECIES_ZOROARK,
+        .heldItem = ITEM_LIFE_ORB,
+        .moves = { MOVE_NIGHTDAZE, MOVE_FLAMETHROWER, MOVE_FOCUSBLAST, MOVE_NASTYPLOT },
+        .ability = Ability_1 // Illusion
+    },
+    {
+        .lvl = 44,
+        .species = SPECIES_MALAMAR,
+        .heldItem = ITEM_MALAMARITE,
+        .moves = { MOVE_SUPERPOWER, MOVE_KNOCKOFF, MOVE_PSYCHOCUT, MOVE_TOPSYTURVY },
+        .ability = Ability_1 // Contrary
+    }
+};
+
+const struct TrainerMonItemCustomMoves sParty_ScaldingSpa_RouteExpert[] = {
+    {
+        .lvl = 43,
+        .species = SPECIES_TORKOAL,
+        .heldItem = ITEM_HEAT_ROCK,
+        .moves = { MOVE_LAVAPLUME, MOVE_EARTHPOWER, MOVE_STEALTHROCK, MOVE_YAWN },
+        .ability = Ability_2 // Drought
+    },
+    {
+        .lvl = 43,
+        .species = SPECIES_MAGCARGO,
+        .heldItem = ITEM_LEFTOVERS,
+        .moves = { MOVE_LAVAPLUME, MOVE_EARTHPOWER, MOVE_RECOVER, MOVE_STEALTHROCK },
+        .ability = Ability_2 // Flame Body
+    },
+    {
+        .lvl = 44,
+        .species = SPECIES_STONJOURNER,
+        .heldItem = ITEM_LIFE_ORB,
+        .moves = { MOVE_STONEEDGE, MOVE_HEATCRASH, MOVE_HEAVYSLAM, MOVE_EARTHQUAKE },
+        .ability = Ability_1 // Power Spot
+    },
+    {
+        .lvl = 44,
+        .species = SPECIES_DARMANITAN_G,
+        .heldItem = ITEM_CHOICE_SCARF,
+        .moves = { MOVE_ICICLECRASH, MOVE_FLAREBLITZ, MOVE_UTURN, MOVE_EARTHQUAKE },
+        .ability = Ability_1 // Gorilla Tactics
+    },
+    {
+        .lvl = 46,
+        .species = SPECIES_COALOSSAL,
+        .heldItem = ITEM_COALOSSITE,
+        .moves = { MOVE_HEATCRASH, MOVE_STONEEDGE, MOVE_STEALTHROCK, MOVE_RAPIDSPIN },
+        .ability = Ability_1 // Steam Engine
+    }
+};
+
+const struct TrainerMonItemCustomMoves sParty_CalicinBay_RouteExpert[] = {
+    {
+        .lvl = 49,
+        .species = SPECIES_CLOYSTER,
+        .heldItem = ITEM_FOCUS_SASH,
+        .moves = { MOVE_SHELLSMASH, MOVE_ICICLESPEAR, MOVE_ROCKBLAST, MOVE_ICESHARD },
+        .ability = Ability_2 // Skill Link
+    },
+    {
+        .lvl = 49,
+        .species = SPECIES_BEARTIC,
+        .heldItem = ITEM_LIFE_ORB,
+        .moves = { MOVE_ICICLECRASH, MOVE_SUPERPOWER, MOVE_AQUAJET, MOVE_SWORDSDANCE },
+        .ability = Ability_2 // Slush Rush
+    },
+    {
+        .lvl = 50,
+        .species = SPECIES_AURORUS,
+        .heldItem = ITEM_LEFTOVERS,
+        .moves = { MOVE_FREEZEDRY, MOVE_EARTHPOWER, MOVE_ANCIENTPOWER, MOVE_THUNDERWAVE },
+        .ability = Ability_Hidden // Snow Warning
+    },
+    {
+        .lvl = 50,
+        .species = SPECIES_SLOWBRO,
+        .heldItem = ITEM_LEFTOVERS,
+        .moves = { MOVE_SCALD, MOVE_ICEBEAM, MOVE_SLACKOFF, MOVE_CALMMIND },
+        .ability = Ability_Hidden // Regenerator
+    },
+    {
+        .lvl = 52,
+        .species = SPECIES_LAPRAS,
+        .heldItem = ITEM_LAPRASITE,
+        .moves = { MOVE_HYDROPUMP, MOVE_FREEZEDRY, MOVE_THUNDERBOLT, MOVE_DRAGONPULSE },
+        .ability = Ability_1 // Water Absorb
+    }
+};
+
+const struct TrainerMonItemCustomMoves sParty_Route14_RouteExpert[] = {
+    {
+        .lvl = 49,
+        .species = SPECIES_SHARPEDO,
+        .heldItem = ITEM_LIFE_ORB,
+        .moves = { MOVE_WATERFALL, MOVE_CRUNCH, MOVE_ICEFANG, MOVE_PROTECT },
+        .ability = Ability_Hidden // Speed Boost
+    },
+    {
+        .lvl = 49,
+        .species = SPECIES_PRIMEAPE,
+        .heldItem = ITEM_CHOICE_SCARF,
+        .moves = { MOVE_CLOSECOMBAT, MOVE_UTURN, MOVE_GUNKSHOT, MOVE_STONEEDGE },
+        .ability = Ability_Hidden // Defiant
+    },
+    {
+        .lvl = 50,
+        .species = SPECIES_GASTRODON,
+        .heldItem = ITEM_SITRUS_BERRY,
+        .moves = { MOVE_SCALD, MOVE_EARTHPOWER, MOVE_RECOVER, MOVE_ICEBEAM },
+        .ability = Ability_2 // Storm Drain
+    },
+    {
+        .lvl = 50,
+        .species = SPECIES_MR_RIME,
+        .heldItem = ITEM_LIGHT_CLAY,
+        .moves = { MOVE_FREEZEDRY, MOVE_PSYCHIC, MOVE_RAPIDSPIN, MOVE_REFLECT },
+        .ability = Ability_2 // Tangled Feet
+    },
+    {
+        .lvl = 52,
+        .species = SPECIES_SCRAFTY,
+        .heldItem = ITEM_SCRAFTINITE,
+        .moves = { MOVE_DRAINPUNCH, MOVE_KNOCKOFF, MOVE_BULKUP, MOVE_ICEPUNCH },
+        .ability = Ability_2 // Moxie
+    }
+};
+
+const struct TrainerMonItemCustomMoves sParty_Route18_RouteExpert[] = {
+    {
+        .lvl = 48,
+        .species = SPECIES_FLORGES,
+        .heldItem = ITEM_LEFTOVERS,
+        .moves = { MOVE_MOONBLAST, MOVE_PSYCHIC, MOVE_SYNTHESIS, MOVE_CALMMIND },
+        .ability = Ability_1 // Flower Veil
+    },
+    {
+        .lvl = 48,
+        .species = SPECIES_RIBOMBEE,
+        .heldItem = ITEM_FOCUS_SASH,
+        .moves = { MOVE_MOONBLAST, MOVE_BUGBUZZ, MOVE_STICKYWEB, MOVE_QUIVERDANCE },
+        .ability = Ability_2 // Shield Dust
+    },
+    {
+        .lvl = 49,
+        .species = SPECIES_COMFEY,
+        .heldItem = ITEM_LEFTOVERS,
+        .moves = { MOVE_DRAININGKISS, MOVE_GIGADRAIN, MOVE_CALMMIND, MOVE_SYNTHESIS },
+        .ability = Ability_2 // Triage
+    },
+    {
+        .lvl = 49,
+        .species = SPECIES_WHIMSICOTT,
+        .heldItem = ITEM_FOCUS_SASH,
+        .moves = { MOVE_MOONBLAST, MOVE_GIGADRAIN, MOVE_TAILWIND, MOVE_ENCORE },
+        .ability = Ability_1 // Prankster
+    },
+    {
+        .lvl = 51,
+        .species = SPECIES_HATTERENE,
+        .heldItem = ITEM_HATTERITE,
+        .moves = { MOVE_DAZZLINGGLEAM, MOVE_PSYCHIC, MOVE_MYSTICALFIRE, MOVE_CALMMIND },
+        .ability = Ability_Hidden // Magic Bounce
+    }
+};
+
+const struct TrainerMonItemCustomMoves sParty_Route19_RouteExpert[] = {
+    {
+        .lvl = 49,
+        .species = SPECIES_PINCURCHIN,
+        .heldItem = ITEM_SITRUS_BERRY,
+        .moves = { MOVE_ZINGZAP, MOVE_SPIKES, MOVE_SUCKERPUNCH, MOVE_POISONJAB },
+        .ability = Ability_Hidden // Electric Surge
+    },
+    {
+        .lvl = 49,
+        .species = SPECIES_PALOSSAND,
+        .heldItem = ITEM_LEFTOVERS,
+        .moves = { MOVE_SHADOWBALL, MOVE_EARTHPOWER, MOVE_SHOREUP, MOVE_STEALTHROCK },
+        .ability = Ability_1 // Water Compact
+    },
+    {
+        .lvl = 50,
+        .species = SPECIES_TOXAPEX,
+        .heldItem = ITEM_BLACK_SLUDGE,
+        .moves = { MOVE_SCALD, MOVE_TOXIC, MOVE_RECOVER, MOVE_HAZE },
+        .ability = Ability_Hidden // Regenerator
+    },
+    {
+        .lvl = 50,
+        .species = SPECIES_JOLTEON,
+        .heldItem = ITEM_CHOICE_SPECS,
+        .moves = { MOVE_THUNDERBOLT, MOVE_SHADOWBALL, MOVE_VOLTSWITCH, MOVE_HYPERVOICE },
+        .ability = Ability_1 // Volt Absorb
+    },
+    {
+        .lvl = 52,
+        .species = SPECIES_TOXTRICITY,
+        .heldItem = ITEM_TOXTRICITE,
+        .moves = { MOVE_OVERDRIVE, MOVE_SLUDGEWAVE, MOVE_BOOMBURST, MOVE_VOLTSWITCH },
+        .ability = Ability_1 // Punk Rock
+    }
+};
+
+const struct TrainerMonItemCustomMoves sParty_Route20_RouteExpert[] = {
+    {
+        .lvl = 52,
+        .species = SPECIES_KANGASKHAN,
+        .heldItem = ITEM_SILK_SCARF,
+        .moves = { MOVE_DOUBLEEDGE, MOVE_EARTHQUAKE, MOVE_SUCKERPUNCH, MOVE_FAKEOUT },
+        .ability = Ability_2 // Scrappy
+    },
+    {
+        .lvl = 52,
+        .species = SPECIES_HIPPOWDON,
+        .heldItem = ITEM_LEFTOVERS,
+        .moves = { MOVE_EARTHQUAKE, MOVE_SLACKOFF, MOVE_STEALTHROCK, MOVE_WHIRLWIND },
+        .ability = Ability_1 // Sand Stream
+    },
+    {
+        .lvl = 53,
+        .species = SPECIES_MUDSDALE,
+        .heldItem = ITEM_LEFTOVERS,
+        .moves = { MOVE_HIGHHORSEPOWER, MOVE_HEAVYSLAM, MOVE_CLOSECOMBAT, MOVE_ROCKSLIDE },
+        .ability = Ability_2 // Stamina
+    },
+    {
+        .lvl = 53,
+        .species = SPECIES_KROOKODILE,
+        .heldItem = ITEM_LIFE_ORB,
+        .moves = { MOVE_EARTHQUAKE, MOVE_KNOCKOFF, MOVE_STONEEDGE, MOVE_GUNKSHOT },
+        .ability = Ability_2 // Moxie
+    },
+    {
+        .lvl = 55,
+        .species = SPECIES_COPPERAJAH,
+        .heldItem = ITEM_COPPERITE,
+        .moves = { MOVE_HEAVYSLAM, MOVE_HIGHHORSEPOWER, MOVE_PLAYROUGH, MOVE_STEALTHROCK },
+        .ability = Ability_1 // Sheer Force
+    }
+};
+
+const struct TrainerMonItemCustomMoves sParty_Route22_RouteExpert[] = {
+    {
+        .lvl = 53,
+        .species = SPECIES_BISHARP,
+        .heldItem = ITEM_LIFE_ORB,
+        .moves = { MOVE_IRONHEAD, MOVE_SUCKERPUNCH, MOVE_KNOCKOFF, MOVE_SWORDSDANCE },
+        .ability = Ability_1 // Defiant
+    },
+    {
+        .lvl = 53,
+        .species = SPECIES_MIENSHAO,
+        .heldItem = ITEM_LIFE_ORB,
+        .moves = { MOVE_HIGHJUMPKICK, MOVE_UTURN, MOVE_KNOCKOFF, MOVE_FAKEOUT },
+        .ability = Ability_2 // Regenerator
+    },
+    {
+        .lvl = 54,
+        .species = SPECIES_KOMMO_O,
+        .heldItem = ITEM_THROAT_SPRAY,
+        .moves = { MOVE_CLANGINGSCALES, MOVE_AURASPHERE, MOVE_FLAMETHROWER, MOVE_POISONJAB },
+        .ability = Ability_1 // Bulletproof
+    },
+    {
+        .lvl = 54,
+        .species = SPECIES_FERROTHORN,
+        .heldItem = ITEM_LEFTOVERS,
+        .moves = { MOVE_GYROBALL, MOVE_POWERWHIP, MOVE_LEECHSEED, MOVE_STEALTHROCK },
+        .ability = Ability_1 // Rough Skin
+    },
+    {
+        .lvl = 56,
+        .species = SPECIES_DURALUDON,
+        .heldItem = ITEM_DURALUDITE,
+        .moves = { MOVE_DRACOMETEOR, MOVE_FLASHCANNON, MOVE_THUNDERBOLT, MOVE_BODYPRESS },
+        .ability = Ability_Hidden // Stalwart
+    }
+};
+
+const struct TrainerMonItemCustomMoves sParty_Route23_RouteExpert[] = {
+    {
+        .lvl = 52,
+        .species = SPECIES_KROOKODILE,
+        .heldItem = ITEM_CHOICE_SCARF,
+        .moves = { MOVE_EARTHQUAKE, MOVE_KNOCKOFF, MOVE_STONEEDGE, MOVE_CLOSECOMBAT },
+        .ability = Ability_2 // Moxie
+    },
+    {
+        .lvl = 52,
+        .species = SPECIES_CACTURNE,
+        .heldItem = ITEM_LIFE_ORB,
+        .moves = { MOVE_SEEDBOMB, MOVE_SUCKERPUNCH, MOVE_SPIKES, MOVE_SWORDSDANCE },
+        .ability = Ability_Hidden // Water Absorb
+    },
+    {
+        .lvl = 53,
+        .species = SPECIES_FLYGON,
+        .heldItem = ITEM_LIFE_ORB,
+        .moves = { MOVE_EARTHQUAKE, MOVE_DRAGONCLAW, MOVE_UTURN, MOVE_FIREPUNCH },
+        .ability = Ability_1 // Levitate
+    },
+    {
+        .lvl = 53,
+        .species = SPECIES_HELIOLISK,
+        .heldItem = ITEM_CHOICE_SPECS,
+        .moves = { MOVE_THUNDERBOLT, MOVE_SURF, MOVE_DARKPULSE, MOVE_GRASSKNOT },
+        .ability = Ability_Hidden // Solar Power
+    },
+    {
+        .lvl = 55,
+        .species = SPECIES_CENTISKORCH,
+        .heldItem = ITEM_CENTISKORITE,
+        .moves = { MOVE_FIRELASH, MOVE_LEECHLIFE, MOVE_POWERWHIP, MOVE_COIL },
+        .ability = Ability_1 // Flash Fire
+    }
+};
+
+const struct TrainerMonItemCustomMoves sParty_Route5_RouteExpert[] = {
+    {
+        .lvl = 18,
+        .species = SPECIES_ROSELIA,
+        .heldItem = ITEM_ORAN_BERRY,
+        .moves = { MOVE_MEGADRAIN, MOVE_POISONSTING, MOVE_STUNSPORE, MOVE_MAGICALLEAF },
+        .ability = Ability_2 // Poison Point
+    },
+    {
+        .lvl = 18,
+        .species = SPECIES_CHARJABUG,
+        .heldItem = ITEM_EVIOLITE,
+        .moves = { MOVE_BUGBITE, MOVE_SPARK, MOVE_STRINGSHOT, MOVE_MUDSLAP },
+        .ability = Ability_1 // Battery
+    },
+    {
+        .lvl = 19,
+        .species = SPECIES_KIRLIA,
+        .heldItem = ITEM_EVIOLITE,
+        .moves = { MOVE_PSYBEAM, MOVE_DRAININGKISS, MOVE_CALMMIND, MOVE_DOUBLETEAM },
+        .ability = Ability_2 // Trace
+    },
+    {
+        .lvl = 19,
+        .species = SPECIES_HATTREM,
+        .heldItem = ITEM_EVIOLITE,
+        .moves = { MOVE_PSYBEAM, MOVE_DRAININGKISS, MOVE_AROMATICMIST, MOVE_BRUTALSWING },
+        .ability = Ability_1 // Healer
+    },
+    {
+        .lvl = 21,
+        .species = SPECIES_ORBEETLE,
+        .heldItem = ITEM_ORBEETLITE,
+        .moves = { MOVE_BUGBUZZ, MOVE_PSYBEAM, MOVE_REFLECT, MOVE_AGILITY },
+        .ability = Ability_1 // Swarm
+    }
+};
+
+const struct TrainerMonItemCustomMoves sParty_Route9_RouteExpert[] = {
+    {
+        .lvl = 33,
+        .species = SPECIES_TOUCANNON,
+        .heldItem = ITEM_SITRUS_BERRY,
+        .moves = { MOVE_BEAKBLAST, MOVE_BULLETSEED, MOVE_ROCKBLAST, MOVE_ROOST },
+        .ability = Ability_2 // Skill Link
+    },
+    {
+        .lvl = 33,
+        .species = SPECIES_NOCTOWL,
+        .heldItem = ITEM_LEFTOVERS,
+        .moves = { MOVE_AIRSLASH, MOVE_PSYCHIC, MOVE_HYPNOSIS, MOVE_ROOST },
+        .ability = Ability_Hidden // Tinted Lens
+    },
+    {
+        .lvl = 34,
+        .species = SPECIES_TALONFLAME,
+        .heldItem = ITEM_SHARP_BEAK,
+        .moves = { MOVE_BRAVEBIRD, MOVE_FLAREBLITZ, MOVE_UTURN, MOVE_ROOST },
+        .ability = Ability_Hidden // Gale Wings
+    },
+    {
+        .lvl = 34,
+        .species = SPECIES_PELIPPER,
+        .heldItem = ITEM_DAMP_ROCK,
+        .moves = { MOVE_SCALD, MOVE_HURRICANE, MOVE_ROOST, MOVE_UTURN },
+        .ability = Ability_2 // Drizzle
+    },
+    {
+        .lvl = 36,
+        .species = SPECIES_CORVIKNIGHT,
+        .heldItem = ITEM_CORVIKNITE,
+        .moves = { MOVE_BRAVEBIRD, MOVE_BODYPRESS, MOVE_IRONDEFENSE, MOVE_ROOST },
+        .ability = Ability_Hidden // Mirror Armor
+    }
+};
+// #endregion
 // #endregion
 
 #define NO_NAME                                                                                      \
@@ -8735,7 +9611,7 @@ const struct TrainerMonNoItemCustomMoves sParty_HeleoCity_NurseBrianne[] = {
     }
 
 // #region Trainer Definitions 
-const struct Trainer gTrainers[] = {
+const struct Trainer gTrainers[TRAINERS_COUNT] = {
     [TRAINER_NONE] = {
         .trainerName = NO_NAME,
     },
@@ -16633,6 +17509,307 @@ const struct Trainer gTrainers[] = {
         .aiFlags = AI_SCRIPT_CHECK_BAD_MOVE,
         .partySize = NELEMS(sParty_HeleoCity_NurseBrianne),
         .party = {.NoItemCustomMoves = sParty_HeleoCity_NurseBrianne}
+    },
+    // #endregion
+    // #region Route Experts
+    [TRAINER_PERADON_FOREST_ROUTE_EXPERT_SOREN] = {
+        .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
+        .trainerClass = CLASS_COOLTRAINER,
+        .encounterMusic = TRAINER_ENCOUNTER_MUSIC_COOL,
+        .trainerPic = TRAINER_PIC_COOLTRAINER_M,
+        .trainerName = {_S, _o, _r, _e, _n, _END},
+        .gender = MALE,
+        .items = { ITEM_MEGA_RING, ITEM_HYPER_POTION },
+        .doubleBattle = FALSE,
+        .aiFlags = TrainerAIFlags_RouteExpert_Standard,
+        .partySize = NELEMS(sParty_PeradonForest_RouteExpert),
+        .party = {.ItemCustomMoves = sParty_PeradonForest_RouteExpert}
+    },
+    [TRAINER_ROUTE_12_WEST_ROUTE_EXPERT_SYLVIA] = {
+        .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
+        .trainerClass = CLASS_COOLTRAINER,
+        .encounterMusic = TRAINER_ENCOUNTER_MUSIC_COOL,
+        .trainerPic = TRAINER_PIC_COOLTRAINER_F,
+        .trainerName = {_S, _y, _l, _v, _i, _a, _END},
+        .gender = FEMALE,
+        .items = { ITEM_MEGA_RING, ITEM_HYPER_POTION },
+        .doubleBattle = FALSE,
+        .aiFlags = TrainerAIFlags_RouteExpert_Standard,
+        .partySize = NELEMS(sParty_Route12West_RouteExpert),
+        .party = {.ItemCustomMoves = sParty_Route12West_RouteExpert}
+    },
+    [TRAINER_ROUTE_8_ROUTE_EXPERT_ODETTE] = {
+        .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
+        .trainerClass = CLASS_COOLTRAINER,
+        .encounterMusic = TRAINER_ENCOUNTER_MUSIC_COOL,
+        .trainerPic = TRAINER_PIC_COOLTRAINER_F,
+        .trainerName = {_O, _d, _e, _t, _t, _e, _END},
+        .gender = FEMALE,
+        .items = { ITEM_MEGA_RING, ITEM_HYPER_POTION },
+        .doubleBattle = FALSE,
+        .aiFlags = TrainerAIFlags_RouteExpert_Standard,
+        .partySize = NELEMS(sParty_Route8_RouteExpert),
+        .party = {.ItemCustomMoves = sParty_Route8_RouteExpert}
+    },
+    [TRAINER_ROUTE_10_ROUTE_EXPERT_KEEGAN] = {
+        .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
+        .trainerClass = CLASS_COOLTRAINER,
+        .encounterMusic = TRAINER_ENCOUNTER_MUSIC_COOL,
+        .trainerPic = TRAINER_PIC_COOLTRAINER_M,
+        .trainerName = {_K, _e, _e, _g, _a, _n, _END},
+        .gender = MALE,
+        .items = { ITEM_MEGA_RING, ITEM_HYPER_POTION },
+        .doubleBattle = FALSE,
+        .aiFlags = TrainerAIFlags_RouteExpert_Standard,
+        .partySize = NELEMS(sParty_Route10_RouteExpert),
+        .party = {.ItemCustomMoves = sParty_Route10_RouteExpert}
+    },
+    [TRAINER_ROUTE_6_ROUTE_EXPERT_NADIA] = {
+        .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
+        .trainerClass = CLASS_COOLTRAINER,
+        .encounterMusic = TRAINER_ENCOUNTER_MUSIC_COOL,
+        .trainerPic = TRAINER_PIC_COOLTRAINER_F,
+        .trainerName = {_N, _a, _d, _i, _a, _END},
+        .gender = FEMALE,
+        .items = { ITEM_MEGA_RING, ITEM_HYPER_POTION },
+        .doubleBattle = FALSE,
+        .aiFlags = TrainerAIFlags_RouteExpert_Standard,
+        .partySize = NELEMS(sParty_Route6_RouteExpert),
+        .party = {.ItemCustomMoves = sParty_Route6_RouteExpert}
+    },
+    [TRAINER_ROUTE_13_ROUTE_EXPERT_TOBIAS] = {
+        .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
+        .trainerClass = CLASS_COOLTRAINER,
+        .encounterMusic = TRAINER_ENCOUNTER_MUSIC_COOL,
+        .trainerPic = TRAINER_PIC_COOLTRAINER_M,
+        .trainerName = {_T, _o, _b, _i, _a, _s, _END},
+        .gender = MALE,
+        .items = { ITEM_MEGA_RING, ITEM_HYPER_POTION },
+        .doubleBattle = FALSE,
+        .aiFlags = TrainerAIFlags_RouteExpert_Standard,
+        .partySize = NELEMS(sParty_Route13_RouteExpert),
+        .party = {.ItemCustomMoves = sParty_Route13_RouteExpert}
+    },
+    [TRAINER_ROUTE_2_ROUTE_EXPERT_EVERETT] = {
+        .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
+        .trainerClass = CLASS_COOLTRAINER,
+        .encounterMusic = TRAINER_ENCOUNTER_MUSIC_COOL,
+        .trainerPic = TRAINER_PIC_COOLTRAINER_M,
+        .trainerName = {_E, _v, _e, _r, _e, _t, _t, _END},
+        .gender = MALE,
+        .items = { ITEM_MEGA_RING, ITEM_HYPER_POTION },
+        .doubleBattle = FALSE,
+        .aiFlags = TrainerAIFlags_RouteExpert_Standard,
+        .partySize = NELEMS(sParty_Route2_RouteExpert),
+        .party = {.ItemCustomMoves = sParty_Route2_RouteExpert}
+    },
+    [TRAINER_ROUTE_21_ROUTE_EXPERT_RONAN] = {
+        .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
+        .trainerClass = CLASS_COOLTRAINER,
+        .encounterMusic = TRAINER_ENCOUNTER_MUSIC_COOL,
+        .trainerPic = TRAINER_PIC_COOLTRAINER_M,
+        .trainerName = {_R, _o, _n, _a, _n, _END},
+        .gender = MALE,
+        .items = { ITEM_MEGA_RING, ITEM_HYPER_POTION },
+        .doubleBattle = FALSE,
+        .aiFlags = TrainerAIFlags_RouteExpert_Standard,
+        .partySize = NELEMS(sParty_Route21_RouteExpert),
+        .party = {.ItemCustomMoves = sParty_Route21_RouteExpert}
+    },
+    [TRAINER_DAIMYN_FACTORY_ROUTE_EXPERT_VERA] = {
+        .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
+        .trainerClass = CLASS_COOLTRAINER,
+        .encounterMusic = TRAINER_ENCOUNTER_MUSIC_COOL,
+        .trainerPic = TRAINER_PIC_COOLTRAINER_F,
+        .trainerName = {_V, _e, _r, _a, _END},
+        .gender = FEMALE,
+        .items = { ITEM_MEGA_RING, ITEM_HYPER_POTION },
+        .doubleBattle = FALSE,
+        .aiFlags = TrainerAIFlags_RouteExpert_Standard,
+        .partySize = NELEMS(sParty_DaimynFactory_RouteExpert),
+        .party = {.ItemCustomMoves = sParty_DaimynFactory_RouteExpert}
+    },
+    [TRAINER_CARNELIDGE_VOLCANO_ROUTE_EXPERT_RHETT] = {
+        .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
+        .trainerClass = CLASS_COOLTRAINER,
+        .encounterMusic = TRAINER_ENCOUNTER_MUSIC_COOL,
+        .trainerPic = TRAINER_PIC_COOLTRAINER_M,
+        .trainerName = {_R, _h, _e, _t, _t, _END},
+        .gender = MALE,
+        .items = { ITEM_MEGA_RING, ITEM_HYPER_POTION },
+        .doubleBattle = FALSE,
+        .aiFlags = TrainerAIFlags_RouteExpert_Standard,
+        .partySize = NELEMS(sParty_CarnelidgeVolcano_RouteExpert),
+        .party = {.ItemCustomMoves = sParty_CarnelidgeVolcano_RouteExpert}
+    },
+    [TRAINER_VICTORY_ROAD_ROUTE_EXPERT_WREN] = {
+        .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
+        .trainerClass = CLASS_COOLTRAINER,
+        .encounterMusic = TRAINER_ENCOUNTER_MUSIC_COOL,
+        .trainerPic = TRAINER_PIC_COOLTRAINER_F,
+        .trainerName = {_W, _r, _e, _n, _END},
+        .gender = FEMALE,
+        .items = { ITEM_MEGA_RING, ITEM_HYPER_POTION },
+        .doubleBattle = FALSE,
+        .aiFlags = TrainerAIFlags_RouteExpert_Standard,
+        .partySize = NELEMS(sParty_VictoryRoad_RouteExpert),
+        .party = {.ItemCustomMoves = sParty_VictoryRoad_RouteExpert}
+    },
+    [TRAINER_ROUTE_24_ROUTE_EXPERT_DESMOND] = {
+        .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
+        .trainerClass = CLASS_COOLTRAINER,
+        .encounterMusic = TRAINER_ENCOUNTER_MUSIC_COOL,
+        .trainerPic = TRAINER_PIC_COOLTRAINER_M,
+        .trainerName = {_D, _e, _s, _m, _o, _n, _d, _END},
+        .gender = MALE,
+        .items = { ITEM_MEGA_RING, ITEM_HYPER_POTION },
+        .doubleBattle = FALSE,
+        .aiFlags = TrainerAIFlags_RouteExpert_Standard,
+        .partySize = NELEMS(sParty_Route24_RouteExpert),
+        .party = {.ItemCustomMoves = sParty_Route24_RouteExpert}
+    },
+    [TRAINER_ROUTE_12_EAST_ROUTE_EXPERT_SELMA] = {
+        .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
+        .trainerClass = CLASS_COOLTRAINER,
+        .encounterMusic = TRAINER_ENCOUNTER_MUSIC_COOL,
+        .trainerPic = TRAINER_PIC_COOLTRAINER_F,
+        .trainerName = {_S, _e, _l, _m, _a, _END},
+        .gender = FEMALE,
+        .items = { ITEM_MEGA_RING, ITEM_HYPER_POTION },
+        .doubleBattle = FALSE,
+        .aiFlags = TrainerAIFlags_RouteExpert_Standard,
+        .partySize = NELEMS(sParty_Route12East_RouteExpert),
+        .party = {.ItemCustomMoves = sParty_Route12East_RouteExpert}
+    },
+    [TRAINER_SCALDING_SPA_ROUTE_EXPERT_LIONEL] = {
+        .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
+        .trainerClass = CLASS_COOLTRAINER,
+        .encounterMusic = TRAINER_ENCOUNTER_MUSIC_COOL,
+        .trainerPic = TRAINER_PIC_COOLTRAINER_M,
+        .trainerName = {_L, _i, _o, _n, _e, _l, _END},
+        .gender = MALE,
+        .items = { ITEM_MEGA_RING, ITEM_HYPER_POTION },
+        .doubleBattle = FALSE,
+        .aiFlags = TrainerAIFlags_RouteExpert_Standard,
+        .partySize = NELEMS(sParty_ScaldingSpa_RouteExpert),
+        .party = {.ItemCustomMoves = sParty_ScaldingSpa_RouteExpert}
+    },
+    [TRAINER_CALICIN_BAY_ROUTE_EXPERT_INGRID] = {
+        .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
+        .trainerClass = CLASS_COOLTRAINER,
+        .encounterMusic = TRAINER_ENCOUNTER_MUSIC_COOL,
+        .trainerPic = TRAINER_PIC_COOLTRAINER_F,
+        .trainerName = {_I, _n, _g, _r, _i, _d, _END},
+        .gender = FEMALE,
+        .items = { ITEM_MEGA_RING, ITEM_HYPER_POTION },
+        .doubleBattle = FALSE,
+        .aiFlags = TrainerAIFlags_RouteExpert_Standard,
+        .partySize = NELEMS(sParty_CalicinBay_RouteExpert),
+        .party = {.ItemCustomMoves = sParty_CalicinBay_RouteExpert}
+    },
+    [TRAINER_ROUTE_14_ROUTE_EXPERT_GIDEON] = {
+        .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
+        .trainerClass = CLASS_COOLTRAINER,
+        .encounterMusic = TRAINER_ENCOUNTER_MUSIC_COOL,
+        .trainerPic = TRAINER_PIC_COOLTRAINER_M,
+        .trainerName = {_G, _i, _d, _e, _o, _n, _END},
+        .gender = MALE,
+        .items = { ITEM_MEGA_RING, ITEM_HYPER_POTION },
+        .doubleBattle = FALSE,
+        .aiFlags = TrainerAIFlags_RouteExpert_Standard,
+        .partySize = NELEMS(sParty_Route14_RouteExpert),
+        .party = {.ItemCustomMoves = sParty_Route14_RouteExpert}
+    },
+    [TRAINER_ROUTE_18_ROUTE_EXPERT_DAPHNE] = {
+        .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
+        .trainerClass = CLASS_COOLTRAINER,
+        .encounterMusic = TRAINER_ENCOUNTER_MUSIC_COOL,
+        .trainerPic = TRAINER_PIC_COOLTRAINER_F,
+        .trainerName = {_D, _a, _p, _h, _n, _e, _END},
+        .gender = FEMALE,
+        .items = { ITEM_MEGA_RING, ITEM_HYPER_POTION },
+        .doubleBattle = FALSE,
+        .aiFlags = TrainerAIFlags_RouteExpert_Standard,
+        .partySize = NELEMS(sParty_Route18_RouteExpert),
+        .party = {.ItemCustomMoves = sParty_Route18_RouteExpert}
+    },
+    [TRAINER_ROUTE_19_ROUTE_EXPERT_CORAL] = {
+        .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
+        .trainerClass = CLASS_COOLTRAINER,
+        .encounterMusic = TRAINER_ENCOUNTER_MUSIC_COOL,
+        .trainerPic = TRAINER_PIC_COOLTRAINER_F,
+        .trainerName = {_C, _o, _r, _a, _l, _END},
+        .gender = FEMALE,
+        .items = { ITEM_MEGA_RING, ITEM_HYPER_POTION },
+        .doubleBattle = FALSE,
+        .aiFlags = TrainerAIFlags_RouteExpert_Standard,
+        .partySize = NELEMS(sParty_Route19_RouteExpert),
+        .party = {.ItemCustomMoves = sParty_Route19_RouteExpert}
+    },
+    [TRAINER_ROUTE_20_ROUTE_EXPERT_PETRA] = {
+        .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
+        .trainerClass = CLASS_COOLTRAINER,
+        .encounterMusic = TRAINER_ENCOUNTER_MUSIC_COOL,
+        .trainerPic = TRAINER_PIC_COOLTRAINER_F,
+        .trainerName = {_P, _e, _t, _r, _a, _END},
+        .gender = FEMALE,
+        .items = { ITEM_MEGA_RING, ITEM_HYPER_POTION },
+        .doubleBattle = FALSE,
+        .aiFlags = TrainerAIFlags_RouteExpert_Standard,
+        .partySize = NELEMS(sParty_Route20_RouteExpert),
+        .party = {.ItemCustomMoves = sParty_Route20_RouteExpert}
+    },
+    [TRAINER_ROUTE_22_ROUTE_EXPERT_TAMSIN] = {
+        .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
+        .trainerClass = CLASS_COOLTRAINER,
+        .encounterMusic = TRAINER_ENCOUNTER_MUSIC_COOL,
+        .trainerPic = TRAINER_PIC_COOLTRAINER_F,
+        .trainerName = {_T, _a, _m, _s, _i, _n, _END},
+        .gender = FEMALE,
+        .items = { ITEM_MEGA_RING, ITEM_HYPER_POTION },
+        .doubleBattle = FALSE,
+        .aiFlags = TrainerAIFlags_RouteExpert_Standard,
+        .partySize = NELEMS(sParty_Route22_RouteExpert),
+        .party = {.ItemCustomMoves = sParty_Route22_RouteExpert}
+    },
+    [TRAINER_ROUTE_23_ROUTE_EXPERT_ASHTON] = {
+        .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
+        .trainerClass = CLASS_COOLTRAINER,
+        .encounterMusic = TRAINER_ENCOUNTER_MUSIC_COOL,
+        .trainerPic = TRAINER_PIC_COOLTRAINER_M,
+        .trainerName = {_A, _s, _h, _t, _o, _n, _END},
+        .gender = MALE,
+        .items = { ITEM_MEGA_RING, ITEM_HYPER_POTION },
+        .doubleBattle = FALSE,
+        .aiFlags = TrainerAIFlags_RouteExpert_Standard,
+        .partySize = NELEMS(sParty_Route23_RouteExpert),
+        .party = {.ItemCustomMoves = sParty_Route23_RouteExpert}
+    },
+    [TRAINER_ROUTE_5_ROUTE_EXPERT_WILLA] = {
+        .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
+        .trainerClass = CLASS_COOLTRAINER,
+        .encounterMusic = TRAINER_ENCOUNTER_MUSIC_COOL,
+        .trainerPic = TRAINER_PIC_COOLTRAINER_F,
+        .trainerName = {_W, _i, _l, _l, _a, _END},
+        .gender = FEMALE,
+        .items = { ITEM_MEGA_RING, ITEM_HYPER_POTION },
+        .doubleBattle = FALSE,
+        .aiFlags = TrainerAIFlags_RouteExpert_Standard,
+        .partySize = NELEMS(sParty_Route5_RouteExpert),
+        .party = {.ItemCustomMoves = sParty_Route5_RouteExpert}
+    },
+    [TRAINER_ROUTE_9_ROUTE_EXPERT_HOLLIS] = {
+        .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
+        .trainerClass = CLASS_COOLTRAINER,
+        .encounterMusic = TRAINER_ENCOUNTER_MUSIC_COOL,
+        .trainerPic = TRAINER_PIC_COOLTRAINER_M,
+        .trainerName = {_H, _o, _l, _l, _i, _s, _END},
+        .gender = MALE,
+        .items = { ITEM_MEGA_RING, ITEM_HYPER_POTION },
+        .doubleBattle = FALSE,
+        .aiFlags = TrainerAIFlags_RouteExpert_Standard,
+        .partySize = NELEMS(sParty_Route9_RouteExpert),
+        .party = {.ItemCustomMoves = sParty_Route9_RouteExpert}
     }
     // #endregion
     // #endregion

@@ -114,6 +114,18 @@ Trainer Tips!\pYour bag can hold a variety of\ndifferent item types.\pBy moving 
 #org @gText_Route2_CatchingTutorialIntro_RivalAfterTutorial
 [BLACK][RIVAL]: [BLUE]And that's all there is to\nit. Pretty cool, right?\pSometimes, just throwing a Pok\e Ball\nis enough to catch a Pok\emon.\pYou can lower their HP or hit them\nwith a status effect to make it\leasier though.\pOh, and don't try to catch another\ntrainer's Pok\emon. That's just rude!\pI can't wait to see what kinds of\nPok\emon you catch.\pOkay, [PLAYER], I'm going to go on\nahead to Rhodanzi City.\pI heard there's a gym there, and I\nwanna get their badge.\pMake sure to say hi if you see me,\nokay? Later!
 
+#org @gText_Route2_RouteExpert_NotReady
+I'm Route 2's expert.\pBeat every trainer on this route, and\nI'll reward you with a battle.\p[BLACK](Trainers left to beat: [BUFFER1])[BLUE]
+
+#org @gText_Route2_RouteExpert_Ready
+Hey, look at that! You beat\neveryone on this route!\pVery well! I'll battle you.\pI'm warning you, I'm tough.\nAre you prepared to battle me?
+
+#org @gText_Route2_RouteExpert_Defeat
+You flew right past me!
+
+#org @gText_Route2_RouteExpert_Chat
+Most trainers rush through Route 2\non their way somewhere else.\pYou took the time to explore it.\nThat's how you get strong.
+
 // Route 3
 #org @gText_Route3_TrainerTips
 Trainer Tips!\pAggressive Pok\emon live in dark\ngrass, and may attack in pairs.
@@ -650,6 +662,18 @@ You have no room for it[.]\nCome back when you've made room.
 
 #org @gText_Route5_DaycareMan_TakeGoodCareOfEgg
 Take good care of it.
+
+#org @gText_Route5_RouteExpert_NotReady
+I'm the expert of Route 5.\pBeat every other trainer here,\nand then I'll battle you.\p[BLACK](Trainers left to beat: [BUFFER1])[RED]
+
+#org @gText_Route5_RouteExpert_Ready
+Hey, look at that!\pYou beat every trainer on this route\nand have earned the right to\lbattle me.\pI'm warning you, though, I'm tough.\nAre you prepared to battle me?
+
+#org @gText_Route5_RouteExpert_Defeat
+You've outdone an expert!
+
+#org @gText_Route5_RouteExpert_Chat
+Keep it up. You're well on your\nway to becoming an expert, too.
 
 // Heleo Ranch
 

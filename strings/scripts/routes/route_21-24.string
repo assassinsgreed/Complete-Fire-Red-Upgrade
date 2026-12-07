@@ -101,6 +101,18 @@ Trainer Tips!\pSome wild Pok\emon hold items.\pWhen caught, you can choose to pu
 #org @gText_Route21_VictoryRoad
 Victory Road\nDestination of those that excel
 
+#org @gText_Route21_RouteExpert_NotReady
+A strong trainer never backs down\nfrom a challenge.\pTell you what. If you can beat\nevery trainer on Route 21, I will\lacknowledge your strength and\lbattle with you.\p[BLACK](Trainers left to beat: [BUFFER1])[BLUE]
+
+#org @gText_Route21_RouteExpert_Ready
+So you've done it? You've beaten\nevery trainer on Route 21?\pInteresting! Will you show me your\nstrength in battle?
+
+#org @gText_Route21_RouteExpert_Defeat
+Outfought, fair and square!
+
+#org @gText_Route21_RouteExpert_Chat
+A real expert never stops training.\pI'll be ready for you next time!
+
 // Route 22
 #org @gText_Route22_CoolTrainerGail_Intro
 I'm journeying around the region\nwhile taking my gym challenge.\pI have to say, my Pok\emon are\nawfully tough[.]\pThink you can handle them? Let's find\nout!
@@ -158,6 +170,18 @@ Look, I'm not doing anything\nsuspicious.\pYou trust me, don't you? Eh? Ehh??
 
 #org @gText_Route22_MimmettJungleSign
 North: Mimmett Jungle\nSouth: Tsarvosa City
+
+#org @gText_Route22_RouteExpert_NotReady
+I've been training on Route 22\nsince I was a little girl.\pI won't even consider battling you\nunless you can beat every other\ltrainer on this route.\p[BLACK](Trainers left to beat: [BUFFER1])[RED]
+
+#org @gText_Route22_RouteExpert_Ready
+Oh? You've beaten every trainer on\nthis route?\pAlright then, let's battle!
+
+#org @gText_Route22_RouteExpert_Defeat
+You're so strong!
+
+#org @gText_Route22_RouteExpert_Chat
+Keep training, and never stop\nbelieving in the strength you've\lcultivated.
 
 // Route 23
 #org @gText_Route23_BirdKeeperTyrone_Intro
@@ -259,6 +283,18 @@ The master said he could give me a\nfish and feed me for a day.\pOr, he could te
 #org @gText_Route23_FishermansHouse_StudentC
 I heard the Fishing Master was\namassing quite a following.\pI decided to check him out to see if\nhe was on the up and up.\pAnd, sure enough, he's guilty!\pGuilty of being a great guy, that is!\nWahaha!
 
+#org @gText_Route23_RouteExpert_NotReady
+You're pretty strong, right?\nLet's battle!\pOh! You haven't beaten everyone on\nRoute 23 yet?\pSorry, it's a personal rule of mine\nthat I only challenge people that\lhave done that!\p[BLACK](Trainers left to beat: [BUFFER1])[BLUE]
+
+#org @gText_Route23_RouteExpert_Ready
+Alright, you've beaten everyone on\nRoute 23?\pThat means we simply must battle!\nLet's give it our all!
+
+#org @gText_Route23_RouteExpert_Defeat
+That was an awesome battle!
+
+#org @gText_Route23_RouteExpert_Chat
+Alright, it's official[.]\nYou're my rival now!\pI'll beat you someday, rival!
+
 // Route 24
 #org @gText_Route24_PsychicRaya_Intro
 Do you feel it? The waves of psychic\nenergy emanating from the north[.]
@@ -341,3 +377,14 @@ It is done. Your Pok\emon has\nmastered my technique.\pUse it to show your oppon
 #org @gText_Route24_House_DragonMaster_NotEnoughBadges
 You have yet to achieve the\npotential you hold within.\pReturn to me once you have.
 
+#org @gText_Route24_RouteExpert_NotReady
+I have descended from the proud\ndragon clan.\pWe only do battle with those that\ncan master battle.\pI will not battle you until you've\nbeaten every trainer on this route.\p[BLACK](Trainers left to beat: [BUFFER1])[BLUE]
+
+#org @gText_Route24_RouteExpert_Ready
+Hm? You've bested every trainer on\nthis route?\pThen you are worthy of my respect.\pPlease, battle me. I will show you\nthe strength of my clan.
+
+#org @gText_Route24_RouteExpert_Defeat
+My dragons[.] Brought down!
+
+#org @gText_Route24_RouteExpert_Chat
+Raising dragons takes patience.\pBattling you showed me I still\nhave more to learn.

@@ -254,3 +254,45 @@ EventScript_CalicinBay_CalicinBaySign:
 
 m_PlutoGruntsLeave: .byte walk_down, walk_down, walk_down, walk_down, walk_down, walk_down, walk_down, end_m
 m_ClancyFrustratedJumps: .byte jump_onspot_down, jump_onspot_down, end_m
+
+.global EventScript_CalicinBay_RouteExpert
+EventScript_CalicinBay_RouteExpert:
+    lock
+    faceplayer
+    checktrainerflag 0x267
+    if SET _goto CalicinBay_RouteExpertChat
+    setvar 0x8004 0x267
+    callasm RouteExpert_CheckAreaCleared
+    compare LASTRESULT FALSE
+    if equal _goto CalicinBay_RouteExpertNotReady
+    msgbox gText_CalicinBay_RouteExpert_Ready MSG_YESNO
+    compare LASTRESULT NO
+    if equal _goto CalicinBay_RouteExpertDeclined
+    trainerbattle2 0x0 0x267 0x0 gText_RouteExpert_Intro gText_CalicinBay_RouteExpert_Defeat CalicinBay_RouteExpertReward
+    goto CalicinBay_RouteExpertReward
+
+CalicinBay_RouteExpertReward:
+    msgbox gText_RouteExpert_Reward MSG_KEEPOPEN
+    checkflag 0x945 @ Divergent Mode
+    if SET _goto CalicinBay_RouteExpertRewardDivergent
+    obtainitem ITEM_LAPRASITE 0x1
+    goto CalicinBay_RouteExpertChat
+
+CalicinBay_RouteExpertRewardDivergent:
+    obtainitem ITEM_DREDNAWITE 0x1
+    goto CalicinBay_RouteExpertChat
+
+CalicinBay_RouteExpertChat:
+    msgbox gText_CalicinBay_RouteExpert_Chat MSG_NORMAL
+    release
+    end
+
+CalicinBay_RouteExpertNotReady:
+    msgbox gText_CalicinBay_RouteExpert_NotReady MSG_NORMAL
+    release
+    end
+
+CalicinBay_RouteExpertDeclined:
+    msgbox gText_RouteExpert_Declined MSG_NORMAL
+    release
+    end

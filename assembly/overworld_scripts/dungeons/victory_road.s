@@ -343,6 +343,48 @@ SignScript_VictoryRoad_PuzzleTips:
     msgbox gText_VictoryRoad_PuzzleTipsSign MSG_SIGN
     end
 
+.global EventScript_VictoryRoad_RouteExpert
+EventScript_VictoryRoad_RouteExpert:
+    lock
+    faceplayer
+    checktrainerflag 0x263
+    if SET _goto VictoryRoad_RouteExpertChat
+    setvar 0x8004 0x263
+    callasm RouteExpert_CheckAreaCleared
+    compare LASTRESULT FALSE
+    if equal _goto VictoryRoad_RouteExpertNotReady
+    msgbox gText_VictoryRoad_RouteExpert_Ready MSG_YESNO
+    compare LASTRESULT NO
+    if equal _goto VictoryRoad_RouteExpertDeclined
+    trainerbattle2 0x0 0x263 0x0 gText_RouteExpert_Intro gText_VictoryRoad_RouteExpert_Defeat VictoryRoad_RouteExpertReward
+    goto VictoryRoad_RouteExpertReward
+
+VictoryRoad_RouteExpertReward:
+    msgbox gText_RouteExpert_Reward MSG_KEEPOPEN
+    checkflag 0x945 @ Divergent Mode
+    if SET _goto VictoryRoad_RouteExpertRewardDivergent
+    obtainitem ITEM_GARCHOMPITE_Z 0x1
+    goto VictoryRoad_RouteExpertChat
+
+VictoryRoad_RouteExpertRewardDivergent:
+    obtainitem ITEM_URSHIFITE 0x1
+    goto VictoryRoad_RouteExpertChat
+
+VictoryRoad_RouteExpertChat:
+    msgbox gText_VictoryRoad_RouteExpert_Chat MSG_NORMAL
+    release
+    end
+
+VictoryRoad_RouteExpertNotReady:
+    msgbox gText_VictoryRoad_RouteExpert_NotReady MSG_NORMAL
+    release
+    end
+
+VictoryRoad_RouteExpertDeclined:
+    msgbox gText_RouteExpert_Declined MSG_NORMAL
+    release
+    end
+
 @ Cutscenes
 .equ Rival, 0x1
 

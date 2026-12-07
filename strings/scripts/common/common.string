@@ -461,6 +461,16 @@ your Pok\emon
 #org @gText_Tutors_ChoosePokemon
 [BLUE]And which Pok\emon would you like me\nto teach [BUFFER1] to?
 
+// Route Experts
+#org @gText_RouteExpert_Intro
+Then let's see what you've got!
+
+#org @gText_RouteExpert_Declined
+Take your time. I'll be right here\nwhen you're ready.
+
+#org @gText_RouteExpert_Reward
+Congratulations!\pYou've earned the right to use the\nMega Stone my partner uses.
+
 // Pokemon Center
 #org @gText_Common_PokemonCenterHealChoice
 Welcome to our Pok\emon Center!\pWould you like me to heal your\nPok\emon back to perfect health?

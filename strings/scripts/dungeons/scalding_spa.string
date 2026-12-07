@@ -117,3 +117,15 @@ The prideful Pok\emon fled!\nWill it return later?
 
 #org @gtext_GlastrierRoom_GlastrierDefeated
 The prideful Pok\emon left.\nWill it return later?
+
+#org @gText_ScaldingSpa_RouteExpert_NotReady
+I've beaten every trainer in\nScalding Spa, and won't even talk\lto you until you've done the same!\p[BLACK](Trainers left to beat: [BUFFER1])[BLUE]
+
+#org @gText_ScaldingSpa_RouteExpert_Ready
+Hmph! You've beaten every trainer\nin the spa?\pThen, battle me so we can see who\nis truly the strongest of the spa!
+
+#org @gText_ScaldingSpa_RouteExpert_Defeat
+N-No!\nI'm supposed to be the strongest!
+
+#org @gText_ScaldingSpa_RouteExpert_Chat
+Keep training, because I'll be\nchallenging you to a rematch\lsomeday.

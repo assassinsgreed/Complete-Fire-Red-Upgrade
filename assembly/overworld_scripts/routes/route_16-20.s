@@ -934,6 +934,48 @@ FledFromShaymin:
     msgbox gtext_OrichelleGarden_ShayminFledFromBattle MSG_NORMAL
     end
 
+.global EventScript_Route18_RouteExpert
+EventScript_Route18_RouteExpert:
+    lock
+    faceplayer
+    checktrainerflag 0x269
+    if SET _goto Route18_RouteExpertChat
+    setvar 0x8004 0x269
+    callasm RouteExpert_CheckAreaCleared
+    compare LASTRESULT FALSE
+    if equal _goto Route18_RouteExpertNotReady
+    msgbox gText_Route18_RouteExpert_Ready MSG_YESNO
+    compare LASTRESULT NO
+    if equal _goto Route18_RouteExpertDeclined
+    trainerbattle2 0x0 0x269 0x0 gText_RouteExpert_Intro gText_Route18_RouteExpert_Defeat Route18_RouteExpertReward
+    goto Route18_RouteExpertReward
+
+Route18_RouteExpertReward:
+    msgbox gText_RouteExpert_Reward MSG_KEEPOPEN
+    checkflag 0x945 @ Divergent Mode
+    if SET _goto Route18_RouteExpertRewardDivergent
+    obtainitem ITEM_HATTERITE 0x1
+    goto Route18_RouteExpertChat
+
+Route18_RouteExpertRewardDivergent:
+    obtainitem ITEM_APPLITE 0x1
+    goto Route18_RouteExpertChat
+
+Route18_RouteExpertChat:
+    msgbox gText_Route18_RouteExpert_Chat MSG_NORMAL
+    release
+    end
+
+Route18_RouteExpertNotReady:
+    msgbox gText_Route18_RouteExpert_NotReady MSG_NORMAL
+    release
+    end
+
+Route18_RouteExpertDeclined:
+    msgbox gText_RouteExpert_Declined MSG_NORMAL
+    release
+    end
+
 @ Route 19
 .global MapScript_Route19
 MapScript_Route19:
@@ -1120,6 +1162,48 @@ SignScript_Route19_LookoutPointSign:
     msgbox gText_Route19_LookoutPoint_Sign MSG_SIGN
     end
 
+.global EventScript_Route19_RouteExpert
+EventScript_Route19_RouteExpert:
+    lock
+    faceplayer
+    checktrainerflag 0x26A
+    if SET _goto Route19_RouteExpertChat
+    setvar 0x8004 0x26A
+    callasm RouteExpert_CheckAreaCleared
+    compare LASTRESULT FALSE
+    if equal _goto Route19_RouteExpertNotReady
+    msgbox gText_Route19_RouteExpert_Ready MSG_YESNO
+    compare LASTRESULT NO
+    if equal _goto Route19_RouteExpertDeclined
+    trainerbattle2 0x0 0x26A 0x0 gText_RouteExpert_Intro gText_Route19_RouteExpert_Defeat Route19_RouteExpertReward
+    goto Route19_RouteExpertReward
+
+Route19_RouteExpertReward:
+    msgbox gText_RouteExpert_Reward MSG_KEEPOPEN
+    checkflag 0x945 @ Divergent Mode
+    if SET _goto Route19_RouteExpertRewardDivergent
+    obtainitem ITEM_TOXTRICITE 0x1
+    goto Route19_RouteExpertChat
+
+Route19_RouteExpertRewardDivergent:
+    obtainitem ITEM_SANDACONDITE 0x1
+    goto Route19_RouteExpertChat
+
+Route19_RouteExpertChat:
+    msgbox gText_Route19_RouteExpert_Chat MSG_NORMAL
+    release
+    end
+
+Route19_RouteExpertNotReady:
+    msgbox gText_Route19_RouteExpert_NotReady MSG_NORMAL
+    release
+    end
+
+Route19_RouteExpertDeclined:
+    msgbox gText_RouteExpert_Declined MSG_NORMAL
+    release
+    end
+
 @ Route 20
 .global EventScript_Route20_KangaskhaniteOrScizorite
 EventScript_Route20_KangaskhaniteOrScizorite:
@@ -1232,6 +1316,48 @@ EventScript_Route20Cave_TM69RockPolish:
 .global EventScript_Route20Cave_Aggronite
 EventScript_Route20Cave_Aggronite:
     finditem ITEM_AGGRONITE 0x1
+    end
+
+.global EventScript_Route20_RouteExpert
+EventScript_Route20_RouteExpert:
+    lock
+    faceplayer
+    checktrainerflag 0x26B
+    if SET _goto Route20_RouteExpertChat
+    setvar 0x8004 0x26B
+    callasm RouteExpert_CheckAreaCleared
+    compare LASTRESULT FALSE
+    if equal _goto Route20_RouteExpertNotReady
+    msgbox gText_Route20_RouteExpert_Ready MSG_YESNO
+    compare LASTRESULT NO
+    if equal _goto Route20_RouteExpertDeclined
+    trainerbattle2 0x0 0x26B 0x0 gText_RouteExpert_Intro gText_Route20_RouteExpert_Defeat Route20_RouteExpertReward
+    goto Route20_RouteExpertReward
+
+Route20_RouteExpertReward:
+    msgbox gText_RouteExpert_Reward MSG_KEEPOPEN
+    checkflag 0x945 @ Divergent Mode
+    if SET _goto Route20_RouteExpertRewardDivergent
+    obtainitem ITEM_COPPERITE 0x1
+    goto Route20_RouteExpertChat
+
+Route20_RouteExpertRewardDivergent:
+    obtainitem ITEM_GARBODORITE 0x1
+    goto Route20_RouteExpertChat
+
+Route20_RouteExpertChat:
+    msgbox gText_Route20_RouteExpert_Chat MSG_NORMAL
+    release
+    end
+
+Route20_RouteExpertNotReady:
+    msgbox gText_Route20_RouteExpert_NotReady MSG_NORMAL
+    release
+    end
+
+Route20_RouteExpertDeclined:
+    msgbox gText_RouteExpert_Declined MSG_NORMAL
+    release
     end
 
 @ Treasure Beach

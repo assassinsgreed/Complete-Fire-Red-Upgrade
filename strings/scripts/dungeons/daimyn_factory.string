@@ -197,3 +197,18 @@ The nervous Pok\emon fled!
 
 #org @gtext_DaimynFactory_MeltanDefeated
 The nervous Pok\emon left.\nWill it return later?
+
+#org @gText_DaimynFactory_RouteExpert_NotReady
+I've studied every machine in this\nfactory, and every trainer, too.\pBeat all of them, and I'll give\nyou a battle worth having.\p[BLACK](Trainers left to beat: [BUFFER1])[RED]
+
+#org @gText_DaimynFactory_RouteExpert_Ready
+Electrifying! You've beaten everyone\nhere. Everyone, except[.]\pMe! Let's battle. I won't hold back!
+
+#org @gText_DaimynFactory_RouteExpert_Defeat
+Total short circuit[.]
+
+#org @gText_DaimynFactory_RouteExpert_StandardReward
+Congratulations!\pYou've earned the right to use the\nMega Stones my partner uses.\pUse whichever you like best!
+
+#org @gText_DaimynFactory_RouteExpert_Chat
+This factory runs on electricity.\pSo does my team, but you overloaded\nthem!

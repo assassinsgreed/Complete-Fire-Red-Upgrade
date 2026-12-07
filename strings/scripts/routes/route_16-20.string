@@ -373,6 +373,18 @@ There, you must be feeling much\nbetter!\pYour Pok\emon look happy too.
 #org @gText_Route18_LocalLegendGirl
 My sister is so sure that she saw\nthat Pok\emon, but[.]\pIt has to just be a local legend.\pI mean, a Pok\emon that could\ntransform a swamp into a field of\lflowers..?
 
+#org @gText_Route18_RouteExpert_NotReady
+My Pok\emon want to battle you, but\nonly after you've beaten everyone\lelse on this route.\p[BLACK](Trainers left to beat: [BUFFER1])[RED]
+
+#org @gText_Route18_RouteExpert_Ready
+You've beaten every trainer on this\nroute?\pThen, my Pok\emon would be delighted\nto battle you, if you are ready?
+
+#org @gText_Route18_RouteExpert_Defeat
+What a wonderful battle!
+
+#org @gText_Route18_RouteExpert_Chat
+You and your Pok\emon shone in that\nbattle!
+
 // Orichelle Garden
 #org @gtext_OrichelleGarden_ShayminBattleStart
 The startled Pok\emon attacks!
@@ -477,6 +489,18 @@ Lookout Point\nPlease keep our beaches clean!
 #org @gText_Route19_Selene_BattleBondFarewell
 [RED]Congratulations! You and\n[BUFFER1] are in sync.\p[BUFFER1] has mastered the Battle\nBond ability.\pI hope the two of you will use it to\nachieve your goals.\pBe sure to come see me if you'd like\nto sync with another Greninja!
 
+#org @gText_Route19_RouteExpert_NotReady
+It's nice here, but I'm not on\nvacation, oh no!\pIf you can prove yourself by\nbeating every trainer on Route 19,\lI'll reward you with a battle.\p[BLACK](Trainers left to beat: [BUFFER1])[RED]
+
+#org @gText_Route19_RouteExpert_Ready
+You've beaten every trainer here,\nexcept one[.] Me!\pI demand a battle with you! Let's\ngive it everything we've got!
+
+#org @gText_Route19_RouteExpert_Defeat
+Now that's what I call a battle!
+
+#org @gText_Route19_RouteExpert_Chat
+That was a satisfying battle.\nYou'll go far, I can tell!
+
 // Route 20
 #org @gText_Route20_PsychicMcKenzie_Intro
 I predict that you will lose handily.
@@ -579,6 +603,18 @@ Trainer Tips!\pWhen using an Item Finder, the\nmachine will ping toward the\lnea
 
 #org @gText_Route20_MimmettJungleSign
 Mimmett Jungle
+
+#org @gText_Route20_RouteExpert_NotReady
+The wilderness will swallow up the\nweak.\pIf you are strong, prove it by\nbeating every trainer on Route 20,\land return to me.\p[BLACK](Trainers left to beat: [BUFFER1])[RED]
+
+#org @gText_Route20_RouteExpert_Ready
+That look[.] You've beaten every\ntrainer on Route 20.\pVery well, we shall do battle.\nAre you prepared?
+
+#org @gText_Route20_RouteExpert_Defeat
+Your strength[.] It is wild and raging!
+
+#org @gText_Route20_RouteExpert_Chat
+You've proven you're stronger than\nanything the wilds can throw at\lyou.
 
 // Treasure Beach
 #org @Route20_TreasureBeach_YoungGirl
