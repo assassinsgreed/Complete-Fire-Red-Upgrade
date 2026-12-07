@@ -675,7 +675,7 @@ PocketCalculateInitialCursorPosAndItemsAbove 81089F4 1
 #OpenBagBugFix2 8108A40 0
 OpenBagBugFix3 8108AC0 0
 CountItemsInBag 8108DC8 1
-GetSmallestItemAmount 8108E20 0
+RemoveUsedItem 80A1A44 0
 BagSorterHook 810900C 1
 SelectItemFromBagCheck 81090B8 0
 PrepRedrawItemDescriptionOnEndMovingItem 810948A 0
@@ -694,6 +694,17 @@ AllocateBerryPouchSpace 813D1C0 0
 GetBerryNameBerryIdFix 813D33C 0
 ExpandedBerriesFix2 814A490 0
 BagLRScroll 810852E 0
+BagGetItemIdByPocketPosition 809A798 2
+BagGetQuantityByPocketPosition 809A7B4 2
+BagPrintPocketName 81087EC 0
+CreatePocketSwitchArrowPair 81088D8 0
+ResetBagCursorPositions 81089BC 0
+ProcessPocketSwitchInput 8109168 2
+SwitchPockets 81091D0 3
+BagMoveItemInPocketHook 81095E8 0
+DisplayTakeHeldItemMessage 81204AC 3
+DisplaySwitchedHeldItemMessage 8120558 3
+ShowBagWindow 810B9DC 2
 TMCaseLRScroll 8131D1C 0
 BerryPouchLRScroll 813D306 0
 

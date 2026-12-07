@@ -134,7 +134,12 @@ EventScript_Route2_CoolTrainerAndy:
 
 .global SignScript_Route2_TrainerTipsFishing
 SignScript_Route2_TrainerTipsFishing:
-    msgbox gText_Route2_TrainerTips MSG_SIGN
+    msgbox gText_Route2_TrainerTipsFishing MSG_SIGN
+    end
+
+.global SignScript_Route2_TrainerTipsFreeSpace
+SignScript_Route2_TrainerTipsFreeSpace:
+    msgbox gText_Route2_TrainerTipsFreeSpace MSG_SIGN
     end
 
 .global TileScript_Route2_CapturingPokemonLeft

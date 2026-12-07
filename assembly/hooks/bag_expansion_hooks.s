@@ -13,24 +13,14 @@ GetCurrentPocketItemAmountHook:
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 .pool
-CountItemsInBag:
-	push {r4-r6,lr}
-	lsl r0, r0, #0x18
-	lsr r5, r0, #0x18
-	bl StoreBagItemCount
-	lsl r1, r5, #0x3
-	ldr r0, =0x8108DD0 | 1
+@0x81095E8 with r0
+BagMoveItemInPocketHook:
+	mov r0, r2 @From
+	mov r1, r5 @To
+	bl BagMoveItemInPocket
+	ldr r4, =gBagMenuState
+	ldr r0, =0x81095FC | 1
 	bx r0
-
-@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
-.pool
-GetSmallestItemAmount:
-	push {r1-r2}
-	mov r0, r5
-	bl GetNumItemsInPocket
-	pop {r1-r2}
-	ldr r3, =0x8108E29
-	bx r3
 
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 /*.pool
@@ -218,14 +208,7 @@ BagMenu_PressedAButton:
 .pool
 @0x8109AD4 with r0
 BagSorterHook2:
-	ldr r0, =var800e
-	ldrh r0, [r0]
-	ldr r1, .BagSortIndicator
-	cmp r0, r1
-	bne NotBagSortOption
-	bl LoadBagSorterMenuOptions
-
-NotBagSortOption:
+	bl LoadBagContextMenuOptions
 	ldrb r1, [r7]
 	sub r1, #0x1
 	lsl r1, #0x18

@@ -260,6 +260,72 @@ Sort items by\n[BUFFER1]?
 #org @gText_ItemsSortedBy
 Items sorted by\n[BUFFER1]!
 
+#org @gText_BagPocket_Items
+Items
+
+#org @gText_BagPocket_Medicine
+Medicine
+
+#org @gText_BagPocket_HeldItems
+Held Items
+
+#org @gText_BagPocket_MegaStones
+Mega Stones
+
+#org @gText_BagPocket_KeyItems
+Key Items
+
+#org @gText_BagPocket_PokeBalls
+Pok\e Balls
+
+#org @gText_BagPocket_ZCrystals
+Z-Crystals
+
+#org @gText_BagPocket_Sellables
+Sellables
+
+#org @gText_BagPocket_FreeSpace
+Free Space
+
+#org @gText_ObtainPocket_Items
+Items Pocket
+
+#org @gText_ObtainPocket_Medicine
+Medicine Pocket
+
+#org @gText_ObtainPocket_HeldItems
+Held Items Pocket
+
+#org @gText_ObtainPocket_MegaStones
+Mega Stones Pocket
+
+#org @gText_ObtainPocket_ZCrystals
+Z-Crystals Pocket
+
+#org @gText_ObtainPocket_Sellables
+Sellables Pocket
+
+#org @gText_ObtainPocket_FreeSpace
+Free Space
+
+#org @gText_ReceivedItemFromMonToPocket
+Received the [BUFFER2]\nfrom [BUFFER1].\pIt was put in the\n[BUFFER3].[PAUSE_UNTIL_PRESS]
+
+#org @gText_SwitchedHeldItemToPocket
+The [BUFFER2] was taken and\nreplaced with the [BUFFER1].\pThe [BUFFER2] was put in\nthe [BUFFER3].[PAUSE_UNTIL_PRESS]
+
+#org @gMenuText_FreeSpace
+Free Space
+
+#org @gMenuText_PutBack
+Put Back
+
+#org @gText_MovedToFreeSpace
+[BUFFER1] was moved\nto the bag's Free Space.
+
+#org @gText_MovedOutOfFreeSpace
+[BUFFER1] was moved back\nto the [BUFFER2] pocket.
+
 //Battle Tower Pokemon Select
 
 #org @gOtherText_NoMoreOnePoke

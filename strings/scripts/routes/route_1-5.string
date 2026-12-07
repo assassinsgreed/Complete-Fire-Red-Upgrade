@@ -93,8 +93,11 @@ No way! I didn't think you could\nactually do it!
 #org @gText_Route2_CoolTrainerAndy_Chat
 Alright, I'll tell you why I'm here.\nIt's peaceful and I like the\lsolitude.
 
-#org @gText_Route2_TrainerTips
+#org @gText_Route2_TrainerTipsFishing
 Trainer Tips!\pThe Old Rod can catch different\nPok\emon.\pSeasoned fishermen know to\ncheck every body of water for\lnew Pok\emon.
+
+#org @gText_Route2_TrainerTipsFreeSpace
+Trainer Tips!\pYour bag can hold a variety of\ndifferent item types.\pBy moving items to Free Space, you\ncan keep your favorite items close\lat hand.
 
 #org @gText_Route2_CatchingTutorial_RivalGreetsPlayer
 [BLACK][RIVAL]: [BLUE]Oh, [PLAYER]!

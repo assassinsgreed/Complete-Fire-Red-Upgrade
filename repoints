@@ -59,6 +59,7 @@ BattleScript_AIUseXstat 081D99F4
 BattleScript_AIUseGuardSpec 081D99F8
 SystemScript_ObtainItem 08160450
 SystemScript_FindItem 08160454
+SystemScript_BufferItemsPocketName 081A66C8
 SystemScript_ObtainItemMessage 081A66AC
 SystemScript_PickedUpHiddenItem 081A685E
 

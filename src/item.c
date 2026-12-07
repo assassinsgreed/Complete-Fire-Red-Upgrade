@@ -11,6 +11,7 @@
 #include "../include/shop.h"
 #include "../include/string_util.h"
 #include "../include/window.h"
+#include "../include/item_icon.h"
 #include "../include/constants/hold_effects.h"
 #include "../include/constants/items.h"
 #include "../include/constants/moves.h"
@@ -79,6 +80,14 @@ static void BagMenu_ConfirmSort(u8 taskId);
 static void BagMenu_CancelSort(u8 taskId);
 static void Task_SortFinish(u8 taskId);
 static void FinishBagSortIntro(u8 taskId);
+static u8 GetShownItemsPocketView(void);
+static u16 GetItemsPocketSliceStart(void);
+static void GroupItemsPocketByView(void);
+static bool8 CanSwitchBagPocket(bool8 right);
+static void ItemMenu_ToggleFreeSpace(u8 taskId);
+void Bag_BuildListMenuTemplate(u8 pocket);
+void PocketCalculateInitialCursorPosAndItemsAbove(u8 pocketId);
+void ForceRedrawItemDescription(void);
 
 //General Utility Functions
 u16 SanitizeItemId(u16 itemId)
@@ -1170,6 +1179,7 @@ bool8 CheckBuyableTm(u16 item, u8 taskId)
 }
 
 extern const u8 gText_Purchased[];
+extern const u8 gText_PlayerUsedVar2[];
 void PrintTmPriceOrPurchased(u8 windowId, u16 item, u8 y)
 {
 	s32 x;
@@ -1441,6 +1451,7 @@ struct BagSlots
 	u16 cursorPos[3];
 	u16 registeredItems[NELEMS(gSaveBlock1->registeredItems)];
 	u16 pocket;
+	struct BagViewState viewState;
 };
 
 const struct BagPockets sBagPocketArrangement =
@@ -1461,6 +1472,817 @@ void SetMemoryForBagStorage(void)
 {
 	*gBagPockets = sBagPocketArrangement;
 }
+
+//Bag Pockets
+//Vanilla Fire Red only has 3 bags, so we use some filtering magic to have items in the Items pocket
+//get split into new pockets. The bag view state is stored in the save block, so it persists across saves.
+//The old man and pokedude tutorials still use a 3-pocket bag for their tutorials.
+
+#define BAG_VIEW_STATE_MAGIC 0x56474145 //Changed whenever the layout of gBagViewState or the flags moves
+
+_Static_assert(ITEMS_COUNT <= BAG_FREE_SPACE_FLAGS_SIZE * 8, "gBagFreeSpaceFlags is too small for ITEMS_COUNT");
+_Static_assert(sizeof(struct BagViewState) <= 0x50, "gBagViewState overlaps gBagFreeSpaceFlags in BPRE.ld");
+
+#define tBagListTaskId data[0]
+#define tSwitchDir data[11]
+#define tSwitchCounter data[12]
+#define tSwitchState data[13]
+
+#define GetLRKeysPressed ((u8 (*)(void)) (0x80BF630 | 1))
+#define SetBagVisualPocketId ((void (*)(u8)) (0x8098528 | 1))
+#define CreatePocketScrollArrowPair ((void (*)(void)) (0x8108888 | 1))
+#define PrintBagPocketNameText ((void (*)(const u8*)) (0x810B958 | 1))
+#define MoveItemSlotInList ((void (*)(struct ItemSlot*, u32, u32)) (0x8108D60 | 1))
+#define AddPocketSwitchArrowPair ((u8 (*)(const struct ScrollArrowsTemplate*, u16*)) (0x8133A20 | 1))
+#define sVanillaPocketNames ((const u8* const*) 0x8452CFC)
+#define sVanillaPocketSwitchArrowsTemplate ((const struct ScrollArrowsTemplate*) 0x8452F6C)
+#define sBagWindowTemplates ((const struct WindowTemplate*) 0x8453104)
+#define sBagWindowIds ((u8*) 0x203AD34)
+
+extern const u8 gText_BagPocket_Items[];
+extern const u8 gText_BagPocket_Medicine[];
+extern const u8 gText_BagPocket_HeldItems[];
+extern const u8 gText_BagPocket_MegaStones[];
+extern const u8 gText_BagPocket_KeyItems[];
+extern const u8 gText_BagPocket_PokeBalls[];
+extern const u8 gText_BagPocket_ZCrystals[];
+extern const u8 gText_BagPocket_Sellables[];
+extern const u8 gText_BagPocket_FreeSpace[];
+extern const u8 gText_MovedToFreeSpace[];
+extern const u8 gText_ObtainPocket_Items[];
+extern const u8 gText_ObtainPocket_Medicine[];
+extern const u8 gText_ObtainPocket_HeldItems[];
+extern const u8 gText_ObtainPocket_MegaStones[];
+extern const u8 gText_ObtainPocket_ZCrystals[];
+extern const u8 gText_ObtainPocket_Sellables[];
+extern const u8 gText_ObtainPocket_FreeSpace[];
+extern const u8 gText_ReceivedItemFromMonToPocket[];
+extern const u8 gText_SwitchedHeldItemToPocket[];
+extern const u8 gText_MovedOutOfFreeSpace[];
+
+static const u8 sBagViewRomPockets[BAG_VIEW_COUNT] =
+{
+	[BAG_VIEW_MEDICINE] = POCKET_ITEMS - 1,
+	[BAG_VIEW_ITEMS] = POCKET_ITEMS - 1,
+	[BAG_VIEW_HELD_ITEMS] = POCKET_ITEMS - 1,
+	[BAG_VIEW_MEGA_STONES] = POCKET_ITEMS - 1,
+	[BAG_VIEW_KEY_ITEMS] = POCKET_KEY_ITEMS - 1,
+	[BAG_VIEW_POKE_BALLS] = POCKET_POKE_BALLS - 1,
+	[BAG_VIEW_Z_CRYSTALS] = POCKET_ITEMS - 1,
+	[BAG_VIEW_SELLABLES] = POCKET_ITEMS - 1,
+	[BAG_VIEW_FREE_SPACE] = POCKET_ITEMS - 1,
+};
+
+static const u8 sDefaultBagViewForRomPocket[MAIN_POCKETS_COUNT] =
+{
+	BAG_VIEW_ITEMS,
+	BAG_VIEW_KEY_ITEMS,
+	BAG_VIEW_POKE_BALLS,
+};
+
+static const u8* const sBagViewNames[BAG_VIEW_COUNT] =
+{
+	[BAG_VIEW_MEDICINE] = gText_BagPocket_Medicine,
+	[BAG_VIEW_ITEMS] = gText_BagPocket_Items,
+	[BAG_VIEW_HELD_ITEMS] = gText_BagPocket_HeldItems,
+	[BAG_VIEW_MEGA_STONES] = gText_BagPocket_MegaStones,
+	[BAG_VIEW_KEY_ITEMS] = gText_BagPocket_KeyItems,
+	[BAG_VIEW_POKE_BALLS] = gText_BagPocket_PokeBalls,
+	[BAG_VIEW_Z_CRYSTALS] = gText_BagPocket_ZCrystals,
+	[BAG_VIEW_SELLABLES] = gText_BagPocket_Sellables,
+	[BAG_VIEW_FREE_SPACE] = gText_BagPocket_FreeSpace,
+};
+
+static const struct ScrollArrowsTemplate sBagViewSwitchArrowsTemplate =
+{
+	.firstArrowType = SCROLL_ARROW_LEFT,
+	.firstX = 8,
+	.firstY = 72,
+	.secondArrowType = SCROLL_ARROW_RIGHT,
+	.secondX = 72,
+	.secondY = 72,
+	.fullyUpThreshold = 0xFFFF, //The pockets wrap around, so neither arrow ever hides
+	.fullyDownThreshold = 0xFFFF,
+	.tileTag = 111,
+	.palTag = 111,
+	.palNum = 0,
+};
+
+//One dot per pocket in the gap between the pocket name box and the bag picture
+#define BAG_VIEW_DOTS_TAG 0x4B50
+#define BAG_VIEW_DOTS_CENTRE_X 44
+#define BAG_VIEW_DOTS_Y 30
+#define tDotView data[0]
+
+static const u8 sBagViewDotsGfx[2 * TILE_SIZE_4BPP] __attribute__((aligned(4))) =
+{
+	//Other pockets
+	0x00, 0x00, 0x00, 0x00,  0x00, 0x00, 0x00, 0x00,
+	0x00, 0x20, 0x02, 0x00,  0x00, 0x22, 0x22, 0x00,
+	0x00, 0x22, 0x22, 0x00,  0x00, 0x20, 0x02, 0x00,
+	0x00, 0x00, 0x00, 0x00,  0x00, 0x00, 0x00, 0x00,
+	//The open pocket
+	0x00, 0x00, 0x00, 0x00,  0x00, 0x00, 0x00, 0x00,
+	0x00, 0x10, 0x01, 0x00,  0x00, 0x11, 0x11, 0x00,
+	0x00, 0x11, 0x11, 0x00,  0x00, 0x10, 0x01, 0x00,
+	0x00, 0x00, 0x00, 0x00,  0x00, 0x00, 0x00, 0x00,
+};
+
+//The pocket name box's own fill and the list's background colour
+static const u16 sBagViewDotsPal[16] = {0x0000, 0x7F56, 0x1C60};
+
+static const struct SpriteSheet sBagViewDotsSheet = {sBagViewDotsGfx, sizeof(sBagViewDotsGfx), BAG_VIEW_DOTS_TAG};
+static const struct SpritePalette sBagViewDotsPalette = {sBagViewDotsPal, BAG_VIEW_DOTS_TAG};
+
+static const struct OamData sBagViewDotOam =
+{
+	.shape = SPRITE_SHAPE(8x8),
+	.size = SPRITE_SIZE(8x8),
+	.priority = 1,
+};
+
+static void SpriteCB_BagViewDot(struct Sprite* sprite);
+static const struct SpriteTemplate sBagViewDotTemplate =
+{
+	.tileTag = BAG_VIEW_DOTS_TAG,
+	.paletteTag = BAG_VIEW_DOTS_TAG,
+	.oam = &sBagViewDotOam,
+	.anims = gDummySpriteAnimTable,
+	.images = NULL,
+	.affineAnims = gDummySpriteAffineAnimTable,
+	.callback = SpriteCB_BagViewDot,
+};
+
+//The ROM's context menu windows stop at four rows. This one takes the vanilla context menu's tiles plus
+//the yes/no and quantity windows' after them: every option closes the menu before those open, and
+//nothing past tile 0x3FF is addressable. It is wider so "Free Space" fits, which would put its frame
+//over the "X is selected." box.
+static const struct WindowTemplate sFiveRowContextMenuTemplate __attribute__((aligned(4))) =
+{
+	.bg = 0,
+	.tilemapLeft = 20,
+	.tilemapTop = 9,
+	.width = 9,
+	.height = 10,
+	.paletteNum = 15,
+	.baseBlock = 0x20A,
+};
+
+//So the "X is selected." box is narrowed beside it. "<item name> is" still fits on its line.
+static const struct WindowTemplate sNarrowItemSelectedTemplate __attribute__((aligned(4))) =
+{
+	.bg = 0,
+	.tilemapLeft = 6,
+	.tilemapTop = 15,
+	.width = 12,
+	.height = 4,
+	.paletteNum = 12,
+	.baseBlock = 0x2A2,
+};
+
+static bool8 BagUsesViews(void)
+{
+	return gBagMenuState.location < BAG_OPEN_OLD_MAN
+		|| gBagMenuState.location > BAG_OPEN_POKE_DUDE_TM_CASE;
+}
+
+static void ValidateBagViewState(void)
+{
+	if (gBagViewState.magic != BAG_VIEW_STATE_MAGIC)
+	{
+		Memset(&gBagViewState, 0, sizeof(gBagViewState));
+		Memset(gBagFreeSpaceFlags, 0, BAG_FREE_SPACE_FLAGS_SIZE);
+		gBagViewState.magic = BAG_VIEW_STATE_MAGIC;
+	}
+
+	if (gBagViewState.view >= BAG_VIEW_COUNT)
+		gBagViewState.view = BAG_VIEW_ITEMS;
+}
+
+bool8 IsItemInFreeSpace(u16 item)
+{
+	item = SanitizeItemId(item);
+	return gBagViewState.magic == BAG_VIEW_STATE_MAGIC
+		&& (gBagFreeSpaceFlags[item / 8] & (1 << (item % 8))) != 0;
+}
+
+static bool8 IsMedicine(u16 item)
+{
+	u8 type = gItemsByType[SanitizeItemId(item)];
+
+	return item == ITEM_BERRY_JUICE //Typed as a held item, but later games file it under Medicine
+		|| item == ITEM_ODD_KEYSTONE //Zeromin in Amethyst: resets EVs
+		|| (type >= ITEM_TYPE_FULL_RESTORE && type <= ITEM_TYPE_PP_RECOVERY)
+		|| (type >= ITEM_TYPE_LEVEL_MODIFIER && type <= ITEM_TYPE_SPEED_WING);
+}
+
+static bool8 IsHeldItem(u16 item)
+{
+	switch (gItemsByType[SanitizeItemId(item)])
+	{
+		case ITEM_TYPE_STAT_BOOST_HELD_ITEM:
+		case ITEM_TYPE_HELD_ITEM:
+		case ITEM_TYPE_INCENSE:
+		case ITEM_TYPE_GEM:
+		case ITEM_TYPE_PLATE:
+		case ITEM_TYPE_MEMORY:
+		case ITEM_TYPE_DRIVE:
+			return TRUE;
+	}
+
+	//Evolution items that also do something when held. Dragon Scale and Up-Grade have hold effects, but
+	//nothing in battle reads them.
+	switch (item)
+	{
+		case ITEM_KINGS_ROCK:
+		case ITEM_RAZOR_FANG:
+		case ITEM_RAZOR_CLAW:
+		case ITEM_METAL_COAT:
+		case ITEM_DEEP_SEA_TOOTH:
+		case ITEM_DEEP_SEA_SCALE:
+		case ITEM_EVERSTONE:
+			return TRUE;
+		default:
+			return FALSE;
+	}
+}
+
+#define ItemUseOutOfBattle_CannotUse ((ItemUseFunc) (0x80A2238 | 1))
+
+static bool8 IsSellable(u16 item)
+{
+	//Amethyst reuses some sellable slots for usable items (eg. Wishing Piece is the ShimmerStone)
+	if (ItemId_GetFieldFunc(item) != ItemUseOutOfBattle_CannotUse)
+		return FALSE;
+
+	switch (item)
+	{
+		case ITEM_BOTTLE_CAP: //Spent on Hyper Training in Tsarvosa
+		case ITEM_GOLD_BOTTLE_CAP:
+			return FALSE;
+	}
+
+	switch (gItemsByType[SanitizeItemId(item)])
+	{
+		case ITEM_TYPE_SELLABLE:
+		case ITEM_TYPE_RELIC:
+		case ITEM_TYPE_SHARD:
+			return TRUE;
+		default:
+			return FALSE;
+	}
+}
+
+static u8 GetItemsPocketView(u16 item)
+{
+	if (IsItemInFreeSpace(item))
+		return BAG_VIEW_FREE_SPACE;
+	if (gItemsByType[SanitizeItemId(item)] == ITEM_TYPE_Z_CRYSTAL) // Before mega stones: Ultranecrozium Z is both
+		return BAG_VIEW_Z_CRYSTALS;
+	if (IsMegaStone(item) || gItemsByType[SanitizeItemId(item)] == ITEM_TYPE_PRIMAL_ORB)
+		return BAG_VIEW_MEGA_STONES;
+	if (IsMedicine(item))
+		return BAG_VIEW_MEDICINE;
+	if (IsHeldItem(item))
+		return BAG_VIEW_HELD_ITEMS;
+	if (IsSellable(item))
+		return BAG_VIEW_SELLABLES;
+
+	return BAG_VIEW_ITEMS;
+}
+
+static bool8 IsItemsPocketView(u8 view)
+{
+	return sBagViewRomPockets[view] == POCKET_ITEMS - 1;
+}
+
+//Returns BAG_VIEW_COUNT when the Items pocket is shown whole
+static u8 GetShownItemsPocketView(void)
+{
+	if (!BagUsesViews())
+		return BAG_VIEW_COUNT;
+
+	if (gBagViewState.view < BAG_VIEW_COUNT && IsItemsPocketView(gBagViewState.view))
+		return gBagViewState.view;
+
+	return BAG_VIEW_ITEMS;
+}
+
+static u16 GetItemsPocketSliceStart(void)
+{
+	u8 view = GetShownItemsPocketView();
+	return (view < BAG_VIEW_COUNT) ? gBagViewState.sliceStart[view] : 0;
+}
+
+static s8 CompareItemsByBagView(struct ItemSlot* itemSlot1, struct ItemSlot* itemSlot2)
+{
+	u8 view1 = (itemSlot1->itemId == ITEM_NONE) ? 0xFF : GetItemsPocketView(itemSlot1->itemId);
+	u8 view2 = (itemSlot2->itemId == ITEM_NONE) ? 0xFF : GetItemsPocketView(itemSlot2->itemId);
+
+	if (view1 < view2)
+		return -1;
+	else if (view1 > view2)
+		return 1;
+
+	return 0;
+}
+
+//MergeSort is stable, so each pocket keeps the player's own order. Expects empty slots at the back.
+static void GroupItemsPocketByView(void)
+{
+	u32 count;
+
+	ValidateBagViewState();
+	for (count = 0; count < NUM_REGULAR_ITEMS && sBagRegularItems[count].itemId != ITEM_NONE; ++count);
+
+	if (count > 1)
+		MergeSort(sBagRegularItems, 0, count - 1, CompareItemsByBagView);
+}
+
+//Free Space marks are per item and stay until the player chooses Put Back, even while none of the item
+//is in the bag: a held item given to a Pokemon comes back to Free Space.
+static void ComputeItemsPocketSlices(void)
+{
+	u32 i;
+
+	for (i = 0; i < BAG_VIEW_COUNT; ++i)
+	{
+		gBagViewState.sliceStart[i] = 0;
+		gBagViewState.sliceCount[i] = 0;
+	}
+
+	for (i = 0; i < NUM_REGULAR_ITEMS && sBagRegularItems[i].itemId != ITEM_NONE; ++i)
+	{
+		u8 view = GetItemsPocketView(sBagRegularItems[i].itemId);
+
+		if (gBagViewState.sliceCount[view]++ == 0)
+			gBagViewState.sliceStart[view] = i;
+	}
+}
+
+static void SaveBagViewCursor(void)
+{
+	u8 view = gBagViewState.view;
+	u8 pocket = sBagViewRomPockets[view];
+
+	gBagViewState.cursorPos[view] = gBagMenuState.cursorPos[pocket];
+	gBagViewState.itemsAbove[view] = gBagMenuState.itemsAbove[pocket];
+}
+
+static void LoadBagViewCursor(void)
+{
+	u8 view = gBagViewState.view;
+	u8 pocket = sBagViewRomPockets[view];
+
+	gBagMenuState.cursorPos[pocket] = gBagViewState.cursorPos[view];
+	gBagMenuState.itemsAbove[pocket] = gBagViewState.itemsAbove[view];
+}
+
+//The bag can be opened straight to a real pocket (eg. the Poke Balls pocket in battle)
+static void SyncBagViewToRomPocket(void)
+{
+	if (BagUsesViews()
+	&& gBagMenuState.pocket < MAIN_POCKETS_COUNT
+	&& sBagViewRomPockets[gBagViewState.view] != gBagMenuState.pocket)
+	{
+		SaveBagViewCursor();
+		gBagViewState.view = sDefaultBagViewForRomPocket[gBagMenuState.pocket];
+		LoadBagViewCursor();
+	}
+}
+
+static void UpdateBagMenuPocketCounts(u8 pocket)
+{
+	u16 count = GetNumItemsInPocket(pocket);
+
+	if (sBagMenuDisplay == NULL)
+		return;
+
+	sBagMenuDisplay->nItems[pocket] = count;
+	sBagMenuDisplay->maxShowed[pocket] = (count + 1 > 6) ? 6 : count + 1;
+}
+
+//The ROM's version recounted GetPocketByItemId's 1-based pocket, so using an Items item refreshed Key Items
+void RemoveUsedItem(void)
+{
+	u8 pocket = GetPocketByItemId(Var800E) - 1;
+
+	RemoveBagItem(Var800E, 1);
+	if (pocket < MAIN_POCKETS_COUNT)
+	{
+		CountItemsInBag(pocket);
+		PocketCalculateInitialCursorPosAndItemsAbove(pocket);
+	}
+
+	CopyItemName(Var800E, gStringVar2);
+	StringExpandPlaceholders(gStringVar4, gText_PlayerUsedVar2);
+}
+
+void CountItemsInBag(u8 pocket)
+{
+	if (pocket >= MAIN_POCKETS_COUNT)
+		return;
+
+	ValidateBagViewState();
+
+	switch (pocket) {
+		case 0:
+			CompactItemsInBagPocket(sBagPocketArrangement.itemRam, sBagPocketArrangement.itemAmount);
+			break;
+		case 1:
+			CompactItemsInBagPocket(sBagPocketArrangement.keyItemRam, sBagPocketArrangement.keyItemAmount);
+			break;
+		default:
+			CompactItemsInBagPocket(sBagPocketArrangement.pokeBallRam, sBagPocketArrangement.pokeBallAmount);
+			break;
+	}
+
+	StoreBagItemCount();
+	if (pocket == POCKET_ITEMS - 1)
+		ComputeItemsPocketSlices();
+	if (pocket == gBagMenuState.pocket)
+		SyncBagViewToRomPocket();
+
+	UpdateBagMenuPocketCounts(pocket);
+}
+
+bool8 ScrCmd_checkitemtype(struct ScriptContext* ctx)
+{
+	u16 item = VarGet(ScriptReadHalfword(ctx));
+
+	gBagViewState.lastPocketCheckedItem = item;
+	gSpecialVar_LastResult = GetPocketByItemId(item);
+	return FALSE;
+}
+
+//The ROM's obtain and find scripts run checkitemtype on the item, then switch on the pocket, which
+//overwrites Var8000; this is the Items pocket case.
+//The ROM's own names for the other pockets, eg. "Key Items Pocket"
+#define sStdStrings ((const u8* const*) 0x83E06B8)
+#define STDSTRING_ITEMS_POCKET 0x18
+
+static const u8* GetPocketNameForItemMessage(u16 item)
+{
+	u8 pocket = GetPocketByItemId(item);
+
+	if (pocket > POCKET_ITEMS && pocket <= POCKET_BERRY_POUCH)
+		return sStdStrings[STDSTRING_ITEMS_POCKET + pocket - POCKET_ITEMS];
+
+	switch (GetItemsPocketView(item))
+	{
+		case BAG_VIEW_MEDICINE:
+			return gText_ObtainPocket_Medicine;
+		case BAG_VIEW_HELD_ITEMS:
+			return gText_ObtainPocket_HeldItems;
+		case BAG_VIEW_MEGA_STONES:
+			return gText_ObtainPocket_MegaStones;
+		case BAG_VIEW_Z_CRYSTALS:
+			return gText_ObtainPocket_ZCrystals;
+		case BAG_VIEW_SELLABLES:
+			return gText_ObtainPocket_Sellables;
+		case BAG_VIEW_FREE_SPACE:
+			return gText_ObtainPocket_FreeSpace;
+		default:
+			return gText_ObtainPocket_Items;
+	}
+}
+
+void BufferObtainedItemPocketName(void)
+{
+	StringCopy(gStringVar3, GetPocketNameForItemMessage(gBagViewState.lastPocketCheckedItem));
+}
+
+#define ItemUse_SetQuestLogEvent ((void (*)(u8, struct Pokemon*, u16, u16)) (0x80A2294 | 1))
+#define RecordHeldItemSwitch ((void (*)(struct Pokemon*, u16, u16)) (0x8124B60 | 1))
+#define QL_EVENT_TOOK_HELD_ITEM 8
+
+//Party menu "Take"
+void DisplayTakeHeldItemMessage(struct Pokemon* mon, u16 item, bool8 keepOpen)
+{
+	ItemUse_SetQuestLogEvent(QL_EVENT_TOOK_HELD_ITEM, mon, item, 0xFFFF);
+	GetMonNickname(mon, gStringVar1);
+	CopyItemName(item, gStringVar2);
+	StringCopy(gStringVar3, GetPocketNameForItemMessage(item));
+	StringExpandPlaceholders(gStringVar4, gText_ReceivedItemFromMonToPocket);
+	DisplayPartyMenuMessage(gStringVar4, keepOpen);
+	ScheduleBgCopyTilemapToVram(2);
+}
+
+//Giving an item to a Pokemon that already holds one; the old one goes in the bag
+void DisplaySwitchedHeldItemMessage(u16 newItem, u16 oldItem, bool8 keepOpen)
+{
+	RecordHeldItemSwitch(&gPlayerParty[gPartyMenu.slotId], oldItem, newItem);
+	CopyItemName(newItem, gStringVar1);
+	CopyItemName(oldItem, gStringVar2);
+	StringCopy(gStringVar3, GetPocketNameForItemMessage(oldItem));
+	StringExpandPlaceholders(gStringVar4, gText_SwitchedHeldItemToPocket);
+	DisplayPartyMenuMessage(gStringVar4, keepOpen);
+	ScheduleBgCopyTilemapToVram(2);
+}
+
+#undef sStdStrings
+#undef ItemUse_SetQuestLogEvent
+#undef RecordHeldItemSwitch
+
+void ResetBagCursorPositions(void)
+{
+	u32 i;
+
+	gBagMenuState.pocket = POCKET_ITEMS - 1;
+	gBagMenuState.bagOpen = FALSE;
+	for (i = 0; i < MAIN_POCKETS_COUNT; ++i)
+	{
+		gBagMenuState.itemsAbove[i] = 0;
+		gBagMenuState.cursorPos[i] = 0;
+	}
+
+	ValidateBagViewState();
+	gBagViewState.view = BAG_VIEW_ITEMS;
+	for (i = 0; i < BAG_VIEW_COUNT; ++i)
+	{
+		gBagViewState.cursorPos[i] = 0;
+		gBagViewState.itemsAbove[i] = 0;
+	}
+}
+
+u16 BagGetItemIdByPocketPosition(u8 pocketId, u16 pos)
+{
+	struct ItemSlot* itemSlots = ((struct BagPocket*) gBagPockets)[pocketId - 1].itemSlots;
+
+	if (pocketId == POCKET_ITEMS)
+		pos += GetItemsPocketSliceStart();
+
+	return itemSlots[pos].itemId;
+}
+
+u16 BagGetQuantityByPocketPosition(u8 pocketId, u16 pos)
+{
+	struct ItemSlot* itemSlots = ((struct BagPocket*) gBagPockets)[pocketId - 1].itemSlots;
+
+	if (pocketId == POCKET_ITEMS)
+		pos += GetItemsPocketSliceStart();
+
+	return GetBagItemQuantity(&itemSlots[pos].quantity);
+}
+
+void BagMoveItemInPocket(u16 from, u16 to)
+{
+	struct ItemSlot* itemSlots = ((struct BagPocket*) gBagPockets)[gBagMenuState.pocket].itemSlots;
+
+	if (gBagMenuState.pocket == POCKET_ITEMS - 1)
+		itemSlots += GetItemsPocketSliceStart();
+
+	MoveItemSlotInList(itemSlots, from, to);
+}
+
+void BagPrintPocketName(void)
+{
+	const u8* name;
+
+	if (BagUsesViews())
+		name = sBagViewNames[gBagViewState.view];
+	else
+		name = sVanillaPocketNames[gBagMenuState.pocket];
+
+	FillWindowPixelBuffer(2, PIXEL_FILL(0));
+	PrintBagPocketNameText(name);
+}
+
+static void SpriteCB_BagViewDot(struct Sprite* sprite)
+{
+	sprite->oam.tileNum = sprite->sheetTileStart + (sprite->tDotView == gBagViewState.view);
+}
+
+//The bag screen resets the sprites whenever it opens, so a loaded sheet means the dots are up
+static void CreateBagViewDots(void)
+{
+	u32 i;
+
+	if (GetSpriteTileStartByTag(BAG_VIEW_DOTS_TAG) != 0xFFFF)
+		return;
+
+	LoadSpriteSheet(&sBagViewDotsSheet);
+	LoadSpritePalette(&sBagViewDotsPalette);
+	for (i = 0; i < BAG_VIEW_COUNT; ++i)
+	{
+		u8 spriteId = CreateSprite(&sBagViewDotTemplate, BAG_VIEW_DOTS_CENTRE_X + (i * 2 + 1 - BAG_VIEW_COUNT) * 4, BAG_VIEW_DOTS_Y, 0);
+
+		if (spriteId < MAX_SPRITES)
+			gSprites[spriteId].tDotView = i;
+	}
+}
+
+void CreatePocketSwitchArrowPair(void)
+{
+	if (sBagMenuDisplay->pocketSwitchMode != 1)
+	{
+		if (BagUsesViews())
+		{
+			sBagMenuDisplay->pocketSwitchArrowsTask = AddPocketSwitchArrowPair(&sBagViewSwitchArrowsTemplate, &gBagViewState.view);
+			CreateBagViewDots();
+		}
+		else
+			sBagMenuDisplay->pocketSwitchArrowsTask = AddPocketSwitchArrowPair(sVanillaPocketSwitchArrowsTemplate, &gBagMenuState.pocket);
+	}
+}
+
+//The views wrap around; the demos script the vanilla pockets, which stop at the ends
+static bool8 CanSwitchBagPocketFrom(u16 position, bool8 right)
+{
+	if (BagUsesViews())
+		return TRUE;
+
+	return right ? position < MAIN_POCKETS_COUNT - 1 : position > 0;
+}
+
+static bool8 CanSwitchBagPocket(bool8 right)
+{
+	return CanSwitchBagPocketFrom(gBagMenuState.pocket, right);
+}
+
+//pocket is where the vanilla demos are heading
+u8 ProcessPocketSwitchInput(unusedArg u8 taskId, u8 pocket)
+{
+	u8 lrState;
+
+	if (sBagMenuDisplay->pocketSwitchMode != 0)
+		return 0;
+
+	lrState = GetLRKeysPressed();
+	if (JOY_NEW(DPAD_LEFT) || lrState == MENU_L_PRESSED)
+	{
+		if (!CanSwitchBagPocketFrom(pocket, FALSE))
+			return 0;
+
+		PlaySE(SE_RG_BAG2);
+		return 1;
+	}
+	else if (JOY_NEW(DPAD_RIGHT) || lrState == MENU_R_PRESSED)
+	{
+		if (!CanSwitchBagPocketFrom(pocket, TRUE))
+			return 0;
+
+		PlaySE(SE_RG_BAG2);
+		return 2;
+	}
+
+	return 0;
+}
+
+static void Task_AnimateSwitchPockets(u8 taskId)
+{
+	s16* data = gTasks[taskId].data;
+	u8 pocket;
+
+	if (!MenuHelpers_LinkSomething() && BagUsesViews()) //The demos drive their own switches
+	{
+		switch (ProcessPocketSwitchInput(taskId, gBagMenuState.pocket + tSwitchDir)) {
+			case 1:
+				SwitchTaskToFollowupFunc(taskId);
+				SwitchPockets(taskId, -1, TRUE);
+				return;
+			case 2:
+				SwitchTaskToFollowupFunc(taskId);
+				SwitchPockets(taskId, 1, TRUE);
+				return;
+		}
+	}
+
+	switch (tSwitchState) {
+		case 0:
+			if (tSwitchCounter != 0x7FFF && ++tSwitchCounter == 12)
+				tSwitchCounter = 0x7FFF;
+			if (tSwitchCounter == 0x7FFF)
+				++tSwitchState;
+			break;
+		case 1:
+			if (BagUsesViews())
+				gBagMenuState.pocket = sBagViewRomPockets[gBagViewState.view];
+			else
+				gBagMenuState.pocket += tSwitchDir;
+
+			pocket = gBagMenuState.pocket;
+			if (BagUsesViews())
+			{
+				//Another pocket's items may have been used or moved since this one was last shown
+				UpdateBagMenuPocketCounts(pocket);
+				PocketCalculateInitialCursorPosAndItemsAbove(pocket);
+			}
+
+			BagPrintPocketName();
+			Bag_BuildListMenuTemplate(pocket);
+			tBagListTaskId = ListMenuInit(gMultiuseListMenuTemplate, gBagMenuState.cursorPos[pocket], gBagMenuState.itemsAbove[pocket]);
+			PutWindowTilemap(1);
+			PutWindowTilemap(2);
+			ScheduleBgCopyTilemapToVram(0);
+			CreatePocketScrollArrowPair();
+			CreatePocketSwitchArrowPair();
+			SwitchTaskToFollowupFunc(taskId);
+			break;
+	}
+}
+
+void SwitchPockets(u8 taskId, s16 delta, bool16 skipEraseList)
+{
+	s16* data = gTasks[taskId].data;
+	u8 newPocket;
+
+	tSwitchState = 0;
+	tSwitchCounter = 0;
+	tSwitchDir = delta;
+
+	if (!skipEraseList)
+	{
+		ClearWindowTilemap(0);
+		ClearWindowTilemap(1);
+		ClearWindowTilemap(2);
+		DestroyListMenuTask(tBagListTaskId, &gBagMenuState.cursorPos[gBagMenuState.pocket], &gBagMenuState.itemsAbove[gBagMenuState.pocket]);
+		ScheduleBgCopyTilemapToVram(0);
+		DestroyItemMenuIcon(sBagMenuDisplay->itemMenuIcon ^ 1);
+		BagDestroyPocketScrollArrowPair();
+	}
+
+	ScheduleBgCopyTilemapToVram(1);
+	sItemDescriptionPocket = 0; //Views can share a ROM pocket, so the pocket number alone misses the switch
+
+	if (BagUsesViews())
+	{
+		if (!skipEraseList) //Otherwise the list was never rebuilt for the pocket being passed through
+			SaveBagViewCursor();
+
+		gBagViewState.view = (gBagViewState.view + BAG_VIEW_COUNT + delta) % BAG_VIEW_COUNT;
+		LoadBagViewCursor();
+		newPocket = sBagViewRomPockets[gBagViewState.view];
+	}
+	else
+		newPocket = gBagMenuState.pocket + delta;
+
+	SetBagVisualPocketId(newPocket);
+	SetTaskFuncWithFollowupFunc(taskId, Task_AnimateSwitchPockets, gTasks[taskId].func);
+}
+
+u8 ShowBagWindow(u8 whichWindow, u8 nItems)
+{
+	u8* windowId = &sBagWindowIds[whichWindow];
+
+	if (*windowId == 0xFF)
+	{
+		if (whichWindow == 10 && nItems == 4) //Context menu
+			*windowId = AddWindow(&sFiveRowContextMenuTemplate);
+		else if (whichWindow == 6 && nItems == 0
+		&& sBagWindowIds[10] != 0xFF && GetWindowAttribute(sBagWindowIds[10], WINDOW_HEIGHT) == sFiveRowContextMenuTemplate.height)
+			*windowId = AddWindow(&sNarrowItemSelectedTemplate);
+		else
+			*windowId = AddWindow(&sBagWindowTemplates[whichWindow + nItems]);
+
+		if (whichWindow != 6)
+			DrawStdFrameWithCustomTileAndPalette(*windowId, FALSE, 0x64, 0xE);
+		else
+			DrawStdFrameWithCustomTileAndPalette(*windowId, FALSE, 0x81, 0xC);
+
+		ScheduleBgCopyTilemapToVram(0);
+	}
+
+	return *windowId;
+}
+
+static void ItemMenu_ToggleFreeSpace(u8 taskId)
+{
+	s16* data = gTasks[taskId].data;
+	u16 item = SanitizeItemId(Var800E);
+	u8 pocket = gBagMenuState.pocket;
+
+	ValidateBagViewState();
+	gBagFreeSpaceFlags[item / 8] ^= 1 << (item % 8);
+
+	HideBagWindow(10);
+	HideBagWindow(6);
+	PutWindowTilemap(0);
+	DestroyListMenuTask(tBagListTaskId, &gBagMenuState.cursorPos[pocket], &gBagMenuState.itemsAbove[pocket]);
+	CountItemsInBag(pocket);
+	PocketCalculateInitialCursorPosAndItemsAbove(pocket);
+	Bag_BuildListMenuTemplate(pocket);
+	ForceRedrawItemDescription();
+	tBagListTaskId = ListMenuInit(gMultiuseListMenuTemplate, gBagMenuState.cursorPos[pocket], gBagMenuState.itemsAbove[pocket]);
+
+	CopyItemName(item, gStringVar1);
+	if (IsItemInFreeSpace(item))
+		StringExpandPlaceholders(gStringVar4, gText_MovedToFreeSpace);
+	else
+	{
+		StringCopy(gStringVar2, sBagViewNames[GetItemsPocketView(item)]);
+		StringExpandPlaceholders(gStringVar4, gText_MovedOutOfFreeSpace);
+	}
+	BagPrintTextOnWindow(ShowBagWindow(6, 3), 2, gStringVar4, 0, 2, 1, 0, 0, 1);
+	ScheduleBgCopyTilemapToVram(0);
+	gTasks[taskId].func = Task_SortFinish; //Waits for A or B, then gives control back to the list
+}
+
+#undef tBagListTaskId
+#undef tDotView
+#undef tSwitchDir
+#undef tSwitchCounter
+#undef tSwitchState
 
 extern void* sBagBgTilemapBuffer;
 extern struct ListMenuItem* sBagListMenuItems;
@@ -1510,7 +2332,7 @@ void Bag_BuildListMenuTemplate(u8 pocket)
 	{
 		case POCKET_ITEMS:
 		default:
-			itemSlots = gBagPockets->itemRam;
+			itemSlots = gBagPockets->itemRam + GetItemsPocketSliceStart();
 			break;
 		case POCKET_KEY_ITEMS:
 			itemSlots = gBagPockets->keyItemRam;
@@ -1584,6 +2406,7 @@ void BackupPlayerBag(void)
 	Memcpy(sBackupPlayerBag->bagPocket_PokeBalls, sBagPokeBalls, NUM_POKE_BALLS * sizeof(struct ItemSlot));
 	Memcpy(sBackupPlayerBag->registeredItems, gSaveBlock1->registeredItems, sizeof(gSaveBlock1->registeredItems));
 	sBackupPlayerBag->pocket = gBagMenuState.pocket;
+	Memcpy(&sBackupPlayerBag->viewState, &gBagViewState, sizeof(gBagViewState));
 	for (i = 0; i < 3; i++)
 	{
 		sBackupPlayerBag->itemsAbove[i] = gBagMenuState.itemsAbove[i];
@@ -1606,6 +2429,7 @@ void RestorePlayerBag(void)
 	Memcpy(sBagPokeBalls, sBackupPlayerBag->bagPocket_PokeBalls, NUM_POKE_BALLS * sizeof(struct ItemSlot));
 	Memcpy(gSaveBlock1->registeredItems, sBackupPlayerBag->registeredItems, sizeof(gSaveBlock1->registeredItems));
 	gBagMenuState.pocket = sBackupPlayerBag->pocket;
+	Memcpy(&gBagViewState, &sBackupPlayerBag->viewState, sizeof(gBagViewState));
 	for (i = 0; i < 3; i++)
 	{
 		gBagMenuState.cursorPos[i] = sBackupPlayerBag->cursorPos[i];
@@ -1684,13 +2508,20 @@ u16 GetNumItemsInPocket(u8 pocket)
 	if (pocket > 2)
 		return 0;
 
+	if (pocket == POCKET_ITEMS - 1)
+	{
+		u8 view = GetShownItemsPocketView();
+		if (view < BAG_VIEW_COUNT)
+			return gBagViewState.sliceCount[view];
+	}
+
 	return sBagItemAmounts[pocket];
 }
 
 #define sCurrentBagPocket (*((u8*) 0x203AD02))
 u16 GetCurrentPocketItemAmount(void)
 {
-	return sBagItemAmounts[sCurrentBagPocket];
+	return GetNumItemsInPocket(sCurrentBagPocket);
 }
 
 u16 CountTMsInBag(void)
@@ -1742,6 +2573,9 @@ void CompactItemsInBagPocket(struct ItemSlot* itemSlots, u16 amount)
 	#endif
 
 	MergeSort(itemSlots, 0, sortAmount, func); //Sort all the null items to the back
+
+	if (itemSlots == gBagPockets->itemRam)
+		GroupItemsPocketByView();
 }
 
 #ifdef ANTI_MAX_ITEM_CHEAT
@@ -1799,6 +2633,8 @@ extern const u8 gText_least[];
 extern const u8 gText_amount[];
 extern const u8 gText_SortItemsBy[];
 extern const u8 gText_ItemsSortedBy[];
+extern const u8 gMenuText_FreeSpace[];
+extern const u8 gMenuText_PutBack[];
 
 enum
 {
@@ -1818,6 +2654,8 @@ enum
 	BAG_MENU_OPTION_BY_MOST,
 	BAG_MENU_OPTION_BY_LEAST,
 	BAG_MENU_OPTION_BY_AMOUNT,
+	BAG_MENU_OPTION_FREE_SPACE,
+	BAG_MENU_OPTION_PUT_BACK,
 };
 
 const struct YesNoFuncTable sYesNoSortFunctions = {BagMenu_ConfirmSort, BagMenu_CancelSort};
@@ -1850,6 +2688,31 @@ const struct MenuAction sItemMenuActions[] =
 	[BAG_MENU_OPTION_BY_MOST] = 	{gMenuText_ByMost, 		{BagMenu_SortByMost}},
 	[BAG_MENU_OPTION_BY_LEAST] =	{gMenuText_ByLeast, 	{BagMenu_SortByLeast}},
 	[BAG_MENU_OPTION_BY_AMOUNT] =	{gMenuText_ByAmount, 	{BagMenu_SortByAmount}},
+	[BAG_MENU_OPTION_FREE_SPACE] =	{gMenuText_FreeSpace, 	{ItemMenu_ToggleFreeSpace}},
+	[BAG_MENU_OPTION_PUT_BACK] =	{gMenuText_PutBack, 	{ItemMenu_ToggleFreeSpace}},
+};
+
+#define ITEMMENUACTION_USE 0
+#define ITEMMENUACTION_TOSS 1
+#define ITEMMENUACTION_GIVE 3
+#define sContextMenuItems_ItemsPocket ((const u8*) 0x8452F18) //Use, Give, Toss, Cancel
+
+static const u8 sContextMenuItems_ToFreeSpace[] =
+{
+	ITEMMENUACTION_USE,
+	ITEMMENUACTION_GIVE,
+	ITEMMENUACTION_TOSS,
+	BAG_MENU_OPTION_FREE_SPACE,
+	BAG_MENU_OPTION_CANCEL,
+};
+
+static const u8 sContextMenuItems_OutOfFreeSpace[] =
+{
+	ITEMMENUACTION_USE,
+	ITEMMENUACTION_GIVE,
+	ITEMMENUACTION_TOSS,
+	BAG_MENU_OPTION_PUT_BACK,
+	BAG_MENU_OPTION_CANCEL,
 };
 
 const u8 gBagMenuSortItems[] =
@@ -2032,11 +2895,25 @@ static s8 CompareItemsByHavingValue(struct ItemSlot* itemSlot1, struct ItemSlot*
 	return 0;
 }
 
+static s8 (*GetBagSortComparator(u8 type))(struct ItemSlot*, struct ItemSlot*)
+{
+	switch (type) {
+		case SORT_ALPHABETICALLY:
+			return CompareItemsAlphabetically;
+		case SORT_BY_LEAST:
+			return CompareItemsByLeast;
+		case SORT_BY_MOST:
+		case SORT_BY_AMOUNT:
+			return CompareItemsByMost;
+		default:
+			return CompareItemsByType;
+	}
+}
+
 void SortItemsInBag(u8 pocket, u8 type)
 {
 	struct ItemSlot* itemMem;
 	u16 itemAmount;
-	s8 (*func)(struct ItemSlot*, struct ItemSlot*);
 
 	switch (pocket) {
 		case 0:
@@ -2052,22 +2929,27 @@ void SortItemsInBag(u8 pocket, u8 type)
 			itemAmount = sBagPocketArrangement.pokeBallAmount;
 	}
 
-	switch (type) {
-		case SORT_ALPHABETICALLY:
-			func = CompareItemsAlphabetically;
-			break;
-		case SORT_BY_LEAST:
-			func = CompareItemsByLeast;
-			break;
-		case SORT_BY_MOST:
-		case SORT_BY_AMOUNT:
-			func = CompareItemsByMost;
-			break;
-		default:
-			func = CompareItemsByType;
-	}
+	MergeSort(itemMem, 0, itemAmount - 1, GetBagSortComparator(type));
 
-	MergeSort(itemMem, 0, itemAmount - 1, func);
+	if (pocket == POCKET_ITEMS - 1)
+		GroupItemsPocketByView();
+}
+
+//Sorting from inside the bag only reorders the pocket being looked at
+static void SortItemsInShownBagPocket(u8 type)
+{
+	u8 view = GetShownItemsPocketView();
+
+	if (gBagMenuState.pocket == POCKET_ITEMS - 1 && view < BAG_VIEW_COUNT)
+	{
+		u16 start = gBagViewState.sliceStart[view];
+		u16 count = gBagViewState.sliceCount[view];
+
+		if (count > 1)
+			MergeSort(gBagPockets->itemRam, start, start + count - 1, GetBagSortComparator(type));
+	}
+	else
+		SortItemsInBag(gBagMenuState.pocket, type);
 }
 
 void MergeSort(struct ItemSlot* array, u32 low, u32 high, s8 (*comparator)(struct ItemSlot*, struct ItemSlot*))
@@ -2178,7 +3060,7 @@ static void BagMenu_ConfirmSort(u8 taskId)
 	StringCopy(gStringVar1, sSortTypeStrings[data[2]]);
 	StringExpandPlaceholders(gStringVar4, gText_ItemsSortedBy);
 	BagPrintTextOnWindow(ShowBagWindow(6, 3), 2, gStringVar4, 0, 2, 1, 0, 0, 1);
-	SortItemsInBag(gBagMenuState.pocket, data[2]);
+	SortItemsInShownBagPocket(data[2]);
 	DestroyListMenuTask(data[0], cursorPos, itemsAbove);
 	PocketCalculateInitialCursorPosAndItemsAbove(gBagMenuState.pocket);
 	Bag_BuildListMenuTemplate(gBagMenuState.pocket);
@@ -2241,6 +3123,28 @@ void LoadBagSorterMenuOptions(void)
 	}
 }
 
+void LoadBagContextMenuOptions(void)
+{
+	if (Var800E == 0xF9F9) //Sort indicator, see TrySetupSortBag
+	{
+		LoadBagSorterMenuOptions();
+		return;
+	}
+
+	if (GetShownItemsPocketView() < BAG_VIEW_COUNT
+	&& gBagMenuState.location == BAG_OPEN_REGULAR
+	&& gBagMenuState.pocket == POCKET_ITEMS - 1
+	&& sBagContextMenuItemsPtr == sContextMenuItems_ItemsPocket) //Mail and link play get their own lists
+	{
+		if (IsItemInFreeSpace(Var800E))
+			sBagContextMenuItemsPtr = sContextMenuItems_OutOfFreeSpace;
+		else
+			sBagContextMenuItemsPtr = sContextMenuItems_ToFreeSpace;
+
+		sBagContextMenuNumItems = NELEMS(sContextMenuItems_ToFreeSpace);
+	}
+}
+
 void PrintBagSortItemQuestion(u8 windowId)
 {
 	BagPrintTextOnWindow(windowId, 2, gText_WantToSortItems, 0, 2, 1, 0, 0, 1);
@@ -2255,8 +3159,8 @@ void Task_PrintItemDescriptionOnKeyRelease(u8 taskId)
 		//Closing the bag or moving items
 		DestroyTask(taskId);
 	}
-	else if ((JOY_NEW_AND_REPEATED(DPAD_LEFT) && gBagMenuState.pocket > 0)
-		  || (JOY_NEW_AND_REPEATED(DPAD_RIGHT) && gBagMenuState.pocket < MAIN_POCKETS_COUNT - 1))
+	else if ((JOY_NEW(DPAD_LEFT) && CanSwitchBagPocket(FALSE))
+		  || (JOY_NEW(DPAD_RIGHT) && CanSwitchBagPocket(TRUE))) //The bag only switches on a fresh press
 	{
 		//Changed pockets
 		//Pressing Left & Right otherwise shouldn't destroy the task

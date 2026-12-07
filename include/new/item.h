@@ -91,7 +91,18 @@ void PokeDudeRestoreKeyItemsTMs(void);
 void StoreBagItemCount(void);
 bool8 TrySetupSortBag(u8 taskId);
 void LoadBagSorterMenuOptions(void);
+void LoadBagContextMenuOptions(void);
 void PrintBagSortItemQuestion(u8 windowId);
+bool8 IsItemInFreeSpace(u16 item);
+void DisplayTakeHeldItemMessage(struct Pokemon* mon, u16 item, bool8 keepOpen);
+void DisplaySwitchedHeldItemMessage(u16 newItem, u16 oldItem, bool8 keepOpen);
+void CountItemsInBag(u8 pocket);
+void BagPrintPocketName(void);
+void CreatePocketSwitchArrowPair(void);
+u8 ProcessPocketSwitchInput(u8 taskId, u8 pocket);
+void SwitchPockets(u8 taskId, s16 delta, bool16 skipEraseList);
+void BagMoveItemInPocket(u16 from, u16 to);
+u16 BagGetQuantityByPocketPosition(u8 pocketId, u16 pos);
 
 //Exported Constants
 enum
@@ -121,6 +132,38 @@ struct BagPockets
 	struct ItemSlot* berryRam;
 	u32 berryAmount;
 };
+
+// Bag pockets, most of which are like filtered views of the main Item list (ex. Mega Stones, Held Items, etc.)
+enum BagView
+{
+	BAG_VIEW_MEDICINE,
+	BAG_VIEW_ITEMS,
+	BAG_VIEW_HELD_ITEMS,
+	BAG_VIEW_KEY_ITEMS,
+	BAG_VIEW_POKE_BALLS,
+	BAG_VIEW_MEGA_STONES,
+	BAG_VIEW_Z_CRYSTALS,
+	BAG_VIEW_SELLABLES,
+	BAG_VIEW_FREE_SPACE,
+	BAG_VIEW_COUNT,
+};
+
+struct BagViewState
+{
+	u32 magic;
+	u16 view; //u16 because the pocket switch arrows track it
+	u16 cursorPos[BAG_VIEW_COUNT];
+	u16 itemsAbove[BAG_VIEW_COUNT];
+	u16 sliceStart[BAG_VIEW_COUNT];
+	u16 sliceCount[BAG_VIEW_COUNT];
+	u16 lastPocketCheckedItem; // What checkitemtype was last asked about, so the obtain message can name its pocket
+};
+
+#define BAG_FREE_SPACE_FLAGS_SIZE 0x5C
+
+//Addresses in BPRE.ld, inside SaveBlock1.frontierRecords
+extern struct BagViewState gBagViewState; //0x2026FC8
+extern u8 gBagFreeSpaceFlags[BAG_FREE_SPACE_FLAGS_SIZE]; //0x2027018
 
 #define REGISTERED_ITEM_COUNT 6
 #define NUM_TMSHMS NUM_TMS + NUM_HMS	// never change this

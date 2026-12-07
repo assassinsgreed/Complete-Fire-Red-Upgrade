@@ -24,7 +24,11 @@ gObservatoryEnteredTeam = 0x2026E18; /* 0x190 bytes */
 /* Which slots of that team the player revealed and sent out, so they go back to the same slots after battle. */
 gObservatoryChosenSlots = 0x2026FA8; /* 0x2 bytes */
 /* The Battle Maze's three forks and which one was taken. Read at battle start (boons) and after it (chip multiplier), so it must outlive gNewBS. */
-gMazeState = 0x2026FAC;              /* 0x1C bytes; next free 0x2026FC8 */
+gMazeState = 0x2026FAC;              /* 0x1C bytes */
+/* Which bag pocket is open plus each pocket's cursor, and the Free Space item bitfield. Vanilla left
+   junk here in older saves, so a magic number in gBagViewState says whether both are initialised. */
+gBagViewState = 0x2026FC8;           /* 0x50 bytes */
+gBagFreeSpaceFlags = 0x2027018;      /* 0x5C bytes; next free 0x2027074 */
 gLastUsedBall = 0x203B774;
 gFollowerState = 0x203B818;
 gDontFadeWhite = 0x203C756;
@@ -968,7 +972,6 @@ RemoveBagItem = 0x809A1D8 | 1;
 ClearItemSlots = 0x809A274 | 1;
 AddPCItem = 0x809a3c8 | 1;
 RemovePCItem = 0x809a460 | 1;
-BagGetItemIdByPocketPosition = 0x809A798 | 1;
 CountTotalItemQuantityInBag = 0x809A7DC | 1;
 //SanitizeItemId = 0x809A8A4 | 1;
 ItemId_GetPrice = 0x809A900 | 1;
@@ -985,7 +988,8 @@ DisplayItemMessageInCurrentContext = 0x80A10C4 | 1;
 PrintNotTheTimeToUseThat = 0x80A1110 | 1;
 PrepareOverworldReturn = 0x80A1184 | 1;
 SetUpItemUseCallback = 0x80A16D0 | 1;
-RemoveUsedItem = 0x80A1A44 | 1;
+//RemoveUsedItem = 0x80A1A44 | 1;
+gText_PlayerUsedVar2 = 0x841658C;
 ListMenuInit = 0x8106FF8 | 1; 
 ListMenu_ProcessInput = 0x8107078 | 1;
 DestroyListMenuTask = 0x810713C | 1;
@@ -995,7 +999,6 @@ CB2_BagMenuFromStartMenu = 0x8107EB8 | 1;
 //Bag_BuildListMenuTemplate = 0x810842C | 1;
 BagMenu_PrintCursor_ = 0x810876C | 1;
 BagDestroyPocketScrollArrowPair = 0x8108978 | 1;
-ResetBagCursorPositions = 0x81089BC | 1;
 //PocketCalculateInitialCursorPosAndItemsAbove = 0x81089F4 | 1;
 DestroyBagMenuResources = 0x8108B04 | 1;
 ItemMenu_StartFadeToExitCallback = 0x8108B50 | 1;
@@ -1006,7 +1009,6 @@ Task_ItemContextMenuByLocation = 0x81090DC | 1;
 Task_RedrawArrowsAndReturnToBagMenuSelect = 0x810910C | 1;
 Task_ReturnToBagFromContextMenu = 0x810A1F8 | 1;
 BagPrintTextOnWindow = 0x810B8F0 | 1;
-ShowBagWindow = 0x810B9DC | 1;
 HideBagWindow = 0x810BA3C | 1;
 GetBagWindow = 0x810BAD8 | 1;
 BagCreateYesNoMenuBottomRight = 0x810BAE8 | 1;

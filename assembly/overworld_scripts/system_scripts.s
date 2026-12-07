@@ -306,6 +306,16 @@ SystemScript_WaitForFollower:
 .equ SPECIAL_CLEAR_ITEM_SPRITE_AFTER_FIND_OBTAIN, 0xE5
 .equ Systemcript_BufferPocketNameTryFanfare, 0x81A66BC
 .equ SystemScript_NoRoomToPickUpItem, 0x81A682D
+.equ SystemScript_ObtainItemFanfare, 0x81A6764
+
+@;The Items pocket case of Systemcript_BufferPocketNameTryFanfare,
+@;so obtaining or finding an item names the bag pocket it really shows up in
+.global SystemScript_BufferItemsPocketName
+SystemScript_BufferItemsPocketName:
+	callasm BufferObtainedItemPocketName
+	compare 0x8007 0x1
+	if equal _call SystemScript_ObtainItemFanfare
+	return
 
 SystemScript_FindItem: @Originally at 0x81A67B3
 	lock
