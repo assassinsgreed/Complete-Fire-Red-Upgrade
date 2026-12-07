@@ -1485,10 +1485,7 @@ _Static_assert(sizeof(struct BagViewState) <= 0x50, "gBagViewState overlaps gBag
 
 #define tBagListTaskId data[0]
 #define tSwitchDir data[11]
-#define tSwitchCounter data[12]
-#define tSwitchState data[13]
 
-#define GetLRKeysPressed ((u8 (*)(void)) (0x80BF630 | 1))
 #define SetBagVisualPocketId ((void (*)(u8)) (0x8098528 | 1))
 #define CreatePocketScrollArrowPair ((void (*)(void)) (0x8108888 | 1))
 #define PrintBagPocketNameText ((void (*)(const u8*)) (0x810B958 | 1))
@@ -2103,13 +2100,11 @@ static bool8 CanSwitchBagPocket(bool8 right)
 //pocket is where the vanilla demos are heading
 u8 ProcessPocketSwitchInput(unusedArg u8 taskId, u8 pocket)
 {
-	u8 lrState;
-
 	if (sBagMenuDisplay->pocketSwitchMode != 0)
 		return 0;
 
-	lrState = GetLRKeysPressed();
-	if (JOY_NEW(DPAD_LEFT) || lrState == MENU_L_PRESSED)
+	//L/R belong to the list, which pages through long pockets with them
+	if (JOY_NEW(DPAD_LEFT))
 	{
 		if (!CanSwitchBagPocketFrom(pocket, FALSE))
 			return 0;
@@ -2117,7 +2112,7 @@ u8 ProcessPocketSwitchInput(unusedArg u8 taskId, u8 pocket)
 		PlaySE(SE_RG_BAG2);
 		return 1;
 	}
-	else if (JOY_NEW(DPAD_RIGHT) || lrState == MENU_R_PRESSED)
+	else if (JOY_NEW(DPAD_RIGHT))
 	{
 		if (!CanSwitchBagPocketFrom(pocket, TRUE))
 			return 0;
@@ -2148,38 +2143,29 @@ static void Task_AnimateSwitchPockets(u8 taskId)
 		}
 	}
 
-	switch (tSwitchState) {
-		case 0:
-			if (tSwitchCounter != 0x7FFF && ++tSwitchCounter == 12)
-				tSwitchCounter = 0x7FFF;
-			if (tSwitchCounter == 0x7FFF)
-				++tSwitchState;
-			break;
-		case 1:
-			if (BagUsesViews())
-				gBagMenuState.pocket = sBagViewRomPockets[gBagViewState.view];
-			else
-				gBagMenuState.pocket += tSwitchDir;
+	//Vanilla idled 12 frames here while it wiped the list row by row; the list is already cleared at once
+	if (BagUsesViews())
+		gBagMenuState.pocket = sBagViewRomPockets[gBagViewState.view];
+	else
+		gBagMenuState.pocket += tSwitchDir;
 
-			pocket = gBagMenuState.pocket;
-			if (BagUsesViews())
-			{
-				//Another pocket's items may have been used or moved since this one was last shown
-				UpdateBagMenuPocketCounts(pocket);
-				PocketCalculateInitialCursorPosAndItemsAbove(pocket);
-			}
-
-			BagPrintPocketName();
-			Bag_BuildListMenuTemplate(pocket);
-			tBagListTaskId = ListMenuInit(gMultiuseListMenuTemplate, gBagMenuState.cursorPos[pocket], gBagMenuState.itemsAbove[pocket]);
-			PutWindowTilemap(1);
-			PutWindowTilemap(2);
-			ScheduleBgCopyTilemapToVram(0);
-			CreatePocketScrollArrowPair();
-			CreatePocketSwitchArrowPair();
-			SwitchTaskToFollowupFunc(taskId);
-			break;
+	pocket = gBagMenuState.pocket;
+	if (BagUsesViews())
+	{
+		//Another pocket's items may have been used or moved since this one was last shown
+		UpdateBagMenuPocketCounts(pocket);
+		PocketCalculateInitialCursorPosAndItemsAbove(pocket);
 	}
+
+	BagPrintPocketName();
+	Bag_BuildListMenuTemplate(pocket);
+	tBagListTaskId = ListMenuInit(gMultiuseListMenuTemplate, gBagMenuState.cursorPos[pocket], gBagMenuState.itemsAbove[pocket]);
+	PutWindowTilemap(1);
+	PutWindowTilemap(2);
+	ScheduleBgCopyTilemapToVram(0);
+	CreatePocketScrollArrowPair();
+	CreatePocketSwitchArrowPair();
+	SwitchTaskToFollowupFunc(taskId);
 }
 
 void SwitchPockets(u8 taskId, s16 delta, bool16 skipEraseList)
@@ -2187,8 +2173,6 @@ void SwitchPockets(u8 taskId, s16 delta, bool16 skipEraseList)
 	s16* data = gTasks[taskId].data;
 	u8 newPocket;
 
-	tSwitchState = 0;
-	tSwitchCounter = 0;
 	tSwitchDir = delta;
 
 	if (!skipEraseList)
@@ -2281,8 +2265,6 @@ static void ItemMenu_ToggleFreeSpace(u8 taskId)
 #undef tBagListTaskId
 #undef tDotView
 #undef tSwitchDir
-#undef tSwitchCounter
-#undef tSwitchState
 
 extern void* sBagBgTilemapBuffer;
 extern struct ListMenuItem* sBagListMenuItems;
