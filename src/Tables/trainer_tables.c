@@ -8748,7 +8748,7 @@ const struct TrainerMonItemCustomMoves sParty_PeradonForest_RouteExpert[] = {
         .lvl = 41,
         .species = SPECIES_HERACROSS,
         .heldItem = ITEM_FLAME_ORB,
-        .moves = { MOVE_MEGAHORN, MOVE_CLOSECOMBAT, MOVE_STONEEDGE, MOVE_NIGHTSLASH },
+        .moves = { MOVE_MEGAHORN, MOVE_CLOSECOMBAT, MOVE_STONEEDGE, MOVE_FACADE },
         .ability = Ability_2 // Guts
     },
     {
@@ -8862,7 +8862,7 @@ const struct TrainerMonItemCustomMoves sParty_Route10_RouteExpert[] = {
         .lvl = 53,
         .species = SPECIES_KROOKODILE,
         .heldItem = ITEM_EXPERT_BELT,
-        .moves = { MOVE_EARTHQUAKE, MOVE_CRUNCH, MOVE_STONEEDGE, MOVE_GUNKSHOT },
+        .moves = { MOVE_EARTHQUAKE, MOVE_CRUNCH, MOVE_STONEEDGE, MOVE_CLOSECOMBAT },
         .ability = Ability_1 // Intimidate
     },
     {
@@ -9021,7 +9021,7 @@ const struct TrainerMonItemCustomMoves sParty_Route21_RouteExpert[] = {
         .lvl = 55,
         .species = SPECIES_GALLADE,
         .heldItem = ITEM_LUM_BERRY,
-        .moves = { MOVE_SACREDSWORD, MOVE_PSYCHOCUT, MOVE_LEAFBLADE, MOVE_SWORDSDANCE },
+        .moves = { MOVE_CLOSECOMBAT, MOVE_PSYCHOCUT, MOVE_ICEPUNCH, MOVE_SWORDSDANCE },
         .ability = Ability_Hidden // Justified
     },
     {
@@ -9066,7 +9066,7 @@ const struct TrainerMonItemCustomMoves sParty_DaimynFactory_RouteExpert[] = {
         .lvl = 57,
         .species = SPECIES_RAICHU,
         .heldItem = ITEM_RAICHUNITE_X,
-        .moves = { MOVE_WILDCHARGE, MOVE_BRICKBREAK, MOVE_IRONTAIL, MOVE_FAKEOUT },
+        .moves = { MOVE_WILDCHARGE, MOVE_BRICKBREAK, MOVE_KNOCKOFF, MOVE_FAKEOUT },
         .ability = Ability_Hidden // Lightning Rod
     }
 };
@@ -9242,14 +9242,14 @@ const struct TrainerMonItemCustomMoves sParty_ScaldingSpa_RouteExpert[] = {
         .lvl = 44,
         .species = SPECIES_STONJOURNER,
         .heldItem = ITEM_LIFE_ORB,
-        .moves = { MOVE_STONEEDGE, MOVE_HEATCRASH, MOVE_HEAVYSLAM, MOVE_EARTHQUAKE },
+        .moves = { MOVE_STONEEDGE, MOVE_SUPERPOWER, MOVE_HEAVYSLAM, MOVE_EARTHQUAKE },
         .ability = Ability_1 // Power Spot
     },
     {
         .lvl = 44,
         .species = SPECIES_DARMANITAN_G,
         .heldItem = ITEM_CHOICE_SCARF,
-        .moves = { MOVE_ICICLECRASH, MOVE_FLAREBLITZ, MOVE_UTURN, MOVE_EARTHQUAKE },
+        .moves = { MOVE_ICICLECRASH, MOVE_FIREPUNCH, MOVE_UTURN, MOVE_EARTHQUAKE },
         .ability = Ability_1 // Gorilla Tactics
     },
     {
@@ -9370,7 +9370,7 @@ const struct TrainerMonItemCustomMoves sParty_Route18_RouteExpert[] = {
         .lvl = 51,
         .species = SPECIES_HATTERENE,
         .heldItem = ITEM_HATTERITE,
-        .moves = { MOVE_DAZZLINGGLEAM, MOVE_PSYCHIC, MOVE_MYSTICALFIRE, MOVE_CALMMIND },
+        .moves = { MOVE_DAZZLINGGLEAM, MOVE_PSYCHIC, MOVE_SHADOWBALL, MOVE_CALMMIND },
         .ability = Ability_Hidden // Magic Bounce
     }
 };
@@ -9380,7 +9380,7 @@ const struct TrainerMonItemCustomMoves sParty_Route19_RouteExpert[] = {
         .lvl = 49,
         .species = SPECIES_PINCURCHIN,
         .heldItem = ITEM_SITRUS_BERRY,
-        .moves = { MOVE_ZINGZAP, MOVE_SPIKES, MOVE_SUCKERPUNCH, MOVE_POISONJAB },
+        .moves = { MOVE_ZINGZAP, MOVE_RECOVER, MOVE_SUCKERPUNCH, MOVE_POISONJAB },
         .ability = Ability_Hidden // Electric Surge
     },
     {
@@ -9439,7 +9439,7 @@ const struct TrainerMonItemCustomMoves sParty_Route20_RouteExpert[] = {
         .lvl = 53,
         .species = SPECIES_KROOKODILE,
         .heldItem = ITEM_LIFE_ORB,
-        .moves = { MOVE_EARTHQUAKE, MOVE_KNOCKOFF, MOVE_STONEEDGE, MOVE_GUNKSHOT },
+        .moves = { MOVE_EARTHQUAKE, MOVE_KNOCKOFF, MOVE_STONEEDGE, MOVE_FIREFANG },
         .ability = Ability_2 // Moxie
     },
     {
@@ -9553,7 +9553,7 @@ const struct TrainerMonItemCustomMoves sParty_Route5_RouteExpert[] = {
         .lvl = 19,
         .species = SPECIES_HATTREM,
         .heldItem = ITEM_EVIOLITE,
-        .moves = { MOVE_PSYBEAM, MOVE_DRAININGKISS, MOVE_AROMATICMIST, MOVE_BRUTALSWING },
+        .moves = { MOVE_PSYBEAM, MOVE_DISARMINGVOICE, MOVE_AROMATICMIST, MOVE_BRUTALSWING },
         .ability = Ability_1 // Healer
     },
     {

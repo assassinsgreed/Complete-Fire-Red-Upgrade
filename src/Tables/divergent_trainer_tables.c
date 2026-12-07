@@ -8746,7 +8746,7 @@ const struct TrainerMonItemCustomMoves sParty_PeradonForest_RouteExpert_Divergen
         .lvl = 41,
         .species = SPECIES_AROMATISSE,
         .heldItem = ITEM_LEFTOVERS,
-        .moves = { MOVE_MOONBLAST, MOVE_PSYCHIC, MOVE_CALMMIND, MOVE_MOONLIGHT },
+        .moves = { MOVE_MOONBLAST, MOVE_PSYCHIC, MOVE_CALMMIND, MOVE_WISH },
         .ability = Ability_Hidden // Aroma Veil
     },
     {
@@ -8883,8 +8883,8 @@ const struct TrainerMonItemCustomMoves sParty_Route6_RouteExpert_Divergent[] = {
     {
         .lvl = 55,
         .species = SPECIES_DREDNAW,
-        .heldItem = ITEM_WHITE_HERB,
-        .moves = { MOVE_SHELLSMASH, MOVE_LIQUIDATION, MOVE_STONEEDGE, MOVE_CRUNCH },
+        .heldItem = ITEM_LIFE_ORB,
+        .moves = { MOVE_SWORDSDANCE, MOVE_LIQUIDATION, MOVE_STONEEDGE, MOVE_CRUNCH },
         .ability = Ability_1 // Strong Jaw
     },
     {
@@ -8943,7 +8943,7 @@ const struct TrainerMonItemCustomMoves sParty_Route13_RouteExpert_Divergent[] = 
         .lvl = 52,
         .species = SPECIES_ABSOL,
         .heldItem = ITEM_ABSOLITE_Z,
-        .moves = { MOVE_NIGHTSLASH, MOVE_PSYCHOCUT, MOVE_SUCKERPUNCH, MOVE_SWORDSDANCE },
+        .moves = { MOVE_NIGHTSLASH, MOVE_PLAYROUGH, MOVE_SUCKERPUNCH, MOVE_SWORDSDANCE },
         .ability = Ability_2 // Super Luck
     }
 };
@@ -9043,7 +9043,7 @@ const struct TrainerMonItemCustomMoves sParty_DaimynFactory_RouteExpert_Divergen
         .lvl = 55,
         .species = SPECIES_ZEBSTRIKA,
         .heldItem = ITEM_SITRUS_BERRY,
-        .moves = { MOVE_WILDCHARGE, MOVE_FLAREBLITZ, MOVE_HIGHHORSEPOWER, MOVE_VOLTSWITCH },
+        .moves = { MOVE_WILDCHARGE, MOVE_FLAMECHARGE, MOVE_BOUNCE, MOVE_VOLTSWITCH },
         .ability = Ability_1 // Lightning Rod
     },
     {
@@ -9074,7 +9074,7 @@ const struct TrainerMonItemCustomMoves sParty_CarnelidgeVolcano_RouteExpert_Dive
         .lvl = 55,
         .species = SPECIES_HEATMOR,
         .heldItem = ITEM_LIFE_ORB,
-        .moves = { MOVE_FLAMETHROWER, MOVE_SUCKERPUNCH, MOVE_GUNKSHOT, MOVE_GIGADRAIN },
+        .moves = { MOVE_FLAMETHROWER, MOVE_SUCKERPUNCH, MOVE_KNOCKOFF, MOVE_GIGADRAIN },
         .ability = Ability_2 // Flash Fire
     },
     {
@@ -9157,7 +9157,7 @@ const struct TrainerMonItemCustomMoves sParty_Route24_RouteExpert_Divergent[] = 
         .lvl = 63,
         .species = SPECIES_FLAPPLE,
         .heldItem = ITEM_LUM_BERRY,
-        .moves = { MOVE_GRAVAPPLE, MOVE_DRAGONCLAW, MOVE_DRAGONDANCE, MOVE_ACROBATICS },
+        .moves = { MOVE_GRAVAPPLE, MOVE_OUTRAGE, MOVE_DRAGONDANCE, MOVE_ACROBATICS },
         .ability = Ability_Hidden // Hustle
     },
     {
@@ -9285,7 +9285,7 @@ const struct TrainerMonItemCustomMoves sParty_CalicinBay_RouteExpert_Divergent[]
         .lvl = 52,
         .species = SPECIES_DREDNAW,
         .heldItem = ITEM_DREDNAWITE,
-        .moves = { MOVE_LIQUIDATION, MOVE_STONEEDGE, MOVE_CRUNCH, MOVE_SHELLSMASH },
+        .moves = { MOVE_LIQUIDATION, MOVE_STONEEDGE, MOVE_CRUNCH, MOVE_SWORDSDANCE },
         .ability = Ability_1 // Strong Jaw
     }
 };
@@ -9371,7 +9371,7 @@ const struct TrainerMonItemCustomMoves sParty_Route19_RouteExpert_Divergent[] = 
         .lvl = 49,
         .species = SPECIES_SEVIPER,
         .heldItem = ITEM_LIFE_ORB,
-        .moves = { MOVE_GUNKSHOT, MOVE_CRUNCH, MOVE_EARTHQUAKE, MOVE_GLARE },
+        .moves = { MOVE_POISONJAB, MOVE_CRUNCH, MOVE_EARTHQUAKE, MOVE_GLARE },
         .ability = Ability_1 // Shed Skin
     },
     {
@@ -9468,14 +9468,14 @@ const struct TrainerMonItemCustomMoves sParty_Route23_RouteExpert_Divergent[] = 
         .lvl = 53,
         .species = SPECIES_PERRSERKER,
         .heldItem = ITEM_SITRUS_BERRY,
-        .moves = { MOVE_IRONHEAD, MOVE_CLOSECOMBAT, MOVE_CRUNCH, MOVE_SWORDSDANCE },
+        .moves = { MOVE_IRONHEAD, MOVE_CLOSECOMBAT, MOVE_KNOCKOFF, MOVE_SWORDSDANCE },
         .ability = Ability_2 // Tough Claws
     },
     {
         .lvl = 55,
         .species = SPECIES_ALCREMIE_STRAWBERRY,
         .heldItem = ITEM_ALCREMITE,
-        .moves = { MOVE_DAZZLINGGLEAM, MOVE_MYSTICALFIRE, MOVE_CALMMIND, MOVE_RECOVER },
+        .moves = { MOVE_DAZZLINGGLEAM, MOVE_PSYCHIC, MOVE_CALMMIND, MOVE_RECOVER },
         .ability = Ability_1 // Sweet Veil
     }
 };
@@ -9492,14 +9492,14 @@ const struct TrainerMonItemCustomMoves sParty_Route20_RouteExpert_Divergent[] = 
         .lvl = 52,
         .species = SPECIES_SKUNTANK,
         .heldItem = ITEM_LIFE_ORB,
-        .moves = { MOVE_GUNKSHOT, MOVE_SUCKERPUNCH, MOVE_FIREBLAST, MOVE_CRUNCH },
+        .moves = { MOVE_POISONJAB, MOVE_SUCKERPUNCH, MOVE_FIREBLAST, MOVE_CRUNCH },
         .ability = Ability_2 // Aftermath
     },
     {
         .lvl = 53,
         .species = SPECIES_ZEBSTRIKA,
         .heldItem = ITEM_LIFE_ORB,
-        .moves = { MOVE_WILDCHARGE, MOVE_FLAREBLITZ, MOVE_HIGHHORSEPOWER, MOVE_VOLTSWITCH },
+        .moves = { MOVE_WILDCHARGE, MOVE_FLAMECHARGE, MOVE_BOUNCE, MOVE_VOLTSWITCH },
         .ability = Ability_2 // Motor Drive
     },
     {
@@ -9544,7 +9544,7 @@ const struct TrainerMonItemCustomMoves sParty_Route5_RouteExpert_Divergent[] = {
         .lvl = 19,
         .species = SPECIES_NATU,
         .heldItem = ITEM_EVIOLITE,
-        .moves = { MOVE_PSYBEAM, MOVE_WISH, MOVE_CONFUSERAY, MOVE_UTURN },
+        .moves = { MOVE_NIGHTSHADE, MOVE_WISH, MOVE_CONFUSERAY, MOVE_UTURN },
         .ability = Ability_2 // Early Bird
     },
     {
