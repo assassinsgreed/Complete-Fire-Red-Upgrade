@@ -599,3 +599,10 @@ gTrainerCardPalettes_Layout0 0808AD90
 ##These two literals inside NpcTakeStep are the only references to the vanilla tables.
 gOverworldStepSeqLengths 08068BAC
 gOverworldStepSpeeds 08068BB0
+
+##Toxic status icon: palettes carrying the skull colour (healthbox one also recolours the border)
+gStatusIconsPartyPalToxicLZ 0845A57C
+gStatusIconsSummaryPalToxic 0813A318
+gHealthboxPalToxic 08260260
+gHealthboxPalToxic 0826047C
+gHealthboxPalToxic 08260484
