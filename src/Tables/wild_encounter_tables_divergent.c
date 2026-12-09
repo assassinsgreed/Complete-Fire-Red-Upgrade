@@ -3060,9 +3060,10 @@ const struct WildPokemonHeader gDivergentWildMonDefaultHeaders[] =
 		.mapGroup = MAP_GROUP(HELEO_CITY),
 		.mapNum = MAP_NUM(HELEO_CITY),
 		.landMonsInfo = &gHeleoCity_LandMonsInfo,
-		.waterMonsInfo = &gDivergentEmpty,
-		.rockSmashMonsInfo = &gDivergentEmpty,
-		.fishingMonsInfo = &gDivergentEmpty,
+		// NULL falls back to the standard table which has no encounters (null would trigger a broken battle)
+		.waterMonsInfo = NULL,
+		.rockSmashMonsInfo = NULL,
+		.fishingMonsInfo = NULL,
 	},
 	{
 		.mapGroup = MAP_GROUP(ROUTE_12_WEST),
