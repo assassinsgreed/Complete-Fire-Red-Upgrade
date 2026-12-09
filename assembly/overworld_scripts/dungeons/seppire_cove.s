@@ -271,6 +271,7 @@ KyogreAwakens:
     waitcry
     pause DELAY_1SECOND
     @ Blue Orb reacting further
+    playsong 0x1B7 0x0 @ BGM_BATTLE_KYOGRE_GROUDON, carries on into the battle
     applymovement PLAYER m_Surprise
     msgbox gText_Common_KyogreGroudonOrbGlowing MSG_NORMAL
     fadescreenspeed FADEOUT_WHITE 0x96 @ fast fade
@@ -291,6 +292,7 @@ KyogreAwakens:
     setwildbattle SPECIES_KYOGRE_PRIMAL 70
     setflag 0x4C @ Hide KYOGRE
     setflag 0x807
+    setvar 0x408F 0x3 @ VAR_BATTLE_TRANSITION_LOGO: Emerald Kyogre transition, cleared at the end of battle
     special 0x138 @ Setup a legendary encounter (blurred screen transition)
     waitstate
     clearflag 0x807

@@ -1,0 +1,1 @@
+-E -R50 -G EmVg_vs_kyogre_groudon -V080 -P1

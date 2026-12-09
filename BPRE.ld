@@ -477,8 +477,8 @@ gPokedexEntries = 0x844E850;
 /* Amethyst's two regional dex species lists, each a u16 count followed by that many species.
    Don't edit by hand; this is updated by the build script based on where DPE puts it.
    Do not edit by hand. */
-gRegionalDexTableStandard = 0x9B0F4B2;
-gRegionalDexTableDivergent = 0x9B0E564;
+gRegionalDexTableStandard = 0x9B0F5D6;
+gRegionalDexTableDivergent = 0x9B0E688;
 sPartyMenuFontColorTable = 0x8459FFC;
 MonHoverShadowPal = 0x8D11B84;
 MonHoverShadowSprite = 0x8E7BAD4;
@@ -2043,6 +2043,7 @@ MPlayStart = 0x81DD858 | 1;
 m4aMPlayStop = 0x81DD93C | 1;
 m4aMPlayVolumeControl = 0x81DE0E0 | 1;
 m4aSongNumStart = 0x81DD0F4 | 1;
+m4aMPlayAllStop = 0x81DD228 | 1;
 m4aSongNumStartOrChange = 0x81DD120 | 1;
 m4aSongNumStartOrContinue = 0x81DD16C | 1;
 m4aMPlayImmInit = 0x81DD314 | 1;

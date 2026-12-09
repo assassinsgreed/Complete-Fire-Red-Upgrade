@@ -471,7 +471,7 @@ LevelScript_PostCreditsParty:
 	applymovement 0xD m_AlistairWalksUp
 	waitmovement ALLEVENTS
 	msgbox gText_AnthraTown_PostCredits_RivalConfirmsAlistairsArrival MSG_NORMAL
-	playbgm 0x173 0x1 @ Unwavering Emotions
+	playbgm 0x114 0x1 @ Unwavering Emotions, carries on into the battle
 	msgbox gText_AnthraTown_PostCredits_AlistairAsksToBattle MSG_NORMAL
 	applymovement PLAYER m_LookRight
 	applymovement 0xA m_LookLeft

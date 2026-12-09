@@ -28,6 +28,7 @@ u32 SpeedCalc(u8 bank);
 u32 SpeedCalcMon(u8 side, struct Pokemon* mon);
 
 //Hooked in Functions
+void PlayMapChosenOrBattleBGM(u16 songId);
 void HandleNewBattleRamClearBeforeBattle(void);
 void BattleBeginFirstTurn(void);
 void CleanUpExtraTurnValues(void);

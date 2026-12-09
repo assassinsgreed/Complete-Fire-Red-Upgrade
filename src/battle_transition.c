@@ -120,6 +120,14 @@ static bool8 BT_Phase2CustomLogo_Init(struct Task *task);
 static bool8 BT_Phase2CustomLogo_LoadTilemapAndWave(struct Task *task);
 static bool8 BT_Phase2_FramesCountdown(struct Task *task);
 static bool8 BT_Phase2CustomLogo_CircleEffect(struct Task *task);
+static bool8 BT_Phase2FlashLogo_BgFadeBlack(struct Task *task);
+static bool8 BT_Phase2FlashLogo_WaitFade(struct Task *task);
+static bool8 BT_Phase2FlashLogo_Init(struct Task *task);
+static bool8 BT_Phase2FlashLogo_PaletteFlash(struct Task *task);
+static bool8 BT_Phase2FlashLogo_PaletteBrighten(struct Task *task);
+static bool8 BT_Phase2FlashLogo_FramesCountdown(struct Task *task);
+static bool8 BT_Phase2FlashLogo_FadeOut(struct Task *task);
+static bool8 BT_Phase2FlashLogo_End(struct Task *task);
 
 //For pre-battle mugshots
 ///////////////////////////////////////////////////////////////////////////////////
@@ -746,13 +754,23 @@ const TaskFunc sBT_Phase2Tasks[] =
 extern const u8 TeamPlutoBattleLogoTiles[];
 extern const u16 TeamPlutoBattleLogoPal[];
 extern const u8 TeamPlutoBattleLogoMap[];
+extern const u8 KyogreBattleLogoTiles[];
+extern const u8 KyogreBattleLogoMap[];
+extern const u16 KyogreBattleLogoFlashPal[];
+extern const u16 KyogreBattleLogoBrightenPal[];
+extern const u8 GroudonBattleLogoTiles[];
+extern const u8 GroudonBattleLogoMap[];
+extern const u16 GroudonBattleLogoFlashPal[];
+extern const u16 GroudonBattleLogoBrightenPal[];
 
 const struct BattleTransitionLogo gBattleTransitionLogos[] =
 {
 	#ifndef UNBOUND //Modify this section
-	{CLASS_TEAM_PLUTO, TeamPlutoBattleLogoTiles, TeamPlutoBattleLogoPal, TeamPlutoBattleLogoMap},
-	{CLASS_TEAM_PLUTO_ADMIN, TeamPlutoBattleLogoTiles, TeamPlutoBattleLogoPal, TeamPlutoBattleLogoMap},
-	{CLASS_TEAM_PLUTO_LEADER, TeamPlutoBattleLogoTiles, TeamPlutoBattleLogoPal, TeamPlutoBattleLogoMap},
+	{CLASS_TEAM_PLUTO, TeamPlutoBattleLogoTiles, TeamPlutoBattleLogoPal, TeamPlutoBattleLogoMap, NULL},
+	{CLASS_TEAM_PLUTO_ADMIN, TeamPlutoBattleLogoTiles, TeamPlutoBattleLogoPal, TeamPlutoBattleLogoMap, NULL},
+	{CLASS_TEAM_PLUTO_LEADER, TeamPlutoBattleLogoTiles, TeamPlutoBattleLogoPal, TeamPlutoBattleLogoMap, NULL},
+	[BATTLE_TRANSITION_LOGO_KYOGRE] = {0, KyogreBattleLogoTiles, KyogreBattleLogoFlashPal, KyogreBattleLogoMap, KyogreBattleLogoBrightenPal},
+	[BATTLE_TRANSITION_LOGO_GROUDON] = {0, GroudonBattleLogoTiles, GroudonBattleLogoFlashPal, GroudonBattleLogoMap, GroudonBattleLogoBrightenPal},
 	#else //For Pokemon Unbound
 	{0xFF, DynamaxBattleLogoTiles, DynamaxBattleLogoPal, DynamaxBattleLogoMap},
 	{CLASS_SHADOW, ShadowBattleLogoTiles, ShadowBattleLogoPal, ShadowBattleLogoMap},
@@ -789,9 +807,29 @@ static const TransitionStateFunc sBT_Phase2CustomLogoFuncs[] =
 	BT_Phase2CustomLogo_CircleEffect,
 };
 
+//Emerald's B_TRANSITION_KYOGRE / B_TRANSITION_GROUDON
+static const TransitionStateFunc sBT_Phase2FlashLogoFuncs[] =
+{
+	BT_Phase2FlashLogo_BgFadeBlack,
+	BT_Phase2FlashLogo_WaitFade,
+	BT_Phase2FlashLogo_Init,
+	BT_Phase2FlashLogo_PaletteFlash,
+	BT_Phase2FlashLogo_PaletteBrighten,
+	BT_Phase2FlashLogo_FramesCountdown,
+	BT_Phase2FlashLogo_FadeOut,
+	BT_Phase2FlashLogo_End,
+};
+
 static void BT_Phase2CustomLogo(u8 taskId)
 {
-	while (sBT_Phase2CustomLogoFuncs[gTasks[taskId].tState](&gTasks[taskId]));
+	const TransitionStateFunc* funcs = sBT_Phase2CustomLogoFuncs;
+
+	#ifdef VAR_BATTLE_TRANSITION_LOGO
+	if (gBattleTransitionLogos[VarGet(VAR_BATTLE_TRANSITION_LOGO)].brightenPal != NULL)
+		funcs = sBT_Phase2FlashLogoFuncs;
+	#endif
+
+	while (funcs[gTasks[taskId].tState](&gTasks[taskId]));
 }
 
 static bool8 BT_Phase2CustomLogo_Init(struct Task *task)
@@ -900,3 +938,118 @@ static bool8 BT_Phase2CustomLogo_CircleEffect(struct Task *task)
     ++sTransitionStructPtr->vblankDma;
     return FALSE;
 }
+
+#define tTimer data[1]
+#define tEndDelay data[8]
+
+//The silhouette shows over black BGs, but DNS and weather (eg. drought) rewrite
+//BG palettes 0-12 in the overworld, so re-black them every frame once faded.
+static void BT_FlashLogo_KeepBgBlack(void)
+{
+	CpuFill16(RGB_BLACK, gPlttBufferFaded, 15 * 0x20);
+}
+
+static bool8 BT_Phase2FlashLogo_BgFadeBlack(struct Task *task)
+{
+	BeginNormalPaletteFade(0x0000FFFF, 1, 0, 16, RGB_BLACK);
+	++task->tState;
+	return FALSE;
+}
+
+static bool8 BT_Phase2FlashLogo_WaitFade(struct Task *task)
+{
+	if (!gPaletteFade->active)
+		++task->tState;
+	return FALSE;
+}
+
+static bool8 BT_Phase2FlashLogo_Init(struct Task *task)
+{
+	#ifdef VAR_BATTLE_TRANSITION_LOGO
+	u16 *tilemapAddr, *tilesetAddr;
+	const struct BattleTransitionLogo* logo = &gBattleTransitionLogos[VarGet(VAR_BATTLE_TRANSITION_LOGO)];
+
+	BT_FlashLogo_KeepBgBlack();
+	BT_GetBg0TilemapAndTilesetBase(&tilemapAddr, &tilesetAddr);
+	CpuFill16(0, tilemapAddr, 0x800);
+	LZDecompressVram(logo->tiles, tilesetAddr);
+	LZDecompressVram(logo->map, tilemapAddr);
+	#endif
+
+	task->tTimer = 0;
+	++task->tState;
+	return FALSE;
+}
+
+static bool8 BT_Phase2FlashLogo_PaletteFlash(struct Task *task)
+{
+	#ifdef VAR_BATTLE_TRANSITION_LOGO
+	BT_FlashLogo_KeepBgBlack();
+	if (task->tTimer % 3 == 0)
+	{
+		u16 offset = (task->tTimer % 30) / 3;
+		LoadPalette(&gBattleTransitionLogos[VarGet(VAR_BATTLE_TRANSITION_LOGO)].pal[offset * 16], 0xF0, 0x20);
+	}
+	#endif
+
+	if (++task->tTimer > 58)
+	{
+		++task->tState;
+		task->tTimer = 0;
+	}
+
+	return FALSE;
+}
+
+static bool8 BT_Phase2FlashLogo_PaletteBrighten(struct Task *task)
+{
+	#ifdef VAR_BATTLE_TRANSITION_LOGO
+	BT_FlashLogo_KeepBgBlack();
+	if (task->tTimer % 5 == 0)
+	{
+		u16 offset = task->tTimer / 5;
+		LoadPalette(&gBattleTransitionLogos[VarGet(VAR_BATTLE_TRANSITION_LOGO)].brightenPal[offset * 16], 0xF0, 0x20);
+	}
+	#endif
+
+	if (++task->tTimer > 68)
+	{
+		++task->tState;
+		task->tTimer = 0;
+		task->tEndDelay = 30;
+	}
+
+	return FALSE;
+}
+
+static bool8 BT_Phase2FlashLogo_FramesCountdown(struct Task *task)
+{
+	BT_FlashLogo_KeepBgBlack();
+	if (--task->tEndDelay == 0)
+		++task->tState;
+	return FALSE;
+}
+
+static bool8 BT_Phase2FlashLogo_FadeOut(struct Task *task)
+{
+	BT_FlashLogo_KeepBgBlack();
+	BeginNormalPaletteFade(0xFFFF0000 | (1 << 15), 1, 0, 16, RGB_BLACK);
+	++task->tState;
+	return FALSE;
+}
+
+static bool8 BT_Phase2FlashLogo_End(struct Task *task)
+{
+	BT_FlashLogo_KeepBgBlack();
+	if (!gPaletteFade->active)
+	{
+		DmaStop(0);
+		BT_BlendPalettesToBlack();
+		DestroyTask(FindTaskIdByFunc(task->func));
+	}
+	return FALSE;
+}
+
+#undef tTimer
+#undef tEndDelay
+

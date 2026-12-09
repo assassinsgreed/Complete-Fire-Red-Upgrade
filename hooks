@@ -74,6 +74,7 @@ AIXItemStringHook 8016650 0
 XSpDefStatBoostHook 8041798 0
 PrepareStringForUsingXItem 8042D50 1
 GetMUS_ForBattle 8043FD4 0
+PlayMapChosenOrBattleBGM 8044090 1
 LoadProperMusicForLinkBattlesHook 80813B8 0
 DoStandardWildBattle 807F748 0
 BattleSetup_GetTerrainId 807FC5C 0

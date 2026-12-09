@@ -24,7 +24,12 @@ struct BattleTransitionLogo
 	const u8* tiles;
 	const u16* pal;
 	const u8* map;
+	const u16* brightenPal; //Set: Emerald Kyogre/Groudon style - pal flashes, then this brightens. NULL: weave in
 };
+
+//VAR_BATTLE_TRANSITION_LOGO values that must be set manually (trainerClass 0)
+#define BATTLE_TRANSITION_LOGO_KYOGRE 3
+#define BATTLE_TRANSITION_LOGO_GROUDON 4
 
 extern const struct BattleTransitionLogo gBattleTransitionLogos[];
 extern const u8 gNumBattleTransitionLogos;

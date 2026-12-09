@@ -5,6 +5,8 @@
 #include "../include/event_data.h"
 #include "../include/gpu_regs.h"
 #include "../include/load_save.h"
+#include "../include/m4a.h"
+#include "../include/sound.h"
 #include "../include/random.h"
 #include "../include/scanline_effect.h"
 #include "../include/constants/pokedex.h"
@@ -1784,6 +1786,30 @@ static u16 GetRandomBattleBGM(void)
 	} while (song == 0); //Song is not legit
 
 	return song;
+}
+
+//Replaces the vanilla function every battle start plays its music through.
+//A battle theme a script already started (eg. Kyogre/Groudon awakening) plays on instead of restarting.
+void PlayMapChosenOrBattleBGM(u16 songId)
+{
+	if (songId == 0)
+		songId = GetMUS_ForBattle();
+
+	ResetMapMusic();
+
+	if (gMPlayInfo_BGM.songHeader == gSongTable[songId].header
+	&& gMPlayInfo_BGM.status & MUSICPLAYER_STATUS_TRACK
+	&& !(gMPlayInfo_BGM.status & MUSICPLAYER_STATUS_PAUSE))
+	{
+		m4aMPlayStop(&gMPlayInfo_SE1);
+		m4aMPlayStop(&gMPlayInfo_SE2);
+		m4aMPlayStop(&gMPlayInfo_SE3);
+	}
+	else
+	{
+		m4aMPlayAllStop();
+		PlayNewMapMusic(songId);
+	}
 }
 
 u16 GetMUS_ForBattle(void)
