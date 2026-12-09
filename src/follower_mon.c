@@ -8,6 +8,8 @@
 #include "../include/sound.h"
 #include "../include/constants/event_object_movement_constants.h"
 #include "../include/constants/event_objects.h"
+#include "../include/constants/flags.h"
+#include "../include/constants/maps.h"
 #include "../include/constants/pokemon.h"
 #include "../include/constants/region_map_sections.h"
 
@@ -220,6 +222,13 @@ static u8 GetFollowerMonKey(struct Pokemon* mon, const struct FollowerMonSpecies
 
 static bool8 IsMonFollowerBlockedHere(void)
 {
+	//Story cutscenes and ceremonies that stage the player with people around them
+	if (MAP_IS(ASCENSION_TOWER_CHAMPIONS_ROOM) || MAP_IS(ASCENSION_TOWER_HALL_OF_FAME)
+	|| MAP_IS(EMPTY_WORLD_CARNELIDGE_VOLCANO_PEAK)
+	|| (MAP_IS(CARNELIDGE_VOLCANO_PEAK) && !FlagGet(FLAG_COMPLETED_CARNELIDGE_VOLCANO_STORY))
+	|| gSaveBlock1->location.mapGroup == MAP_GROUP(CREDITS_DAIMYN_CITY)) //The credits and history cutscene maps
+		return TRUE;
+
 	//The rotating floor tiles turn and push the player out from under the follower
 	if (gSaveBlock1->location.mapGroup == LAPLAZ_GYM_MAP_GROUP && gSaveBlock1->location.mapNum == LAPLAZ_GYM_MAP_NUM)
 		return TRUE;

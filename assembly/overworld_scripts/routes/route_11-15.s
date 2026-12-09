@@ -440,6 +440,7 @@ RivalBattlePrompt:
     applymovement PLAYER m_PlayerLeavingAfterPlutoEvents
     waitmovement PLAYER
     fadescreen FADEOUT_BLACK
+    callasm MonFollower_Stow @ The invisible player stands in for the camera, so the following Pokemon mustn't trail it
     pause DELAY_HALFSECOND
     applymovement PLAYER m_PlayerAsCameraMovesToAlistairAndRival
     waitmovement PLAYER
