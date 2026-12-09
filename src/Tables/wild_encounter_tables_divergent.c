@@ -2569,6 +2569,9 @@ const struct WildPokemonInfo gDivergentProfessorsConservatoryGrassArea_LandMonsE
 const struct WildPokemonInfo gDivergentProfessorsConservatoryFireArea_LandMonsEveningNightInfo = {21, gDivergentProfessorsConservatoryFireArea_LandMonsEveningNight};
 const struct WildPokemonInfo gDivergentProfessorsConservatoryWaterArea_LandMonsEveningNightInfo = {21, gDivergentProfessorsConservatoryWaterArea_LandMonsEveningNight};
 
+// Heleo City's garden mons are imported, so both modes share one table
+extern const struct WildPokemonInfo gHeleoCity_LandMonsInfo;
+
 // Null entries fall back to the first encounter table in the divergentDefault header table, so all must be defined!
 const struct WildPokemonHeader gDivergentWildMonDefaultHeaders[] =
 {
@@ -3049,6 +3052,14 @@ const struct WildPokemonHeader gDivergentWildMonDefaultHeaders[] =
 		.mapGroup = MAP_GROUP(DAIMYN_CITY),
 		.mapNum = MAP_NUM(DAIMYN_CITY),
 		.landMonsInfo = &gDivergentDaimynCity_LandMonsDefaultInfo,
+		.waterMonsInfo = &gDivergentEmpty,
+		.rockSmashMonsInfo = &gDivergentEmpty,
+		.fishingMonsInfo = &gDivergentEmpty,
+	},
+	{
+		.mapGroup = MAP_GROUP(HELEO_CITY),
+		.mapNum = MAP_NUM(HELEO_CITY),
+		.landMonsInfo = &gHeleoCity_LandMonsInfo,
 		.waterMonsInfo = &gDivergentEmpty,
 		.rockSmashMonsInfo = &gDivergentEmpty,
 		.fishingMonsInfo = &gDivergentEmpty,

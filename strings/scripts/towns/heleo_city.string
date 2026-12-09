@@ -343,6 +343,30 @@ My mom's really upset about my\ndecision to move.\pIt's not like I'll never see 
 #org @gText_HeleoNPCHouses_VendingMachineGirl
 Sometimes these vending machines mess\nup and spit out a second drink for\lfree. You might get lucky!
 
+#org @gText_HeleoCity_RichMan_Intro
+Ho ho! Welcome to my garden!\pI've imported rare Pok\emon from\nthe Kalos region.\pYou won't find them anywhere else.\pIn fact, your Pok\edex won't even\nregister them as being from here!
+
+#org @gText_HeleoCity_RichMan_Offer
+For \$1,000, I'll let you capture\nas many as you'd like.\pWhat do you say?
+
+#org @gText_HeleoCity_RichMan_Paid
+Excellent! Do enjoy yourself.
+
+#org @gText_HeleoCity_RichMan_Declined
+Suit yourself.
+
+#org @gText_HeleoCity_RichMan_NotEnoughMoney
+Hmm[.] You don't seem to have the\nfunds. Come back when you do.
+
+#org @gText_HeleoCity_RichMan_ExitPrompt
+Ready to head out?
+
+#org @gText_HeleoCity_RichMan_Exit
+Do come again!
+
+#org @gText_HeleoCity_RichMan_StayInGarden
+Take your time. Enjoy the garden!
+
 #org @gText_HeleoCityNpcHouses_GroomerIntro
 Hello! I am a Pok\emon groomer. The\nprocedure I use can help your\lPok\emon grow closer to you.
 

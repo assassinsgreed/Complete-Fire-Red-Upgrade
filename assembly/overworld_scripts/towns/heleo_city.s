@@ -918,6 +918,94 @@ EventScript_HeleoCity_SodaMachineGirl:
     npcchat gText_HeleoNPCHouses_VendingMachineGirl
     end
 
+.global EventScript_HeleoCity_RichMan
+EventScript_HeleoCity_RichMan:
+    lock
+    faceplayer
+    compare PLAYERFACING DOWN @ Player is inside the garden
+    if equal _goto RichMan_OfferExit
+    compare PLAYERFACING UP
+    if notequal _goto RichMan_IntroOnly
+    msgbox gText_HeleoCity_RichMan_Intro MSG_KEEPOPEN
+    showmoney 0x0 0x0
+    msgbox gText_HeleoCity_RichMan_Offer MSG_YESNO
+    compare LASTRESULT NO
+    if equal _goto RichMan_Declined
+    checkmoney 1000
+    compare LASTRESULT FALSE
+    if equal _goto RichMan_NotEnoughMoney
+    removemoney 1000
+    sound 0xF8 @ Money SE
+    waitse
+    updatemoney
+    pause DELAY_HALFSECOND
+    hidemoney
+    msgbox gText_HeleoCity_RichMan_Paid MSG_NORMAL
+    special 0xAF @ Recall the following Pokemon
+    applymovement LASTTALKED m_RichMan_StepAsideUp
+    waitmovement 0x0
+    applymovement PLAYER m_RichMan_PlayerWalkUp
+    waitmovement 0x0
+    applymovement LASTTALKED m_RichMan_ReturnFromAbove
+    waitmovement 0x0
+    release
+    end
+
+RichMan_IntroOnly:
+    msgbox gText_HeleoCity_RichMan_Intro MSG_NORMAL
+    end
+
+RichMan_Declined:
+    hidemoney
+    msgbox gText_HeleoCity_RichMan_Declined MSG_NORMAL
+    end
+
+RichMan_NotEnoughMoney:
+    hidemoney
+    msgbox gText_HeleoCity_RichMan_NotEnoughMoney MSG_NORMAL
+    end
+
+RichMan_OfferExit:
+    msgbox gText_HeleoCity_RichMan_ExitPrompt MSG_YESNO
+    compare LASTRESULT NO
+    if equal _goto RichMan_StayInGarden
+    msgbox gText_HeleoCity_RichMan_Exit MSG_NORMAL
+    special 0xAF @ Recall the following Pokemon
+    applymovement LASTTALKED m_RichMan_StepAsideDown
+    waitmovement 0x0
+    applymovement PLAYER m_RichMan_PlayerWalkDown
+    waitmovement 0x0
+    applymovement LASTTALKED m_RichMan_ReturnFromBelow
+    waitmovement 0x0
+    release
+    end
+
+RichMan_StayInGarden:
+    msgbox gText_HeleoCity_RichMan_StayInGarden MSG_NORMAL
+    end
+
+m_RichMan_StepAsideUp: .byte walk_up, walk_right, look_left, end_m
+m_RichMan_ReturnFromAbove: .byte walk_left, walk_down, look_down, end_m
+m_RichMan_StepAsideDown: .byte walk_down, walk_left, look_right, end_m
+m_RichMan_ReturnFromBelow: .byte walk_right, walk_up, look_down, end_m
+m_RichMan_PlayerWalkUp: .byte walk_up, walk_up, walk_up, end_m
+m_RichMan_PlayerWalkDown: .byte walk_down, walk_down, walk_down, end_m
+
+.global EventScript_HeleoCity_Victreebelite
+EventScript_HeleoCity_Victreebelite:
+    finditem ITEM_VICTREEBELITE 0x1
+    end
+
+.global EventScript_HeleoCity_Chimechite
+EventScript_HeleoCity_Chimechite:
+    finditem ITEM_CHIMECHITE 0x1
+    end
+
+.global EventScript_HeleoCity_Meowsticite
+EventScript_HeleoCity_Meowsticite:
+    finditem ITEM_MEOWSTICITE 0x1
+    end
+
 @ Gym
 .global MapScript_HeleoCityGym
 MapScript_HeleoCityGym:
@@ -1109,8 +1197,6 @@ EventScript_HeleoGym_LeaderRaine_Defeated:
 EventScript_HeleoGym_LeaderRaine_Chat:
     npcchat gText_HeleoGym_LeaderRaine_Chat
     end
-
-
 
 .global EventScript_HeleoGym_GymExpert
 EventScript_HeleoGym_GymExpert:

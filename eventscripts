@@ -721,6 +721,12 @@ npc 3 4 6 EventScript_HeleoCity_RaineFan
 npc 3 4 7 ItemScript_Common_CellBattery
 npc 3 4 8 EventScript_HeleoCity_BadgeBasedGyms
 npc 3 4 9 ItemScript_Common_MoomooMilk
+npc 3 4 10 EventScript_HeleoCity_RichMan
+npc 3 4 11 EventScript_Common_Cut
+npc 3 4 12 EventScript_Common_RockSmash
+npc 3 4 13 EventScript_HeleoCity_Victreebelite
+npc 3 4 14 EventScript_HeleoCity_Chimechite
+npc 3 4 15 EventScript_HeleoCity_Meowsticite
 sign 3 4 0 SignScript_HeleoCity_CitySign
 sign 3 4 1 SignScript_HeleoCity_GymSign
 sign 3 4 2 SignScript_HeleoCity_TrainerHouseSign

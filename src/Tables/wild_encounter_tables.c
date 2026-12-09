@@ -2790,6 +2790,22 @@ const struct WildPokemon gDaimynCity_LandMons[] =
 	{25, 28, SPECIES_KLINK},
 };
 
+const struct WildPokemon gHeleoCity_LandMons[] =
+{
+	{18, 21, SPECIES_BELLSPROUT}, // 20
+	{18, 21, SPECIES_ESPURR}, // 20
+	{19, 22, SPECIES_BELLSPROUT}, // 10
+	{18, 22, SPECIES_BELLSPROUT}, // 10
+	{19, 22, SPECIES_ESPURR}, // 10
+	{18, 22, SPECIES_ESPURR}, // 10
+	{18, 21, SPECIES_CHINGLING}, // 5
+	{19, 22, SPECIES_CHINGLING}, // 5
+	{18, 22, SPECIES_CHINGLING}, // 4
+	{19, 21, SPECIES_CHINGLING}, // 4
+	{20, 22, SPECIES_CHINGLING}, // 1
+	{20, 23, SPECIES_CHINGLING}, // 1
+};
+
 const struct WildPokemon gLaplazTown_FishingMons[] =
 {
 	{5, 10, SPECIES_CHINCHOU},
@@ -3536,6 +3552,7 @@ const struct WildPokemonInfo gRoute24_WaterMonsInfo = {2, gRoute24_WaterMons};
 const struct WildPokemonInfo gRoute24_RockMonsInfo = {50, gRoute24_RockMons};
 const struct WildPokemonInfo gRoute24_FishingMonsInfo = {20, gRoute24_FishingMons};
 const struct WildPokemonInfo gDaimynCity_LandMonsInfo = {21, gDaimynCity_LandMons};
+const struct WildPokemonInfo gHeleoCity_LandMonsInfo = {21, gHeleoCity_LandMons};
 const struct WildPokemonInfo gLaplazTown_FishingMonsInfo = {20, gLaplazTown_FishingMons};
 const struct WildPokemonInfo gRoute17Cave1fBackRoom_LandMonsInfo = {5, gRoute17Cave1fBackRoom_LandMons};
 const struct WildPokemonInfo gRoute17CaveB1f_LandMonsInfo = {5, gRoute17CaveB1f_LandMons};
@@ -4148,6 +4165,14 @@ const struct WildPokemonHeader gWildMonHeaders[] =
 		.mapGroup = MAP_GROUP(DAIMYN_CITY),
 		.mapNum = MAP_NUM(DAIMYN_CITY),
 		.landMonsInfo = &gDaimynCity_LandMonsInfo,
+		.waterMonsInfo = NULL,
+		.rockSmashMonsInfo = NULL,
+		.fishingMonsInfo = NULL,
+	},
+	{
+		.mapGroup = MAP_GROUP(HELEO_CITY),
+		.mapNum = MAP_NUM(HELEO_CITY),
+		.landMonsInfo = &gHeleoCity_LandMonsInfo,
 		.waterMonsInfo = NULL,
 		.rockSmashMonsInfo = NULL,
 		.fishingMonsInfo = NULL,

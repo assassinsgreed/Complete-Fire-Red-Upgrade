@@ -765,9 +765,9 @@
 #define FLAG_DID_JUNICHI_TRADE                           0x29C
 #define FLAG_ENTERED_BATTLE_FRONTIER_SANDBOX             0x29D
 #define FLAG_FOUND_ROTOM_CATALOG                         0x29E
-#define FLAG_TWO_ISLAND_SHOP_EXPANDED_2                  0x29F
-#define FLAG_TWO_ISLAND_SHOP_EXPANDED_3                  0x2A0
-#define FLAG_SEVII_DETOUR_FINISHED                       0x2A1
+#define FLAG_HELEO_CITY_VICTREEBELITE                    0x29F
+#define FLAG_HELEO_CITY_CHIMECHITE                       0x2A0
+#define FLAG_HELEO_CITY_MEOWSTICITE                      0x2A1
 #define FLAG_VISITED_TWO_ISLAND                          0x2A2
 #define FLAG_RESCUED_LOSTELLE                            0x2A3
 #define FLAG_0x2A4                                       0x2A4
