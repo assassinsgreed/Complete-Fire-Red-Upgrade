@@ -13,6 +13,12 @@ DrawBattleEntryBackground 800FAE0 0
 ##Other Battle Stuff
 BuildTrainerPartyHook 800FF7E 0
 NewBattleMainCB2 8011100 0
+IsCryPlayingOrClearCrySongs_BattleSpeed 80721F0 0
+StopCryAndClearCrySongs_BattleSpeed 80721C4 0
+PlayFanfare_BattleSpeed 8071C60 3
+Task_Fanfare_BattleSpeed 8071CBC 1
+IsCryPlaying_BattleSpeed 8072214 0
+SoundTask_WaitForCry_BattleSpeed 80DD2F4 1
 SpriteCB_WildMon 8011D64 1
 SpriteCB_WildMonShowHealthbox 8011DC8 1
 LoadProperAbilityBattleDataHook 8013144 0

@@ -412,6 +412,8 @@ void __attribute__((long_call)) SetPokemonCryStereo(u32 val);
 void __attribute__((long_call)) m4aMPlayPanpotControl(struct MusicPlayerInfo *mplayInfo, u16 trackBits, s8 pan);
 void __attribute__((long_call)) m4aSoundMode(u32 mode);
 void __attribute__((long_call)) MPlayOpen(struct MusicPlayerInfo *mplayInfo, struct MusicPlayerTrack *track, u8 a3);
+void __attribute__((long_call)) m4aMPlayTempoControl(struct MusicPlayerInfo *mplayInfo, u16 tempo);
+int __attribute__((long_call)) IsPokemonCryPlaying(struct MusicPlayerInfo *mplayInfo);
 
 /*
 u32 umul3232H32(u32 multiplier, u32 multiplicand);

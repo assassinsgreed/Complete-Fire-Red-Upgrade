@@ -1147,6 +1147,10 @@ struct NewBattleStruct
 	u8 mazeSturdyUsed[NUM_BATTLE_SIDES]; //Bit per party slot, for Sturdy Hearts
 	bool8 mazeLastStandDone[NUM_BATTLE_SIDES];
 	u8 mazeReplacedFainted; //Bit per battler, set when a switch-in takes a fainted Pokemon's place
+
+	u8 battleSpeedOamLines; //Scanlines the last sped-up frame's BuildOamBuffer took; the next frame's step budget reserves them
+	u8 battleSpeedStepLines; //Scanlines the last sped-up frame's costliest step took, excluding OAM; predicts the next frame's first step
+	u8 battleSpeedFrameOpen; //A sped-up frame has run steps its OAM build doesn't show yet, so VBlankCB_Battle mustn't present it
 };
 
 extern struct NewBattleStruct* gNewBS; //0x203E038

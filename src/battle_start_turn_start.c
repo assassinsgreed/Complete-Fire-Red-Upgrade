@@ -18,6 +18,7 @@
 #include "../include/new/ai_master.h"
 #include "../include/new/ai_switching.h"
 #include "../include/new/ai_util.h"
+#include "../include/new/battle_speed.h"
 #include "../include/new/battle_start_turn_start.h"
 #include "../include/new/battle_start_turn_start_battle_scripts.h"
 #include "../include/new/battle_transition.h"
@@ -147,6 +148,13 @@ void VBlankCB_Battle(void)
 	if (!(gBattleTypeFlags & BATTLE_TYPE_BATTLE_SANDS)) //Prevent RNG exploit in Battle Sands
 		AIRandom(); //Change only AI thinking seed every frame
 	#endif
+
+	if (BattleSpeedHoldsVBlank())
+	{
+		ScanlineEffect_InitHBlankDmaTransfer(); //Keeps the HBlank DMA's double buffer in step; skipping it lets DMA0 run past its buffer
+		return;
+	}
+
 	SetGpuReg(REG_OFFSET_BG0HOFS, gBattle_BG0_X);
 	SetGpuReg(REG_OFFSET_BG0VOFS, gBattle_BG0_Y);
 	SetGpuReg(REG_OFFSET_BG1HOFS, gBattle_BG1_X);

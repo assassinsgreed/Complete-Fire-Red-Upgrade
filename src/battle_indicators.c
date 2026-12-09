@@ -818,8 +818,22 @@ static void SpriteCB_MegaIndicator(struct Sprite* self)
 			}
 	}
 
-	u8 y = healthbox->oam.y;
-	s8 x = healthbox->oam.x;
+	/*
+		Battle Speed builds OAM only in a frame's last step, so healthbox->oam is stale during the
+		earlier steps and the indicator trailed a sliding healthbox. Work the coordinates out the
+		way UpdateOamCoords does instead.
+	*/
+	s16 oamX = healthbox->pos1.x + healthbox->pos2.x + healthbox->centerToCornerVecX;
+	s16 oamY = healthbox->pos1.y + healthbox->pos2.y + healthbox->centerToCornerVecY;
+
+	if (healthbox->coordOffsetEnabled)
+	{
+		oamX += gSpriteCoordOffsetX;
+		oamY += gSpriteCoordOffsetY;
+	}
+
+	u8 y = oamY; //oam.y is 8 bits
+	s8 x = oamX & 0x1FF; //oam.x is 9 bits
 
 	// Mirror healthbox priority
 	self->oam.priority = healthbox->oam.priority;

@@ -193,7 +193,7 @@ static void MultiIntro_FoeWaitForShinyAnimAndHealthbox(void)
 		twoMons = TRUE;
 	}
 
-	if (IsCryPlayingOrClearCrySongsSafe())
+	if (IsCryPlayingOrClearCrySongs())
 		healthboxAnimDone = FALSE;
 
 	if (healthboxAnimDone)
@@ -264,7 +264,7 @@ static void MultiIntro_FoeTryShinyAnimShowHealthbox(void)
 	if (!gBattleSpritesDataPtr->healthBoxesData[gActiveBattler].waitForCry
 	&& gBattleSpritesDataPtr->healthBoxesData[gActiveBattler].healthboxSlideInStarted
 	&& !gBattleSpritesDataPtr->healthBoxesData[partner].waitForCry
-	&& !IsCryPlayingOrClearCrySongsSafe())
+	&& !IsCryPlayingOrClearCrySongs())
 	{
 		if (!gBattleSpritesDataPtr->healthBoxesData[gActiveBattler].bgmRestored)
 		{
@@ -417,7 +417,7 @@ static void PlayerIntro_TryShinyAnimShowHealthbox(void)
 	if (!gBattleSpritesDataPtr->healthBoxesData[gActiveBattler].waitForCry
 	&& gBattleSpritesDataPtr->healthBoxesData[gActiveBattler].healthboxSlideInStarted
 	&& !gBattleSpritesDataPtr->healthBoxesData[partner].waitForCry
-	&& !IsCryPlayingOrClearCrySongsSafe())
+	&& !IsCryPlayingOrClearCrySongs())
 	{
 		if (!gBattleSpritesDataPtr->healthBoxesData[gActiveBattler].bgmRestored)
 		{

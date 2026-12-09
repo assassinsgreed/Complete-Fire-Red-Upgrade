@@ -15,6 +15,7 @@
 
 #include "../include/new/battle_anims.h"
 #include "../include/new/battle_indicators.h"
+#include "../include/new/battle_speed.h"
 #include "../include/new/battle_terrain.h"
 #include "../include/new/battle_util.h"
 #include "../include/new/dns.h"
@@ -2041,14 +2042,14 @@ void AnimTask_CreateHyperspaceFuryMon(u8 taskId)
 			{
 				if (gSprites[spriteId].pos2.x > -30)
 					gSprites[spriteId].pos2.x -= 3;
-				else if (!IsCryPlaying())
+				else if (IsBattleSpedUp() || !IsCryPlaying())
 					gTasks[taskId].data[0]++;
 			}
 			else
 			{
 				if (gSprites[spriteId].pos2.x < 30)
 					gSprites[spriteId].pos2.x += 3;
-				else if (!IsCryPlaying())
+				else if (IsBattleSpedUp() || !IsCryPlaying())
 					gTasks[taskId].data[0]++;
 			}
 			break;
@@ -2071,7 +2072,8 @@ void AnimTask_CreateHyperspaceFuryMon(u8 taskId)
 			break;
 		case 3: //Destroy sprite
 			spriteId = gTasks[taskId].data[1];
-			ClearPokemonCrySongs();
+			if (!IsBattleSpedUp()) //Sped up, case 1 didn't wait, so the cry is still playing and clearing it would cut it off
+				ClearPokemonCrySongs();
 			DestroySpriteAndFreeResources(&gSprites[spriteId]);
 			DestroyAnimVisualTask(taskId);
 			break;
@@ -5479,12 +5481,14 @@ void AnimTask_PlayAttackerCry(u8 taskId)
 	gTasks[taskId].func = AnimTask_WaitAttackerCry;	
 }
 
-// Handle cries that need to play at 2x+ speed (ex. primal/mega evolutions)
+// Waits out the cry at 1x (ex. primal/mega evolutions). The latch and timeout cover a cry that hasn't reached V-Blank yet
 #define ATTACKER_CRY_START_TIMEOUT 60
 
 static void AnimTask_WaitAttackerCry(u8 taskId)
 {
-	if (IsCryPlaying())
+	if (IsBattleSpedUp())
+		DestroyAnimVisualTask(taskId); //Don't wait, and don't clear the cry songs: that would cut the cry off
+	else if (IsCryPlaying())
 		gTasks[taskId].data[0] = TRUE;
 	else if (gTasks[taskId].data[0] || ++gTasks[taskId].data[1] >= ATTACKER_CRY_START_TIMEOUT)
 	{
