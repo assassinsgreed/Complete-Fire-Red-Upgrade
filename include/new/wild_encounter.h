@@ -13,6 +13,8 @@
 void CreateWildMon(u16 species, u8 level, u8 monHeaderIndex, bool8 purgeParty);
 u8 PickUnownLetter(u16 species, u8 headerIndex);
 void TryUpdateSwarm(void);
+void ResetDailyValues(u32 daysSince);
+void TryResetDailyValuesWithoutRtc(void);
 bool8 IsValidSwarmIndex(u8 index);
 u8 GetCurrentSwarmIndex(void);
 void FishingWildEncounter(u8 rod);

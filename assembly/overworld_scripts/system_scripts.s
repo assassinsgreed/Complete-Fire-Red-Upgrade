@@ -104,30 +104,35 @@ EventScript_UseTimeTuner:
 	goto TimeTuner_Release
 
 TimeTuner_SetMorning:
+	callasm TryResetDailyValuesWithoutRtc
 	setvar VAR_TIME_TUNER 0x1
 	sound 0x4 @ SE_PC_ON
 	msgbox gText_TimeTuner_SetMorning MSG_NORMAL
 	goto TimeTuner_Release
 
 TimeTuner_SetDay:
+	callasm TryResetDailyValuesWithoutRtc
 	setvar VAR_TIME_TUNER 0x2
 	sound 0x4 @ SE_PC_ON
 	msgbox gText_TimeTuner_SetDay MSG_NORMAL
 	goto TimeTuner_Release
 
 TimeTuner_SetEvening:
+	callasm TryResetDailyValuesWithoutRtc
 	setvar VAR_TIME_TUNER 0x3
 	sound 0x4 @ SE_PC_ON
 	msgbox gText_TimeTuner_SetEvening MSG_NORMAL
 	goto TimeTuner_Release
 
 TimeTuner_SetNight:
+	callasm TryResetDailyValuesWithoutRtc
 	setvar VAR_TIME_TUNER 0x4
 	sound 0x4 @ SE_PC_ON
 	msgbox gText_TimeTuner_SetNight MSG_NORMAL
 	goto TimeTuner_Release
 
 TimeTuner_TurnOff:
+	callasm TryResetDailyValuesWithoutRtc
 	setvar VAR_TIME_TUNER 0x0
 	sound 0x3 @ SE_PC_OFF
 	msgbox gText_TimeTuner_TurnedOff MSG_NORMAL

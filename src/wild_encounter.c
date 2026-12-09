@@ -546,29 +546,42 @@ static void Task_UpdateDailyValues(u8 taskId)
 			u32 backupVar = VarGet(VAR_SWARM_DAILY_EVENT) | (VarGet(VAR_SWARM_DAILY_EVENT + 1) << 16);
 
 			CheckAndSetDailyEvent(VAR_SWARM_DAILY_EVENT, TRUE); //Update the value in the var
-
-			#ifdef SWARM_CHANGE_HOURLY
-			VarSet(VAR_SWARM_INDEX, 0xFFFF); //Reset override daily
-			#else
-			u16 index = Random() % (FlagGet(FLAG_DIVERGENT_WILD_ENCOUNTERS) ? gDivergentSwarmTableLength : gSwarmTableLength);
-			VarSet(VAR_SWARM_INDEX, index);
-			#endif
-
-			#ifdef VAR_RAID_PARTNER_RANDOM_NUM
-			VarSet(VAR_RAID_PARTNER_RANDOM_NUM, Random()); //Changes daily to help vary the partners
-			#endif
-
-			u32 daysSince = GetDaysSinceTimeInValue(backupVar);
-			UpdatePartyPokerusTime(daysSince);
-			ClearDailyEventFlags();
-			SetGameStat(GAME_STAT_CAUGHT_TODAY, 0);
-			SetGameStat(GAME_STAT_EXP_EARNED_TODAY, 0);
+			ResetDailyValues(GetDaysSinceTimeInValue(backupVar));
 		}
 
 		DestroyTask(taskId);
 	}
 }
 #endif
+
+void ResetDailyValues(u32 daysSince)
+{
+	#ifdef TIME_ENABLED
+	#ifdef SWARM_CHANGE_HOURLY
+	VarSet(VAR_SWARM_INDEX, 0xFFFF); //Reset override daily
+	#else
+	u16 index = Random() % (FlagGet(FLAG_DIVERGENT_WILD_ENCOUNTERS) ? gDivergentSwarmTableLength : gSwarmTableLength);
+	VarSet(VAR_SWARM_INDEX, index);
+	#endif
+
+	#ifdef VAR_RAID_PARTNER_RANDOM_NUM
+	VarSet(VAR_RAID_PARTNER_RANDOM_NUM, Random()); //Changes daily to help vary the partners
+	#endif
+
+	UpdatePartyPokerusTime(daysSince);
+	ClearDailyEventFlags();
+	SetGameStat(GAME_STAT_CAUGHT_TODAY, 0);
+	SetGameStat(GAME_STAT_EXP_EARNED_TODAY, 0);
+	#endif
+}
+
+//Without an RTC the clock is frozen on 2000-01-01, so the date never rolls over and
+//daily events would never come back. The Time Tuner stands in for the new day there.
+void TryResetDailyValuesWithoutRtc(void)
+{
+	if (RtcGetErrorStatus() & (RTC_ERR_FLAG_MASK | RTC_NO_HARDWARE))
+		ResetDailyValues(1);
+}
 
 void TryUpdateSwarm(void)
 {
