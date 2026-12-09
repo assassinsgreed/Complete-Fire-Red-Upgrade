@@ -411,7 +411,8 @@ GroudonAwakens:
     playsong 0x1B7 0x0 @ BGM_BATTLE_KYOGRE_GROUDON, carries on into the battle
     applymovement PLAYER m_Surprise
     msgbox gText_Common_KyogreGroudonOrbGlowing MSG_NORMAL
-    fadescreenspeed FADEOUT_WHITE 0x96 @ fast fade
+    callasm ShowRedOrbSymbol @ Omega symbol swells out of the centre and whites out the screen
+    waitstate
     applymovement LASTTALKED m_KyogreGroudonAnimateOnSpotPrimal @ Walk on the spot, facing right (primal groudon)
     call SetWeatherSunny
     fadescreen FADEIN_WHITE
