@@ -197,6 +197,7 @@ struct OptionMenu
     /*0x??*/ u16 option_fifthPage[MENUITEM_PAGE5_COUNT];
     /*0x??*/ u16 barTilemap[BG_SCREEN_SIZE / 2];
     /*0x??*/ u16 frameTilemap[BG_SCREEN_SIZE / 2];
+    /*0x??*/ u8 pageDrawStep; // 0 when the current page is fully drawn
 };
 
 extern struct OptionMenu *sOptionMenuPtr;
@@ -972,16 +973,37 @@ static void DrawOptionMenuDescription(void)
                                  GetOptionDescription(sOptionMenuPtr->page, sOptionMenuPtr->cursorPos));
 }
 
-static void RedrawOptionMenuPage(void)
-{
-    u8 i;
+static void DrawOptionMenuHeader(void);
+static void DrawOptionMenuLabel(u8 menuItem);
 
-    LoadOptionMenuItemNames();
-    for (i = 0; i < GetPageItemCount(sOptionMenuPtr->page); i++)
-        BufferOptionMenuString(i);
-    DrawOptionMenuDescription();
-    OptionMenu_PickSwitchCancel();
-    DrawOptionMenuBars();
+// A whole page is a few hundred glyphs, which takes the text engine several frames. Drawing
+// it in one go froze the menu on every L/R press, so the header and bars go up at once and the rows follow one per frame.
+static void ContinueOptionMenuPageDraw(void)
+{
+    u8 step = sOptionMenuPtr->pageDrawStep;
+    u8 rowCount = GetPageItemCount(sOptionMenuPtr->page);
+
+    if (step == 0)
+        return;
+
+    if (step == 1)
+    {
+        DrawOptionMenuHeader();
+        OptionMenu_PickSwitchCancel();
+        DrawOptionMenuBars();
+    }
+    else if (step - 2 < rowCount)
+    {
+        DrawOptionMenuLabel(step - 2);
+        BufferOptionMenuString(step - 2);
+    }
+    else
+    {
+        DrawOptionMenuDescription();
+        step = 0;
+    }
+
+    sOptionMenuPtr->pageDrawStep = (step == 0) ? 0 : step + 1;
     CopyWindowToVram(WIN_TEXT, COPYWIN_GFX);
 }
 
@@ -1026,9 +1048,10 @@ void Task_OptionMenu(u8 taskId)
             break;
         case 5: // The page changed, so redraw whichever one is now current
             sOptionMenuPtr->cursorPos = 0;
-            RedrawOptionMenuPage();
+            sOptionMenuPtr->pageDrawStep = 1;
             break;
         }
+        ContinueOptionMenuPageDraw();
         break;
     case 3:
         BeginNormalPaletteFade(0xFFFFFFFF, 0, 0, 0x10, RGB_BLACK);
@@ -1393,25 +1416,31 @@ bool8 LoadOptionMenuPalette(void)
 extern const u8 gText_OptionMenuBw_Title[];
 extern const u8 gText_OptionMenuBw_Save[];
 
-// Clears the whole text window, so the header is drawn here too
-void LoadOptionMenuItemNames(void)
+// Clears the whole text window, so everything else on it must be drawn after this
+static void DrawOptionMenuHeader(void)
 {
-    u8 i, page;
-    const u8 *const *names;
-
-    page = sOptionMenuPtr->page;
-    names = GetPageItemNames(page);
-
     FillWindowPixelBuffer(WIN_TEXT, PIXEL_FILL(0));
     AddTextPrinterParameterized3(WIN_TEXT, OPTION_FONT, OPTION_LABEL_X, 1, sTextColor_Header, -1, gText_OptionMenuBw_Title);
     AddTextPrinterParameterized3(WIN_TEXT, OPTION_FONT, OPTION_SAVE_TEXT_X, 1, sTextColor_Header, -1, gText_OptionMenuBw_Save);
+}
 
-    for (i = 0; i < GetPageItemCount(page); i++)
-    {
-        if (IsPageRowHidden(page, i))
-            continue;
-        AddTextPrinterParameterized3(WIN_TEXT, OPTION_FONT, OPTION_LABEL_X, GetRowTextY(i), sTextColor_Label, -1, names[i]);
-    }
+static void DrawOptionMenuLabel(u8 menuItem)
+{
+    u8 page = sOptionMenuPtr->page;
+
+    if (IsPageRowHidden(page, menuItem))
+        return;
+    AddTextPrinterParameterized3(WIN_TEXT, OPTION_FONT, OPTION_LABEL_X, GetRowTextY(menuItem), sTextColor_Label, -1,
+                                 GetPageItemNames(page)[menuItem]);
+}
+
+void LoadOptionMenuItemNames(void)
+{
+    u8 i;
+
+    DrawOptionMenuHeader();
+    for (i = 0; i < GetPageItemCount(sOptionMenuPtr->page); i++)
+        DrawOptionMenuLabel(i);
 }
 
 extern const u8 gText_OptionMenuBw_Page1[];

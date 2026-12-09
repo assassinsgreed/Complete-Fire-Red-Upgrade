@@ -311,6 +311,7 @@ EventScript_PokemonCenter_End:
 
 EventScript_PokemonCenter_Heal:
 	msgbox gText_Common_PokemonCenterTakePokemon MSG_KEEPOPEN
+	callasm MonFollower_Stow @ The following Pokemon goes back in its Poke Ball for the healing machine
 	applymovement LASTTALKED m_NurseLookLeft
 	waitmovement 0x0
 	doanimation 0x19
@@ -330,6 +331,7 @@ EventScript_PokemonCenter_Heal:
 	end
 
 EventScript_PokemonCenter_HealShort:
+	callasm MonFollower_Stow @ The following Pokemon goes back in its Poke Ball for the healing machine
 	sound 0x1 @ Healing item SE
 	special 0x0
 	setvar 0x40AE 0x3 @ Refilled Poke Vial
