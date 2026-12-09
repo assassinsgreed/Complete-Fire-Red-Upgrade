@@ -1064,7 +1064,10 @@ EventScript_LaplazGym_LeaderCasey_Defeated:
     setflag 0x25C @ New Pokemart Stock
     fanfare 0x13D @ Gym victory
     textcolor BLACK
+    setvar 0x8000 4
+    callasm ShowBadgeIcon
     msgbox gText_LaplazGym_BadgeReceived MSG_NORMAL
+    callasm HideBadgeIcon
     call PrintUpdatedLevelCaps
     waitfanfare
     settrainerflag 0xE3 @ Jeremiah cannot be battled now

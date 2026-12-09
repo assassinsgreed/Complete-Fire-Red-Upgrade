@@ -1175,7 +1175,10 @@ EventScript_HeleoGym_LeaderRaine_Defeated:
     setflag 0x4B2 @ Defeated Raine
     setflag 0x25C @ New Pokemart Stock
     fanfare 0x13D @ Gym victory
+    setvar 0x8000 2
+    callasm ShowBadgeIcon
     msgbox gText_HeleoGym_BadgeReceived MSG_NORMAL
+    callasm HideBadgeIcon
     call PrintUpdatedLevelCaps
     waitfanfare
     settrainerflag 0x65 @ Tessa cannot be battled now

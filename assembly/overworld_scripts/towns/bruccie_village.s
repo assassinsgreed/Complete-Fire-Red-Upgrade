@@ -817,7 +817,10 @@ EventScript_BruccieVillageGym_LeaderAbby_Defeated:
     setflag 0x4B5 @ Defeated Abby
     setflag 0x25C @ New Pokemart Stock
     fanfare 0x13D @ Gym victory
+    setvar 0x8000 5
+    callasm ShowBadgeIcon
     msgbox gText_BruccieVillageGym_BadgeReceived MSG_NORMAL
+    callasm HideBadgeIcon
     call PrintUpdatedLevelCaps
     waitfanfare
     msgbox gText_BruccieVillageGym_LeaderAbby_BadgeDescription MSG_NORMAL

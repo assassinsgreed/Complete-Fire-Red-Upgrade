@@ -3358,7 +3358,10 @@ EventScript_TsarvosaCity_Gym_LeaderIris_Defeated:
     setflag 0x25C @ New Pokemart Stock
     clearflag 0x04F @ Enable Iris & Stella battle in Daimyn City restaurant
     fanfare 0x13D @ Gym victory
+    setvar 0x8000 6
+    callasm ShowBadgeIcon
     msgbox gText_TsarvosaCity_Gym_BadgeReceived MSG_NORMAL
+    callasm HideBadgeIcon
     call PrintUpdatedLevelCaps
     waitfanfare
     msgbox gText_TsarvosaCity_Gym_LeaderIris_BadgeDescription MSG_NORMAL

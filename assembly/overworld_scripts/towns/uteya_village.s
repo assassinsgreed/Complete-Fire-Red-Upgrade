@@ -1385,7 +1385,10 @@ DennisAndDee_Defeated:
     setflag 0x25C @ New Pokemart Stock
     setvar 0x406D 0x1 @ Trigger overworld event with rival
     fanfare 0x13D @ Gym victory
+    setvar 0x8000 7
+    callasm ShowBadgeIcon
     msgbox gText_UteyaVillage_Gym_BadgeReceived MSG_NORMAL
+    callasm HideBadgeIcon
     call PrintUpdatedLevelCaps
     waitfanfare
     settrainerflag 475 @ Michael cannot be battled now

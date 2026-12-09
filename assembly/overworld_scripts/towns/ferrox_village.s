@@ -478,7 +478,10 @@ EventScript_FerroxGym_LeaderStella_Defeated:
     setflag 0x4B1 @ Defeated Stella
     setflag 0x25C @ New Pokemart Stock
     fanfare 0x13D @ Gym victory
+    setvar 0x8000 1
+    callasm ShowBadgeIcon
     msgbox gText_FerroxGym_BadgeReceived MSG_NORMAL
+    callasm HideBadgeIcon
     call PrintUpdatedLevelCaps
     waitfanfare
     settrainerflag 0x3C @ Lorena cannot be battled now

@@ -171,7 +171,10 @@ EventScript_DaimynCityGym_LeaderChance_Defeated:
     setflag 0x4B3 @ Defeated Chance
     setflag 0x25C @ New Pokemart Stock
     fanfare 0x13D @ Gym victory
+    setvar 0x8000 3
+    callasm ShowBadgeIcon
     msgbox gText_DaimynCityGym_BadgeReceived MSG_NORMAL
+    callasm HideBadgeIcon
     call PrintUpdatedLevelCaps
     waitfanfare
     settrainerflag 0x93 @ Jacob cannot be battled now

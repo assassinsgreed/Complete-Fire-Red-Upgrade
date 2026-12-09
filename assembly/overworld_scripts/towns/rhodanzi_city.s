@@ -339,7 +339,10 @@ EventScript_RhodanziGym_Leader_TerrenceDefeated:
     setflag 0x4B0 @ Defeated Terrence
     setflag 0x25C @ New Pokemart Stock
     fanfare 0x13D @ Gym victory
+    setvar 0x8000 0
+    callasm ShowBadgeIcon
     msgbox gText_RhodanziGym_BadgeReceived MSG_NORMAL
+    callasm HideBadgeIcon
     call PrintUpdatedLevelCaps
     waitfanfare
     setvar 0x4097 0x1 @ Disable Team Pluto tile event  
