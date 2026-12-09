@@ -1384,6 +1384,51 @@ I've defended my Champion title\n[BUFFER1] times!\pI wonder if I can set a recor
 #org @gText_AscensionTower_RecordsSign_NotOnBoard
 Maybe someday I'll be on here!
 
+#org @gText_AscensionTower_GymTeamMemory_NoBadges
+I watch every gym battle and\nremember the teams who win.\pWin a badge, and I'll remind you\nwhich Pok\emon you earned it with.
+
+#org @gText_AscensionTower_GymTeamMemory_Intro
+I watch every gym battle and\nremember the teams who win.\pWhich badge would you like to\nrecall?
+
+#org @gText_AscensionTower_GymTeamMemory_Team
+When you won the [BUFFER1],\nthese Pok\emon were with you:\p[FD][0C]
+
+#org @gText_AscensionTower_GymTeamMemory_Unknown
+The [BUFFER1]...\nThat one's hazy, I'm afraid.\pI couldn't tell you who was with\nyou, but they got the job done!
+
+#org @gText_AscensionTower_GymTeamMemory_AnotherBadge
+Want to hear about another Badge?
+
+#org @gText_AscensionTower_GymTeamMemory_Outro
+Remember to put your trust in your\nPok\emon.\pEvery one of them helped you get\nwhere you are now!
+
+#org @gText_AscensionTower_GymTeamMemory_And
+and
+
+#org @gText_AscensionTower_GymTeamMemory_TerrainBadge
+Terrain Badge
+
+#org @gText_AscensionTower_GymTeamMemory_PatchBadge
+Patch Badge
+
+#org @gText_AscensionTower_GymTeamMemory_StormcloudBadge
+Stormcloud Badge
+
+#org @gText_AscensionTower_GymTeamMemory_RoundaboutBadge
+Roundabout Badge
+
+#org @gText_AscensionTower_GymTeamMemory_TacticianBadge
+Tactician Badge
+
+#org @gText_AscensionTower_GymTeamMemory_TalentBadge
+Talent Badge
+
+#org @gText_AscensionTower_GymTeamMemory_SupportBadge
+Support Badge
+
+#org @gText_AscensionTower_GymTeamMemory_DoubleBadge
+Double Badge
+
 #org @gText_AscensionTower_EliteFourChallengeRegistration_RivalGreetsPlayer
 [BLACK][RIVAL]: [BLUE]Oh, hey [PLAYER]!\nYou're just in time.\pLet's register ourselves for the Elite\nFour Challenge!\pOnce we battle and beat them,\nwe'll have our chance to battle\lChampion Selene[.]\pI can't wait! We've dreamed of this\nday for ages!
 

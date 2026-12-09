@@ -2,6 +2,8 @@
 #include "../include/malloc.h"
 #include "../include/script.h"
 
+extern void RecordGymTeam(u32 badge); //gym_team_memory.c
+
 /*
 badge_icon.c
 	shows the badge just won in the centre of the screen while "PLAYER received the X Badge!" is up.
@@ -233,6 +235,9 @@ void ShowBadgeIcon(void)
 	u8 spriteId, taskId;
 	u8* original;
 	struct Task* task;
+
+	//Every gym's badge script comes through here, so it doubles as the "badge just won" hook
+	RecordGymTeam(badge);
 
 	if (badge >= NUM_BADGES || FindTaskIdByFunc(Task_BadgeIcon) != 0xFF)
 		return;

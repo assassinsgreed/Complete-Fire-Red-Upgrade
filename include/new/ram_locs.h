@@ -174,6 +174,7 @@ extern u8 gDexNavSearchLevels[999]; //0x203C75C -999 slots
 //extern struct CompressedPokemon gBox20[30] //0x203CB44
 //extern struct CompressedPokemon gBox21[30] //0x203D210
 //extern struct CompressedPokemon gBox22[30] //0x203D8DC
+#define gGymTeams ((u16 (*)[PARTY_SIZE]) 0x203DFA8) //[8 badges][PARTY_SIZE] species, 0x60 bytes; saved in the tail of sector 31 (free up to 0x203E018)
 
 #define gPokeBackupPtr (*((const void**) 0x203E034)) //Not used during battle
 //#define sDexNavStatePtr/sFrontierRecordsPtr/gNewBS //0x203E038
