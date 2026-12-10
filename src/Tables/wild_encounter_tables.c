@@ -992,6 +992,22 @@ const struct WildPokemon gSeppireCoveOverworld_FishingMons[] =
 	{45, 55, SPECIES_CLOYSTER},
 };
 
+const struct WildPokemon gSeppireCove1f_LandMons[] =
+{
+	{51, 56, SPECIES_SLOWPOKE},
+	{51, 56, SPECIES_GOLBAT},
+	{52, 57, SPECIES_SLOWBRO},
+	{52, 57, SPECIES_BOLDORE},
+	{52, 57, SPECIES_BOLDORE},
+	{51, 56, SPECIES_MISDREAVUS},
+	{51, 56, SPECIES_MISDREAVUS},
+	{51, 56, SPECIES_SLOWPOKE},
+	{52, 58, SPECIES_MISMAGIUS},
+	{52, 58, SPECIES_MISMAGIUS},
+	{52, 58, SPECIES_SLOWKING},
+	{52, 58, SPECIES_SLOWKING},
+};
+
 const struct WildPokemon gSeppireCoveB2f_LandMons[] =
 {
 	{51, 56, SPECIES_SLOWPOKE},
@@ -3413,6 +3429,7 @@ const struct WildPokemonInfo gPeradonForestSouth_FishingMonsInfo = {20, gPeradon
 const struct WildPokemonInfo gOrichelleGarden_LandMonsInfo = {52, gOrichelleGarden_LandMons};
 const struct WildPokemonInfo gSeppireCoveOverworld_WaterMonsInfo = {2, gSeppireCoveOverworld_WaterMons};
 const struct WildPokemonInfo gSeppireCoveOverworld_FishingMonsInfo = {20, gSeppireCoveOverworld_FishingMons};
+const struct WildPokemonInfo gSeppireCove1f_LandMonsInfo = {5, gSeppireCove1f_LandMons};
 const struct WildPokemonInfo gSeppireCoveB2f_LandMonsInfo = {5, gSeppireCoveB2f_LandMons};
 const struct WildPokemonInfo gSeppireCoveB2f_WaterMonsInfo = {13, gSeppireCoveB2f_WaterMons};
 const struct WildPokemonInfo gSeppireCoveB2f_RockMonsInfo = {50, gSeppireCoveB2f_RockMons};
@@ -3680,6 +3697,14 @@ const struct WildPokemonHeader gWildMonHeaders[] =
 		.waterMonsInfo = &gSeppireCoveOverworld_WaterMonsInfo,
 		.rockSmashMonsInfo = NULL,
 		.fishingMonsInfo = &gSeppireCoveOverworld_FishingMonsInfo,
+	},
+	{
+		.mapGroup = MAP_GROUP(SEPPIRE_COVE_1F),
+		.mapNum = MAP_NUM(SEPPIRE_COVE_1F),
+		.landMonsInfo = &gSeppireCove1f_LandMonsInfo,
+		.waterMonsInfo = NULL,
+		.rockSmashMonsInfo = NULL,
+		.fishingMonsInfo = NULL,
 	},
 	{
 		.mapGroup = MAP_GROUP(SEPPIRE_COVE_B2F),
