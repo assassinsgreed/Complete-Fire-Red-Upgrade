@@ -113,6 +113,7 @@ static bool8 IsPlayerFacingSea(void);
 static bool8 UseRegisteredKeyItemOnField(void);
 
 extern const u8 LaplazGym_RotationSteps[];
+extern const u8 EventScript_LaplazGym_RotateTiles[];
 extern const u8 CarnelidgeVolcano_Tremors[];
 extern const u8 EmptyWorld_CarnelidgeVolcano_Tremors[];
 
@@ -3623,8 +3624,49 @@ static bool8 TryStartCoordEventAfterBump(void)
 	return TRUE;
 }
 
+//Temp var so a map load restarts the countdown. The gym's other scripts use 0x4000
+#define VAR_LAPLAZ_GYM_ROTATION_TIMER VAR_TEMP_8
+
+#define LAPLAZ_GYM_ROTATION_FRAMES (3 * 60)
+#define LAPLAZ_GYM_WARNING_FRAMES  60 //A warning tick this many frames apart before each turn
+#define LAPLAZ_GYM_WARNING_TICKS   2
+
+//Only ticks while the player has control, so menus, messages and battles pause it. It also holds while the
+//player is on or stepping onto an arrow: some paths chain several arrows, and a turn mid-slide would be unfair
+static void UpdateLaplazGymRotationTimer(void)
+{
+	s16 x, y;
+	u32 timer, framesLeft;
+
+	if (!MAP_IS(LAPLAZ_TOWN_GYM)
+	|| VarGet(VAR_WALKING_SCRIPT_CONTROL) != TRUE
+	|| gPaletteFade->active)
+		return;
+
+	PlayerGetDestCoords(&x, &y);
+	if (MetatileBehavior_IsForcedMovementTile(MapGridGetMetatileBehaviorAt(x, y)))
+		return;
+
+	timer = VarGet(VAR_LAPLAZ_GYM_ROTATION_TIMER) + 1;
+	if (timer >= LAPLAZ_GYM_ROTATION_FRAMES)
+	{
+		VarSet(VAR_LAPLAZ_GYM_ROTATION_TIMER, 0);
+		ScriptContext2_RunNewScript(EventScript_LaplazGym_RotateTiles); //Runs to completion, so it doesn't take control
+		return;
+	}
+
+	framesLeft = LAPLAZ_GYM_ROTATION_FRAMES - timer;
+	if (framesLeft % LAPLAZ_GYM_WARNING_FRAMES == 0
+	&& framesLeft / LAPLAZ_GYM_WARNING_FRAMES <= LAPLAZ_GYM_WARNING_TICKS)
+		PlaySE(SE_POKENAV_ONE_BEEP);
+
+	VarSet(VAR_LAPLAZ_GYM_ROTATION_TIMER, timer);
+}
+
 bool8 ProcessNewFieldPlayerInput(struct FieldInput* input)
 {
+	UpdateLaplazGymRotationTimer();
+
 	if (IsDexNavHudActive())
 		return FALSE; //Can't force close this
 

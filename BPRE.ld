@@ -2224,6 +2224,7 @@ ScriptFreezeObjectEvents = 0x80695B4 | 1;
 DestroyMonIconInternal = 0x80973D8 | 1;
 CreateMonIconSprite = 0x8097300 | 1;
 ScriptContext2_RunScript = 0x8069AA8 | 1;
+ScriptContext2_RunNewScript = 0x8069B48 | 1;
 OverworldBasic = 0x8056578 | 1;
 sub_8056CD8 = 0x8056CD8 | 1;
 ReloadObjectsAndRunReturnToFieldMapScript = 0x8057100 | 1;

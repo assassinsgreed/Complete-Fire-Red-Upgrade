@@ -806,13 +806,12 @@ NotEnoughPokeChips:
 
 .global MapScript_LaplazGym_RotatingFloorTiles
 MapScript_LaplazGym_RotatingFloorTiles:
-    mapscript MAP_SCRIPT_ON_TRANSITION MapEntryScript_LaplazGym_SetWalkingScript
+    mapscript MAP_SCRIPT_ON_TRANSITION MapEntryScript_LaplazGym
     mapscript MAP_SCRIPT_ON_WARP_INTO_MAP_TABLE LevelScripts_LaplazGym
     .byte MAP_SCRIPT_TERMIN
 
-MapEntryScript_LaplazGym_SetWalkingScript:
-    setvar 0x500B 0x1 @ Use walking script 1, which is defined below
-    setvar 0x400E 0x1 @ Used to control whether the gym puzzle is active or not
+MapEntryScript_LaplazGym:
+    setvar 0x400E 0x1 @ Runs the tile rotation timer (UpdateLaplazGymRotationTimer in overworld.c)
     call SetCaseyGender
     checkflag 0x3F @ Casey is not revealed as leader
     if SET _goto End
@@ -884,21 +883,15 @@ SetQuickAccessTiles:
     special 0x8E @ Refresh map changes
     return
 
-@ Assigned as a walking script, to trigger on each step
+@ Walking script 1, from when the tiles rotated on steps. Saves made in the gym before then still have it set
 .global LaplazGym_RotationSteps
 LaplazGym_RotationSteps:
-    call DisableWalkingScriptIfOnInvalidMap @ Stop the puzzle if the player isn't in the gym
-    @ Tiles do not rotate if the player's step results in them stopping on a movement tile
-    release
-    compare 0x4000 0x4
-    if equal _goto RotateTiles
-    if notequal _goto TimerTickUpSound
-
-TimerTickUpSound:
-    addvar 0x4000 0x1
+    setvar 0x500B 0x0
     end
 
-RotateTiles:
+@ Run by UpdateLaplazGymRotationTimer in overworld.c, so it must not wait or lock
+.global EventScript_LaplazGym_RotateTiles
+EventScript_LaplazGym_RotateTiles:
     playse 0x2A @ Turn switch flip
     @ The following 3 calls are called for every rotatable tile
     setvar 0x8004 0x8 @ X var of tile
@@ -940,12 +933,11 @@ RotateTiles:
     setvar 0x8004 0xA
     setvar 0x8005 0xF
     call HandleRotationRightUpDown @ Right in area 4
-    setvar 0x4000 0x0
     special 0x8E @ Refresh map changes
     end
 
 HandleRotationCW:
-    @ Tiles rotate clockwise every 5 steps
+    @ Tiles rotate clockwise
     special2 LASTRESULT 0x7E @ Get the number of the tile at 0x8004 0x8005
     compare LASTRESULT TileSpriteUp
     if equal _call RotateRight
@@ -958,7 +950,7 @@ HandleRotationCW:
     return
 
 HandleRotationCCW:
-    @ Tiles rotate counterclockwise every 5 steps
+    @ Tiles rotate counterclockwise
     special2 LASTRESULT 0x7E @ Get the number of the tile at 0x8004 0x8005
     compare LASTRESULT TileSpriteUp
     if equal _call RotateLeft
@@ -971,7 +963,7 @@ HandleRotationCCW:
     return
 
 HandleRotationHorizontal:
-    @ Tiles rotate left-right every 5 steps
+    @ Tiles rotate left-right
     special2 LASTRESULT 0x7E @ Get the number of the tile at 0x8004 0x8005
     compare LASTRESULT TileSpriteLeft
     if equal _call RotateRight
@@ -980,7 +972,7 @@ HandleRotationHorizontal:
     return
 
 HandleRotationVertical:
-    @ Tiles rotate up-down every 5 steps
+    @ Tiles rotate up-down
     special2 LASTRESULT 0x7E @ Get the number of the tile at 0x8004 0x8005
     compare LASTRESULT TileSpriteUp
     if equal _call RotateDown
@@ -989,7 +981,7 @@ HandleRotationVertical:
     return
 
 HandleRotationLeftUpRight:
-    @ Tiles rotate left-up-right-left every 5 steps
+    @ Tiles rotate left-up-right-left
     special2 LASTRESULT 0x7E @ Get the number of the tile at 0x8004 0x8005
     compare LASTRESULT TileSpriteLeft
     if equal _call RotateUp
@@ -1000,7 +992,7 @@ HandleRotationLeftUpRight:
     return
 
 HandleRotationLeftUpDown:
-    @ Tiles rotate left-up-down every 5 steps
+    @ Tiles rotate left-up-down
     special2 LASTRESULT 0x7E @ Get the number of the tile at 0x8004 0x8005
     compare LASTRESULT TileSpriteLeft
     if equal _call RotateUp
@@ -1011,7 +1003,7 @@ HandleRotationLeftUpDown:
     return
 
 HandleRotationRightUpDown:
-    @ Tiles rotate right-up-down every 5 steps
+    @ Tiles rotate right-up-down
     special2 LASTRESULT 0x7E @ Get the number of the tile at 0x8004 0x8005
     compare LASTRESULT TileSpriteRight
     if equal _call RotateUp

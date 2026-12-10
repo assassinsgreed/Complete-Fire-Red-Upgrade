@@ -53,6 +53,7 @@ void __attribute__((long_call)) ScriptContext1_Init(void);
 bool8 __attribute__((long_call)) ScriptContext1_IsScriptSetUp(void);
 void __attribute__((long_call)) ScriptContext1_Stop(void);
 void __attribute__((long_call)) SetupNativeScript(struct ScriptContext *ctx, bool8 (*ptr)(void));
+void __attribute__((long_call)) ScriptContext2_RunNewScript(const u8* ptr);
 
 /*
 void InitScriptContext(struct ScriptContext *ctx, void *cmdTable, void *cmdTableEnd);
