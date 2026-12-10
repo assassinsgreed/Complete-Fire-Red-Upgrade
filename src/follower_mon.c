@@ -239,12 +239,14 @@ static bool8 IsMonFollowerBlockedHere(void)
 		&& !FlagGet(FLAG_HIDE_UTEYA_GYM_COPYCAT);
 }
 
+static bool8 IsMonFollowerAllowed(void)
+{
+	return !FlagGet(FLAG_OPTIONS_FOLLOWER_POKEMON_OFF) && !IsNPCFollowerActive() && !IsMonFollowerBlockedHere();
+}
+
 static bool8 ShouldHaveMonFollower(void)
 {
-	if (FlagGet(FLAG_OPTIONS_FOLLOWER_POKEMON_OFF) || IsNPCFollowerActive() || IsMonFollowerBlockedHere())
-		return FALSE;
-
-	return GetFollowerMonSpeciesInfo(GetFollowerMon()) != NULL;
+	return IsMonFollowerAllowed() && GetFollowerMonSpeciesInfo(GetFollowerMon()) != NULL;
 }
 
 const struct EventObjectGraphicsInfo* GetFollowerMonGraphicsInfo(void)
@@ -398,13 +400,20 @@ void MonFollower_Update(void)
 {
 	if (IsMonFollowerActive())
 	{
-		struct Pokemon* mon;
-		const struct FollowerMonSpeciesInfo* info;
+		//Runs on every step, so the lead Pokemon is looked up once (each species read decrypts it)
+		struct Pokemon* mon = NULL;
+		const struct FollowerMonSpeciesInfo* info = NULL;
 
 		if (!ScriptContext2_IsEnabled())
 			sFollowDuringScript = FALSE;
 
-		if (!ShouldHaveMonFollower())
+		if (IsMonFollowerAllowed())
+		{
+			mon = GetFollowerMon();
+			info = GetFollowerMonSpeciesInfo(mon);
+		}
+
+		if (info == NULL)
 		{
 			struct EventObject* follower = &gEventObjects[gFollowerState.objId];
 
@@ -414,9 +423,7 @@ void MonFollower_Update(void)
 			return;
 		}
 
-		mon = GetFollowerMon();
-		info = GetFollowerMonSpeciesInfo(mon);
-		if (GetMonData(mon, MON_DATA_SPECIES, NULL) != sShownSpecies || GetFollowerMonKey(mon, info) != sShownKey)
+		if (info - gFollowerMonSpeciesInfo != sShownSpecies || GetFollowerMonKey(mon, info) != sShownKey) //info is indexed by species
 			RefreshMonFollowerGraphics();
 	}
 	else if (!gFollowerState.inProgress && ShouldHaveMonFollower())

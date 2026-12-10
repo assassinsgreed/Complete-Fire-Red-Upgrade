@@ -13,5 +13,14 @@ NewUpdateMovementNormal 0x08064788 2 1
 ##Following Pokemon draws on the player's layer while it's on stairs between floors
 NewEventObjectUpdateSubpriority 0x08068340 2 0
 
+##Cheaper per-frame grass sprite subpriority (same result), for the frame budget under fog with a follower
+NewUpdateGrassFieldEffectSubpriority 0x080DCD48 3 0
+
+##Same sprite draw order as vanilla, computing each sprite's sort key once instead of per comparison
+NewSortSprites 0x08006CF8 0 0
+
+##Same first-fit tile allocation as vanilla, skipping whole bitmap bytes
+NewAllocSpriteTiles 0x08007434 1 1
+
 ##Summary screen EV/IV Viewer Details button, when flag is enabled
 SummaryDrawBottomBarPrompt 0x08136DF0 1 0

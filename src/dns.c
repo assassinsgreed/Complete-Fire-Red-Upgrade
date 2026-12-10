@@ -23,6 +23,21 @@ dns.c
 typedef bool8 IgnoredPalT[16];
 #define gIgnoredDNSPalIndices ((IgnoredPalT*) 0x203B830)
 
+// Lives in rows 13-15 of gIgnoredDNSPalIndices, which nothing reads: lit windows only use rows up to 12
+// and sprite palettes use rows 16-31. Each Memset of the array clears it, costing one fresh blend.
+// A hit also needs the previous V-Blank to have refreshed it: palette RAM can change while
+// TransferPlttBuffer isn't running, e.g. the map loader clears it with the field V-Blank callback off.
+struct SpriteBlendCache
+{
+	u32 hash;
+	u32 valid;
+	u32 lastVBlank;
+};
+#define sSpriteBlendCache ((struct SpriteBlendCache*) gIgnoredDNSPalIndices[13])
+#define SPRITE_BLEND_CACHE_VALID 0x444E5321
+#define gPlttBufferFadedObj (&gPlttBufferFaded[BG_PLTT_SIZE / 2])
+#define OBJ_PLTT_DEST ((void*) (PLTT + BG_PLTT_SIZE))
+
 // Clamp hours and minutes so they don't exceed logical bounds (24 hours and 60 min)
 static inline u32 DNSHourIndex(u32 hour)
 {
@@ -36,8 +51,9 @@ static inline u32 DNSMinuteIndex(u32 minute)
 
 //This file's functions:
 #ifdef TIME_ENABLED
-static void FadeDayNightPalettes(void);
+static bool8 FadeDayNightPalettes(void);
 static void BlendFadedPalettes(u32 selectedPalettes, u8 coeff, u32 color);
+static void BlendFadedPalettesSlow(u32 selectedPalettes, u8 coeff, u32 color);
 static void BlendFadedPalette(u16 palOffset, u16 numEntries, u8 coeff, u32 blendColor);
 static u16 FadeColourForDNS(struct PlttData* blend, u8 coeff, s8 r, s8 g, s8 b);
 static void FadeOverworldBackground(u32 selectedPalettes, u8 coeff, u32 color, bool8 palFadeActive);
@@ -49,18 +65,26 @@ void TransferPlttBuffer(void)
 {
 	if (!gPaletteFade->bufferTransferDisabled)
 	{
-		void *src = gPlttBufferFaded;
-		void *dest = (void *)PLTT;
-		DmaCopy16(3, src, dest, PLTT_SIZE);
-
 		#ifdef TIME_ENABLED
-		FadeDayNightPalettes();
+		DmaCopy16(3, gPlttBufferFaded, (void*) PLTT, BG_PLTT_SIZE);
+
+		if (!FadeDayNightPalettes()) //It didn't take care of the sprite palettes
+		{
+			DmaCopy16(3, gPlttBufferFadedObj, OBJ_PLTT_DEST, OBJ_PLTT_SIZE);
+			sSpriteBlendCache->valid = FALSE;
+		}
+		#else
+		DmaCopy16(3, gPlttBufferFaded, (void*) PLTT, PLTT_SIZE);
 		#endif
 
 		sPlttBufferTransferPending = 0;
 		if (gPaletteFade->mode == HARDWARE_FADE && gPaletteFade->active)
 			UpdateBlendRegisters();
 	}
+	#ifdef TIME_ENABLED
+	else
+		sSpriteBlendCache->valid = FALSE; //Whoever disabled the transfer may write palette RAM directly
+	#endif
 }
 
 // Evening must stay inside Lycanroc Dusk's TIME_RANGE(17, 20) or a tuned evening evolves Midnight instead.
@@ -108,7 +132,8 @@ u8 GetDNSHour(void)
 	return hour;
 }
 
-static void FadeDayNightPalettes(void)
+// Returns whether it left the sprite half of palette RAM up to date (TransferPlttBuffer copies it otherwise).
+static bool8 FadeDayNightPalettes(void)
 {
 	u32 palsToFade;
 	bool8 inOverworld, fadePalettes;
@@ -213,6 +238,7 @@ static void FadeDayNightPalettes(void)
 
 				palsToFade = (palsToFade & ~OW_DNS_BG_PAL_FADE) >> 16;
 				BlendFadedPalettes(palsToFade, coeff, colour);
+				return TRUE;
 			}
 			break;
 		case MAP_TYPE_INDOOR: //No fading in these areas
@@ -222,12 +248,126 @@ static void FadeDayNightPalettes(void)
 			gLastRecordedFadeCoeff = 0;
 			break;
 	}
+
+	return FALSE;
 }
 
 /*u8*/  #define gPlttBufferUnfaded ((u16*) 0x20371F8)
 /*u8*/  #define gPlttBufferUnfaded2 ((u16*) 0x20373F8)
 
+#define DNS_TABLE_MAX_COEFF 16
+#define sPalRefWords ((const u32*) 0x203B7D4) //dynamic_ow_pals.c's sPalRefs: 16 four-byte entries, Type in the low byte
+
+#define FNV_PRIME 16777619
+
+// A multiply only carries changes upward, so each step also folds the high half back down; otherwise
+// changes confined to the odd colours (each word's upper halfword) would only reach the top 16 bits.
+#define HASH_STEP(hash, word, prime) ({ hash = (hash ^ (word)) * prime; hash ^= hash >> 15; })
+
+static u32 HashWords(u32 hash, const u32* words, u32 count) //count must be a multiple of 4
+{
+	const u32* end = words + count;
+	u32 prime = FNV_PRIME;
+
+	asm("" : "+r" (prime)); //A register multiply is cheaper than GCC's shift-and-add expansion of the constant
+
+	while (words < end)
+	{
+		HASH_STEP(hash, words[0], prime);
+		HASH_STEP(hash, words[1], prime);
+		HASH_STEP(hash, words[2], prime);
+		HASH_STEP(hash, words[3], prime);
+		words += 4;
+	}
+
+	return hash;
+}
+
+// Everything BlendFadedPalettes's output depends on: the sprite palettes, the dynamic palette slot
+// types and the fade itself. gIgnoredDNSPalIndices is left out because only BG rows (up to 12) are
+// ever set; hash rows 16-31 too if anything starts ignoring sprite palette indices.
+__attribute__((optimize("O2")))
+static u32 HashSpriteBlendInputs(u32 selectedPalettes, u8 coeff, u32 color, bool8 dontFadeWhite)
+{
+	u32 i, hash = 2166136261u ^ selectedPalettes;
+
+	HASH_STEP(hash, color, FNV_PRIME);
+	HASH_STEP(hash, coeff | (dontFadeWhite << 8), FNV_PRIME);
+	hash = HashWords(hash, (const u32*) gPlttBufferFadedObj, OBJ_PLTT_SIZE / 4);
+
+	for (i = 0; i < 16; ++i) //Only the slot types: reference counts change whenever a sprite comes or goes
+		HASH_STEP(hash, sPalRefWords[i] & 0xFF, FNV_PRIME);
+
+	return hash;
+}
+
+// Runs inside every V-Blank at night, where it was a large slice of the frame. Each channel is blended
+// independently, so it is looked up in a 32-entry table built once per call instead of three multiplies
+// per colour. With coeff <= 16 a blended channel stays within 0-31 and cannot carry into its
+// neighbour, so the result matches FadeColourForDNS exactly; the eclipse can go higher and keeps the old path.
+__attribute__((optimize("O2")))
 static void BlendFadedPalettes(u32 selectedPalettes, u8 coeff, u32 color)
+{
+	u8 red[32], green[32], blue[32];
+	bool8 dontFadeWhite = gDontFadeWhite && !gMain.inBattle;
+	u32 paletteOffset, i, hash, lastVBlank;
+
+	hash = HashSpriteBlendInputs(selectedPalettes, coeff, color, dontFadeWhite);
+	lastVBlank = sSpriteBlendCache->lastVBlank;
+	sSpriteBlendCache->lastVBlank = gMain.vblankCounter2;
+
+	if (sSpriteBlendCache->valid == SPRITE_BLEND_CACHE_VALID && sSpriteBlendCache->hash == hash
+	&& gMain.vblankCounter2 - lastVBlank <= 1) //0 if something else already called this V-Blank
+		return; //Palette RAM still holds this exact blend from the last V-Blank
+
+	DmaCopy16(3, gPlttBufferFadedObj, OBJ_PLTT_DEST, OBJ_PLTT_SIZE);
+	sSpriteBlendCache->hash = hash;
+	sSpriteBlendCache->valid = SPRITE_BLEND_CACHE_VALID;
+
+	if (coeff > DNS_TABLE_MAX_COEFF)
+	{
+		BlendFadedPalettesSlow(selectedPalettes, coeff, color);
+		return;
+	}
+
+	for (i = 0; i < 32; ++i)
+	{
+		red[i] = i + (((s32) (color & 0x1F) - (s32) i) * coeff >> 4);
+		green[i] = i + (((s32) ((color >> 5) & 0x1F) - (s32) i) * coeff >> 4);
+		blue[i] = i + (((s32) ((color >> 10) & 0x1F) - (s32) i) * coeff >> 4);
+	}
+
+	for (paletteOffset = 256; selectedPalettes; paletteOffset += 16, selectedPalettes >>= 1) //Sprites
+	{
+		const u16* src;
+		const bool8* ignored;
+		vu16* dest;
+		u8 type;
+
+		if (!(selectedPalettes & 1))
+			continue;
+
+		type = GetPalTypeByPaletteOffset(paletteOffset);
+		if (type == PalTypeUnused || type == PalTypeOther) //Fade everything except Poke pics
+			continue;
+
+		src = &gPlttBufferFaded[paletteOffset];
+		ignored = gIgnoredDNSPalIndices[paletteOffset / 16];
+		dest = &((vu16*) PLTT)[paletteOffset];
+
+		for (i = 0; i < 16; ++i)
+		{
+			u32 colour = src[i];
+
+			if (colour == RGB_BLACK || ignored[i] || (dontFadeWhite && colour == RGB_WHITE))
+				continue;
+
+			dest[i] = red[colour & 0x1F] | (green[(colour >> 5) & 0x1F] << 5) | (blue[(colour >> 10) & 0x1F] << 10);
+		}
+	}
+}
+
+static void BlendFadedPalettesSlow(u32 selectedPalettes, u8 coeff, u32 color)
 {
 	u16 paletteOffset;
 

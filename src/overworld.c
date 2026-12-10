@@ -92,9 +92,9 @@ extern void sp09A_StopSounds(void);
 extern bool8 sp009_PokemonRibbonChecker(void);
 
 //This file's functions:
-static bool8 CheckTrainerSpotting(u8 eventObjId);
+static bool8 CheckTrainerSpotting(u8 eventObjId, const u8* scriptPtr);
 static bool8 GetTrainerFlagFromScriptPointer(const u8* data);
-static bool8 CheckNPCSpotting(u8 eventObjId);
+static u8 CheckNPCSpotting(u8 eventObjId, const struct EventObjectTemplate* template);
 static void Task_OverworldMultiTrainers(u8 id);
 static void ConfigureTwoTrainersBattle(u8 trainerEventObjId, const u8* trainerScript);
 static void SetUpTwoTrainersBattle(void);
@@ -661,7 +661,14 @@ u8 CheckForTrainersWantingBattle(void)
 		||  gEventObjects[eventObjId].trainerType == 0)
 			continue;
 
-		if (CheckTrainerSpotting(eventObjId))
+		//Runs every frame, and each lookup scans the map's whole template list, so it's looked up once.
+		//This skips FollowMe_ScriptHook (on GetEventObjectScriptByLocalIdAndMap), which matched any object
+		//sharing the NPC follower's localId, so a trainer with that id used to run the partner's script
+		const struct EventObjectTemplate* template = GetEventObjectTemplateByLocalIdAndMap(gEventObjects[eventObjId].localId,
+																							gEventObjects[eventObjId].mapNum,
+																							gEventObjects[eventObjId].mapGroup);
+
+		if (CheckTrainerSpotting(eventObjId, template->script))
 		{
 			if (viableMons == 0xFF) //No data loaded yet
 				viableMons = ViableMonCount(gPlayerParty); //Load data now to not waste unnecessary time
@@ -676,11 +683,9 @@ u8 CheckForTrainersWantingBattle(void)
 			if (ExtensionState.spotted.count > 1)
 				break;
 		}
-		else if (CheckNPCSpotting(eventObjId))
+		else if (CheckNPCSpotting(eventObjId, template))
 		{
-			u16 flag = GetEventObjectTemplateByLocalIdAndMap(gEventObjects[eventObjId].localId,
-															 gEventObjects[eventObjId].mapNum,
-															 gEventObjects[eventObjId].mapGroup)->flagId2;
+			u16 flag = template->flagId2;
 			if (flag != 0)
 				FlagSet(flag); //Set this flag so the spotting only happens once
 
@@ -688,7 +693,7 @@ u8 CheckForTrainersWantingBattle(void)
 			FaceDirection(&gEventObjects[eventObjId], &gSprites[gEventObjects[eventObjId].spriteId], direction);
 			gSelectedEventObject = eventObjId;
 			TrainerApproachPlayer(&gEventObjects[eventObjId], GetTrainerApproachDistance(&gEventObjects[eventObjId]) - 1);
-			ScriptContext1_SetupScript(GetEventObjectScriptPointerByEventObjectId(eventObjId));
+			ScriptContext1_SetupScript(template->script);
 			ScriptCall(&gScriptEnv1, EventScript_SetUpNPCSpotting);
 			return TRUE;
 		}
@@ -722,9 +727,8 @@ u8 CheckForTrainersWantingBattle(void)
 	return FALSE;
 }
 
-static bool8 CheckTrainerSpotting(u8 eventObjId) //Or just CheckTrainer
+static bool8 CheckTrainerSpotting(u8 eventObjId, const u8* scriptPtr) //Or just CheckTrainer
 {
-	const u8* scriptPtr = GetEventObjectScriptPointerByEventObjectId(eventObjId); //Get NPC Script Pointer from its Object Id
 	u8 battleType = scriptPtr[1];
 
 	if (battleType == TRAINER_BATTLE_TWO_OPPONENTS
@@ -771,13 +775,11 @@ static bool8 GetTrainerFlagFromScriptPointer(const u8* data)
 	return FlagGet(FLAG_TRAINER_FLAG_START + flag);
 }
 
-static u8 CheckNPCSpotting(u8 eventObjId)
+static u8 CheckNPCSpotting(u8 eventObjId, const struct EventObjectTemplate* template)
 {
 	#ifdef NON_TRAINER_SPOTTING
-	const u8* scriptPtr = GetEventObjectScriptPointerByEventObjectId(eventObjId); //Get NPC Script Pointer from its Object Id
-	u16 flag = GetEventObjectTemplateByLocalIdAndMap(gEventObjects[eventObjId].localId,
-													 gEventObjects[eventObjId].mapNum,
-													 gEventObjects[eventObjId].mapGroup)->flagId2; //Special flag just for this
+	const u8* scriptPtr = template->script;
+	u16 flag = template->flagId2; //Special flag just for this
 
 	if (scriptPtr != NULL && scriptPtr[0] != SCRCMD_TRAINERBATTLE //NPC has a regular script
 	&& (flag == 0 || !FlagGet(flag)))
@@ -786,6 +788,7 @@ static u8 CheckNPCSpotting(u8 eventObjId)
 	}
 	#else
 		++eventObjId;
+		(void) template;
 	#endif
 
 	return 0;

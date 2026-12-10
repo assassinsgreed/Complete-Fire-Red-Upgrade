@@ -1428,3 +1428,43 @@ const struct FieldEffectScript2 FieldEffectScript_RockClimbDust =
 	FLDEFF_LOAD_FADED_PAL_CALLASM, &sBigDustSpritePalette, (void*) FldEff_RockClimbDust,
 	FLDEFF_END,
 };
+
+//Replaces the vanilla UpdateGrassFieldEffectSubpriority (0x80DCD48), which every tall and long grass sprite runs each
+//frame against all 16 objects. Same tests and 16-bit arithmetic, but the grass sprite's own bounds are worked out once
+//rather than per object, and the x test comes first so most objects are ruled out after one compare. A following
+//Pokemon doubles the grass sprites, and on Route 8 under fog the frame had no time to spare for them.
+__attribute__((optimize("O2")))
+void NewUpdateGrassFieldEffectSubpriority(struct Sprite* sprite, u8 elevation, u8 subpriority)
+{
+	u32 i;
+	s16 left, right, top;
+
+	SetObjectSubpriorityByZCoord(elevation, sprite, subpriority);
+
+	left = sprite->pos1.x + sprite->centerToCornerVecX;
+	right = sprite->pos1.x - sprite->centerToCornerVecX;
+	top = sprite->pos1.y - sprite->centerToCornerVecY;
+
+	for (i = 0; i < EVENT_OBJECTS_COUNT; ++i)
+	{
+		const struct Sprite* linked;
+		s16 x, y, linkedTop, grassTop;
+
+		if (!gEventObjects[i].active)
+			continue;
+
+		linked = &gSprites[gEventObjects[i].spriteId];
+		x = linked->pos1.x;
+		if (left >= x || right <= x)
+			continue;
+
+		y = linked->pos1.y;
+		linkedTop = y + linked->centerToCornerVecY;
+		grassTop = top + linked->centerToCornerVecY;
+		if ((linkedTop < grassTop || linkedTop < top) && y > grassTop && sprite->subpriority <= linked->subpriority)
+		{
+			sprite->subpriority = linked->subpriority + 2;
+			break;
+		}
+	}
+}

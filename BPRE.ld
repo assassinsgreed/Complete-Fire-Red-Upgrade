@@ -269,6 +269,7 @@ gPaletteDecompressionBuffer = 0x2037ACC;
 sPalettesBackup = 0x203AE90;
 
 /* Map/Overworld RAM */
+gBackupMapLayout = 0x3005040;
 gMapHeader = 0x2036DFC;
 gWeatherPtr = 0x2037F34;
 sWildEncounterData = 0x20386D0;
