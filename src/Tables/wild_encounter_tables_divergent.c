@@ -2388,7 +2388,7 @@ static const struct WildPokemon gDivergentNoMons[LAND_WILD_COUNT] = {0};
 const struct WildPokemonInfo gDivergentEmpty = {0, gDivergentNoMons};
 
 const struct WildPokemonInfo gDivergentVarisiForest_LandMonsDefaultInfo = {14, gDivergentVarisiForest_LandMonsDefault};
-const struct WildPokemonInfo gDivergentRubarrDesert_LandMonsDefaultInfo = {1, gDivergentRubarrDesert_LandMonsDefault};
+const struct WildPokemonInfo gDivergentRubarrDesert_LandMonsDefaultInfo = {21, gDivergentRubarrDesert_LandMonsDefault};
 const struct WildPokemonInfo gDivergentRubarrDesert_WaterMonsDefaultInfo = {50, gDivergentRubarrDesert_WaterMonsDefault};
 const struct WildPokemonInfo gDivergentRubarrDesert_FishingMonsDefaultInfo = {20, gDivergentRubarrDesert_FishingMonsDefault};
 const struct WildPokemonInfo gDivergentRubarrDesertB2f_LandMonsDefaultInfo = {5, gDivergentRubarrDesertB2f_LandMonsDefault};

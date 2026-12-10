@@ -308,7 +308,7 @@ const struct WildPokemon gProfessorsConservatory_Water_LandMonsEveningNight[] =
 };
 
 const struct WildPokemonInfo gVarisiForest_LandMonsNightInfo = {14, gVarisiForest_LandMonsNight};
-const struct WildPokemonInfo gRubarrDesert_LandMonsNightInfo = {1, gRubarrDesert_LandMonsNight};
+const struct WildPokemonInfo gRubarrDesert_LandMonsNightInfo = {21, gRubarrDesert_LandMonsNight};
 const struct WildPokemonInfo gHeleoRanch_LandMonsNightInfo = {21, gHeleoRanch_LandMonsNight};
 const struct WildPokemonInfo gForgottenManseExterior_LandMonsNightInfo = {21, gForgottenManseExterior_LandMonsNight};
 const struct WildPokemonInfo gDaimynCity_LandMonsNightInfo = {21, gDaimynCity_LandMonsNight};
@@ -3390,7 +3390,7 @@ const struct WildPokemon gRoute15South_FishingMons[] =
 };
 
 const struct WildPokemonInfo gVarisiForest_LandMonsInfo = {14, gVarisiForest_LandMons};
-const struct WildPokemonInfo gRubarrDesert_LandMonsInfo = {1, gRubarrDesert_LandMons};
+const struct WildPokemonInfo gRubarrDesert_LandMonsInfo = {21, gRubarrDesert_LandMons};
 const struct WildPokemonInfo gRubarrDesert_WaterMonsInfo = {50, gRubarrDesert_WaterMons};
 const struct WildPokemonInfo gRubarrDesert_FishingMonsInfo = {20, gRubarrDesert_FishingMons};
 const struct WildPokemonInfo gRubarrDesertB1f_LandMonsInfo = {5, gRubarrDesertB1f_LandMons};
