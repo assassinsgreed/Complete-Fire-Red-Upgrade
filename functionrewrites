@@ -24,3 +24,7 @@ NewAllocSpriteTiles 0x08007434 1 1
 
 ##Summary screen EV/IV Viewer Details button, when flag is enabled
 SummaryDrawBottomBarPrompt 0x08136DF0 1 0
+
+##Teleport, Dig and Escape Rope recall the Following Pokemon before warping out
+NewOverworld_ResetStateAfterTeleport 0x08054D08 0 0
+NewOverworld_ResetStateAfterDigEscRope 0x08054D70 0 0

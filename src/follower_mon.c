@@ -3,6 +3,7 @@
 #include "../include/event_object_movement.h"
 #include "../include/field_player_avatar.h"
 #include "../include/fieldmap.h"
+#include "../include/overworld.h"
 #include "../include/random.h"
 #include "../include/script.h"
 #include "../include/sound.h"
@@ -586,6 +587,28 @@ bool8 FldEff_UseFlyAndStowFollower(void)
 	ret = FldEff_UseFly();
 	TryMakeFlyOutInstant();
 	return ret;
+}
+
+//Vanilla Overworld_ResetStateAfterTeleport and Overworld_ResetStateAfterDigEscRope have identical bodies; both
+//run on the field before the warp-out, so the Pokemon is recalled while the player is still on screen
+void NewOverworld_ResetStateAfterDigEscRope(void)
+{
+	ResetInitialPlayerAvatarState();
+	FlagClear(FLAG_SYS_ON_CYCLING_ROAD);
+	VarSet(VAR_UNUSED_SEEMS_TO_RESET, 0);
+	FlagClear(SYS_FLAGS + 0x2);
+	FlagClear(FLAG_SYS_SAFARI_MODE);
+	VarSet(VAR_MAP_SCENE_FUCHSIA_CITY_SAFARI_ZONE_ENTRANCE, 0);
+	FlagClear(FLAG_SYS_STRENGTH_ACTIVE);
+	FlagClear(FLAG_SYS_FLASH_ACTIVE);
+	FlagClear(FLAG_0x808);
+	VarSet(VAR_0x404D, 0);
+	MonFollower_Stow();
+}
+
+void NewOverworld_ResetStateAfterTeleport(void)
+{
+	NewOverworld_ResetStateAfterDigEscRope();
 }
 
 //Holds the player's [BUFFER1] while the follower's message borrows it. gStringVar1 is 32 bytes, exactly the
