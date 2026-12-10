@@ -16,6 +16,7 @@ extern const struct SpritePalette* const gObjectEventSpritePalettesSwitcher[255]
 
 //Exported Functions
 u16 GetEventObjectGraphicsId(struct EventObject* eventObj);
+u8 ContextNpcGetTextColor(void);
 u16 GetBackspriteId(void);
 void LoadTrainerBackPal(u16 trainerPicId, u8 paletteNum);
 const u8* GetTrainerSpritePal(u16 trainerPicId);

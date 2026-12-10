@@ -272,6 +272,7 @@ sPalettesBackup = 0x203AE90;
 gBackupMapLayout = 0x3005040;
 gMapHeader = 0x2036DFC;
 gWeatherPtr = 0x2037F34;
+IsWeatherNotFadingIn = 0x807AA70 | 1;
 sWildEncounterData = 0x20386D0;
 gFieldEffectArguments = 0x20386E0;
 gPostMenuFieldCallback = 0x203B0C4;

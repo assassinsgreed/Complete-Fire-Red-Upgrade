@@ -1,9 +1,11 @@
 #include "defines.h"
 #include "defines_battle.h"
+#include "../include/field_weather.h"
 #include "../include/item_menu.h"
 #include "../include/list_menu.h"
 #include "../include/menu.h"
 #include "../include/menu_helpers.h"
+#include "../include/new_menu_helpers.h"
 #include "../include/money.h"
 #include "../include/party_menu.h"
 #include "../include/pokemon_summary_screen.h"
@@ -21,6 +23,7 @@
 #include "../include/constants/tutors.h"
 
 #include "../include/new/catching.h"
+#include "../include/new/character_customization.h"
 #include "../include/new/dynamax.h"
 #include "../include/new/item.h"
 #include "../include/new/new_game_plus.h"
@@ -1252,6 +1255,95 @@ void NewTMReplaceMove(struct Pokemon* mon, u16 move)
 			SetMonData(mon, MON_DATA_PP1 + moveIdx, &oldPP); //Don't restore any PP
 	}
 	#endif
+}
+
+#define GetMartFontId ((u8 (*)(void)) (0x809B56C | 1))
+#define ShowShopMenuAfterExitingBuyOrSellMenu ((TaskFunc) (0x809ADC0 | 1))
+#define gText_AnythingElseICanHelp ((const u8*) 0x841689E)
+#define CB2_BagMenuRun ((MainCallback) (0x8107EE0 | 1))
+#define CB2_TMCaseIdle ((MainCallback) (0x8131864 | 1))
+#define CB2_BerryPouchIdle ((MainCallback) (0x813CE00 | 1))
+#define sTMCaseOpenedFrom (*(u8*) 0x203B110)
+#define sBerryPouchOpenedFrom (*(u8*) 0x203F374)
+#define OPENED_TO_SELL 2 //For both; the bag opens them with it at 0x810A65C and 0x810A670
+
+//These follow "Turned over the X worth $Y.", which is narration
+#define Task_FinalizeSaleToShop ((TaskFunc) (0x810A9D4 | 1))
+#define Task_FinalizeSaleToShop_TMCase ((TaskFunc) (0x8132D34 | 1))
+#define Task_FinalizeSaleToShop_BerryPouch ((TaskFunc) (0x813E7F0 | 1))
+
+#define SHOPKEEPER_COLOUR_CODE_LENGTH 5
+
+//Vanilla prints the shopkeeper's own lines in black. The shop asks ContextNpcGetTextColor when it opens too, but
+//only uses the answer to pick the male or female font. Writes the colour code script messages use (0x80F6D78)
+//and returns its length; nothing for black
+static u32 WriteShopkeeperColourCode(u8* dest)
+{
+	u8 npcColour = ContextNpcGetTextColor();
+
+	if (npcColour != 0 && npcColour != 1) //Blue, red
+		return 0;
+
+	dest[0] = 0xFC; //Text colour, highlight and shadow
+	dest[1] = 0x04;
+	dest[2] = (npcColour == 0) ? TEXT_COLOR_BLUE : TEXT_COLOR_RED;
+	dest[3] = TEXT_COLOR_WHITE;
+	dest[4] = TEXT_COLOR_LIGHT_GREY;
+	return SHOPKEEPER_COLOUR_CODE_LENGTH;
+}
+
+//Replaces Task_ReturnToShopMenu (0x809AD8C), which prints "Is there anything else I can do?" in the field
+void Task_ReturnToShopMenuInNpcColour(u8 taskId)
+{
+	u8* text = gStringVar4;
+
+	if (!IsWeatherNotFadingIn())
+		return;
+
+	text += WriteShopkeeperColourCode(text);
+	StringExpandPlaceholders(text, gText_AnythingElseICanHelp);
+	DisplayItemMessageOnField(taskId, GetMartFontId(), gStringVar4, ShowShopMenuAfterExitingBuyOrSellMenu); //Not expanded again when given gStringVar4
+}
+
+//The buy screen, and the bag, TM Case or Berry Pouch opened to sell. Every message there but the sale itself is the
+//shopkeeper's. The opened-from values outlive the screens, so the screen has to be the one running
+static bool8 IsShopkeeperSpeaking(TaskFunc nextTask)
+{
+	MainCallback screen = gMain.callback2;
+
+	if (nextTask == Task_FinalizeSaleToShop
+	|| nextTask == Task_FinalizeSaleToShop_TMCase
+	|| nextTask == Task_FinalizeSaleToShop_BerryPouch)
+		return FALSE;
+
+	return screen == CB2_BuyMenu
+		|| (screen == CB2_BagMenuRun && gBagMenuState.location == BAG_OPEN_SELL_ITEM)
+		|| (screen == CB2_TMCaseIdle && sTMCaseOpenedFrom == OPENED_TO_SELL)
+		|| (screen == CB2_BerryPouchIdle && sBerryPouchOpenedFrom == OPENED_TO_SELL);
+}
+
+//Called by DisplayMessageAndContinueTask (hook at 0x80BF4A8) in place of its own expansion into gStringVar4, which
+//the buy screen, the bag, the TM Case and the Berry Pouch all print their messages through
+u8* ExpandTaskMessageInShopkeeperColour(const u8* string, TaskFunc nextTask)
+{
+	u8 colourCode[SHOPKEEPER_COLOUR_CODE_LENGTH];
+	u32 codeLength, i;
+
+	codeLength = IsShopkeeperSpeaking(nextTask) ? WriteShopkeeperColourCode(colourCode) : 0;
+
+	if (string != gStringVar4)
+		StringExpandPlaceholders(gStringVar4 + codeLength, string);
+	else if (codeLength != 0)
+	{
+		//Already expanded by the caller, so make room in place
+		for (i = StringLength(gStringVar4) + 1; i-- > 0;)
+			gStringVar4[i + codeLength] = gStringVar4[i];
+	}
+
+	for (i = 0; i < codeLength; ++i)
+		gStringVar4[i] = colourCode[i];
+
+	return gStringVar4;
 }
 
 // Premier Ball Bonus

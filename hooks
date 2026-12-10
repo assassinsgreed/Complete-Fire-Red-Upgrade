@@ -408,6 +408,8 @@ NewNpcInfo 805e964 4
 SetPlayerAvatarEventObjectIdAndObjectId 805F02C 2
 EventObjectSetGraphicsIdFix 805F168 0
 NPCMartFix 809BA6C 1
+Task_ReturnToShopMenuInNpcColour 809AD8C 1
+DisplayMessageAndContinueTask_ShopkeeperColourHook 80BF4A8 0
 ContextNpcGetTextColor 80CBE00 0
 CharacterCustomizationUpdateTrainerFrontPic2 810BD64 1
 PlayerGenderToFrontTrainerPicId 810C374 2

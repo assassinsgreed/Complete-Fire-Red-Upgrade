@@ -1669,3 +1669,15 @@ AnimTask_StatsChangeHook:
 	mov r3, #0x0
 	ldr r0, =0x807869C | 1
 	bx r0
+
+.pool
+@0x80BF4A8 with r0
+@DisplayMessageAndContinueTask's expansion of the message into gStringVar4, which the buy screen and the bag print
+@through. Comes back with r4 = gStringVar4, as the replaced code leaves it.
+DisplayMessageAndContinueTask_ShopkeeperColourHook:
+	ldr r0, [sp, #0x30] @ The message
+	ldr r1, [sp, #0x34] @ The task to continue with once it's printed
+	bl ExpandTaskMessageInShopkeeperColour
+	mov r4, r0
+	ldr r0, =0x80BF4B8 | 1
+	bx r0
