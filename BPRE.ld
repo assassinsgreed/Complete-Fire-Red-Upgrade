@@ -1417,6 +1417,7 @@ SetObjectSubpriorityByZCoord = 0x80682F8 | 1;
 DoGroundEffects_OnBeginStep = 0x806883C | 1;
 DoGroundEffects_OnFinishStep = 0x8068890 | 1;
 FreezeEventObject = 0x80688E4 | 1;
+UnfreezeEventObject = 0x80689F4 | 1;
 UnfreezeEventObjects = 0x8068A5C | 1;
 LockSelectedEventObject = 0x806966C | 1;
 ClearPlayerHeldMovementAndUnfreezeEventObjects = 0x80696C0 | 1;

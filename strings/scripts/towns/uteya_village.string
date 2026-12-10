@@ -280,7 +280,7 @@ Hmm[.] I guess it'd be smart to bring\nfully evolved Pok\emon with me.\pThat way
 I'd really like to win that grand\nprize, the Pok\eChip Charm.\pFinding more Pok\eChips would help me\nteach my Pok\emon stronger moves!
 
 #org @gText_UteyaVillage_Gym_Copycat_IntroducesThemselves
-Hey! I'm [BUFFER1].\nYou're [PLAYER]? Nice to meet you!\pI'm taking the gym challenge too.\pLet's team up to beat this gym's\npuzzles!\pI heard we need to both step on\nswitches at the same time to move\lforward.\pWe'll have to work together.\nI'll just follow your lead, okay?\pLet's go slowly so we don't trip\nover each other.\pYou should hit your switch at the\nsame time as me or after me.\pOh, and one other thing[.]\pIf you run into any gym trainers,\nyou'll be on your own in battle.\pOkay! Let's do this!
+Hey! I'm [BUFFER1].\nYou're [PLAYER]? Nice to meet you!\pI'm taking the gym challenge too.\pLet's team up to beat this gym's\npuzzles!\pI heard we need to both step on\nswitches at the same time to move\lforward.\pWe'll have to work together.\nI'll just follow your lead, okay?\pLet's go slowly so we don't trip\nover each other.\pOh, and one other thing[.]\pIf you run into any gym trainers,\nyou'll be on your own in battle.\pOkay! Let's do this!
 
 #org @gText_UteyaVillage_Gym_Copycat_AskPlayerWhatTheyNeed
 What's wrong?\nAre you okay to keep going?

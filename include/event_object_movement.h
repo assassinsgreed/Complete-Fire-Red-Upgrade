@@ -67,6 +67,7 @@ void __attribute__((long_call)) MoveEventObjectToMapCoords(struct EventObject *e
 void __attribute__((long_call)) EventObjectSetGraphicsId(struct EventObject *eventObject, u16 graphicsId);
 void __attribute__((long_call)) EventObjectTurn(struct EventObject *eventObject, u8 direction);
 void __attribute__((long_call)) EventObjectClearHeldMovement(struct EventObject *eventObject);
+void __attribute__((long_call)) UnfreezeEventObject(struct EventObject *eventObject);
 u8 __attribute__((long_call)) GetJumpMovementAction(u32 idx);
 u8 __attribute__((long_call)) GetJump2MovementAction(u32 idx);
 u8 __attribute__((long_call)) GetJumpSpecialMovementAction(u32 idx);

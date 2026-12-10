@@ -3578,12 +3578,60 @@ void FieldCheckIfPlayerPressedLButton(struct FieldInput* input, u16 newKeys)
 		input->pressedLButton = TRUE;
 }
 
+//The player's in-place actions: 0x21-0x24 wall bump on foot (PlayerNotOnBikeCollide 0x805C1D0, 32 frames),
+//0x25-0x28 bump on a bike, 0x29-0x2C turn in place. The CFRU header's WALK_IN_PLACE names for these are off by one
+//speed tier from FR's
+#define MOVEMENT_ACTION_PLAYER_IN_PLACE_FIRST 0x21
+#define MOVEMENT_ACTION_PLAYER_IN_PLACE_LAST  0x2C
+
+//Set while an in-place action plays. PlayerStep can clear a finished movement before it is identified, and
+//pressing another direction mid-bump cuts the bump short and turns in place instead, after the copycat already
+//took its step. Temp var so a map load drops it; the gym's scripts only use 0x4000-0x4005
+#define VAR_IN_PLACE_ACTION_ACTIVE VAR_TEMP_9
+
+//A wall bump never moves the player off their tile, so the engine doesn't count it as a step and coord events
+//don't fire. In the Uteya gym the copycat still walks when the player bumps, so a player already on one switch
+//can walk the copycat onto the other; the switch tile script has to run again once the player settles.
+static bool8 TryStartCoordEventAfterBump(void)
+{
+	struct EventObject* player = &gEventObjects[gPlayerAvatar->eventObjectId];
+	struct MapPosition position;
+	const u8* script;
+
+	if (!MAP_IS(UTEYA_VILLAGE_GYM))
+		return FALSE;
+
+	if (player->heldMovementActive && !player->heldMovementFinished)
+	{
+		//Cleared by a real step too, which fires the coord event itself
+		VarSet(VAR_IN_PLACE_ACTION_ACTIVE, player->movementActionId >= MOVEMENT_ACTION_PLAYER_IN_PLACE_FIRST
+		                                && player->movementActionId <= MOVEMENT_ACTION_PLAYER_IN_PLACE_LAST);
+		return FALSE;
+	}
+
+	if (!VarGet(VAR_IN_PLACE_ACTION_ACTIVE))
+		return FALSE;
+
+	VarSet(VAR_IN_PLACE_ACTION_ACTIVE, FALSE);
+
+	GetPlayerPosition(&position);
+	script = GetCoordEventScriptAtPosition(&gMapHeader, position.x - 7, position.y - 7, position.height);
+	if (script == NULL)
+		return FALSE;
+
+	ScriptContext1_SetupScript(script);
+	return TRUE;
+}
+
 bool8 ProcessNewFieldPlayerInput(struct FieldInput* input)
 {
 	if (IsDexNavHudActive())
 		return FALSE; //Can't force close this
 
 	if (TryStartKonamiCodeScript())
+		return TRUE;
+
+	if (TryStartCoordEventAfterBump())
 		return TRUE;
 
 	if (input->pressedSelectButton && UseRegisteredKeyItemOnField())
@@ -3859,6 +3907,25 @@ void SwitchMonNature()
 	SetMonData(mon, MON_DATA_PERSONALITY, &personality);
 	CalculateMonStats(mon);
 	gSpecialVar_LastResult = TRUE; // Performed the nature change
+}
+
+// lock freezes an NPC even partway through a step (FreezeEventObject only skips held movements), and a frozen step
+// never ends, so an applymovement on that NPC is refused until a release throws it away. Unfreezes the NPC in Var8004
+// if it is mid-step so the step can finish; LASTRESULT = TRUE until it has
+void FinishEventObjectStep(void)
+{
+	gSpecialVar_LastResult = FALSE;
+
+	for (u8 eventObjId = 0; eventObjId < MAP_OBJECTS_COUNT; ++eventObjId)
+	{
+		struct EventObject* eventObject = &gEventObjects[eventObjId];
+
+		if (eventObject->active && eventObject->localId == Var8004 && eventObject->singleMovementActive)
+		{
+			UnfreezeEventObject(eventObject);
+			gSpecialVar_LastResult = TRUE;
+		}
+	}
 }
 
 // Finds the event stored in Var8004, and stores their XY coordinates in 0x4002 and 0x4003

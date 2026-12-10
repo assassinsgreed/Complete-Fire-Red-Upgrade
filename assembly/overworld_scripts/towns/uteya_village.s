@@ -840,6 +840,7 @@ HandleSwitchesPressed:
     comparevartovar 0x4001 0x4003 @ Y coords
     if notequal _goto End
     @ Both switches pressed at the same time
+    call WaitForCopyCatStep @ Otherwise the smiley is never shown when both arrive on the same step
     addvar VarGymProgress 0x1
     playse 0x19 @ Correct
     applymovement CopyCatNPC m_Joy
@@ -849,6 +850,14 @@ HandleSwitchesPressed:
     compare VarGymProgress 0x5
     if equal _call AllPuzzlesCompleteMessage
     if notequal _call PuzzlesRemainingMessage 
+    return
+
+@ Var8004 = CopyCatNPC
+WaitForCopyCatStep:
+    pause 1
+    callasm FinishEventObjectStep
+    compare LASTRESULT 0x1
+    if equal _goto WaitForCopyCatStep
     return
 
 AllPuzzlesCompleteMessage:
@@ -1201,7 +1210,7 @@ TileScript_UteyaVillage_Gym_Puzzle4TopRight:
     setvar 0x4004 0xE @ Set player's intended reset point after the puzzle's completion
     setvar 0x4005 0xD
     call HandleSwitchesPressed
-    call PuzzleThreeComplete
+    call PuzzleFourComplete
     end
 
 .global TileScript_UteyaVillage_Gym_Puzzle4BottomLeft
@@ -1212,7 +1221,7 @@ TileScript_UteyaVillage_Gym_Puzzle4BottomLeft:
     setvar 0x4004 0xD @ Set player's intended reset point after the puzzle's completion
     setvar 0x4005 0xE
     call HandleSwitchesPressed
-    call PuzzleThreeComplete
+    call PuzzleFourComplete
     end
 
 .global TileScript_UteyaVillage_Gym_Puzzle5BottomLeft
@@ -1223,7 +1232,8 @@ TileScript_UteyaVillage_Gym_Puzzle5BottomLeft:
     setvar 0x4004 0x14 @ Set player's intended reset point after the puzzle's completion
     setvar 0x4005 0xE
     call HandleSwitchesPressed
-    call PuzzleThreeComplete
+    call PuzzleFiveComplete
+    warpmuted 14 9 0xFF 0x4004 0x4005 @ PuzzleFiveComplete runs on every map load too, so it can't do the reload itself
     end
 
 .global TileScript_UteyaVillage_Gym_Puzzle5TopRight
@@ -1234,7 +1244,8 @@ TileScript_UteyaVillage_Gym_Puzzle5TopRight:
     setvar 0x4004 0x17 @ Set player's intended reset point after the puzzle's completion
     setvar 0x4005 0xB
     call HandleSwitchesPressed
-    call PuzzleThreeComplete
+    call PuzzleFiveComplete
+    warpmuted 14 9 0xFF 0x4004 0x4005 @ PuzzleFiveComplete runs on every map load too, so it can't do the reload itself
     end
 
 .global EventScript_UteyaVillage_Gym_GymExpert
