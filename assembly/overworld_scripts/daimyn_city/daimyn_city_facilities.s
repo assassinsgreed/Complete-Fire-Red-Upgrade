@@ -691,6 +691,7 @@ GiveTypeNull:
     fanfare 0x101
     addvar 0x4073 1 @ Now at 6
     msgbox gText_UltraEpisode_TypeNullResearcher_RememberPromise MSG_NORMAL
+    lock @ Re-lock so he doesn't start wandering
     msgbox gText_UltraEpisode_TypeNullResearcher_ReceivedTypeNull MSG_KEEPOPEN
     waitfanfare
     setvar 0x8000 MOVE_AERIALACE
