@@ -1481,30 +1481,61 @@ IncreaseDevTeamReward:
 EventScript_TsarvosaCity_NPCHouses_DevTeamLiam:
     lock
     faceplayer
-    checkflag 0x290 @ Moomoo Milk given
-    if SET _goto LiamMilkGiven
-    msgbox gText_TsarvosaCityNPCHouses_DevTeam_LiamMilkQuestion MSG_YESNO
+    checkflag 0xE42 @ Battled Liam today
+    if SET _goto LiamBattled
+    msgbox gText_TsarvosaCityNPCHouses_DevTeam_Liam MSG_YESNO
     compare LASTRESULT NO
-    if equal _goto LiamMilkNotGiven
+    if equal _goto Liam_NotBattling
+    call SetupDevTeamBattle
+    msgbox gText_TsarvosaCityNPCHouses_DevTeam_Liam_BattleYes MSG_NORMAL
+    trainerbattle9 0x1 624 0x100 gText_TsarvosaCityNPCHouses_DevTeam_LiamPostBattle_PlayerWins gText_TsarvosaCityNPCHouses_DevTeam_LiamPostBattle_PlayerLoses
+    lock @ Re-lock so he doesn't wander off after battle
+    call PostDevTeamBattle
+    msgbox gText_TsarvosaCityNPCHouses_DevTeam_LiamPostBattle_GivesReward MSG_KEEPOPEN
+    obtainitem ITEM_POKE_CHIP 0x4000
+    lock @ Re-lock after obtain item
+    setflag 0xE42 @ Liam battled today
+    msgbox gText_TsarvosaCityNPCHouses_DevTeam_LiamHealsTeam MSG_KEEPOPEN
+    closemessage
+    call PlayerHeal
+    goto LiamBattled
+
+Liam_NotBattling:
+    npcchat gText_TsarvosaCityNPCHouses_DevTeam_Liam_BattleNo
+    end
+
+LiamBattled:
+    msgbox gText_TsarvosaCityNPCHouses_DevTeam_Liam_AlreadyBattled MSG_NORMAL
+    end
+
+.global EventScript_TsarvosaCity_NPCHouses_DevTeamEmily
+EventScript_TsarvosaCity_NPCHouses_DevTeamEmily:
+    lock
+    faceplayer
+    checkflag 0x290 @ Moomoo Milk given
+    if SET _goto EmilyMilkGiven
+    msgbox gText_TsarvosaCityNPCHouses_DevTeam_EmilyMilkQuestion MSG_YESNO
+    compare LASTRESULT NO
+    if equal _goto EmilyMilkNotGiven
     checkitem ITEM_MOOMOO_MILK 0x1
     compare LASTRESULT TRUE
-    if FALSE _goto LiamNoMilkOnHand
+    if FALSE _goto EmilyNoMilkOnHand
     removeitem ITEM_MOOMOO_MILK 0x1
-    msgbox gText_TsarvosaCityNPCHouses_DevTeam_LiamYes MSG_NORMAL
-    obtainitem ITEM_NUGGET 0x1
+    msgbox gText_TsarvosaCityNPCHouses_DevTeam_EmilyYes MSG_NORMAL
+    obtainitem ITEM_BIG_PEARL 0x1
     setflag 0x290 @ Moomoo Milk given
     @ Intentional fall through
-LiamMilkGiven:
+EmilyMilkGiven:
     lock @ Re-lock, in case the player just gave the milk
-    npcchat gText_TsarvosaCityNPCHouses_DevTeam_LiamMilkChat
+    npcchat gText_TsarvosaCityNPCHouses_DevTeam_EmilyMilkChat
     end
 
-LiamMilkNotGiven:
-    npcchat gText_TsarvosaCityNPCHouses_DevTeam_LiamMilkNo
+EmilyMilkNotGiven:
+    npcchat gText_TsarvosaCityNPCHouses_DevTeam_EmilyMilkNo
     end
 
-LiamNoMilkOnHand:
-    npcchat gText_TsarvosaCityNPCHouses_DevTeam_LiamNoMilkGiven
+EmilyNoMilkOnHand:
+    npcchat gText_TsarvosaCityNPCHouses_DevTeam_EmilyNoMilkGiven
     end
 
 @ Gym Trainee Cafe

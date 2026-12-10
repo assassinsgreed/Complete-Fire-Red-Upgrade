@@ -742,7 +742,7 @@
 #define FLAG_SILVALLY_MEMORIES_GIVEN                     0x28E
 /*
 #define FLAG_NECROZMA_FUSION_ITEMS_GIVEN                 0x28F
-#define FLAG_GAVE_LIAM_MOOMOO_MILK                       0x290
+#define FLAG_GAVE_EMILY_MOOMOO_MILK                      0x290
 */
 #define FLAG_BEAT_IRENE_IN_RUBARR_DESERT                 0x291
 #define FLAG_ROUTE11_NORTH_BEEDRILLITE                   0x292 // Divergent Mode only
@@ -1490,6 +1490,7 @@ Daily Flags, cleared at the start of each day.  Goes up to 0xEFF
 #define FLAG_BLISSEY_TRAINER                  0xE3F
 #define FLAG_BATTLE_FRONTIER_RELIC_SELLER     0xE40
 #define FLAG_BATTLE_FRONTIER_WONDER_PICK      0xE41
+#define FLAG_DEV_TEAM_LIAM_BATTLED            0xE42
 */
 
 #define FLAG_TRAINER_FLAG_START 0x500

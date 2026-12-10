@@ -2303,6 +2303,7 @@ npc 10 19 1 EventScript_TsarvosaCity_NPCHouses_IrisAndStellaGrandpa
 npc 12 2 0 EventScript_TsarvosaCity_NPCHouses_DevTeamCollin
 npc 12 2 1 EventScript_TsarvosaCity_NPCHouses_DevTeamCrystal
 npc 12 2 2 EventScript_TsarvosaCity_NPCHouses_DevTeamLiam
+npc 12 2 3 EventScript_TsarvosaCity_NPCHouses_DevTeamEmily
 npc 12 3 0 EventScript_TsarvosaCity_NPCHouses_MarketBoy
 npc 12 3 1 EventScript_TsarvosaCity_NPCHouses_WildernessGirl
 npc 12 4 0 EventScript_TsarvosaCity_NPCHouses_SlowbroGTrade

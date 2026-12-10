@@ -694,9 +694,10 @@
 #define TRAINER_ROUTE_23_ROUTE_EXPERT_ASHTON             621
 #define TRAINER_ROUTE_5_ROUTE_EXPERT_WILLA               622
 #define TRAINER_ROUTE_9_ROUTE_EXPERT_HOLLIS              623
+#define TRAINER_TSARVOSA_CITY_DEV_TEAM_LIAM              624
 
 // All four trainer tables are sized to this, so a GetTrainerData lookup never reads past the end of a sparse table.
-#define TRAINERS_COUNT                               624
+#define TRAINERS_COUNT                               625
 
 // ---------------------------------------------------------------------------
 // RESERVED: 917-921 (0x395-0x399) - Battle Frontier trainer IDs.

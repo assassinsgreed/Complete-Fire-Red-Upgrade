@@ -4715,6 +4715,16 @@ const struct TrainerMonItemCustomMoves sParty_TsarvosaCity_DevTeam_Crystal2[] = 
     }
 };
 
+const struct TrainerMonItemCustomMoves sParty_TsarvosaCity_DevTeam_Liam[] = {
+    {
+        .lvl = 50, // Minimum, scales to player
+        .species = SPECIES_SNORLAX,
+        .moves = { MOVE_REST, MOVE_SLEEPTALK, MOVE_BODYSLAM, MOVE_CRUNCH },
+        .heldItem = ITEM_LEFTOVERS,
+        .ability = Ability_2 // Thick Fat
+    }
+};
+
 const struct TrainerMonNoItemCustomMoves sParty_TsarvosaCity_GymTrainees_Noam[] = {
     {
         .lvl = 50, // Minimum, scales to player
@@ -15289,6 +15299,19 @@ const struct Trainer gTrainers[TRAINERS_COUNT] = {
         .partySize = NELEMS(sParty_TsarvosaCity_DevTeam_Crystal2),
         .party = {.ItemCustomMoves = sParty_TsarvosaCity_DevTeam_Crystal2}
     },
+    [TRAINER_TSARVOSA_CITY_DEV_TEAM_LIAM] = {
+        .partyFlags = PARTY_FLAG_CUSTOM_MOVES | PARTY_FLAG_HAS_ITEM,
+        .trainerClass = CLASS_DEVELOPER,
+        .encounterMusic = TRAINER_ENCOUNTER_MUSIC_INTENSE,
+        .trainerPic = TRAINER_PIC_NINJA_BOY,
+        .trainerName = {_L, _i, _a, _m, _END},
+        .gender = MALE,
+        .items = {},
+        .doubleBattle = FALSE,
+        .aiFlags = TrainerAIFlags_Developer_Standard,
+        .partySize = NELEMS(sParty_TsarvosaCity_DevTeam_Liam),
+        .party = {.ItemCustomMoves = sParty_TsarvosaCity_DevTeam_Liam}
+    },
     [TRAINER_TSARVOSA_CITY_GYM_TRAINEE_NOAM] = {
         .partyFlags = PARTY_FLAG_CUSTOM_MOVES,
         .trainerClass = CLASS_GYM_TRAINEE,
@@ -17292,8 +17315,8 @@ const struct Trainer gTrainers[TRAINERS_COUNT] = {
         .trainerClass = CLASS_CHALLENGER,
         .encounterMusic = TRAINER_ENCOUNTER_MUSIC_INTENSE,
         .trainerPic = TRAINER_PIC_PLAYER_F,
-        .trainerName = {_E, _m, _i, _l, _y, _END},
-        .gender = MALE,
+        .trainerName = {_C, _h, _l, _o, _e, _END},
+        .gender = FEMALE,
         .items = { ITEM_MEGA_RING, ITEM_FULL_RESTORE, ITEM_FULL_RESTORE, ITEM_FULL_RESTORE },
         .doubleBattle = FALSE,
         .aiFlags = TrainerAIFlags_AscensionTower_Standard,

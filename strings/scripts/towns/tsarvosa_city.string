@@ -514,20 +514,44 @@ Stay in school kid!
 #org @gText_TsarvosaCityNPCHouses_DevTeam_CrystalClosing
 [RED]I hope you had fun, I know I did!
 
-#org @gText_TsarvosaCityNPCHouses_DevTeam_LiamMilkQuestion
-[BLACK]Liam: [BLUE]Goo Gaga Buh! (Do you have\nany Moomoo Milk? I'm thirsty!)
+#org @gText_TsarvosaCityNPCHouses_DevTeam_Liam
+[BLACK]Liam: [BLUE]I'm a really strong trainer.\nHey, wanna have a battle?
 
-#org @gText_TsarvosaCityNPCHouses_DevTeam_LiamYes
-[BLACK]Liam: [BLUE]Kyeeeh! (Yay! You're the\nbest!)\pBah buh. (I found this cool rock.)\pGaga mee! (You can have it because\nwe're friends now!)
+#org @gText_TsarvosaCityNPCHouses_DevTeam_Liam_BattleYes
+[BLACK]Liam: [BLUE]I'll battle you with my\nfavorite Pok\emon!\pHe's the strongest ever!
 
-#org @gText_TsarvosaCityNPCHouses_DevTeam_LiamMilkNo
-[BLACK]Liam: [BLUE]Buh. (That's too bad.)
+#org @gText_TsarvosaCityNPCHouses_DevTeam_Liam_BattleNo
+[BLACK]Liam: [BLUE]That's okay!
 
-#org @gText_TsarvosaCityNPCHouses_DevTeam_LiamNoMilkGiven
-[BLACK]Liam: [BLUE]Guh! (What gives? You don't\nhave any!)
+#org @gText_TsarvosaCityNPCHouses_DevTeam_LiamPostBattle_PlayerWins
+Aww!
 
-#org @gText_TsarvosaCityNPCHouses_DevTeam_LiamMilkChat
-[BLACK]Liam: [BLUE]Gah kyeh! (You're a good\nfriend!)
+#org @gText_TsarvosaCityNPCHouses_DevTeam_LiamPostBattle_PlayerLoses
+Yay! I won!
+
+#org @gText_TsarvosaCityNPCHouses_DevTeam_LiamPostBattle_GivesReward
+[BLACK]Liam: [BLUE]That was really fun!\nHere, have this!
+
+#org @gText_TsarvosaCityNPCHouses_DevTeam_LiamHealsTeam
+[BLACK]Liam: [BLUE]Oh, your Pok\emon are hurt.\pUmmm[.] I think I heal them like this?
+
+#org @gText_TsarvosaCityNPCHouses_DevTeam_Liam_AlreadyBattled
+[BLACK]Liam: [BLUE]Thank you for battling me!\nLet's battle again tomorrow.
+
+#org @gText_TsarvosaCityNPCHouses_DevTeam_EmilyMilkQuestion
+[BLACK]Emily: [RED]Goo Gaga Buh! (Do you have\nany Moomoo Milk? I'm thirsty!)
+
+#org @gText_TsarvosaCityNPCHouses_DevTeam_EmilyYes
+[BLACK]Emily: [RED]Kyeeeh! (Yay! You're the\nbest!)\pBah buh. (I found this cool rock.)\pGaga mee! (You can have it because\nwe're friends now!)
+
+#org @gText_TsarvosaCityNPCHouses_DevTeam_EmilyMilkNo
+[BLACK]Emily: [RED]Buh. (That's too bad.)
+
+#org @gText_TsarvosaCityNPCHouses_DevTeam_EmilyNoMilkGiven
+[BLACK]Emily: [RED]Guh! (What gives? You don't\nhave any!)
+
+#org @gText_TsarvosaCityNPCHouses_DevTeam_EmilyMilkChat
+[BLACK]Emily: [RED]Gah kyeh! (You're a good\nfriend!)
 
 // Gym Trainee Cafe
 #org @gText_TsarvosaCity_GymTraineeCafe_AttendantSpotsPlayer
