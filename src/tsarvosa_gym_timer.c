@@ -123,7 +123,7 @@ static void PrintTimeLeft(u8 windowId, u32 secondsLeft)
 	//in the field would carry on in these colours
 	SaveTextColors(&fg, &bg, &shadow);
 	AddTextPrinterParameterized3(windowId, 2, (sTimerBoxTemplate.width * 8 - GetStringWidth(2, text, 0)) / 2, TEXT_Y,
-	                             (secondsLeft == 0) ? sTimeUpTextColours : sNormalTextColours, -1, text);
+	                             (secondsLeft == 0 && !FlagGet(FLAG_OPTIONS_BLACK_TEXT)) ? sTimeUpTextColours : sNormalTextColours, -1, text);
 	RestoreTextColors(&fg, &bg, &shadow);
 }
 
