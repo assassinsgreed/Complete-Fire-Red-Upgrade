@@ -384,16 +384,36 @@ void MonFollower_SpawnAvatar(void)
 }
 
 //For cutscenes that walk the player a short way. Lasts until the player next moves freely, the Pokemon is put
-//away, or the map changes. Fly and Rock Climb stow first, so their own movements never get followed
+//away, or the map changes. Fly and Rock Climb stow first, so their own movements never get followed.
+//A Pokemon that's already put away (special 0xAF, or hidden on the player since a warp) stays away: the
+//PlayerWalk*_Return helpers ask for this, and 0xAF cutscenes reposition the player with them too
 void FollowerMon_FollowDuringScript(void)
 {
-	if (IsMonFollowerActive())
+	if (IsMonFollowerActive() && !gEventObjects[gFollowerState.objId].invisible)
 		sFollowDuringScript = TRUE;
 }
 
 bool8 MonFollower_ShouldFollowDuringScript(void)
 {
 	return IsMonFollowerActive() && sFollowDuringScript;
+}
+
+//Follow Me closes at most one tile per player step, so a gap left by a script that walked the player would never
+//close. A ledge jump legitimately leaves a gap of 2 for one step, with the jump still pending in delayedState.
+//The player's coords are still the pre-step tile here (FollowMe runs as the step is set, not as it moves)
+static bool8 IsMonFollowerLeftBehind(void)
+{
+	struct EventObject* player = &gEventObjects[gPlayerAvatar->eventObjectId];
+	struct EventObject* follower = &gEventObjects[gFollowerState.objId];
+	s16 dx = follower->currentCoords.x - player->currentCoords.x;
+	s16 dy = follower->currentCoords.y - player->currentCoords.y;
+
+	if (gFollowerState.delayedState != 0)
+		return FALSE;
+
+	if (dx < 0) dx = -dx;
+	if (dy < 0) dy = -dy;
+	return dx + dy > 1;
 }
 
 //Called each time the player starts a movement outside of scripts, to pick up party and option changes
@@ -426,6 +446,9 @@ void MonFollower_Update(void)
 
 		if (info - gFollowerMonSpeciesInfo != sShownSpecies || GetFollowerMonKey(mon, info) != sShownKey) //info is indexed by species
 			RefreshMonFollowerGraphics();
+
+		if (IsMonFollowerActive() && IsMonFollowerLeftBehind())
+			MonFollower_Stow(); //Follow Me reveals it on the player's tile this same step
 	}
 	else if (!gFollowerState.inProgress && ShouldHaveMonFollower())
 	{

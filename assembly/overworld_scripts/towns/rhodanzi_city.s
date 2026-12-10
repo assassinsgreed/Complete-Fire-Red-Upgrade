@@ -58,6 +58,7 @@ TileScript_RhodanziOverworld_ThugsCaught:
     checkflag 0x820
     if SET _goto End
     lock
+    special 0xAF @ Dismount bike and put the following Pokemon away
     msgbox gText_RhodanziOverworld_ThugsRumour MSG_NORMAL
     sound 0x15 @ Exclaim
     applymovement 0x6 m_Surprise
@@ -70,7 +71,6 @@ TileScript_RhodanziOverworld_ThugsCaught:
     sound 0x7 @Bumping into wall
     applymovement 0x6 m_ThugPush
     applymovement 0x7 m_ThugPush
-    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
     applymovement PLAYER m_PlayerJump
     waitmovement ALLEVENTS
     applymovement 0x6 m_ThugBottomMoveBack
