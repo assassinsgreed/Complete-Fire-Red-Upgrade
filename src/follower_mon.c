@@ -582,6 +582,7 @@ void sp0AF_DismountBicycleAndRecallFollower(void)
 //Elevation 0 tiles (stairs between floors) keep an object's old elevation, so a follower a step behind on the
 //stairs stays on the old floor's OAM priority while the player is already on the new one. A 64x64 follower
 //overlaps the player, so it got drawn on the wrong side. On those tiles it borrows the player's elevation.
+//Borrowing a lower one would let a bridge it just stepped off cover it; metatile_layer_overrides.c raises that part.
 void NewEventObjectUpdateSubpriority(struct EventObject* eventObj, struct Sprite* sprite)
 {
 	u8 elevation;

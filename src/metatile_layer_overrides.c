@@ -459,6 +459,9 @@ Tiles above its elevation, bridge decks included, always cover it: on the layer 
 puts the whole sprite over BG1, so it only gets here when it's on the layer under one, like the player.
 A deck's landing is the higher ground the deck runs onto, in the deck's own row. Landings are COVERED (on BG2), so
 they can't cover a sprite, but it's under the bridge they carry: the strips over them aren't drawn at all.
+Stepping down off a higher layer onto an elevation 0 tile (off a bridge, down stairs), it takes the player's lower
+priority (NewEventObjectUpdateSubpriority) so the player in front draws over it, but it still reaches back over the
+layer it left: strips over that layer's top tiles (or bridge decks) are raised, as if it were still up there.
 Each strip goes by its centre pixel, so mid-step it's at most 4px off where two shapes' verdicts differ.
 */
 
@@ -544,9 +547,10 @@ static s32 SplitFollowerAroundBackTiles(const struct Sprite* sprite, const struc
 {
 	u32 row, col, cols, rows;
 	s32 centerX, centerY, width, height, firstTileX, firstTileY, footRow, numRows, tx, ty;
-	u8 elevation;
+	u8 elevation, leftElevation = 0;
 	struct TilesetData tilesets;
-	u32 hasTop = 0, hasDeck = 0, hasHigher = 0, footRowBits, raise, hide; // Bit (ty * MAX_FOLLOWER_SPAN + tx) per window tile
+	const struct EventObject* follower = &gEventObjects[gFollowerState.objId];
+	u32 hasTop = 0, hasDeck = 0, hasHigher = 0, hasLeft = 0, footRowBits, raise, hide; // Bit (ty * MAX_FOLLOWER_SPAN + tx) per window tile
 	s8 tileRowOf[8], tileColOf[8]; // Tile each 8x8 piece row/column is judged by
 	bool8 hFlip, vFlip, anyChanged = FALSE;
 	u8 pieceState[8][8]; // 8x8 pieces of a 64x64 sprite
@@ -567,7 +571,9 @@ static s32 SplitFollowerAroundBackTiles(const struct Sprite* sprite, const struc
 	firstTileY = (centerY + sprite->centerToCornerVecY - gridOriginY) >> 4;
 	// The row under the middle of the feet, so a step moves it halfway through rather than on its first pixel
 	footRow = (centerY + sprite->centerToCornerVecY + height - 8 - gridOriginY) >> 4;
-	elevation = gEventObjects[gFollowerState.objId].currentElevation;
+	elevation = follower->currentElevation;
+	if (elevation == 0 && ZCoordToPriority(follower->previousElevation) < sprite->oam.priority)
+		leftElevation = follower->previousElevation;
 
 	if (footRow - firstTileY >= MAX_FOLLOWER_SPAN)
 		return -1;
@@ -588,7 +594,12 @@ static s32 SplitFollowerAroundBackTiles(const struct Sprite* sprite, const struc
 			u32 tileElevation = block >> GRID_ELEVATION_SHIFT;
 			u32 bit = 1u << (ty * MAX_FOLLOWER_SPAN + tx);
 
-			if (tileElevation == BRIDGE_ELEVATION)
+			if (leftElevation != 0 && (tileElevation == leftElevation || tileElevation == BRIDGE_ELEVATION))
+			{
+				if (HasTopLayer(block, &tilesets))
+					hasLeft |= bit;
+			}
+			else if (tileElevation == BRIDGE_ELEVATION)
 			{
 				if (HasTopLayer(block, &tilesets))
 					hasDeck |= bit;
@@ -607,7 +618,7 @@ static s32 SplitFollowerAroundBackTiles(const struct Sprite* sprite, const struc
 
 	// Shapes reaching the foot row are in front
 	footRowBits = FOLLOWER_WINDOW_ROW << ((numRows - 1) * MAX_FOLLOWER_SPAN);
-	raise = hasTop & ~FloodWindowShape(footRowBits, hasTop);
+	raise = (hasTop & ~FloodWindowShape(footRowBits, hasTop)) | hasLeft;
 	hide = FloodWindowRows(hasDeck, hasDeck | hasHigher) & hasHigher;
 	if (raise == 0 && hide == 0)
 		return -1;
