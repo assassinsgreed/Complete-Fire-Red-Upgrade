@@ -273,6 +273,7 @@ static bool8 HasTopLayer(u16 block, const struct TilesetData* tilesets)
 #define MAX_SPLIT_PIECES  16 // 32x32 in 8x8 pieces; larger sprites aren't split
 #define OCCLUDED_PRIORITY 3
 #define MAX_FOLLOWER_PIECES   64 // 64x64 in 8-wide strips, worst case
+#define BRIDGE_ELEVATION      15 // Walkable on and under; objects keep their elevation on it
 #define MAX_FOLLOWER_SPAN     5  // A 64px sprite off the tile grid touches 5 tiles
 #define FOLLOWER_WINDOW_ROW         0x1F      // Bits of one row of the 5x5 window
 #define FOLLOWER_WINDOW_LEFT_COLUMN 0x0108421 // Bits of its left column
@@ -454,9 +455,48 @@ wholly in front of the follower or wholly behind it:
   stands on or beside, a house it walks down the side of, canopy over its tile.
 - A shape that stops north of its row is behind it. Below such a shape is a base row, which mappers make COVERED
   so it draws under sprites, so the roof above has to as well. Anthra's eave and Heleo's guardhouse wall are this.
-- Tiles above its elevation, such as bridge decks, always cover it.
+Tiles above its elevation, bridge decks included, always cover it: on the layer above a bridge its elevation already
+puts the whole sprite over BG1, so it only gets here when it's on the layer under one, like the player.
+A deck's landing is the higher ground the deck runs onto, in the deck's own row. Landings are COVERED (on BG2), so
+they can't cover a sprite, but it's under the bridge they carry: the strips over them aren't drawn at all.
 Each strip goes by its centre pixel, so mid-step it's at most 4px off where two shapes' verdicts differ.
 */
+
+// Spreads the bits of seed through the touching tiles of shape, until nothing changes.
+// Shifting by one moves a tile sideways, so the bits that wrap onto the next row are masked off.
+static u32 FloodWindowShape(u32 seed, u32 shape)
+{
+	u32 spread;
+
+	seed &= shape;
+	do
+	{
+		spread = seed;
+		seed |= (spread << MAX_FOLLOWER_SPAN) | (spread >> MAX_FOLLOWER_SPAN)
+			  | ((spread << 1) & ~FOLLOWER_WINDOW_LEFT_COLUMN)
+			  | ((spread >> 1) & ~(FOLLOWER_WINDOW_LEFT_COLUMN << (MAX_FOLLOWER_SPAN - 1)));
+		seed &= shape;
+	} while (seed != spread);
+
+	return seed;
+}
+
+// Like FloodWindowShape, but only sideways along each row.
+static u32 FloodWindowRows(u32 seed, u32 shape)
+{
+	u32 spread;
+
+	seed &= shape;
+	do
+	{
+		spread = seed;
+		seed |= ((spread << 1) & ~FOLLOWER_WINDOW_LEFT_COLUMN)
+			  | ((spread >> 1) & ~(FOLLOWER_WINDOW_LEFT_COLUMN << (MAX_FOLLOWER_SPAN - 1)));
+		seed &= shape;
+	} while (seed != spread);
+
+	return seed;
+}
 
 static bool8 DoesScreenRectHitRects(s32 left, s32 top, s32 width, s32 height, const struct ScreenRect* rects, u32 count)
 {
@@ -491,7 +531,14 @@ static void AddStrip(struct Subsprite* piece, s32 x, s32 y, u32 tileOffset, u32 
 	piece->priority = priority;
 }
 
-// Returns how many strips were written, or -1 if nothing has to be raised.
+enum
+{
+	PIECE_NORMAL,
+	PIECE_RAISED,
+	PIECE_HIDDEN,
+};
+
+// Returns how many strips were written, or -1 if nothing has to be raised or hidden.
 static s32 SplitFollowerAroundBackTiles(const struct Sprite* sprite, const struct ScreenRect* overrideRects, u32 numOverrideRects,
 										s32 gridOriginX, s32 gridOriginY, struct Subsprite* pieces)
 {
@@ -499,10 +546,10 @@ static s32 SplitFollowerAroundBackTiles(const struct Sprite* sprite, const struc
 	s32 centerX, centerY, width, height, firstTileX, firstTileY, footRow, numRows, tx, ty;
 	u8 elevation;
 	struct TilesetData tilesets;
-	u32 hasTop = 0, inFront, spread, raise; // Bit (ty * MAX_FOLLOWER_SPAN + tx) per window tile
+	u32 hasTop = 0, hasDeck = 0, hasHigher = 0, footRowBits, raise, hide; // Bit (ty * MAX_FOLLOWER_SPAN + tx) per window tile
 	s8 tileRowOf[8], tileColOf[8]; // Tile each 8x8 piece row/column is judged by
-	bool8 hFlip, vFlip, anyRaised = FALSE;
-	bool8 rowRaised[8][8]; // 8x8 pieces of a 64x64 sprite
+	bool8 hFlip, vFlip, anyChanged = FALSE;
+	u8 pieceState[8][8]; // 8x8 pieces of a 64x64 sprite
 	s32 count = 0;
 
 	width = gOamDimensions[sprite->oam.shape][sprite->oam.size].width;
@@ -538,27 +585,31 @@ static s32 SplitFollowerAroundBackTiles(const struct Sprite* sprite, const struc
 		for (tx = 0; tx < MAX_FOLLOWER_SPAN; ++tx)
 		{
 			u16 block = GetGridBlock(firstTileX + tx, firstTileY + ty);
+			u32 tileElevation = block >> GRID_ELEVATION_SHIFT;
+			u32 bit = 1u << (ty * MAX_FOLLOWER_SPAN + tx);
 
-			if (HasTopLayer(block, &tilesets)
-			&& (u32) (block >> GRID_ELEVATION_SHIFT) <= elevation) // Higher ones (bridges) always cover it
-				hasTop |= 1u << (ty * MAX_FOLLOWER_SPAN + tx);
+			if (tileElevation == BRIDGE_ELEVATION)
+			{
+				if (HasTopLayer(block, &tilesets))
+					hasDeck |= bit;
+			}
+			else if (tileElevation > elevation)
+			{
+				if (elevation != 0) // Stairs keep no elevation of their own, so nothing is known to be higher
+					hasHigher |= bit;
+			}
+			else if (HasTopLayer(block, &tilesets))
+			{
+				hasTop |= bit;
+			}
 		}
 	}
 
-	// Spread "in front" from the foot row through touching top-layer tiles, until nothing changes.
-	// Shifting by one moves a tile sideways, so the bits that wrap onto the next row are masked off.
-	inFront = hasTop & (FOLLOWER_WINDOW_ROW << ((numRows - 1) * MAX_FOLLOWER_SPAN));
-	do
-	{
-		spread = inFront;
-		inFront |= (spread << MAX_FOLLOWER_SPAN) | (spread >> MAX_FOLLOWER_SPAN)
-				 | ((spread << 1) & ~FOLLOWER_WINDOW_LEFT_COLUMN)
-				 | ((spread >> 1) & ~(FOLLOWER_WINDOW_LEFT_COLUMN << (MAX_FOLLOWER_SPAN - 1)));
-		inFront &= hasTop;
-	} while (inFront != spread);
-
-	raise = hasTop & ~inFront;
-	if (raise == 0)
+	// Shapes reaching the foot row are in front
+	footRowBits = FOLLOWER_WINDOW_ROW << ((numRows - 1) * MAX_FOLLOWER_SPAN);
+	raise = hasTop & ~FloodWindowShape(footRowBits, hasTop);
+	hide = FloodWindowRows(hasDeck, hasDeck | hasHigher) & hasHigher;
+	if (raise == 0 && hide == 0)
 		return -1;
 
 	cols = width / 8;
@@ -588,30 +639,44 @@ static s32 SplitFollowerAroundBackTiles(const struct Sprite* sprite, const struc
 		ty = tileRowOf[row];
 		for (col = 0; col < cols; ++col)
 		{
+			u32 bit;
+
 			tx = tileColOf[col];
-			rowRaised[row][col] = ty >= 0 && ty < MAX_FOLLOWER_SPAN && tx >= 0 && tx < MAX_FOLLOWER_SPAN
-							   && (raise >> (ty * MAX_FOLLOWER_SPAN + tx)) & 1;
-			anyRaised |= rowRaised[row][col];
+			pieceState[row][col] = PIECE_NORMAL;
+			if (ty < 0 || ty >= MAX_FOLLOWER_SPAN || tx < 0 || tx >= MAX_FOLLOWER_SPAN)
+				continue;
+
+			bit = 1u << (ty * MAX_FOLLOWER_SPAN + tx);
+			if (hide & bit)
+				pieceState[row][col] = PIECE_HIDDEN;
+			else if (raise & bit)
+				pieceState[row][col] = PIECE_RAISED;
+			else
+				continue;
+
+			anyChanged = TRUE;
 		}
 	}
 
-	if (!anyRaised)
+	if (!anyChanged)
 		return -1;
 
-	// Runs of the same priority in a row share one strip. Sheet tiles are laid out row by row, so a run's
+	// Runs of the same state in a row share one strip. Sheet tiles are laid out row by row, so a run's
 	// tiles are consecutive, and the engine flips each strip by its own width.
 	for (row = 0; row < rows; ++row)
 	{
 		for (col = 0; col < cols;)
 		{
 			u32 run = 1, take;
+			u8 state = pieceState[row][col];
 
-			while (col + run < cols && run < 4 && rowRaised[row][col + run] == rowRaised[row][col])
+			while (col + run < cols && run < 4 && pieceState[row][col + run] == state)
 				++run;
 
 			take = (run >= 4) ? 4 : (run >= 2) ? 2 : 1;
-			AddStrip(&pieces[count++], sprite->centerToCornerVecX + col * 8, sprite->centerToCornerVecY + row * 8,
-					 row * cols + col, take, rowRaised[row][col] ? sprite->oam.priority - 1 : sprite->oam.priority);
+			if (state != PIECE_HIDDEN)
+				AddStrip(&pieces[count++], sprite->centerToCornerVecX + col * 8, sprite->centerToCornerVecY + row * 8,
+						 row * cols + col, take, (state == PIECE_RAISED) ? sprite->oam.priority - 1 : sprite->oam.priority);
 			col += take;
 		}
 	}
