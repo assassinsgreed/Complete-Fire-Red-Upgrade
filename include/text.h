@@ -310,6 +310,8 @@ void DeactivateAllTextPrinters(void);
 
 u32 __attribute__((long_call)) RenderFont(struct TextPrinter *textPrinter);
 void __attribute__((long_call)) GenerateFontHalfRowLookupTable(u8 fgColor, u8 bgColor, u8 shadowColor);
+void __attribute__((long_call)) SaveTextColors(u8* fgColor, u8* bgColor, u8* shadowColor);
+void __attribute__((long_call)) RestoreTextColors(u8* fgColor, u8* bgColor, u8* shadowColor);
 void RunTextPrintersWithOwnColors(void);
 u8 GetTextSpeedFrameDelay(void);
 

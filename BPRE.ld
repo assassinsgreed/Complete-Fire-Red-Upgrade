@@ -2129,6 +2129,8 @@ GetEreaderTrainerName = 0x80E7460 | 1;
 /* Instant Text */
 RenderFont = 0x8002E7C | 1;
 GenerateFontHalfRowLookupTable = 0x8002EA8 | 1;
+SaveTextColors = 0x8002F5C | 1;
+RestoreTextColors = 0x8002F7C | 1;
 sTextPrinters = 0x2020034;
 GetTextSpeedSetting = 0x80f78a8 | 1;
 

@@ -49,6 +49,7 @@
 #include "../include/new/read_keys.h"
 #include "../include/new/roamer.h"
 #include "../include/new/text.h"
+#include "../include/new/scripting.h"
 #include "../include/new/scrolling_multichoice.h"
 #include "../include/new/Vanilla_functions_battle.h"
 #include "../include/new/wild_encounter.h"
@@ -1428,14 +1429,43 @@ void sp046_StartTimer(void)
 	gGbaTimer->timerOn = 0x84;
 }
 
+#define TIMER_RELOAD_ONE_SECOND 0xC000
+
+//Timer 3 stays enabled, so its count of seconds is kept as is. A script halt (special 0x47) stops timer 3 as well,
+//which is how IsScriptTimerCounting tells the two apart
+void PauseScriptTimer(void)
+{
+	REG_TM2CNT_H &= ~TIMER_ENABLE;
+}
+
+//Enabling a timer copies its reload value into the counter. Reloading from where it stopped keeps the part of a
+//second already counted; without it, pausing for a moment over and over would stop the clock
+void ResumeScriptTimer(void)
+{
+	REG_TM2CNT_L = REG_TM2CNT_L; //Reads the stopped counter, writes the reload
+	REG_TM2CNT_H |= TIMER_ENABLE;
+	REG_TM2CNT_L = TIMER_RELOAD_ONE_SECOND; //Takes effect from the next overflow
+}
+
+bool8 IsScriptTimerPaused(void)
+{
+	return !(REG_TM2CNT_H & TIMER_ENABLE);
+}
+
+//FALSE once a script halts or stops it
+bool8 IsScriptTimerCounting(void)
+{
+	return (REG_TM3CNT_H & TIMER_ENABLE) != 0;
+}
+
 //@Details: Pauses the timer, saves val to gTimerValue
 void sp047_HaltTimer(void)
 {
 	#ifdef SAVE_BLOCK_EXPANSION
-	gTimerValue = gGbaTimer->timerVal;
+	gTimerValue = REG_TM3CNT_L;
 	#endif
-	gGbaTimer->timerOn ^= 0x80;
-	gGbaTimer->timerFlags ^= 0x80;
+	PauseScriptTimer();
+	REG_TM3CNT_H &= ~TIMER_ENABLE;
 }
 
 //@Details: Unpauses the timer
@@ -1443,19 +1473,20 @@ void sp047_HaltTimer(void)
 void sp048_ResumeTimer(void)
 {
 	#ifdef SAVE_BLOCK_EXPANSION
-	gGbaTimer->timerVal = gTimerValue;
+	REG_TM3CNT_L = gTimerValue; //Reload, so the seconds count picks up where it was halted
 	#endif
-	gGbaTimer->timerOn |= 0x80;
-	gGbaTimer->timerFlags |= 0x80;
+	REG_TM3CNT_H |= TIMER_ENABLE;
+	ResumeScriptTimer();
 }
 
 //@Details:	Stops the timer.
 //@Returns: The time on the timer.
 u16 sp049_StopTimer(void)
 {
-	gGbaTimer->timerOn ^= 0x80;
-	gGbaTimer->timerFlags ^= 0x80;
-	return gGbaTimer->timerVal;
+	//Cleared rather than toggled, so stopping a halted or menu-paused timer doesn't restart part of it
+	REG_TM2CNT_H &= ~TIMER_ENABLE;
+	REG_TM3CNT_H &= ~TIMER_ENABLE;
+	return REG_TM3CNT_L;
 }
 
 //@Returns: The time on the timer.

@@ -17,6 +17,7 @@
 #include "../include/new/dns.h"
 #include "../include/item_menu.h" // For auto-sort
 #include "../include/new/item.h" // For auto-sort
+#include "../include/new/tsarvosa_gym_timer.h"
 
 #ifndef UNBOUND
 /*
@@ -349,6 +350,7 @@ static void BuildPokeToolsMenu(void)
 void SetUpStartMenu(void)
 {
 	sNumStartMenuItems = 0;
+	TsarvosaGymTimer_HideBox();
 
 	if (IsUpdateLinkStateCBActive())
 		SetUpStartMenu_Link();

@@ -19,6 +19,7 @@
 #include "../include/new/item.h"
 #include "../include/new/overworld.h"
 #include "../include/new/read_keys.h"
+#include "../include/new/tsarvosa_gym_timer.h"
 #include "../include/new/util.h"
 
 /*
@@ -173,6 +174,7 @@ void ReadKeys(void)
 	}
 
 	TrackKonamiCode();
+	TsarvosaGymTimer_Update();
 
 	if (gMain.newKeys & gMain.watchedKeysMask)
 		gMain.watchedKeysPressed = TRUE;

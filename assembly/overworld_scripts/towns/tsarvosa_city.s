@@ -2934,6 +2934,7 @@ GymChallengeDeactivatedCommon:
     return
 
 GymChallengeHandleWhenRemainingTime:
+    special 0x47 @ Stop the timer
     @ Calculate how much time the player has left
     special2 0x4004 0x4A
     copyvar 0x4003 0x8010
@@ -2980,6 +2981,7 @@ AnswerWasCorrect:
     return
 
 ChoseNotToAnswer:
+    special 0x48 @ Resume the timer
     npcchatwithmovement gText_TsarvosaCity_Gym_Iris_GymChallenge_ChoseNotToAnswer m_LookDown
     end
 
