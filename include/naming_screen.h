@@ -51,6 +51,7 @@ struct NamingScreenData
 	/*0x20*/ const struct NamingScreenTemplate *template;
 	/*0x24*/ u8 templateNum;
 	/*0x25*/ u8 typedCharThisFrame; //Struct padding the patch never touches; set by NamingScreen_PreHandleInput
+	/*0x26*/ u8 deleteFlashTimer; //Also padding. Malloc'd, not zeroed: a stale count only ends the first flash early
 	/*0x28*/ u8 *destBuffer;
 	/*0x2C*/ u16 monSpecies;
 	/*0x2E*/ u16 monGender;

@@ -807,6 +807,9 @@
 # Restore DoNamingScreen's prologue over the B2W2 naming screen patch's ldr r6/bx r6 (see BWNamingScreen_DoNamingScreenHook)
 0809D954 F0 B5 47 46 80 B4 88 46
 
+# B2W2 naming screen: B deletes a letter without moving the cursor to Delete.
+08F80B24 D0 E7
+
 # Hall of Fame backdrop: amethyst instead of blue. BG pal 0 colour 2 (main) and 4 (darker dither shade),
 # plus the unhooked welcome-stage fade colour, which must match HALL_OF_FAME_BG_PAL in hall_of_fame.c.
 0840C3A0 17 72

@@ -41,6 +41,8 @@
 #define KEYBOARD_COLS 12
 #define BUTTON_ROW 3 //Its columns 0-2 are the page tabs, in page order
 #define NUM_PAGES 3
+#define DELETE_BUTTON_PAL 4 //BG palette; OK is 5
+#define DELETE_FLASH_FRAMES 8
 
 enum //The patch's page order; a page swap always advances to (page + 1) % 3
 {
@@ -409,6 +411,14 @@ bool8 NamingScreen_PreHandleInput(void)
 
 	UpdateTabPalettes();
 	GetCursorPos(&col, &row);
+
+	//B lights Delete but no longer moves the cursor onto it (bytereplacement), so the patch's light,
+	//which lasts until the next button press, would read as the cursor hovering there
+	if (event == KBEVENT_PRESSED_B)
+		gNamingScreenData->deleteFlashTimer = DELETE_FLASH_FRAMES;
+	else if (gNamingScreenData->deleteFlashTimer != 0 && --gNamingScreenData->deleteFlashTimer == 0)
+		LoadPalette(&sNamingScreenBgPal[DELETE_BUTTON_PAL * 16], DELETE_BUTTON_PAL * 16, 0x20);
+
 	gNamingScreenData->typedCharThisFrame = (row < BUTTON_ROW && event == KBEVENT_PRESSED_A);
 
 	//The patch's tab handlers don't check the event, so merely resting the cursor on a tab switched
