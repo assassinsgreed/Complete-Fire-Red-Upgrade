@@ -235,7 +235,7 @@ void FollowMe(struct EventObject* npc, u8 state, bool8 ignoreScriptActive)
 	if (!gFollowerState.inProgress)
 		return;
 
-	if (IsMonFollowerActive() && MonFollower_HandleStowed())
+	if (IsMonFollowerActive() && (MonFollower_HandleStowed() || MonFollower_HandleWarpPadStep(state)))
 		return;
 
 	struct EventObject* follower = &gEventObjects[GetFollowerMapObjId()];

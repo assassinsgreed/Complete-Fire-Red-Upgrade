@@ -35,6 +35,7 @@ void LoadFollowerMonPalette(u8 paletteSlot);
 void MonFollower_SpawnAvatar(void);
 void MonFollower_Update(void);
 bool8 MonFollower_HandleStowed(void);
+bool8 MonFollower_HandleWarpPadStep(u8 state);
 void MonFollower_Stow(void);
 void MonFollower_Remove(void);
 void FollowerMon_FollowDuringScript(void);

@@ -11,6 +11,7 @@
 #include "../include/constants/event_objects.h"
 #include "../include/constants/flags.h"
 #include "../include/constants/maps.h"
+#include "../include/constants/metatile_behaviors.h"
 #include "../include/constants/pokemon.h"
 #include "../include/constants/region_map_sections.h"
 
@@ -527,6 +528,43 @@ bool8 MonFollower_HandleStowed(void)
 	if (!TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_BIKE | PLAYER_AVATAR_FLAG_SURFING | PLAYER_AVATAR_FLAG_UNDERWATER)
 	&& gMapHeader.mapType != MAP_TYPE_UNDERWATER)
 		return FALSE;
+
+	MonFollower_Stow();
+	return TRUE;
+}
+
+//Only the step actions the player can take on foot; the bike already stows it
+static u8 GetPlayerStepDirection(u8 state)
+{
+	if (state >= MOVEMENT_ACTION_WALK_SLOWEST_DOWN && state <= MOVEMENT_ACTION_WALK_NORMAL_RIGHT)
+		return (state - MOVEMENT_ACTION_WALK_SLOWEST_DOWN) % 4 + DIR_SOUTH;
+	if (state >= MOVEMENT_ACTION_WALK_FAST_DOWN && state <= MOVEMENT_ACTION_WALK_FAST_RIGHT)
+		return state - MOVEMENT_ACTION_WALK_FAST_DOWN + DIR_SOUTH;
+	if (state >= MOVEMENT_ACTION_SLIDE_SLOW_DOWN && state <= MOVEMENT_ACTION_SLIDE_LEFT_FOOT_RIGHT)
+		return (state - MOVEMENT_ACTION_SLIDE_SLOW_DOWN) % 4 + DIR_SOUTH;
+	return DIR_NONE;
+}
+
+//Warp pads (Pluto HQ) and fall warps (Forgotten Manse holes) take the player away as soon as they land, so the
+//Pokemon goes back as the player steps on
+bool8 MonFollower_HandleWarpPadStep(u8 state)
+{
+	struct EventObject* player = &gEventObjects[gPlayerAvatar->eventObjectId];
+	u8 direction = GetPlayerStepDirection(state);
+	s16 x = player->currentCoords.x;
+	s16 y = player->currentCoords.y;
+
+	if (direction == DIR_NONE)
+		return FALSE;
+
+	MoveCoords(direction, &x, &y);
+	switch (MapGridGetMetatileBehaviorAt(x, y)) {
+		case MB_REGULAR_WARP:
+		case MB_FALL_WARP:
+			break;
+		default:
+			return FALSE;
+	}
 
 	MonFollower_Stow();
 	return TRUE;
