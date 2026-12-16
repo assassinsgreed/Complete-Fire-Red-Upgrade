@@ -253,6 +253,7 @@ const u16 gFrontierOverriddenModifierFlags[] =
 	FLAG_REPEATED_MEGA_EVOLUTION,
 	FLAG_INSTANT_EGG_HATCHING,
 	FLAG_UNLIMITED_Z_MOVES,
+	FLAG_RETRO_MOVE_SPLIT, //The Battle Isle applies the type-based split itself
 };
 
 #define NUM_OVERRIDDEN_MODIFIER_FLAGS ARRAY_COUNT(gFrontierOverriddenModifierFlags)

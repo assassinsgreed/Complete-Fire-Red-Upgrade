@@ -84,5 +84,8 @@ GROWTH
 #org @gText_GameModifiers_MoneyRate_Password
 INVESTMENT
 
+#org @gText_GameModifiers_RetroMoveSplit_Password
+RETRO
+
 #org @gText_GameModifiers_KonamiCodeUnlockedAll
 [GREEN]All Game Modifiers have been\nunlocked![BLACK]\pThey can be toggled off and on\nfrom any PC.

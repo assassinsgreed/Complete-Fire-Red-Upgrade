@@ -48,6 +48,8 @@ game_modifiers_menu.c
 		   - isUnlockConditionMet, a bool8 (void) function, for anything else. If both are given, it decides the
 		     unlock and getProgress is display only.
 		   - requiresChampion = TRUE when the game must also be cleared (e.g. "4/4 Trainer Houses").
+		   - getMissingTypes, a u32 (void) bitmask over sPokemonTypes, draws those types' icons after the unlock
+		     criteria's last line instead of a "current/goal" count.
 		   Leave both out if a story script sets the unlock flag itself.
 		4. Add an entry to sGameModifiers. The list shows entries in table order.
 */
@@ -58,6 +60,8 @@ game_modifiers_menu.c
 
 #define EXP_RATE_UNLOCK_DAILY_EXP 1000000
 #define MONEY_RATE_UNLOCK_MONEY   500000
+#define RETRO_SPLIT_CATCHES_PER_TYPE 10
+#define POKEMON_TYPE_COUNT 18 //Every type but ???, the length of sPokemonTypes
 
 #define LIST_VISIBLE_ROWS 5
 #define LIST_ROW_HEIGHT 16
@@ -154,6 +158,7 @@ struct GameModifier
 	bool8 (*isUnlockConditionMet)(void); // Decides the unlock when given; otherwise getProgress reaching its goal does
 	bool8 requiresChampion; // The game must also be cleared before the modifier unlocks
 	u32 (*getProgress)(u32* goal); // Shown as "current/goal" while locked
+	u32 (*getMissingTypes)(void); // Bit i = sPokemonTypes[i]; shown as type icons while locked
 	u8 (*getValue)(void); // NULL for plain on/off modifiers
 	void (*setValue)(u8 value);
 };
@@ -173,6 +178,9 @@ struct GameModifiersMenu
 	u8 staged[GAME_MODIFIER_MAX];
 	u32 progress[GAME_MODIFIER_MAX]; //Locked modifiers only, counted once on open since some scan every box
 	u32 progressGoal[GAME_MODIFIER_MAX];
+	u32 missingTypes[GAME_MODIFIER_MAX];
+	u8 typeIconSpriteIds[POKEMON_TYPE_COUNT];
+	u8 typeIconCount;
 };
 
 #define sGameModifiersMenu (*((struct GameModifiersMenu**) 0x203E038)) // Shared with gNewBS, unused outside battle
@@ -236,6 +244,7 @@ extern const u8 gText_GameModifiersMenu_Unlock_TypeZCrystals[];
 extern const u8 gText_GameModifiersMenu_Unlock_HatchEggs[];
 extern const u8 gText_GameModifiersMenu_Unlock_DailyExp[];
 extern const u8 gText_GameModifiersMenu_Unlock_HoldMoney[];
+extern const u8 gText_GameModifiersMenu_Unlock_TenOfEachType[];
 
 //Per-modifier text: name, description, password
 extern const u8 gText_GameModifiersMenu_Name_RandomizerSpecies[], gText_GameModifiersMenu_Desc_RandomizerSpecies[], gText_GameModifiers_RandomizerSpecies_Password[];
@@ -264,6 +273,7 @@ extern const u8 gText_GameModifiersMenu_Name_DivergentToggle[], gText_GameModifi
 extern const u8 gText_GameModifiersMenu_Name_InstantEggHatching[], gText_GameModifiersMenu_Desc_InstantEggHatching[], gText_GameModifiers_InstantEggHatching_Password[];
 extern const u8 gText_GameModifiersMenu_Name_ExpRate[], gText_GameModifiersMenu_Desc_ExpRate[], gText_GameModifiers_ExpRate_Password[];
 extern const u8 gText_GameModifiersMenu_Name_MoneyRate[], gText_GameModifiersMenu_Desc_MoneyRate[], gText_GameModifiers_MoneyRate_Password[];
+extern const u8 gText_GameModifiersMenu_Name_RetroMoveSplit[], gText_GameModifiersMenu_Desc_RetroMoveSplit[], gText_GameModifiers_RetroMoveSplit_Password[];
 
 //Unlock progress and conditions
 static u32 CountFlagsSet(const u16* flags, u32 count, u32* goal)
@@ -499,6 +509,55 @@ static u32 GetMoneyHeldProgress(u32* goal)
 {
 	*goal = MONEY_RATE_UNLOCK_MONEY;
 	return min(GetMoney(&gSaveBlock1->money), *goal);
+}
+
+static const u8 sPokemonTypes[POKEMON_TYPE_COUNT] =
+{
+	TYPE_NORMAL, TYPE_FIGHTING, TYPE_FLYING, TYPE_POISON, TYPE_GROUND, TYPE_ROCK, TYPE_BUG, TYPE_GHOST, TYPE_STEEL,
+	TYPE_FIRE, TYPE_WATER, TYPE_GRASS, TYPE_ELECTRIC, TYPE_PSYCHIC, TYPE_ICE, TYPE_DRAGON, TYPE_DARK, TYPE_FAIRY,
+};
+
+//Bit i is set while fewer than RETRO_SPLIT_CATCHES_PER_TYPE of sPokemonTypes[i] are caught in that mode's dex
+static u32 GetTypesShortOfCatchGoal(bool8 divergent)
+{
+	u8 caughtOfType[NUMBER_OF_MON_TYPES] = {0};
+	u16 count;
+	const u16* speciesTable = GetRegionalDexSpeciesTable(divergent, &count);
+	u32 missing = 0;
+
+	for (u32 i = 0; i < count; ++i)
+	{
+		u16 species = speciesTable[i];
+		u8 type1 = gBaseStats[species].type1;
+		u8 type2 = gBaseStats[species].type2;
+
+		if (!GetSetPokedexFlag(SpeciesToNationalPokedexNum(species), FLAG_GET_CAUGHT))
+			continue;
+
+		if (type1 < NUMBER_OF_MON_TYPES)
+			++caughtOfType[type1];
+		if (type2 != type1 && type2 < NUMBER_OF_MON_TYPES)
+			++caughtOfType[type2];
+	}
+
+	for (u32 i = 0; i < NELEMS(sPokemonTypes); ++i)
+	{
+		if (caughtOfType[sPokemonTypes[i]] < RETRO_SPLIT_CATCHES_PER_TYPE)
+			missing |= 1 << i;
+	}
+
+	return missing;
+}
+
+static u32 GetTypesShortOfCatchGoalInCurrentMode(void)
+{
+	return GetTypesShortOfCatchGoal(FlagGet(FLAG_DIVERGENT_WILD_ENCOUNTERS));
+}
+
+static bool8 IsCaughtPerTypeGoalMetInEitherMode(void)
+{
+	return GetTypesShortOfCatchGoal(FALSE) == 0
+		|| GetTypesShortOfCatchGoal(TRUE) == 0;
 }
 
 //Also checked where the EXP or money is earned, since neither total stays put until the next PC visit
@@ -859,6 +918,17 @@ static const struct GameModifier sGameModifiers[] =
 		.getValue = GetMoneyRateValue,
 		.setValue = SetMoneyRateValue,
 	},
+	{
+		.name = gText_GameModifiersMenu_Name_RetroMoveSplit,
+		.description = gText_GameModifiersMenu_Desc_RetroMoveSplit,
+		.unlockCriteria = gText_GameModifiersMenu_Unlock_TenOfEachType,
+		.password = gText_GameModifiers_RetroMoveSplit_Password,
+		.unlockFlag = FLAG_GAMEMODIFIER_RETRO_MOVE_SPLIT_UNLOCKED,
+		.isUnlockConditionMet = IsCaughtPerTypeGoalMetInEitherMode,
+		.getMissingTypes = GetTypesShortOfCatchGoalInCurrentMode,
+		.flags = {FLAG_RETRO_MOVE_SPLIT},
+		ON_OFF_MODIFIER,
+	},
 };
 
 typedef char sGameModifiersFitInStagedBuffer[(NELEMS(sGameModifiers) <= GAME_MODIFIER_MAX) ? 1 : -1];
@@ -1145,6 +1215,9 @@ static void UnlockCompletedGameModifiers(void)
 			conditionMet = menu->progress[i] >= menu->progressGoal[i];
 		}
 
+		if (modifier->getMissingTypes != NULL)
+			menu->missingTypes[i] = modifier->getMissingTypes();
+
 		if (modifier->isUnlockConditionMet != NULL)
 			conditionMet = modifier->isUnlockConditionMet();
 
@@ -1306,6 +1379,126 @@ static void PrintUnlockProgress(void)
 								 PANE_TEXT_TOP + PANE_LINE_HEIGHT * (PANE_LINE_COUNT - 1), 0, 0, sProgressColour, -1, gStringVar2);
 }
 
+//The battle type icons (8x16, src/battle_indicators.c), split across two sheets with a palette each
+extern const u8 CamomonsTypeIconsTiles[];
+extern const u8 CamomonsTypeIcons2Tiles[];
+extern const u16 CamomonsTypeIconsPal[];
+extern const u16 CamomonsTypeIcons2Pal[];
+
+#define TYPE_ICON_PITCH 9
+#define TYPE_ICON_PAL_TAG 0x2720
+#define TYPE_ICON_PAL_TAG_2 0x2721
+#define type_icon_image(sheet, type) [type] = {.data = (sheet) + (type) * 64, .size = 64}
+
+static const struct SpriteFrameImage sTypeIconImages[NUMBER_OF_MON_TYPES] =
+{
+	type_icon_image(CamomonsTypeIcons2Tiles, TYPE_NORMAL),
+	type_icon_image(CamomonsTypeIconsTiles, TYPE_FIGHTING),
+	type_icon_image(CamomonsTypeIcons2Tiles, TYPE_FLYING),
+	type_icon_image(CamomonsTypeIcons2Tiles, TYPE_POISON),
+	type_icon_image(CamomonsTypeIcons2Tiles, TYPE_GROUND),
+	type_icon_image(CamomonsTypeIconsTiles, TYPE_ROCK),
+	type_icon_image(CamomonsTypeIconsTiles, TYPE_BUG),
+	type_icon_image(CamomonsTypeIconsTiles, TYPE_GHOST),
+	type_icon_image(CamomonsTypeIconsTiles, TYPE_STEEL),
+	type_icon_image(CamomonsTypeIconsTiles, TYPE_FIRE),
+	type_icon_image(CamomonsTypeIconsTiles, TYPE_WATER),
+	type_icon_image(CamomonsTypeIconsTiles, TYPE_GRASS),
+	type_icon_image(CamomonsTypeIconsTiles, TYPE_ELECTRIC),
+	type_icon_image(CamomonsTypeIconsTiles, TYPE_PSYCHIC),
+	type_icon_image(CamomonsTypeIconsTiles, TYPE_ICE),
+	type_icon_image(CamomonsTypeIcons2Tiles, TYPE_DRAGON),
+	type_icon_image(CamomonsTypeIconsTiles, TYPE_DARK),
+	type_icon_image(CamomonsTypeIconsTiles, TYPE_FAIRY),
+};
+
+static const struct SpritePalette sTypeIconPalettes[] =
+{
+	{CamomonsTypeIconsPal, TYPE_ICON_PAL_TAG},
+	{CamomonsTypeIcons2Pal, TYPE_ICON_PAL_TAG_2},
+};
+
+static const struct OamData sTypeIconOam =
+{
+	.shape = SPRITE_SHAPE(8x16),
+	.size = SPRITE_SIZE(8x16),
+	.priority = 0, //Above the pane
+};
+
+static const struct SpriteTemplate sTypeIconTemplates[] =
+{
+	{
+		.tileTag = 0xFFFF,
+		.paletteTag = TYPE_ICON_PAL_TAG,
+		.oam = &sTypeIconOam,
+		.anims = gDummySpriteAnimTable,
+		.images = sTypeIconImages,
+		.affineAnims = gDummySpriteAffineAnimTable,
+		.callback = SpriteCallbackDummy,
+	},
+	{
+		.tileTag = 0xFFFF,
+		.paletteTag = TYPE_ICON_PAL_TAG_2,
+		.oam = &sTypeIconOam,
+		.anims = gDummySpriteAnimTable,
+		.images = sTypeIconImages,
+		.affineAnims = gDummySpriteAffineAnimTable,
+		.callback = SpriteCallbackDummy,
+	},
+};
+
+static bool8 IsTypeOnSecondIconSheet(u8 type)
+{
+	return sTypeIconImages[type].data == CamomonsTypeIcons2Tiles + type * 64;
+}
+
+static void DestroyTypeIcons(void)
+{
+	struct GameModifiersMenu* menu = sGameModifiersMenu;
+
+	for (u32 i = 0; i < menu->typeIconCount; ++i)
+		DestroySprite(&gSprites[menu->typeIconSpriteIds[i]]);
+
+	menu->typeIconCount = 0;
+}
+
+//One icon per set bit, starting just after the text on the footer's last line
+static void CreateTypeIcons(u32 missingTypes, const u8* footer)
+{
+	struct GameModifiersMenu* menu = sGameModifiersMenu;
+	const u8* lastLine = footer;
+	s16 x, y;
+
+	for (const u8* c = footer; *c != EOS; ++c)
+	{
+		if (*c == CHAR_NEWLINE)
+			lastLine = c + 1;
+	}
+
+	x = 6 + GetStringWidth(GAME_MODIFIER_FONT, lastLine, 0) + 4 + 4; //Sprite x is its centre
+	y = 8 * sGameModifiersMenuWinTemplates[WIN_DESCRIPTION].tilemapTop + PANE_TEXT_TOP + PANE_LINE_HEIGHT * (PANE_LINE_COUNT - 1) + 9; //Bottom row of the icon is the screen's last line
+
+	for (u32 i = 0; i < NELEMS(sTypeIconPalettes); ++i)
+		LoadSpritePalette(&sTypeIconPalettes[i]); //No-op once loaded
+
+	for (u32 i = 0; i < POKEMON_TYPE_COUNT; ++i)
+	{
+		u8 type = sPokemonTypes[i];
+		u8 spriteId;
+
+		if (!(missingTypes & (1 << i)))
+			continue;
+
+		spriteId = CreateSprite(&sTypeIconTemplates[IsTypeOnSecondIconSheet(type)], x, y, 0);
+		if (spriteId == MAX_SPRITES)
+			break;
+
+		RequestSpriteFrameImageCopy(type, gSprites[spriteId].oam.tileNum, gSprites[spriteId].images);
+		menu->typeIconSpriteIds[menu->typeIconCount++] = spriteId;
+		x += TYPE_ICON_PITCH;
+	}
+}
+
 //Draws into the pane's buffer only; DrawDescriptionFooter copies it to VRAM
 static void DrawDescription(void)
 {
@@ -1324,6 +1517,8 @@ static void DrawDescriptionFooter(void)
 	const struct GameModifier* modifier = &sGameModifiers[sGameModifiersMenu->cursor];
 	const u8* footer;
 
+	DestroyTypeIcons(); //Here rather than in DrawDescription so they leave as the new pane reaches VRAM
+
 	if (sGameModifiersMenu->passwordResult == PASSWORD_RESULT_NONE)
 	{
 		if (IsModifierUnlocked(sGameModifiersMenu->cursor))
@@ -1335,7 +1530,9 @@ static void DrawDescriptionFooter(void)
 		{
 			footer = modifier->unlockCriteria;
 
-			if (modifier->getProgress != NULL)
+			if (modifier->getMissingTypes != NULL)
+				CreateTypeIcons(sGameModifiersMenu->missingTypes[sGameModifiersMenu->cursor], footer);
+			else if (modifier->getProgress != NULL)
 				PrintUnlockProgress();
 		}
 
@@ -1382,6 +1579,7 @@ static void PrintSavePrompt(void)
 	};
 
 	ClearPane();
+	DestroyTypeIcons();
 	PrintPaneLine(0, gText_GameModifiersMenu_SavePrompt);
 
 	for (u32 i = 0; i < SAVE_PROMPT_OPTION_COUNT; ++i)
@@ -1588,6 +1786,7 @@ static void Task_GameModifiersMenu_HandleInput(u8 taskId)
 static void FreeMenuGraphics(void)
 {
 	DestroyScrollArrows();
+	DestroyTypeIcons();
 	FreeAllWindowBuffers();
 	Free(sGameModifiersMenu->tilemapPtr);
 	sGameModifiersMenu->tilemapPtr = NULL;

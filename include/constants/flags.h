@@ -223,10 +223,10 @@
 #define FLAG_GAMEMODIFIER_EXP_RATE_UNLOCKED                0x0C6
 #define FLAG_GAMEMODIFIER_MONEY_RATE_UNLOCKED              0x0C7
 #define FLAG_GAMEMODIFIER_UNLIMITED_Z_MOVES_UNLOCKED       0x0C8
+#define FLAG_GAMEMODIFIER_RETRO_MOVE_SPLIT_UNLOCKED        0x0C9
 // Used by NG+ and the Konami code to handle all unlocked game modifiers; must always match the last modifier flag 
-#define FLAG_GAMEMODIFIER_LAST_UNLOCKED                    FLAG_GAMEMODIFIER_UNLIMITED_Z_MOVES_UNLOCKED
+#define FLAG_GAMEMODIFIER_LAST_UNLOCKED                    FLAG_GAMEMODIFIER_RETRO_MOVE_SPLIT_UNLOCKED
 /*
-#define FLAG_0x0C9              0x0C9
 #define FLAG_0x0CA               0x0CA
 #define FLAG_0x0CB               0x0CB
 #define FLAG_0x0CC               0x0CC

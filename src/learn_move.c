@@ -10,6 +10,7 @@
 #include "../include/constants/songs.h"
 #include "../include/constants/tutors.h"
 
+#include "../include/new/battle_util.h"
 #include "../include/new/daycare.h"
 #include "../include/new/item.h"
 #include "../include/new/learn_move.h"
@@ -640,14 +641,14 @@ void HideMoveReminderBg1Palette(void)
 
 void PrintMoveReminderSplitIcon(u16 move)
 {
-	BlitBitmapToWindow(2, PSSIconsTiles + 24 * 8 * SPLIT(move), 0, 4, 24, 15);
+	BlitBitmapToWindow(2, PSSIconsTiles + 24 * 8 * GetMoveSplitForDisplay(move), 0, 4, 24, 15);
 	CopyWindowToVram(0, COPYWIN_GFX); //Moved type icon
 }
 
 void PrintTMCaseTypeAndSplitIcons(u16 move, u8 type)
 {
 	blit_move_info_icon(4, type, 3, 0);
-	BlitBitmapToWindow(5, PSSIconsTiles + 24 * 8 * SPLIT(move), 1, 0, 24, 15);
+	BlitBitmapToWindow(5, PSSIconsTiles + 24 * 8 * GetMoveSplitForDisplay(move), 1, 0, 24, 15);
 	CopyWindowToVram(4, COPYWIN_GFX); //Moved type icon
 }
 

@@ -1604,10 +1604,22 @@ static u8 CalcMoveSplitByType(u16 move)
 	return (gBattleMoves[move].type < TYPE_FIRE) ? SPLIT_PHYSICAL : SPLIT_SPECIAL;
 }
 
+// The Battle Isle's rule, or the Retro Move Split modifier (which the frontier turns off outside the Isle)
+static bool8 IsTypeBasedMoveSplit(void)
+{
+	return IsBattleIsleBattle() || FlagGet(FLAG_RETRO_MOVE_SPLIT);
+}
+
+// For the split icons drawn outside battle (summary screen, TM case, move relearner)
+u8 GetMoveSplitForDisplay(u16 move)
+{
+	return FlagGet(FLAG_RETRO_MOVE_SPLIT) ? CalcMoveSplitByType(move) : SPLIT(move);
+}
+
 u8 CalcMoveSplit(u16 move, u8 bankAtk, u8 bankDef)
 {
-	// Takes priority over the moves that pick their own physicality - on the Isle the type is the only rule
-	if (IsBattleIsleBattle())
+	// Takes priority over the moves that pick their own physicality - the type is the only rule
+	if (IsTypeBasedMoveSplit())
 		return CalcMoveSplitByType(move);
 
 	if (gSpecialMoveFlags[move].gMovesThatChangePhysicality
@@ -1642,7 +1654,7 @@ u8 CalcMoveSplit(u16 move, u8 bankAtk, u8 bankDef)
 
 u8 CalcMoveSplitFromParty(u16 move, struct Pokemon* mon)
 {
-	if (IsBattleIsleBattle())
+	if (IsTypeBasedMoveSplit())
 		return CalcMoveSplitByType(move);
 
 	if (gSpecialMoveFlags[move].gMovesThatChangePhysicality)

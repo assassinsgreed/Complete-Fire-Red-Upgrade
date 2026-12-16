@@ -403,12 +403,14 @@ PhysicalSpecialSplitIconRoutine:
 	ldrh r3, [r0]
 	cmp r3, #0x0
 	beq PSSIconRoutineEnd
-	lsl r0, r3, #0x1
-	add r0, r3
-	lsl r0, #0x2
-	ldr r1, =gBattleMoves
-	add r0, r1
-	ldrb r4, [r0, #0xA]
+	mov r0, lr
+	push {r0}
+	mov r0, r3
+	ldr r1, =GetMoveSplitForDisplay
+	bl PSSIconRoutine_bxr1
+	mov r4, r0
+	pop {r0}
+	mov lr, r0
 	lsl r0, r4, #0x1
 	add r4, r0
 	lsl r4, #0x6
@@ -432,6 +434,9 @@ PSSIconRoutineEnd:
 	ldr r4, =0x203B148
 	ldr r0, [r4]
 	ldr r1, =0x813A17C | 1
+	bx r1
+
+PSSIconRoutine_bxr1:
 	bx r1
 
 .align 2

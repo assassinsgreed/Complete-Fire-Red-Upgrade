@@ -30,7 +30,7 @@
 
 #define NGP_DEX_FLAG_BYTES    125 // (999 / 8) + 1, matching SaveBlock1's dex arrays
 
-// Game Modifier unlock flags (22 currently) plus the active modifier flags, packed into 48 bits. The
+// Game Modifier unlock flags plus the active modifier flags, packed into 48 bits. The
 // active count mirrors gFrontierOverriddenModifierFlags; frontier_challenge.c asserts it.
 //The options the player can set. Three bytes of SaveBlock2 hold vanilla FR's six usual ones;
 //Amethyst's custom ones are covered by vars and flags, listed in src/new_game_plus.c.
@@ -38,7 +38,7 @@
 #define NGP_OPTION_VAR_COUNT  5
 #define NGP_OPTION_FLAG_COUNT 17
 
-#define NGP_ACTIVE_FLAG_COUNT 28
+#define NGP_ACTIVE_FLAG_COUNT 29
 #define NGP_MODIFIER_FLAG_WORDS 2
 
 struct NewGamePlusBackup
