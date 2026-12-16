@@ -154,6 +154,11 @@ UndergroundMiner_Mine:
     npcchatwithmovement gText_FerroxOverworld_UndergroundMiner_DoneDigging m_LookUp
     end
 
+.global EventScript_FerroxVillage_RouteExpertGuy
+EventScript_FerroxVillage_RouteExpertGuy:
+    npcchat gText_FerroxVillage_RouteExpertGuy
+    end
+
 .global SignScript_FerroxVillage_Library
 SignScript_FerroxVillage_Library:
     msgbox gText_FerroxOverworld_LibrarySign MSG_SIGN
