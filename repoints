@@ -582,6 +582,12 @@ MortPal 8239E1C
 ## Replace Professor Oak (132)
 ProfessorHawthorneBTiles 823999C
 ProfessorHawthorneBPal 8239E3C
+## Replace Red (135)
+MalePlayerTiles 82399B4
+MalePlayerPal 8239E54
+## Replace Leaf (136)
+FemalePlayerTiles 82399BC
+FemalePlayerPal 8239E5C
 ## Replace Female Rocket Grunt (137)
 PlutoGruntFTiles 82399C4
 PlutoGruntFPal 8239E64
@@ -606,3 +612,13 @@ gStatusIconsSummaryPalToxic 0813A318
 gHealthboxPalToxic 08260260
 gHealthboxPalToxic 0826047C
 gHealthboxPalToxic 08260484
+
+## New Game intro pictures (LoadTrainerPic @0x81311F4): 64x96 8bpp LZ BG tiles; players use colours 64-95, Oak/rival 96-127
+IntroMaleTiles 0813122C
+IntroMalePal 08131228
+IntroFemaleTiles 08131244
+IntroFemalePal 08131240
+IntroRivalTiles 08131264
+IntroRivalPal 08131260
+IntroProfessorTiles 08131304
+IntroProfessorPal 08131300

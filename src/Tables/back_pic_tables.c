@@ -15,8 +15,6 @@ tables to edit:
 	gSpriteTemplateTable_TrainerBackSprites
 */
 
-#define gTrainerBackPic_RedPal (const u8*) 0x8E76EBC
-#define gTrainerBackPic_LeafPal (const u8*) 0x8E76EE4
 //#define gTrainerBackPic_BrendanPal (const u8*) 0x8E550A4
 //#define gTrainerBackPic_MayPal (const u8*) 0x8E553CC
 #define gTrainerBackPic_PokeDudePal (const u8*) 0x8E76F0C
@@ -72,12 +70,10 @@ const struct CompressedSpritePalette gTrainerBackPicPaletteTable[] =
 	PAL_ENTRY(RIVAL, Rival)
 	PAL_ENTRY(ALISTAIR, Alistair)
 
-#ifndef UNBOUND
-	PAL_ENTRY(RED, Red)
-	PAL_ENTRY(LEAF, Leaf)
-#else //For Pokemon Unbound
 	PAL_ENTRY(RED, PlayerMale)
 	PAL_ENTRY(LEAF, PlayerFemale)
+
+#ifdef UNBOUND
 	PAL_ENTRY(MARLON, Marlon)
 	PAL_ENTRY(MARLON_ARM, MarlonArm)
 	PAL_ENTRY(MARLON_PLAYER_M,MarlonPlayerM)
@@ -238,8 +234,6 @@ const struct MonCoords gTrainerBackPicCoords[] =
 #define gAffineAnims_TrainerBacksprite (void*) 0x82348C8
 #define gSpriteCB_TrainerBacksprite (void*) (0x80120C4 | 1)
 
-#define sTrainerBackPicTable_Red (void*) 0x8234718
-#define sTrainerBackPicTable_Leaf (void*) 0x8234740
 //#define sTrainerBackPicTable_Brendan (void*) 0x82347A8
 //#define sTrainerBackPicTable_May (void*) 0x82347C8
 #define sTrainerBackPicTable_PokeDude (void*) 0x8234768
@@ -271,14 +265,8 @@ FOUR_FRAME_TABLE(May)
 FOUR_FRAME_TABLE(Rival)
 FIVE_FRAME_TABLE(Alistair)
 
-#ifdef UNBOUND
-
-#undef sTrainerBackPicTable_Red
-#undef sTrainerBackPicTable_Leaf
-
 extern const u8 gTrainerBackPic_PlayerMaleTiles[];
 extern const u8 gTrainerBackPic_PlayerFemaleTiles[];
-extern const u8 gTrainerBackPic_BigMoTiles[];
 static const struct SpriteFrameImage sTrainerBackPicTable_Red[] =
 {
 	{gTrainerBackPic_PlayerMaleTiles, 			0x800, 0},
@@ -297,6 +285,9 @@ static const struct SpriteFrameImage sTrainerBackPicTable_Leaf[] =
 	{gTrainerBackPic_PlayerFemaleTiles + 0x2000, 	0x800, 0},
 };
 
+#ifdef UNBOUND
+
+extern const u8 gTrainerBackPic_BigMoTiles[];
 static const struct SpriteFrameImage sTrainerBackPicTable_BigMo[] =
 {
 	{gTrainerBackPic_BigMoTiles, 			0x800, 0},
