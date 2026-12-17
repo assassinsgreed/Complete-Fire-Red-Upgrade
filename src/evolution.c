@@ -17,6 +17,9 @@
 #include "../include/new/form_change.h"
 #include "../include/new/util.h"
 
+extern const species_t gVivillonForms[];
+extern const u8 gNumVivillonForms;
+
 /*
 evolution.c
 	handles old and new evolution methods
@@ -390,6 +393,10 @@ u16 GetEvolutionTargetSpecies(struct Pokemon* mon, u8 type, u16 evolutionItem)
 		}
 		break;
 	}
+
+	// Pattern comes from the personality
+	if (targetSpecies == SPECIES_VIVILLON)
+		targetSpecies = gVivillonForms[upperPersonality % gNumVivillonForms];
 
 	return targetSpecies;
 }

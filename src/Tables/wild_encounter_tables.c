@@ -3405,6 +3405,172 @@ const struct WildPokemon gRoute15South_FishingMons[] =
 	{45, 55, SPECIES_CLOYSTER},
 };
 
+// Ultra Space areas
+const struct WildPokemon gUltraGlade_LandMons[] =
+{
+	{49, 52, SPECIES_LEDYBA}, // 20
+	{50, 53, SPECIES_PARAS}, // 20
+	{49, 52, SPECIES_BURMY}, // 10
+	{49, 52, SPECIES_SCATTERBUG}, // 10
+	{49, 52, SPECIES_VOLBEAT}, // 10
+	{50, 53, SPECIES_STANTLER}, // 10
+	{50, 53, SPECIES_KARRABLAST}, // 5
+	{49, 52, SPECIES_KOMALA}, // 5
+	{50, 53, SPECIES_VIVILLON}, // 4
+	{49, 52, SPECIES_PARAS}, // 4
+	{50, 53, SPECIES_BURMY}, // 1
+	{50, 53, SPECIES_SCATTERBUG}, // 1
+};
+
+const struct WildPokemon gUltraCrevice_LandMons[] =
+{
+	{49, 52, SPECIES_DUNSPARCE}, // 20
+	{50, 53, SPECIES_BRONZOR}, // 20
+	{49, 52, SPECIES_LUNATONE}, // 10
+	{49, 52, SPECIES_DRACOZOLT}, // 10
+	{49, 52, SPECIES_UNOWN}, // 10
+	{50, 53, SPECIES_BRONZOR}, // 10
+	{50, 53, SPECIES_LUNATONE}, // 5
+	{49, 52, SPECIES_DRACOZOLT}, // 5
+	{50, 53, SPECIES_DUNSPARCE}, // 4
+	{49, 52, SPECIES_UNOWN}, // 4
+	{50, 53, SPECIES_LUNATONE}, // 1
+	{50, 53, SPECIES_DRACOZOLT}, // 1
+};
+
+const struct WildPokemon gUltraCrevice_WaterMons[] =
+{
+	{49, 52, SPECIES_OMANYTE}, // 60
+	{50, 53, SPECIES_TIRTOUGA}, // 30
+	{50, 52, SPECIES_OMANYTE}, // 5
+	{50, 53, SPECIES_TIRTOUGA}, // 4
+	{50, 55, SPECIES_TIRTOUGA}, // 1
+};
+
+const struct WildPokemon gUltraCrevice_FishingMons[] =
+{
+	{48, 51, SPECIES_OMANYTE}, // 70
+	{48, 51, SPECIES_TIRTOUGA}, // 30
+	{49, 52, SPECIES_OMANYTE}, // 60
+	{49, 52, SPECIES_TIRTOUGA}, // 20
+	{49, 52, SPECIES_OMANYTE}, // 20
+	{49, 53, SPECIES_OMANYTE}, // 40
+	{50, 53, SPECIES_TIRTOUGA}, // 40
+	{50, 54, SPECIES_OMASTAR}, // 15
+	{50, 55, SPECIES_CARRACOSTA}, // 4
+	{50, 55, SPECIES_CARRACOSTA}, // 1
+};
+
+const struct WildPokemon gUltraArchipelago_WaterMons[] =
+{
+	{49, 52, SPECIES_TENTACOOL}, // 60
+	{50, 53, SPECIES_MANTINE}, // 30
+	{50, 52, SPECIES_PYUKUMUKU}, // 5
+	{50, 53, SPECIES_LUVDISC}, // 4
+	{50, 55, SPECIES_REMORAID}, // 1
+};
+
+const struct WildPokemon gUltraArchipelago_FishingMons[] =
+{
+	{48, 51, SPECIES_REMORAID}, // 70
+	{48, 51, SPECIES_LUVDISC}, // 30
+	{49, 52, SPECIES_REMORAID}, // 60
+	{49, 52, SPECIES_LUVDISC}, // 20
+	{49, 52, SPECIES_ARROKUDA}, // 20
+	{49, 53, SPECIES_REMORAID}, // 40
+	{50, 53, SPECIES_LUVDISC}, // 40
+	{50, 54, SPECIES_BARRASKEWDA}, // 15
+	{50, 55, SPECIES_TENTACOOL}, // 4
+	{50, 55, SPECIES_OCTILLERY}, // 1
+};
+
+const struct WildPokemon gUltraCity_LandMons[] =
+{
+	{49, 52, SPECIES_PIDOVE}, // 20
+	{50, 53, SPECIES_SKITTY}, // 20
+	{49, 52, SPECIES_GLAMEOW}, // 10
+	{49, 52, SPECIES_DROWZEE}, // 10
+	{49, 52, SPECIES_FURFROU}, // 10
+	{50, 53, SPECIES_PLUSLE}, // 10
+	{50, 53, SPECIES_TRANQUILL}, // 5
+	{49, 52, SPECIES_SKITTY}, // 5
+	{50, 53, SPECIES_GLAMEOW}, // 4
+	{49, 52, SPECIES_DROWZEE}, // 4
+	{50, 53, SPECIES_FURFROU}, // 1
+	{50, 53, SPECIES_PLUSLE}, // 1
+};
+
+const struct WildPokemon gUltraMeadow_LandMons[] =
+{
+	{49, 52, SPECIES_PATRAT}, // 20
+	{50, 53, SPECIES_POOCHYENA}, // 20
+	{49, 52, SPECIES_SKWOVET}, // 10
+	{49, 52, SPECIES_DODUO}, // 10
+	{49, 52, SPECIES_GOSSIFLEUR}, // 10
+	{50, 53, SPECIES_JIGGLYPUFF}, // 10
+	{50, 53, SPECIES_NIDORAN_F}, // 5
+	{49, 52, SPECIES_TAUROS}, // 5
+	{50, 53, SPECIES_PATRAT}, // 4
+	{49, 52, SPECIES_POOCHYENA}, // 4
+	{50, 53, SPECIES_SKWOVET}, // 1
+	{50, 53, SPECIES_DODUO}, // 1
+};
+
+const struct WildPokemon gUltraMarsh_LandMons[] =
+{
+	{49, 52, SPECIES_LOTAD}, // 20
+	{50, 53, SPECIES_PSYDUCK}, // 20
+	{49, 52, SPECIES_LOTAD}, // 10
+	{49, 52, SPECIES_PSYDUCK}, // 10
+	{49, 52, SPECIES_LOMBRE}, // 10
+	{50, 53, SPECIES_PSYDUCK}, // 10
+	{50, 53, SPECIES_LOMBRE}, // 5
+	{49, 52, SPECIES_GOLDUCK}, // 5
+	{50, 53, SPECIES_LUDICOLO}, // 4
+	{49, 52, SPECIES_GOLDUCK}, // 4
+	{50, 53, SPECIES_LUDICOLO}, // 1
+	{50, 53, SPECIES_GOLDUCK}, // 1
+};
+
+const struct WildPokemon gUltraMarsh_WaterMons[] =
+{
+	{49, 52, SPECIES_PSYDUCK}, // 60
+	{50, 53, SPECIES_LOTAD}, // 30
+	{50, 52, SPECIES_FINNEON}, // 5
+	{50, 53, SPECIES_BASCULIN_RED}, // 4
+	{50, 55, SPECIES_BASCULIN_BLUE}, // 1
+};
+
+const struct WildPokemon gUltraMarsh_FishingMons[] =
+{
+	{48, 51, SPECIES_BASCULIN_RED}, // 70
+	{48, 51, SPECIES_BASCULIN_BLUE}, // 30
+	{49, 52, SPECIES_BASCULIN_RED}, // 60
+	{49, 52, SPECIES_BASCULIN_BLUE}, // 20
+	{49, 52, SPECIES_FINNEON}, // 20
+	{49, 53, SPECIES_BASCULIN_RED}, // 40
+	{50, 53, SPECIES_BASCULIN_BLUE}, // 40
+	{50, 54, SPECIES_BASCULIN_H}, // 15
+	{50, 55, SPECIES_FINNEON}, // 4
+	{50, 55, SPECIES_BASCULIN_H}, // 1
+};
+
+const struct WildPokemon gUltraBadlands_LandMons[] =
+{
+	{49, 52, SPECIES_SPEAROW}, // 20
+	{50, 53, SPECIES_TEDDIURSA}, // 20
+	{49, 52, SPECIES_THROH}, // 10
+	{49, 52, SPECIES_SIGILYPH}, // 10
+	{49, 52, SPECIES_SPEAROW}, // 10
+	{50, 53, SPECIES_TEDDIURSA}, // 10
+	{50, 53, SPECIES_THROH}, // 5
+	{49, 52, SPECIES_SIGILYPH}, // 5
+	{50, 53, SPECIES_FEAROW}, // 4
+	{49, 52, SPECIES_URSARING}, // 4
+	{50, 53, SPECIES_THROH}, // 1
+	{50, 53, SPECIES_SIGILYPH}, // 1
+};
+
 const struct WildPokemonInfo gVarisiForest_LandMonsInfo = {14, gVarisiForest_LandMons};
 const struct WildPokemonInfo gRubarrDesert_LandMonsInfo = {21, gRubarrDesert_LandMons};
 const struct WildPokemonInfo gRubarrDesert_WaterMonsInfo = {50, gRubarrDesert_WaterMons};
@@ -3613,6 +3779,18 @@ const struct WildPokemonInfo gRoute13CaveB2f_RockMonsInfo = {50, gRoute13CaveB2f
 const struct WildPokemonInfo gRoute15South_LandMonsInfo = {21, gRoute15South_LandMons};
 const struct WildPokemonInfo gRoute15South_WaterMonsInfo = {2, gRoute15South_WaterMons};
 const struct WildPokemonInfo gRoute15South_FishingMonsInfo = {20, gRoute15South_FishingMons};
+const struct WildPokemonInfo gUltraGlade_LandMonsInfo = {21, gUltraGlade_LandMons};
+const struct WildPokemonInfo gUltraCrevice_LandMonsInfo = {50, gUltraCrevice_LandMons};
+const struct WildPokemonInfo gUltraCrevice_WaterMonsInfo = {13, gUltraCrevice_WaterMons};
+const struct WildPokemonInfo gUltraCrevice_FishingMonsInfo = {20, gUltraCrevice_FishingMons};
+const struct WildPokemonInfo gUltraArchipelago_WaterMonsInfo = {13, gUltraArchipelago_WaterMons};
+const struct WildPokemonInfo gUltraArchipelago_FishingMonsInfo = {20, gUltraArchipelago_FishingMons};
+const struct WildPokemonInfo gUltraCity_LandMonsInfo = {21, gUltraCity_LandMons};
+const struct WildPokemonInfo gUltraMeadow_LandMonsInfo = {21, gUltraMeadow_LandMons};
+const struct WildPokemonInfo gUltraMarsh_LandMonsInfo = {21, gUltraMarsh_LandMons};
+const struct WildPokemonInfo gUltraMarsh_WaterMonsInfo = {13, gUltraMarsh_WaterMons};
+const struct WildPokemonInfo gUltraMarsh_FishingMonsInfo = {20, gUltraMarsh_FishingMons};
+const struct WildPokemonInfo gUltraBadlands_LandMonsInfo = {21, gUltraBadlands_LandMons};
 
 // Daytime/default table; also the fallback for the time-of-day tables above.
 // Only maps listed here have wild Pokemon (the base ROM table at 0x83AFD00 is no longer read).
@@ -4401,6 +4579,62 @@ const struct WildPokemonHeader gWildMonHeaders[] =
 		.waterMonsInfo = &gRoute15South_WaterMonsInfo,
 		.rockSmashMonsInfo = NULL,
 		.fishingMonsInfo = &gRoute15South_FishingMonsInfo,
+	},
+	{
+		.mapGroup = MAP_GROUP(ULTRA_SPACE_GLADE),
+		.mapNum = MAP_NUM(ULTRA_SPACE_GLADE),
+		.landMonsInfo = &gUltraGlade_LandMonsInfo,
+		.waterMonsInfo = NULL,
+		.rockSmashMonsInfo = NULL,
+		.fishingMonsInfo = NULL,
+	},
+	{
+		.mapGroup = MAP_GROUP(ULTRA_SPACE_CREVICE),
+		.mapNum = MAP_NUM(ULTRA_SPACE_CREVICE),
+		.landMonsInfo = &gUltraCrevice_LandMonsInfo,
+		.waterMonsInfo = &gUltraCrevice_WaterMonsInfo,
+		.rockSmashMonsInfo = NULL,
+		.fishingMonsInfo = &gUltraCrevice_FishingMonsInfo,
+	},
+	{
+		.mapGroup = MAP_GROUP(ULTRA_SPACE_ARCHIPELAGO),
+		.mapNum = MAP_NUM(ULTRA_SPACE_ARCHIPELAGO),
+		.landMonsInfo = NULL,
+		.waterMonsInfo = &gUltraArchipelago_WaterMonsInfo,
+		.rockSmashMonsInfo = NULL,
+		.fishingMonsInfo = &gUltraArchipelago_FishingMonsInfo,
+	},
+	{
+		.mapGroup = MAP_GROUP(ULTRA_SPACE_CITY),
+		.mapNum = MAP_NUM(ULTRA_SPACE_CITY),
+		.landMonsInfo = &gUltraCity_LandMonsInfo,
+		.waterMonsInfo = NULL,
+		.rockSmashMonsInfo = NULL,
+		.fishingMonsInfo = NULL,
+	},
+	{
+		.mapGroup = MAP_GROUP(ULTRA_SPACE_MEADOW),
+		.mapNum = MAP_NUM(ULTRA_SPACE_MEADOW),
+		.landMonsInfo = &gUltraMeadow_LandMonsInfo,
+		.waterMonsInfo = NULL,
+		.rockSmashMonsInfo = NULL,
+		.fishingMonsInfo = NULL,
+	},
+	{
+		.mapGroup = MAP_GROUP(ULTRA_SPACE_MARSH),
+		.mapNum = MAP_NUM(ULTRA_SPACE_MARSH),
+		.landMonsInfo = &gUltraMarsh_LandMonsInfo,
+		.waterMonsInfo = &gUltraMarsh_WaterMonsInfo,
+		.rockSmashMonsInfo = NULL,
+		.fishingMonsInfo = &gUltraMarsh_FishingMonsInfo,
+	},
+	{
+		.mapGroup = MAP_GROUP(ULTRA_SPACE_BADLANDS),
+		.mapNum = MAP_NUM(ULTRA_SPACE_BADLANDS),
+		.landMonsInfo = &gUltraBadlands_LandMonsInfo,
+		.waterMonsInfo = NULL,
+		.rockSmashMonsInfo = NULL,
+		.fishingMonsInfo = NULL,
 	},
 	{
 		.mapGroup = 0xFF,

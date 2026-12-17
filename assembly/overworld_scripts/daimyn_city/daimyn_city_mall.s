@@ -699,6 +699,7 @@ IncenseShop:
     .hword ITEM_ODD_INCENSE
     .hword ITEM_ROCK_INCENSE
     .hword ITEM_ROSE_INCENSE
+    .hword ITEM_WAVE_INCENSE
     .hword ITEM_FULL_INCENSE
     .hword ITEM_NONE
 

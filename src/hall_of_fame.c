@@ -406,9 +406,7 @@ void HallOfFame_PrintMonInfo(struct HallofFameMon *currMon, unusedArg u8 a1, unu
 		text[0] = CHAR_SLASH;
 		stringPtr = StringCopy(text + 1, gSpeciesNames[species]);
 
-		#if (defined NATIONAL_DEX_NIDORAN_M && defined NATIONAL_DEX_NIDORAN_F)
-		if (species != NATIONAL_DEX_NIDORAN_M && species != NATIONAL_DEX_NIDORAN_F)
-		#endif
+		if (species != SPECIES_NIDORAN_M && species != SPECIES_NIDORAN_F)
 		{
 			switch (GetGenderFromSpeciesAndPersonality(species, currMon->personality))
 			{

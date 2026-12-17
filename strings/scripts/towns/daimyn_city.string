@@ -421,7 +421,7 @@ The ball is labelled "Beast Killer.\"
 [RED]Yes, yes, of course.\nWe will carry on all the same.\pIf you change your mind, please\ncome see me.\pWe could mutually benefit each\nother, I am sure.
 
 #org @gText_DaimynCityFacilities_IRF_Sakura_PlayerWillingToGoToUltraSpace
-[RED]Wonderful! We will surely make new\ndiscoveries with your support.\pThere is no pressure to help us;\njust stop by whenever you are\lavailable.\pNow[.] I have some things to take care\nof.\pPlease, come speak to me whenever\nyou are ready.
+[RED]Wonderful! We will surely make new\ndiscoveries with your support.\pWe have a few places you can\nresearch for us.\pThis includes pocket dimensions\ncontaining Pok\emon not native to\lthe Kulure region.\pThere is no pressure to help us[.]\nJust stop by whenever you are\lavailable.\pNow[.] I have some things to take care\nof.\pPlease, come speak to me whenever\nyou are ready.
 
 #org @gText_DaimynCityFacilities_IRF_Sakura_AskingPlayerIfTheyWantToTravelToUltraSpace
 [RED]Hello, [PLAYER]. Are you interested\nin investigating Ultra Space?
@@ -2179,6 +2179,9 @@ Ah, [PLAYER].\pProfessor Sakura told me about your\nencounter with Necrozma.\pAf
 #org @gText_UltraEpisode_Sakura_GoToEclipseVillage
 Go to Eclipse Village
 
+#org @gText_UltraEpisode_Sakura_GoToTodaysArea
+Explore Pocket Dimensions
+
 #org @gText_UltraEpisode_Sakura_TrackTheDistrubances
 Track the disturbances
 
@@ -2187,6 +2190,27 @@ Go to Dais of Light
 
 #org @gText_UltraEpisode_Sakura_Nothing
 Nothing for now!
+
+#org @gText_UltraEpisode_Sakura_DescribesUltraGlade
+[RED]Today, we've anchored to a place\nwe're calling the "Ultra Glade.\"\pSunlight can barely reach the ground\nhere, due to the thick foliage.\pWant to visit the Ultra Glade?
+
+#org @gText_UltraEpisode_Sakura_DescribesUltraCrevice
+[RED]Today, we've anchored to a place\nwe're calling the "Ultra Crevice.\"\pThis deep fissure is riddled with\nfossils, as well as ancient looking\lPok\emon.\pWant to visit the Ultra Crevice?
+
+#org @gText_UltraEpisode_Sakura_DescribesUltraArchipelago
+[RED]Today, we've anchored to a place\nwe're calling the "Ultra\lArchipelago.\"\pThere's hardly any dry land, so\nbring a Pok\emon that can Surf.\pWant to visit the Ultra Archipelago?
+
+#org @gText_UltraEpisode_Sakura_DescribesUltraCity
+[RED]Today, we've anchored to a place\nwe're calling the "Ultra City.\"\pFor some reason, it's been\nabandoned.\pThe Pok\emon living there don't seem\nto mind, though.\pWant to visit the Ultra City?
+
+#org @gText_UltraEpisode_Sakura_DescribesUltraMeadow
+[RED]Today, we've anchored to a place\nwe're calling the "Ultra Meadow.\"\pIt's an eerily serene pasture that\nPok\emon grace at.\pWant to visit the Ultra Meadow?
+
+#org @gText_UltraEpisode_Sakura_DescribesUltraMarsh
+[RED]Today, we've anchored to a place\nwe're calling the "Ultra Marsh.\"\pThis area is thick with mud, tall\ngrass, and murky water.\pTake care if you choose to visit\nhere!\pWant to visit the Ultra Marsh?
+
+#org @gText_UltraEpisode_Sakura_DescribesUltraBadlands
+[RED]Today, we've anchored to a place\nwe're calling the "Ultra Badlands.\"\pThis dimension is full of steep\ncliffs and crevices.\pOnly the toughest Pok\emon can\nthrive here.\pWant to visit the Ultra Badlands?
 
 #org @gText_UltraEpisode_UltraBeastHunt_Sakura_ChoseNothing
 [RED]Understood. Please speak with me if\nyou change your mind.

@@ -1190,6 +1190,12 @@ void CloseAndSaveOptionMenu(u8 taskId)
         FlagClear(FLAG_HIDE_UTEYAN_RUINS_RED_ORB_OR_PRISON_BOTTLE);
         FlagClear(FLAG_HIDE_UTEYAN_RUINS_BLUE_ORB_OR_REVEAL_GLASS);
 
+        // Ultra Space evolution items. The items specific to the mode not selected are hidden via the postrelease fixes in overworld.c
+        FlagClear(FLAG_HIDE_ULTRA_BADLANDS_PEAT_BLOCK);
+        FlagClear(FLAG_HIDE_ULTRA_ARCHIPELAGO_DEEP_SEA_TOOTH);
+        FlagClear(FLAG_HIDE_ULTRA_ARCHIPELAGO_DEEP_SEA_SCALE);
+        FlagClear(FLAG_HIDE_ULTRA_CITY_WHIPPED_DREAM);
+
         // Route Experts battle again for the new mode's team and stone
         ResetRouteExpertsForModeSwitch();
 

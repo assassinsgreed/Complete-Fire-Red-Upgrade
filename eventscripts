@@ -2691,6 +2691,19 @@ npc 2 35 2 EventScript_UltraSpace_EclipseVillage_NPCHouses3_Girl
 npc 2 36 1 EventScript_UltraSpace_EclipseVillage_BikeShop_Boy
 npc 2 36 2 EventScript_UltraSpace_EclipseVillage_BikeShop_Man
 npc 2 36 3 EventScript_UltraSpace_EclipseVillage_BikeShop_Shopkeeper
+## Ultra Space areas
+npc 2 47 0 EventScript_UltraSpace_EclipseVillage_ReturnHomeResearcher
+npc 2 48 0 EventScript_UltraSpace_EclipseVillage_ReturnHomeResearcher
+npc 2 49 0 EventScript_UltraSpace_EclipseVillage_ReturnHomeResearcher
+npc 2 50 0 EventScript_UltraSpace_EclipseVillage_ReturnHomeResearcher
+npc 2 51 0 EventScript_UltraSpace_EclipseVillage_ReturnHomeResearcher
+npc 2 52 0 EventScript_UltraSpace_EclipseVillage_ReturnHomeResearcher
+npc 2 53 0 EventScript_UltraSpace_EclipseVillage_ReturnHomeResearcher
+### Evolution items in the Ultra Space areas 
+npc 2 53 1 ItemScript_Common_PeatBlock
+npc 2 49 7 ItemScript_Common_DeepSeaTooth
+npc 2 49 8 ItemScript_Common_DeepSeaScale
+npc 2 50 1 ItemScript_Common_WhippedDream
 ## Ultra Space Wilds
 map 2 37 MapScript_UltraSpaceWilds
 sign 2 37 0 SignScript_UltraSpaceWilds_BridgeSign

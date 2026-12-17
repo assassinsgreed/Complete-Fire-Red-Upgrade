@@ -2226,6 +2226,18 @@ void PostReleaseAutomaticFixes(void)
 		FlagSet(FLAG_ROUTE16_AUDINITE);
 	}
 
+	// Ultra Space evolution items only appear in the mode whose families use them
+	if (FlagGet(FLAG_DIVERGENT_WILD_ENCOUNTERS))
+	{
+		FlagSet(FLAG_HIDE_ULTRA_BADLANDS_PEAT_BLOCK);
+	}
+	else
+	{
+		FlagSet(FLAG_HIDE_ULTRA_ARCHIPELAGO_DEEP_SEA_TOOTH);
+		FlagSet(FLAG_HIDE_ULTRA_ARCHIPELAGO_DEEP_SEA_SCALE);
+		FlagSet(FLAG_HIDE_ULTRA_CITY_WHIPPED_DREAM);
+	}
+
 	// v2.0 give Vs. Seeker if not already obtained
 	if (FlagGet(FLAG_BATTLED_CASEY_IN_TORMA_CAVE) && !CheckBagHasItem(ITEM_VS_SEEKER, 1))
 	{

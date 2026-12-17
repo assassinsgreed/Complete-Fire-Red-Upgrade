@@ -2351,8 +2351,11 @@ static bool8 IsFoughtRaidSpecies(u16 species)
 
 	#ifdef NATIONAL_DEX_WORMADAM //Special exception for Wormadam since one species can become all three for the battle
 	u16 dexNum = SpeciesToNationalPokedexNum(species);
-	if ((dexNum == NATIONAL_DEX_WORMADAM || dexNum == NATIONAL_DEX_ALCREMIE)
-	&& SpeciesToNationalPokedexNum(gRaidBattleSpecies) == dexNum) //Both are Wormadam/Alcremie
+	if ((dexNum == NATIONAL_DEX_WORMADAM
+	#ifdef NATIONAL_DEX_ALCREMIE
+	|| dexNum == NATIONAL_DEX_ALCREMIE
+	#endif
+	) && SpeciesToNationalPokedexNum(gRaidBattleSpecies) == dexNum) //Both are Wormadam/Alcremie
 		return TRUE; //Give the items for Wormadam/Alcremie
 	#endif
 

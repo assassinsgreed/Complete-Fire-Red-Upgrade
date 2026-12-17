@@ -643,3 +643,23 @@ ItemScript_Common_GroundGem:
 ItemScript_Common_SteelGem:
     finditem ITEM_STEEL_GEM 0x1
     end
+
+.global ItemScript_Common_PeatBlock
+ItemScript_Common_PeatBlock:
+    finditem ITEM_PEAT_BLOCK 0x1
+    end
+
+.global ItemScript_Common_DeepSeaTooth
+ItemScript_Common_DeepSeaTooth:
+    finditem ITEM_DEEP_SEA_TOOTH 0x1
+    end
+
+.global ItemScript_Common_DeepSeaScale
+ItemScript_Common_DeepSeaScale:
+    finditem ITEM_DEEP_SEA_SCALE 0x1
+    end
+
+.global ItemScript_Common_WhippedDream
+ItemScript_Common_WhippedDream:
+    finditem ITEM_WHIPPED_DREAM 0x1
+    end

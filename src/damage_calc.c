@@ -3444,6 +3444,22 @@ static u16 GetBasePower(struct DamageCalc* data)
 				power *= 2;
 			break;
 
+		case MOVE_LASTRESPECTS: ;
+			{
+				struct Pokemon* party = (SIDE(bankAtk) == B_SIDE_PLAYER) ? gPlayerParty : gEnemyParty;
+				u32 fainted = 0;
+
+				for (u32 i = 0; i < PARTY_SIZE; ++i)
+				{
+					u16 species = GetMonData(&party[i], MON_DATA_SPECIES2, NULL);
+					if (species != SPECIES_NONE && species != SPECIES_EGG
+					&& GetMonData(&party[i], MON_DATA_HP, NULL) == 0)
+						++fainted;
+				}
+				power = 50 + 50 * fainted;
+			}
+			break;
+
 		case MOVE_ROUND:
 			if (!(data->specialFlags & (FLAG_CHECKING_FROM_MENU | FLAG_AI_CALC))
 			&& !useMonAtk

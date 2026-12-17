@@ -1005,10 +1005,12 @@
 #define FLAG_HIDE_ROUTE8_SWAMPERTITE                     0x379
 /*
 #define FLAG_HIDE_CARNELIDGE_VOLCANO_MAGMA_STONE         0x37A
-#define FLAG_0x37B               0x37B
-#define FLAG_0x37C               0x37C
-#define FLAG_0x37D               0x37D
-#define FLAG_0x37E               0x37E
+*/
+#define FLAG_HIDE_ULTRA_BADLANDS_PEAT_BLOCK              0x37B // Standard Mode only
+#define FLAG_HIDE_ULTRA_ARCHIPELAGO_DEEP_SEA_TOOTH       0x37C // Divergent Mode only
+#define FLAG_HIDE_ULTRA_ARCHIPELAGO_DEEP_SEA_SCALE       0x37D // Divergent Mode only
+#define FLAG_HIDE_ULTRA_CITY_WHIPPED_DREAM               0x37E // Divergent Mode only
+/*
 #define FLAG_0x37F               0x37F
 #define FLAG_0x380               0x380
 #define FLAG_0x381               0x381

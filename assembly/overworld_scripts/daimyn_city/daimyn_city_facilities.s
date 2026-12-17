@@ -814,13 +814,15 @@ Sakura_NavigationRoutingAfterCosmog:
 Sakura_UltraEpisode_UltraBeastHunt:
     msgbox gText_UltraEpisode_UltraBeastHunt_Sakura_PromptForDestination MSG_KEEPOPEN
     multichoiceoption gText_UltraEpisode_Sakura_GoToEclipseVillage 0
-	multichoiceoption gText_UltraEpisode_Sakura_TrackTheDistrubances 1
-	multichoiceoption gText_UltraEpisode_Sakura_Nothing 2
-    multichoice 0x0 0x0 THREE_MULTICHOICE_OPTIONS FALSE
+	multichoiceoption gText_UltraEpisode_Sakura_GoToTodaysArea 1
+	multichoiceoption gText_UltraEpisode_Sakura_TrackTheDistrubances 2
+	multichoiceoption gText_UltraEpisode_Sakura_Nothing 3
+    multichoice 0x0 0x0 FOUR_MULTICHOICE_OPTIONS FALSE
 	copyvar MULTICHOICE_SELECTION LASTRESULT
 	switch LASTRESULT
 	case 0, GoToEclipseVillage _goto
-	case 1, TrackDisturbances _goto
+	case 1, GoToTodaysUltraSpaceArea _goto
+	case 2, TrackDisturbances _goto
     @ Nothing and cancel ignored, fall through to below
     npcchatwithmovement gText_UltraEpisode_UltraBeastHunt_Sakura_ChoseNothing m_LookLeft
     end
@@ -869,13 +871,15 @@ Sakura_PromptForUltraEpisodeConclusion:
 Sakura_UltraEpisode_PromptForDaisOfLight:
     msgbox gText_UltraEpisode_UltraBeastHunt_Sakura_PromptForDestination MSG_KEEPOPEN
     multichoiceoption gText_UltraEpisode_Sakura_GoToEclipseVillage 0
-	multichoiceoption gText_UltraEpisode_Sakura_GoToDaisOfLight 1
-	multichoiceoption gText_UltraEpisode_Sakura_Nothing 2
-    multichoice 0x0 0x0 THREE_MULTICHOICE_OPTIONS FALSE
+	multichoiceoption gText_UltraEpisode_Sakura_GoToTodaysArea 1
+	multichoiceoption gText_UltraEpisode_Sakura_GoToDaisOfLight 2
+	multichoiceoption gText_UltraEpisode_Sakura_Nothing 3
+    multichoice 0x0 0x0 FOUR_MULTICHOICE_OPTIONS FALSE
 	copyvar MULTICHOICE_SELECTION LASTRESULT
 	switch LASTRESULT
 	case 0, GoToEclipseVillage _goto
-	case 1, GoToDaisOfLight _goto
+	case 1, GoToTodaysUltraSpaceArea _goto
+	case 2, GoToDaisOfLight _goto
     @ Nothing and cancel ignored, fall through to below
     npcchatwithmovement gText_UltraEpisode_UltraBeastHunt_Sakura_ChoseNothing m_LookLeft
     end
@@ -887,13 +891,7 @@ GoToDaisOfLight:
     checkflag 0x289 @ Ultra Necrozma defeated
     if NOT_SET _call PreDaisOfLightCheck
     msgbox gText_UltraEpisode_Sakura_GoingToDaisOfLight_ChoseYes MSG_NORMAL
-    getplayerpos 0x4000 0x4001
-    compare 0x4001 0x5 @ Beside
-    if lessthan _call PlayerWalksToMachineFromAbove
-    if equal _call PlayerWalksToMachineFromRight
-    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
-    applymovement PLAYER m_PlayerWalksToUltraSpaceMachineFromBelow
-    waitmovement PLAYER
+    call PlayerWalksToUltraSpaceMachine
     applymovement Sakura m_SakuraJoinsPlayerAtMachine
     waitmovement ALLEVENTS
     msgbox gText_UltraEpisode_Sakura_GoingToDaisOfLight MSG_NORMAL
@@ -944,14 +942,39 @@ ChoseNotToHelpWithUltraSpace:
 
 SakuraAsksToGoToUltraSpace:
     faceplayer
-    msgbox gText_DaimynCityFacilities_IRF_Sakura_AskingPlayerIfTheyWantToTravelToUltraSpace MSG_YESNO
-    compare LASTRESULT NO
-    if equal _goto ChoseNotToGoToUltraSpace
-    goto GoToEclipseVillage
+    msgbox gText_DaimynCityFacilities_IRF_Sakura_AskingPlayerIfTheyWantToTravelToUltraSpace MSG_KEEPOPEN
+    multichoiceoption gText_UltraEpisode_Sakura_GoToEclipseVillage 0
+	multichoiceoption gText_UltraEpisode_Sakura_GoToTodaysArea 1
+	multichoiceoption gText_UltraEpisode_Sakura_Nothing 2
+    multichoice 0x0 0x0 THREE_MULTICHOICE_OPTIONS FALSE
+	copyvar MULTICHOICE_SELECTION LASTRESULT
+	switch LASTRESULT
+	case 0, GoToEclipseVillage _goto
+	case 1, GoToTodaysUltraSpaceArea _goto
+    @ Nothing and cancel ignored, fall through to below
+    goto ChoseNotToGoToUltraSpace
 
 ChoseNotToGoToUltraSpace:
     npcchatwithmovement gText_DaimynCityFacilities_IRF_Sakura_PlayerChoseNotToTravelToUltraSpace m_LookLeft
     end
+
+SendPlayerThroughUltraSpaceMachine:
+    msgbox gText_DaimynCityFacilities_IRF_Sakura_DirectsPlayerToMachine MSG_NORMAL
+    call PlayerWalksToUltraSpaceMachine
+    applymovement Sakura m_LookDown
+    msgbox gText_DaimynCityFacilities_IRF_Sakura_StartingMachine MSG_NORMAL
+    call UltraSpaceWarpEffect
+    return
+
+PlayerWalksToUltraSpaceMachine:
+    callasm MonFollower_Stow
+    getplayerpos 0x4000 0x4001
+    compare 0x4001 0x5 @ Beside
+    if lessthan _call PlayerWalksToMachineFromAbove
+    if equal _call PlayerWalksToMachineFromRight
+    applymovement PLAYER m_PlayerWalksToUltraSpaceMachineFromBelow
+    waitmovement PLAYER
+    return
 
 PlayerWalksToMachineFromAbove:
     callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
@@ -967,18 +990,86 @@ PlayerWalksToMachineFromRight:
     return
 
 GoToEclipseVillage:
-    msgbox gText_DaimynCityFacilities_IRF_Sakura_DirectsPlayerToMachine MSG_NORMAL
-    getplayerpos 0x4000 0x4001
-    compare 0x4001 0x5 @ Beside
-    if lessthan _call PlayerWalksToMachineFromAbove
-    if equal _call PlayerWalksToMachineFromRight
-    callasm FollowerMon_FollowDuringScript @ The following Pokemon walks along with the player
-    applymovement PLAYER m_PlayerWalksToUltraSpaceMachineFromBelow
-    waitmovement PLAYER
-    applymovement 0x7 m_LookDown
-    msgbox gText_DaimynCityFacilities_IRF_Sakura_StartingMachine MSG_NORMAL
-    call UltraSpaceWarpEffect
+    call SendPlayerThroughUltraSpaceMachine
     warpmuted 2 32 0xFF 0xB 0x9
+    end
+
+GoToTodaysUltraSpaceArea:
+    callasm GetUltraSpaceAreaDay
+    switch LASTRESULT
+    case 1, DescribeUltraCrevice _goto
+    case 2, DescribeUltraArchipelago _goto
+    case 3, DescribeUltraCity _goto
+    case 4, DescribeUltraMeadow _goto
+    case 5, DescribeUltraMarsh _goto
+    case 6, DescribeUltraBadlands _goto
+    msgbox gText_UltraEpisode_Sakura_DescribesUltraGlade MSG_YESNO
+    goto ConfirmTodaysUltraSpaceArea
+
+DescribeUltraCrevice:
+    msgbox gText_UltraEpisode_Sakura_DescribesUltraCrevice MSG_YESNO
+    goto ConfirmTodaysUltraSpaceArea
+
+DescribeUltraArchipelago:
+    msgbox gText_UltraEpisode_Sakura_DescribesUltraArchipelago MSG_YESNO
+    goto ConfirmTodaysUltraSpaceArea
+
+DescribeUltraCity:
+    msgbox gText_UltraEpisode_Sakura_DescribesUltraCity MSG_YESNO
+    goto ConfirmTodaysUltraSpaceArea
+
+DescribeUltraMeadow:
+    msgbox gText_UltraEpisode_Sakura_DescribesUltraMeadow MSG_YESNO
+    goto ConfirmTodaysUltraSpaceArea
+
+DescribeUltraMarsh:
+    msgbox gText_UltraEpisode_Sakura_DescribesUltraMarsh MSG_YESNO
+    goto ConfirmTodaysUltraSpaceArea
+
+DescribeUltraBadlands:
+    msgbox gText_UltraEpisode_Sakura_DescribesUltraBadlands MSG_YESNO
+    goto ConfirmTodaysUltraSpaceArea
+
+ConfirmTodaysUltraSpaceArea:
+    compare LASTRESULT NO
+    if equal _goto ChoseNotToGoToUltraSpace
+    call SendPlayerThroughUltraSpaceMachine
+    goto WarpToTodaysUltraSpaceArea
+
+WarpToTodaysUltraSpaceArea:
+    callasm GetUltraSpaceAreaDay
+    switch LASTRESULT
+    case 1, WarpToUltraCrevice _goto
+    case 2, WarpToUltraArchipelago _goto
+    case 3, WarpToUltraCity _goto
+    case 4, WarpToUltraMeadow _goto
+    case 5, WarpToUltraMarsh _goto
+    case 6, WarpToUltraBadlands _goto
+    warpmuted 2 47 0xFF 0x5 0x1E @ Ultra Glade
+    end
+
+WarpToUltraCrevice:
+    warpmuted 2 48 0xFF 0x9 0x3
+    end
+
+WarpToUltraArchipelago:
+    warpmuted 2 49 0xFF 0x10 0xD
+    end
+
+WarpToUltraCity:
+    warpmuted 2 50 0xFF 0xA 0x9
+    end
+
+WarpToUltraMeadow:
+    warpmuted 2 51 0xFF 0xF 0xA
+    end
+
+WarpToUltraMarsh:
+    warpmuted 2 52 0xFF 0x10 0x4
+    end
+
+WarpToUltraBadlands:
+    warpmuted 2 53 0xFF 0x4 0x12
     end
 
 .global SignScript_DaimynCityFacilities_UltraSpaceMachine

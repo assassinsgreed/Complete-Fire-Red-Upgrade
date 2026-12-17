@@ -184,3 +184,9 @@ Std.
 
 #org @gText_DexScreen_DivergentShort
 Div.
+
+#org @gText_DexScreen_Unknown
+Unknown
+
+#org @gText_DexScreen_UnknownShort
+Unk.

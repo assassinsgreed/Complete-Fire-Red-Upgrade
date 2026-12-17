@@ -810,6 +810,7 @@ gMoveAnimations:
 .word ANIM_SPRINGTIDE_STORM
 .word ANIM_LUNAR_BLESSING
 .word ANIM_TAKE_HEART
+.word ANIM_NIGHTDAZE @ Last Respects
 
 @;New attacks go above!
 .word ANIM_BREAKNECK_BLITZ

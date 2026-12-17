@@ -231,7 +231,7 @@
 #define VAR_0x40B7                 0x40B7
 #define VAR_EXP_RATE               0x40B8 // Battle EXP multiplier
 #define VAR_MONEY_RATE             0x40B9 // Battle prize and Pay Day money multiplier
-#define VAR_0x40BA                 0x40BA
+#define VAR_ULTRA_SPACE_DAY        0x40BA // Without an RTC: weekday (0-6) of the open Ultra Space area
 #define VAR_0x40BB                 0x40BB
 #define VAR_0x40BC                 0x40BC
 #define VAR_0x40BD                 0x40BD

@@ -82,7 +82,6 @@ const u8* __attribute__((long_call)) GetCoordEventScriptAtPosition(struct MapHea
 
 //This file's functions
 static void DexNavGetMon(u16 species, u8 potential, u8 level, u8 ability, u16* moves, u8 searchLevel, u8 chain);
-static u16 TryRandomizePumpkabooForm(u16 species);
 static bool8 SpeciesHasMultipleSearchableForms(u16 species);
 static u8 FindHeaderIndexWithLetter(u16 species, u8 letter);
 static void UpdatePlayerDistances(s16 x, s16 y);
@@ -249,7 +248,6 @@ static void DexNavGetMon(u16 species, u8 potential, u8 level, u8 ability, u16* m
 	}
 
 	//Create standard wild Pokemon
-	species = TryRandomizePumpkabooForm(species);
 	CreateWildMon(species, level, FindHeaderIndexWithLetter(species, sDexNavHudPtr->unownLetter - 1), TRUE);
 	GiveMonXPerfectIVs(mon, potential);
 
@@ -274,54 +272,6 @@ static void DexNavGetMon(u16 species, u8 potential, u8 level, u8 ability, u16* m
 
 	CalculateMonStats(mon);
 	HealMon(mon); //Restore PP and fix HP if IV changed
-}
-
-static u16 TryRandomizePumpkabooForm(u16 species)
-{
-	#ifdef FLAG_POKEMON_RANDOMIZER
-	if (!FlagGet(FLAG_POKEMON_RANDOMIZER))
-	#endif
-	{
-		#if (defined NATIONAL_DEX_PUMPKABOO && defined NATIONAL_DEX_GOURGEIST)
-		u16 dexNum = SpeciesToNationalPokedexNum(species);
-		if (dexNum == NATIONAL_DEX_PUMPKABOO)
-		{
-			switch (Random() % 4)
-			{
-				//case 0:
-				//	break; //Keep same species
-				case 1:
-					species = SPECIES_PUMPKABOO_M;
-					break;
-				case 2:
-					species = SPECIES_PUMPKABOO_L;
-					break;
-				case 3:
-					species = SPECIES_PUMPKABOO_XL;
-					break;
-			}
-		}
-		else if (dexNum == NATIONAL_DEX_GOURGEIST)
-		{
-			switch (Random() % 4)
-			{
-				//case 0:
-				//	break; //Keep same species
-				case 1:
-					species = SPECIES_GOURGEIST_M;
-					break;
-				case 2:
-					species = SPECIES_GOURGEIST_L;
-					break;
-				case 3:
-					species = SPECIES_GOURGEIST_XL;
-					break;
-			}
-		}
-		#endif
-	}
-
-	return species;
 }
 
 static u8 FindHeaderIndexWithLetter(u16 species, u8 letter)

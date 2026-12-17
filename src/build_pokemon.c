@@ -106,9 +106,9 @@ struct TeamBuilder
 	u16 speciesArray[PARTY_SIZE];
 	u16 itemArray[PARTY_SIZE];
 	//Indexed by dex number, which is 1-based and spans both modes - standard species map to
-	//1 - NATIONAL_DEX_COUNT and divergent-exclusive ones continue above that, currently up to 690.
-	//Sizing this to NATIONAL_DEX_COUNT overflowed into the fields below for any divergent species.
-	bool8 speciesOnTeam[NATIONAL_DEX_COUNT * 2];
+	//1 - NATIONAL_DEX_COUNT, divergent-exclusive and Ultra Space ones continue above that (up to 857).
+	//Sized to the 999 entries the dex flag arrays hold; too small overflows into the fields below.
+	bool8 speciesOnTeam[(999 / 8 + 1) * 8];
 	bool8 moveOnTeam[MOVES_COUNT];
 	bool8 abilityOnTeam[ABILITIES_COUNT];
 	bool8 itemEffectOnTeam[ITEM_EFFECT_COUNT];

@@ -234,6 +234,8 @@ extern const u8 gText_DexScreen_Divergent[];
 extern const u8 gText_DexScreen_SwarmerShort[];
 extern const u8 gText_DexScreen_StandardShort[];
 extern const u8 gText_DexScreen_DivergentShort[];
+extern const u8 gText_DexScreen_Unknown[];
+extern const u8 gText_DexScreen_UnknownShort[];
 
 #define DexScreen_AddTextPrinterParameterized ((void (*)(u8 windowId, u8 fontId, const u8* str, u8 x, u8 y, u8 colorIdx)) (0x081047C8 | 1))
 #define DexScreen_PrintNum3LeadingZeroes ((void (*)(u8 windowId, u8 fontId, u16 num, u8 x, u8 y, u8 colorIdx)) (0x08104880 | 1))
@@ -296,6 +298,7 @@ static bool8 IsSwarmFamilySpecies(u16 species, bool8 divergent)
 // Variations of a Pokemon (ex. Flabebe) show their main species' number
 // Swarmers show "Swarmer" (abbreviated in details page)
 // Alternate Pokedex pokemon (including swarmers) show "Standard" or "Divergent" (abbreviated in details page)
+// Pokemon in neither regional dex (ex. Ultra Space species) show "Unknown" (abbreviated in details page)
 static const u8* GetDexScreenLabel(u16 species, u16* dexNum, bool8 fullLabel)
 {
 	bool8 divergent = FlagGet(FLAG_DIVERGENT_WILD_ENCOUNTERS);
@@ -321,6 +324,9 @@ static const u8* GetDexScreenLabel(u16 species, u16* dexNum, bool8 fullLabel)
 		&& GetPositionInRegionalDex(nationalNum, !divergent) != 0)
 			return otherModeLabel;
 	}
+
+	if (*dexNum == 0)
+		return fullLabel ? gText_DexScreen_Unknown : gText_DexScreen_UnknownShort;
 
 	return NULL;
 }

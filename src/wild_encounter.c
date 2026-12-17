@@ -71,6 +71,10 @@ extern const struct SwarmData gDivergentSwarmTable[];
 extern const u16 gDivergentSwarmTableLength;
 
 extern bool8 CheckAndSetDailyEvent(u16 eventVar, bool8 setDailyEventVar);
+extern const species_t gVivillonForms[];
+extern const species_t gFurfrouForms[];
+extern const u8 gNumVivillonForms;
+extern const u8 gNumFurfrouForms;
 
 //This file's functions
 static u8 ChooseWildMonLevel(const struct WildPokemon* wildPokemon);
@@ -316,10 +320,41 @@ static u8 PickWildMonNature(void)
 	return umodsi(Random(), 25);
 }
 
+//Encounter tables list only the base form; the wild mon rolls its size, pattern or trim
+static u16 TryRandomizeWildForm(u16 species)
+{
+	#ifdef FLAG_POKEMON_RANDOMIZER
+	if (FlagGet(FLAG_POKEMON_RANDOMIZER))
+		return species;
+	#endif
+
+	switch (species)
+	{
+		case SPECIES_PUMPKABOO:
+		{
+			static const u16 sSizes[] = {SPECIES_PUMPKABOO, SPECIES_PUMPKABOO_M, SPECIES_PUMPKABOO_L, SPECIES_PUMPKABOO_XL};
+			return sSizes[Random() % ARRAY_COUNT(sSizes)];
+		}
+		case SPECIES_GOURGEIST:
+		{
+			static const u16 sSizes[] = {SPECIES_GOURGEIST, SPECIES_GOURGEIST_M, SPECIES_GOURGEIST_L, SPECIES_GOURGEIST_XL};
+			return sSizes[Random() % ARRAY_COUNT(sSizes)];
+		}
+		case SPECIES_VIVILLON:
+			return gVivillonForms[Random() % gNumVivillonForms];
+		case SPECIES_FURFROU:
+			return gFurfrouForms[Random() % gNumFurfrouForms];
+	}
+
+	return species;
+}
+
 void CreateWildMon(u16 species, u8 level, u8 monHeaderIndex, bool8 purgeParty)
 {
 	u8 enemyMonIndex = 0;
 	bool8 checkCuteCharm = TRUE;
+
+	species = TryRandomizeWildForm(species);
 
 	if (purgeParty)
 		ZeroEnemyPartyMons();
@@ -580,7 +615,20 @@ void ResetDailyValues(u32 daysSince)
 void TryResetDailyValuesWithoutRtc(void)
 {
 	if (RtcGetErrorStatus() & (RTC_ERR_FLAG_MASK | RTC_NO_HARDWARE))
+	{
 		ResetDailyValues(1);
+		VarSet(VAR_ULTRA_SPACE_DAY, (VarGet(VAR_ULTRA_SPACE_DAY) + 1) % NUM_DAYS_IN_WEEK);
+	}
+}
+
+//The open Ultra Space area follows the weekday. The dummy clock used without an RTC is always
+//Sunday, so there the Time Tuner's daily reset steps a saved weekday instead.
+void GetUltraSpaceAreaDay(void)
+{
+	if (RtcGetErrorStatus() & (RTC_ERR_FLAG_MASK | RTC_NO_HARDWARE))
+		gSpecialVar_LastResult = VarGet(VAR_ULTRA_SPACE_DAY) % NUM_DAYS_IN_WEEK;
+	else
+		gSpecialVar_LastResult = gClock.dayOfWeek % NUM_DAYS_IN_WEEK;
 }
 
 void TryUpdateSwarm(void)

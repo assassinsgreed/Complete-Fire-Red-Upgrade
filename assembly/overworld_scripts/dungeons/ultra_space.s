@@ -175,6 +175,7 @@ EventScript_UltraSpace_EclipseVillage_ReturnHomeResearcher:
     compare LASTRESULT NO
     if equal _goto PlayerChoseNotToGoHome
     msgbox gText_UltraSpace_Common_ResearcherPlayerGoingHome MSG_NORMAL
+    callasm MonFollower_Stow
     call UltraSpaceWarpEffect
     warpmuted 9 17 1 @ In front of the ultra space wormhole machine
     end
@@ -1174,6 +1175,7 @@ Sakura_NecrozmaNotCaughtYet:
 
 ReturnHome:
     msgbox gText_DaisOfLight_Sakura_ReturnHomePrompt_ChoseYes MSG_NORMAL
+    callasm MonFollower_Stow
     playse 0x49 @ Escalator
     waitse
     pause DELAY_1SECOND

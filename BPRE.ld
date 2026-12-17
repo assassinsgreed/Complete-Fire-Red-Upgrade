@@ -479,8 +479,8 @@ gPokedexEntries = 0x844E850;
 /* Amethyst's two regional dex species lists, each a u16 count followed by that many species.
    Don't edit by hand; this is updated by the build script based on where DPE puts it.
    Do not edit by hand. */
-gRegionalDexTableStandard = 0x9B0F5D6;
-gRegionalDexTableDivergent = 0x9B0E688;
+gRegionalDexTableStandard = 0x9B111CE;
+gRegionalDexTableDivergent = 0x9B10280;
 sPartyMenuFontColorTable = 0x8459FFC;
 MonHoverShadowPal = 0x8D11B84;
 MonHoverShadowSprite = 0x8E7BAD4;

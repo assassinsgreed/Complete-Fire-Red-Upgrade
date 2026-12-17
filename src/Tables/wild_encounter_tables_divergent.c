@@ -2377,6 +2377,172 @@ const struct WildPokemon gDivergentRoute17CaveB1f_RockMonsDefault[] =
 	{38, 48, SPECIES_CRUSTLE}, // 1
 };
 
+// Ultra Space areas
+const struct WildPokemon gDivergentUltraGlade_LandMonsDefault[] =
+{
+	{49, 52, SPECIES_WURMPLE}, // 20
+	{50, 53, SPECIES_VENONAT}, // 20
+	{49, 52, SPECIES_PINECO}, // 10
+	{49, 52, SPECIES_SEEDOT}, // 10
+	{49, 52, SPECIES_ILLUMISE}, // 10
+	{50, 53, SPECIES_CHERUBI}, // 10
+	{50, 53, SPECIES_PUMPKABOO}, // 5
+	{49, 52, SPECIES_CHATOT}, // 5
+	{50, 53, SPECIES_WURMPLE}, // 4
+	{49, 52, SPECIES_VENONAT}, // 4
+	{50, 53, SPECIES_PINECO}, // 1
+	{50, 53, SPECIES_SEEDOT}, // 1
+};
+
+const struct WildPokemon gDivergentUltraCrevice_LandMonsDefault[] =
+{
+	{49, 52, SPECIES_WHISMUR}, // 20
+	{50, 53, SPECIES_CRANIDOS}, // 20
+	{49, 52, SPECIES_SOLROCK}, // 10
+	{49, 52, SPECIES_ARCHEN}, // 10
+	{49, 52, SPECIES_AXEW}, // 10
+	{50, 53, SPECIES_WHISMUR}, // 10
+	{50, 53, SPECIES_CRANIDOS}, // 5
+	{49, 52, SPECIES_SOLROCK}, // 5
+	{50, 53, SPECIES_ARCHEN}, // 4
+	{49, 52, SPECIES_AXEW}, // 4
+	{50, 53, SPECIES_LOUDRED}, // 1
+	{50, 53, SPECIES_CRANIDOS}, // 1
+};
+
+const struct WildPokemon gDivergentUltraCrevice_WaterMonsDefault[] =
+{
+	{49, 52, SPECIES_KABUTO}, // 60
+	{50, 53, SPECIES_ARCTOVISH}, // 30
+	{50, 52, SPECIES_KABUTO}, // 5
+	{50, 53, SPECIES_ARCTOVISH}, // 4
+	{50, 55, SPECIES_KABUTOPS}, // 1
+};
+
+const struct WildPokemon gDivergentUltraCrevice_FishingMonsDefault[] =
+{
+	{48, 51, SPECIES_KABUTO}, // 70
+	{48, 51, SPECIES_ARCTOVISH}, // 30
+	{49, 52, SPECIES_KABUTO}, // 60
+	{49, 52, SPECIES_ARCTOVISH}, // 20
+	{49, 52, SPECIES_KABUTO}, // 20
+	{49, 53, SPECIES_KABUTO}, // 40
+	{50, 53, SPECIES_ARCTOVISH}, // 40
+	{50, 54, SPECIES_KABUTOPS}, // 15
+	{50, 55, SPECIES_ARCTOVISH}, // 4
+	{50, 55, SPECIES_KABUTOPS}, // 1
+};
+
+const struct WildPokemon gDivergentUltraArchipelago_WaterMonsDefault[] =
+{
+	{49, 52, SPECIES_WAILMER}, // 60
+	{50, 53, SPECIES_ALOMOMOLA}, // 30
+	{50, 52, SPECIES_CLAMPERL}, // 5
+	{50, 53, SPECIES_BRUXISH}, // 4
+	{50, 55, SPECIES_RELICANTH}, // 1
+};
+
+const struct WildPokemon gDivergentUltraArchipelago_FishingMonsDefault[] =
+{
+	{48, 51, SPECIES_CLAUNCHER}, // 70
+	{48, 51, SPECIES_CLAMPERL}, // 30
+	{49, 52, SPECIES_CLAUNCHER}, // 60
+	{49, 52, SPECIES_CLAMPERL}, // 20
+	{49, 52, SPECIES_BRUXISH}, // 20
+	{49, 53, SPECIES_CLAUNCHER}, // 40
+	{50, 53, SPECIES_CLAMPERL}, // 40
+	{50, 54, SPECIES_BRUXISH}, // 15
+	{50, 55, SPECIES_RELICANTH}, // 4
+	{50, 55, SPECIES_CLAWITZER}, // 1
+};
+
+const struct WildPokemon gDivergentUltraCity_LandMonsDefault[] =
+{
+	{49, 52, SPECIES_PURRLOIN}, // 20
+	{50, 53, SPECIES_MINCCINO}, // 20
+	{49, 52, SPECIES_GOTHITA}, // 10
+	{49, 52, SPECIES_SWIRLIX}, // 10
+	{49, 52, SPECIES_KECLEON}, // 10
+	{50, 53, SPECIES_MINUN}, // 10
+	{50, 53, SPECIES_PURRLOIN}, // 5
+	{49, 52, SPECIES_MINCCINO}, // 5
+	{50, 53, SPECIES_GOTHITA}, // 4
+	{49, 52, SPECIES_SWIRLIX}, // 4
+	{50, 53, SPECIES_KECLEON}, // 1
+	{50, 53, SPECIES_MINUN}, // 1
+};
+
+const struct WildPokemon gDivergentUltraMeadow_LandMonsDefault[] =
+{
+	{49, 52, SPECIES_YUNGOOS}, // 20
+	{50, 53, SPECIES_TAILLOW}, // 20
+	{49, 52, SPECIES_WOOLOO}, // 10
+	{49, 52, SPECIES_EKANS}, // 10
+	{49, 52, SPECIES_GIRAFARIG}, // 10
+	{50, 53, SPECIES_LICKITUNG}, // 10
+	{50, 53, SPECIES_MILTANK}, // 5
+	{49, 52, SPECIES_YUNGOOS}, // 5
+	{50, 53, SPECIES_TAILLOW}, // 4
+	{49, 52, SPECIES_WOOLOO}, // 4
+	{50, 53, SPECIES_EKANS}, // 1
+	{50, 53, SPECIES_GIRAFARIG}, // 1
+};
+
+const struct WildPokemon gDivergentUltraMarsh_LandMonsDefault[] =
+{
+	{49, 52, SPECIES_SURSKIT}, // 20
+	{50, 53, SPECIES_SHELMET}, // 20
+	{49, 52, SPECIES_BUIZEL}, // 10
+	{49, 52, SPECIES_SURSKIT}, // 10
+	{49, 52, SPECIES_SHELMET}, // 10
+	{50, 53, SPECIES_BUIZEL}, // 10
+	{50, 53, SPECIES_MASQUERAIN}, // 5
+	{49, 52, SPECIES_SHELMET}, // 5
+	{50, 53, SPECIES_FLOATZEL}, // 4
+	{49, 52, SPECIES_MASQUERAIN}, // 4
+	{50, 53, SPECIES_ESCAVALIER}, // 1
+	{50, 53, SPECIES_FLOATZEL}, // 1
+};
+
+const struct WildPokemon gDivergentUltraMarsh_WaterMonsDefault[] =
+{
+	{49, 52, SPECIES_GOLDEEN}, // 60
+	{50, 53, SPECIES_SURSKIT}, // 30
+	{50, 52, SPECIES_BUIZEL}, // 5
+	{50, 53, SPECIES_SEAKING}, // 4
+	{50, 55, SPECIES_MASQUERAIN}, // 1
+};
+
+const struct WildPokemon gDivergentUltraMarsh_FishingMonsDefault[] =
+{
+	{48, 51, SPECIES_GOLDEEN}, // 70
+	{48, 51, SPECIES_GOLDEEN}, // 30
+	{49, 52, SPECIES_GOLDEEN}, // 60
+	{49, 52, SPECIES_GOLDEEN}, // 20
+	{49, 52, SPECIES_GOLDEEN}, // 20
+	{49, 53, SPECIES_GOLDEEN}, // 40
+	{50, 53, SPECIES_SEAKING}, // 40
+	{50, 54, SPECIES_SEAKING}, // 15
+	{50, 55, SPECIES_SEAKING}, // 4
+	{50, 55, SPECIES_SEAKING}, // 1
+};
+
+const struct WildPokemon gDivergentUltraBadlands_LandMonsDefault[] =
+{
+	{49, 52, SPECIES_SPINDA}, // 20
+	{50, 53, SPECIES_SPOINK}, // 20
+	{49, 52, SPECIES_SAWK}, // 10
+	{49, 52, SPECIES_RUFFLET}, // 10
+	{49, 52, SPECIES_SPINDA}, // 10
+	{50, 53, SPECIES_SPOINK}, // 10
+	{50, 53, SPECIES_SAWK}, // 5
+	{49, 52, SPECIES_RUFFLET}, // 5
+	{50, 53, SPECIES_SPINDA}, // 4
+	{49, 52, SPECIES_SPOINK}, // 4
+	{50, 53, SPECIES_SAWK}, // 1
+	{50, 53, SPECIES_RUFFLET}, // 1
+};
+
 // Backing slots for gDivergentEmpty: a full set of SPECIES_NONE entries so "no
 // encounters of this type" iterates cleanly (every slot reads as SPECIES_NONE and
 // is skipped) instead of dereferencing a NULL wildPokemon pointer -- the latter made
@@ -2553,6 +2719,18 @@ const struct WildPokemonInfo gDivergentRoute17Cave1f_FishingMonsDefaultInfo = {2
 const struct WildPokemonInfo gDivergentRoute17Cave1fBackRoom_LandMonsDefaultInfo = {5, gDivergentRoute17Cave1fBackRoom_LandMonsDefault};
 const struct WildPokemonInfo gDivergentRoute17CaveB1f_LandMonsDefaultInfo = {5, gDivergentRoute17CaveB1f_LandMonsDefault};
 const struct WildPokemonInfo gDivergentRoute17CaveB1f_RockMonsDefaultInfo = {50, gDivergentRoute17CaveB1f_RockMonsDefault};
+const struct WildPokemonInfo gDivergentUltraGlade_LandMonsDefaultInfo = {21, gDivergentUltraGlade_LandMonsDefault};
+const struct WildPokemonInfo gDivergentUltraCrevice_LandMonsDefaultInfo = {50, gDivergentUltraCrevice_LandMonsDefault};
+const struct WildPokemonInfo gDivergentUltraCrevice_WaterMonsDefaultInfo = {13, gDivergentUltraCrevice_WaterMonsDefault};
+const struct WildPokemonInfo gDivergentUltraCrevice_FishingMonsDefaultInfo = {20, gDivergentUltraCrevice_FishingMonsDefault};
+const struct WildPokemonInfo gDivergentUltraArchipelago_WaterMonsDefaultInfo = {13, gDivergentUltraArchipelago_WaterMonsDefault};
+const struct WildPokemonInfo gDivergentUltraArchipelago_FishingMonsDefaultInfo = {20, gDivergentUltraArchipelago_FishingMonsDefault};
+const struct WildPokemonInfo gDivergentUltraCity_LandMonsDefaultInfo = {21, gDivergentUltraCity_LandMonsDefault};
+const struct WildPokemonInfo gDivergentUltraMeadow_LandMonsDefaultInfo = {21, gDivergentUltraMeadow_LandMonsDefault};
+const struct WildPokemonInfo gDivergentUltraMarsh_LandMonsDefaultInfo = {21, gDivergentUltraMarsh_LandMonsDefault};
+const struct WildPokemonInfo gDivergentUltraMarsh_WaterMonsDefaultInfo = {13, gDivergentUltraMarsh_WaterMonsDefault};
+const struct WildPokemonInfo gDivergentUltraMarsh_FishingMonsDefaultInfo = {20, gDivergentUltraMarsh_FishingMonsDefault};
+const struct WildPokemonInfo gDivergentUltraBadlands_LandMonsDefaultInfo = {21, gDivergentUltraBadlands_LandMonsDefault};
 
 // Evening / Night
 const struct WildPokemonInfo gDivergentVarisiForest_LandMonsEveningNightInfo = {14, gDivergentVarisiForest_LandMonsEveningNight};
@@ -3359,6 +3537,63 @@ const struct WildPokemonHeader gDivergentWildMonDefaultHeaders[] =
 		.landMonsInfo = &gDivergentRoute17CaveB1f_LandMonsDefaultInfo,
 		.waterMonsInfo = &gDivergentEmpty,
 		.rockSmashMonsInfo = &gDivergentRoute17CaveB1f_RockMonsDefaultInfo,
+		.fishingMonsInfo = &gDivergentEmpty,
+	},
+
+	{
+		.mapGroup = MAP_GROUP(ULTRA_SPACE_GLADE),
+		.mapNum = MAP_NUM(ULTRA_SPACE_GLADE),
+		.landMonsInfo = &gDivergentUltraGlade_LandMonsDefaultInfo,
+		.waterMonsInfo = &gDivergentEmpty,
+		.rockSmashMonsInfo = &gDivergentEmpty,
+		.fishingMonsInfo = &gDivergentEmpty,
+	},
+	{
+		.mapGroup = MAP_GROUP(ULTRA_SPACE_CREVICE),
+		.mapNum = MAP_NUM(ULTRA_SPACE_CREVICE),
+		.landMonsInfo = &gDivergentUltraCrevice_LandMonsDefaultInfo,
+		.waterMonsInfo = &gDivergentUltraCrevice_WaterMonsDefaultInfo,
+		.rockSmashMonsInfo = &gDivergentEmpty,
+		.fishingMonsInfo = &gDivergentUltraCrevice_FishingMonsDefaultInfo,
+	},
+	{
+		.mapGroup = MAP_GROUP(ULTRA_SPACE_ARCHIPELAGO),
+		.mapNum = MAP_NUM(ULTRA_SPACE_ARCHIPELAGO),
+		.landMonsInfo = &gDivergentEmpty,
+		.waterMonsInfo = &gDivergentUltraArchipelago_WaterMonsDefaultInfo,
+		.rockSmashMonsInfo = &gDivergentEmpty,
+		.fishingMonsInfo = &gDivergentUltraArchipelago_FishingMonsDefaultInfo,
+	},
+	{
+		.mapGroup = MAP_GROUP(ULTRA_SPACE_CITY),
+		.mapNum = MAP_NUM(ULTRA_SPACE_CITY),
+		.landMonsInfo = &gDivergentUltraCity_LandMonsDefaultInfo,
+		.waterMonsInfo = &gDivergentEmpty,
+		.rockSmashMonsInfo = &gDivergentEmpty,
+		.fishingMonsInfo = &gDivergentEmpty,
+	},
+	{
+		.mapGroup = MAP_GROUP(ULTRA_SPACE_MEADOW),
+		.mapNum = MAP_NUM(ULTRA_SPACE_MEADOW),
+		.landMonsInfo = &gDivergentUltraMeadow_LandMonsDefaultInfo,
+		.waterMonsInfo = &gDivergentEmpty,
+		.rockSmashMonsInfo = &gDivergentEmpty,
+		.fishingMonsInfo = &gDivergentEmpty,
+	},
+	{
+		.mapGroup = MAP_GROUP(ULTRA_SPACE_MARSH),
+		.mapNum = MAP_NUM(ULTRA_SPACE_MARSH),
+		.landMonsInfo = &gDivergentUltraMarsh_LandMonsDefaultInfo,
+		.waterMonsInfo = &gDivergentUltraMarsh_WaterMonsDefaultInfo,
+		.rockSmashMonsInfo = &gDivergentEmpty,
+		.fishingMonsInfo = &gDivergentUltraMarsh_FishingMonsDefaultInfo,
+	},
+	{
+		.mapGroup = MAP_GROUP(ULTRA_SPACE_BADLANDS),
+		.mapNum = MAP_NUM(ULTRA_SPACE_BADLANDS),
+		.landMonsInfo = &gDivergentUltraBadlands_LandMonsDefaultInfo,
+		.waterMonsInfo = &gDivergentEmpty,
+		.rockSmashMonsInfo = &gDivergentEmpty,
 		.fishingMonsInfo = &gDivergentEmpty,
 	},
 

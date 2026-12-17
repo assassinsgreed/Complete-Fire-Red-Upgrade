@@ -341,6 +341,34 @@ static void LoadBattleBG_EntryOverlay(u8 terrainId)
 	LZDecompressVram(table[terrainId].entryTilemap, (void*) 0x600E000);
 }
 
+// Ultra City is left out on purpose: the default tile logic already matches Daimyn City.
+static bool8 TryGetUltraSpaceAreaTerrain(u8* terrain)
+{
+	bool8 inWater = TestPlayerAvatarFlags(PLAYER_AVATAR_FLAG_SURFING);
+
+	#ifdef VAR_BATTLE_BG
+	if (VarGet(VAR_BATTLE_BG))
+		return FALSE;
+	#endif
+
+	if (MAP_IS(ULTRA_SPACE_GLADE))
+		*terrain = BATTLE_TERRAIN_FOREST;
+	else if (MAP_IS(ULTRA_SPACE_CREVICE))
+		*terrain = inWater ? BATTLE_TERRAIN_POND_CAVE_TORMA : BATTLE_TERRAIN_TORMA;
+	else if (MAP_IS(ULTRA_SPACE_ARCHIPELAGO))
+		*terrain = inWater ? BATTLE_TERRAIN_WATER : BATTLE_TERRAIN_SAND;
+	else if (MAP_IS(ULTRA_SPACE_MEADOW))
+		*terrain = BATTLE_TERRAIN_GRASS;
+	else if (MAP_IS(ULTRA_SPACE_MARSH))
+		*terrain = inWater ? BATTLE_TERRAIN_POND : BATTLE_TERRAIN_LONG_GRASS;
+	else if (MAP_IS(ULTRA_SPACE_BADLANDS))
+		*terrain = BATTLE_TERRAIN_MOUNTAIN;
+	else
+		return FALSE;
+
+	return TRUE;
+}
+
 static u8 TryLoadAlternateAreaTerrain(u8 terrain)
 {
 #ifdef NEW_BATTLE_BACKGROUNDS
@@ -350,6 +378,9 @@ static u8 TryLoadAlternateAreaTerrain(u8 terrain)
 
 	PlayerGetDestCoords(&x, &y);
 	tileBehavior = MapGridGetMetatileBehaviorAt(x, y);
+
+	if (TryGetUltraSpaceAreaTerrain(&terrain))
+		return terrain;
 
 	switch (terrain) {
 		// case BATTLE_TERRAIN_SNOW_CAVE:

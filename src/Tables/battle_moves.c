@@ -12503,6 +12503,22 @@ const struct BattleMove gBattleMoves[] =
 		.z_move_effect = Z_EFFECT_RECOVER_HP
 	},
 
+	[MOVE_LASTRESPECTS] =
+	{
+		.effect = EFFECT_HIT,
+		.power = 50,
+		.type = TYPE_GHOST,
+		.accuracy = 100,
+		.pp = 10,
+		.secondaryEffectChance = 0,
+		.target = MOVE_TARGET_SELECTED,
+		.priority = 0,
+		.flags = FLAG_PROTECT_AFFECTED | FLAG_MIRROR_MOVE_AFFECTED,
+		.split = SPLIT_PHYSICAL,
+		.z_move_power = 100,
+		.z_move_effect = 0,
+	},
+
 	//Z-Moves//
 	[MOVE_BREAKNECK_BLITZ_P] =
 	{
@@ -15000,7 +15016,7 @@ const struct BattleMove gBattleMoves[] =
 		.split = SPLIT_SPECIAL,
 		.z_move_power = 0,
 		.z_move_effect = MAX_EFFECT_BYPASS_PROTECT,
-	}
+	},
 #endif
 };
 
@@ -15532,5 +15548,6 @@ const u8 gDynamaxMovePowers[MOVES_COUNT] =
 	[MOVE_WILDBOLTSTORM] = 130,
 	[MOVE_SANDSEARSTORM] = 130,
 	[MOVE_SPRINGTIDESTORM] = 130,
+	[MOVE_LASTRESPECTS] = 100,
 };
 #endif
