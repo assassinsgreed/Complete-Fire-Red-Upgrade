@@ -118,8 +118,11 @@ The imposing Pok\emon left.\nWill it return later?
 #org @gText_CarnelidgeVolcanoPeak_AlistairFacesPlayer
 [BLACK]Alistair: [BLUE]Perhaps you are surprised\nto see me, however?\pI, who detested Team Pluto so much,\nbenefitting from their research?\pPlease, allow me to explain.\pI'm certain you'll understand the\nposition I am in.
 
+#org @gText_CarnelidgeVolcanoPeak_AlistairExplainsMotivations_Intro
+[BLACK]Alistair: [BLUE]When I was a child, I had\na dream.\pThat dream was to become the Kulure\nregion's finest Champion.\pNow, I'm sure I don't need to tell\nyou that I never achieved that[.]
+
 #org @gText_CarnelidgeVolcanoPeak_AlistairExplainsMotivations1
-[BLACK]Alistair: [BLUE]When I was a child, I had\na dream.\pThat dream was to become the Kulure\nregion's finest Champion.\pNow, I'm sure I don't need to tell\nyou that I never achieved that[.]\pThe honours went to my good\n"friend,\" Selene.\pSupportive friends and family[.]\pNatural talent, both in connecting\nwith and battling with Pok\emon[.]\pAn unbreakable bond with the\nlegendary Victory Pok\emon, Victini[.]\pShe had it all[.] A true force of\nnature.\pHow could I compete?\nHow could any of us?\pPeople like me, why[.] Our dreams may\nas well have never existed.
+The honours went to my good\n"friend,\" Selene.\pSupportive friends and family[.]\pNatural talent, both in connecting\nwith and battling with Pok\emon[.]\pAn unbreakable bond with the\nlegendary Victory Pok\emon, Victini[.]\pShe had it all[.] A true force of\nnature.\pHow could I compete?\nHow could any of us?\pPeople like me, why[.] Our dreams may\nas well have never existed.
 
 #org @gText_CarnelidgeVolcanoPeak_AlistairExplainsMotivations2
 [BLACK]Alistair: [BLUE]Those Team Pluto thugs\nare the same as me, in a way.\pLosers with nowhere to go.\nNo hope of achieving their goals.\pWhy should our dreams be any\nless valuable than others'?\pThe simple truth is that most who\ndare to dream will fail.
@@ -296,7 +299,7 @@ No[.] No! This cannot be happening!
 [BLACK][RIVAL]: [BLUE]Thank you, Alistair.\pYou can be sure we'll put them to\ngood use.
 
 #org @gText_CarnelidgeVolcanoPeak_Conclusion_AlistairCommentsOnGoingBackToUltraSpace
-[BLACK]Alistair: [BLUE]And, one last thing.\pI am confident everything you told\nme about is true.\pIt seems you went through quite an\nordeal to set things right.\pI have friends at the\nInterdimensional Research Facility.\pI'll put in a good word for you.\pI understand if you never wish to\nreturn to other dimensions.\pBut, if your mind changes, I'm sure\nthey'll be willing to help you.
+[BLACK]Alistair: [BLUE]And, one last thing.\pI am confident everything you told\nme is true.\pIt seems you went through quite an\nordeal to set things right.\pI have friends at the\nInterdimensional Research Facility.\pI'll put in a good word for you.\pI understand if you never wish to\nreturn to other dimensions.\pBut, if your mind changes, I'm sure\nthey'll be willing to help you.\pI'm sure their research would be a\nboon to you.
 
 #org @gText_CarnelidgeVolcanoPeak_Conclusion_SeleneIsConfused
 [BLACK]Selene: [RED]Oookay, you're starting to\nlose me. What's going on?

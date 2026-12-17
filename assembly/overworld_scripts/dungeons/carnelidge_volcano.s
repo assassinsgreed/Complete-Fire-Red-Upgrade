@@ -357,6 +357,7 @@ LevelScript_InitiateStoryConclusion:
     playbgm 0x173 @ Alistair's theme
     msgbox gText_CarnelidgeVolcanoPeak_AlistairFacesPlayer MSG_NORMAL
     applymovement Alistair m_WalkLeft
+    msgbox gText_CarnelidgeVolcanoPeak_AlistairExplainsMotivations_Intro MSG_NORMAL
     msgbox gText_CarnelidgeVolcanoPeak_AlistairExplainsMotivations1 MSG_NORMAL
     applymovement Alistair m_LookDown
     msgbox gText_CarnelidgeVolcanoPeak_AlistairExplainsMotivations2 MSG_NORMAL
@@ -470,7 +471,7 @@ LevelScript_StoryConclusionCutscene:
     applymovement Alistair m_LookDown
     playbgm 0x173 @ Alistair's theme
     msgbox gText_CarnelidgeVolcanoPeak_AlistairFacesPlayer MSG_NORMAL
-    msgbox gText_CarnelidgeVolcanoPeak_AlistairExplainsMotivations1 MSG_NORMAL
+    msgbox gText_CarnelidgeVolcanoPeak_AlistairExplainsMotivations_Intro MSG_NORMAL
     msgbox gText_CarnelidgeVolcanoPeak_Conclusion_AlistairGetsDejaVu MSG_NORMAL
     showsprite Rival
     applymovement Rival m_RivalWalksToPlayersSide
