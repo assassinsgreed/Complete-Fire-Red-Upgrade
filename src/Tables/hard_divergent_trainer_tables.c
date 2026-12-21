@@ -4299,8 +4299,8 @@ const struct TrainerMonItemCustomMoves sParty_AscensionTower_TitleDefense_Hawtho
     {
         .lvl = 80,
         .species = SPECIES_CHARIZARD,
-        .moves = { MOVE_DRAGONCLAW, MOVE_EARTHQUAKE, MOVE_FLAREBLITZ, MOVE_DRAGONDANCE },
-        .heldItem = ITEM_CHARIZARDITE_X,
+        .moves = { MOVE_AIRSLASH, MOVE_SOLARBEAM, MOVE_ROOST, MOVE_FLAMETHROWER },
+        .heldItem = ITEM_CHARIZARDITE_Y,
         .ability = Ability_1 // Blaze
     },
 };

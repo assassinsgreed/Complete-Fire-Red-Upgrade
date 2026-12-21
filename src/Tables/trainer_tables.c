@@ -8447,7 +8447,7 @@ const struct TrainerMonItemCustomMoves sParty_AscensionTower_TitleDefense_Felix[
         .lvl = 73,
         .species = SPECIES_CHANDELURE,
         .moves = { MOVE_SHADOWBALL, MOVE_WILLOWISP, MOVE_FLAMETHROWER, MOVE_ENERGYBALL },
-        .heldItem = ITEM_CHARCOAL,
+        .heldItem = ITEM_CHANDELURITE,
         .ability = Ability_1 // Flash Fire
     },
     {
@@ -8641,14 +8641,14 @@ const struct TrainerMonItemCustomMoves sParty_AscensionTower_TitleDefense_Ronald
         .lvl = 74,
         .species = SPECIES_GLALIE,
         .moves = { MOVE_CRUNCH, MOVE_BODYSLAM, MOVE_FREEZEDRY, MOVE_LIGHTSCREEN },
-        .heldItem = ITEM_GLALITITE,
+        .heldItem = ITEM_LEFTOVERS,
         .ability = Ability_Hidden // Moody
     },
     {
         .lvl = 75,
         .species = SPECIES_SCRAFTY,
         .moves = { MOVE_POISONJAB, MOVE_DRAINPUNCH, MOVE_CRUNCH, MOVE_POWERUPPUNCH },
-        .heldItem = ITEM_ASSAULT_VEST,
+        .heldItem = ITEM_SCRAFTINITE,
         .ability = Ability_1 // Shed Skin
     },
 };
