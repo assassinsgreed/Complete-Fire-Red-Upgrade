@@ -545,6 +545,14 @@ static u8 GetPlayerStepDirection(u8 state)
 	return DIR_NONE;
 }
 
+// Prevent the follower from appearing during spin tile movement. Reappears after hitting a stop tile
+#define sSpinTileLock (gFollowerState.locked)
+
+static bool8 IsSpinTileBehavior(u8 behavior)
+{
+	return behavior >= MB_SPIN_RIGHT && behavior <= MB_SPIN_DOWN;
+}
+
 //Warp pads (Pluto HQ) and fall warps (Forgotten Manse holes) take the player away as soon as they land, so the
 //Pokemon goes back as the player steps on
 bool8 MonFollower_HandleWarpPadStep(u8 state)
@@ -554,10 +562,23 @@ bool8 MonFollower_HandleWarpPadStep(u8 state)
 	s16 x = player->currentCoords.x;
 	s16 y = player->currentCoords.y;
 
+	if (direction != DIR_NONE)
+		MoveCoords(direction, &x, &y);
+
+	if (state >= MOVEMENT_ACTION_SPIN_PAD_DOWN && state <= MOVEMENT_ACTION_SPIN_PAD_RIGHT)
+		sSpinTileLock = TRUE;
+	else if (direction != DIR_NONE)
+		sSpinTileLock = IsSpinTileBehavior(MapGridGetMetatileBehaviorAt(x, y)); //Put away on the way in
+
+	if (sSpinTileLock)
+	{
+		MonFollower_Stow();
+		return TRUE;
+	}
+
 	if (direction == DIR_NONE)
 		return FALSE;
 
-	MoveCoords(direction, &x, &y);
 	switch (MapGridGetMetatileBehaviorAt(x, y)) {
 		case MB_REGULAR_WARP:
 		case MB_FALL_WARP:
