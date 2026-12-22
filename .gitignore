@@ -31,3 +31,6 @@ Cover Art.png
 
 # pycache files
 *.pyc
+
+# PokeDaisy kit builder, private while v2 is unreleased
+scripts/pokedaisy_kit.py
